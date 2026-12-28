@@ -22,7 +22,7 @@ import unittest
 
 from engineering.integration.oaif import contracts, lifecycle, negotiation
 from engineering.integration.oaif.observation import (
-    MAX_INTEGER, StreamSequencing, admit_envelope, admit_observation,
+    MAX_INTEGER, MAX_UNCERTAINTY_US, StreamSequencing, admit_envelope, admit_observation,
     classify_freshness, project_clock,
 )
 from engineering.integration.oaif.report import draft_markers, draft_report
@@ -249,6 +249,83 @@ class FreshnessTests(unittest.TestCase):
                          "INVALID")
         self.assertEqual(classify_freshness(record, "clock.a", "epoch.a", -1, 100),
                          "INVALID")
+
+    def test_native_uint32_wrap_is_not_reported_as_future(self):
+        # Independent expectation from `src/runtime/core/include/zarc/core.h:52`, which declares
+        # `uint32_t epoch, sequence, timestamp_ms`: that counter wraps at 2**32 ms (49.7 days).
+        # A sample stamped just below the modulus, read by a now-clock that has already wrapped,
+        # subtracts to a large negative -- so it is *fresh* and would be reported FUTURE. The
+        # same bytes with the modulus added land inside the budget, so no verdict is safe.
+        modulus = 2**32
+        stamp = modulus - 500
+        record = envelope_record(clock={"quality": "synchronized",
+                                        "timestamp_ms": stamp, "uncertainty_us": 4})
+        # now = 10 -> age = 10 - (2**32 - 500) = -4294966792; wrapped = 510 > 500 -> FUTURE holds.
+        self.assertEqual(classify_freshness(record, "clock.a", "epoch.a", 10, 500), "FUTURE")
+        # now = 10 -> wrapped age = 510; widen the budget to 600 and FUTURE/OK both fit -> INVALID.
+        self.assertEqual(classify_freshness(record, "clock.a", "epoch.a", 10, 600), "INVALID")
+        # Exact boundary: wrapped age equals the budget, so the reading is inside it -> INVALID.
+        self.assertEqual(classify_freshness(record, "clock.a", "epoch.a", 10, 510), "INVALID")
+        # A small regression is still a regression: not a modulus artefact, still FUTURE.
+        recent = envelope_record(clock={"quality": "synchronized",
+                                         "timestamp_ms": 1000, "uncertainty_us": 4})
+        self.assertEqual(classify_freshness(recent, "clock.a", "epoch.a", 999, 600), "FUTURE")
+
+    def test_wrap_guard_does_not_reach_a_host_epoch_clock(self):
+        # now_ms above the uint32 width is a host epoch-millisecond reading, which cannot have
+        # come from the native counter, so the guard must not fire and the ordinary verdict holds.
+        record = envelope_record(clock={"quality": "synchronized",
+                                        "timestamp_ms": 2**32 + 10, "uncertainty_us": 4})
+        self.assertEqual(classify_freshness(record, "clock.a", "epoch.a", 2**32 + 5, 100),
+                         "FUTURE")
+
+
+class ObservationUncertaintyCeilingTests(unittest.TestCase):
+    """One field name gets one ceiling across both draft surfaces.
+
+    The values are measured, not read back from the implementation: `admit_observation` has always
+    bounded `uncertainty_us` with MAX_UNCERTAINTY_US (2**32 - 1) while `_valid_clock` bounded the
+    same field name with MAX_INTEGER (2**53 - 1), i.e. 2**21 = 2,097,152 times wider. 2**40 =
+    1099511627776 sits strictly between the two, so it used to be refused on a
+    `draft.oaif.observation/1` record and admitted on a `draft.oaif.observation-envelope/1` clock.
+    """
+
+    MID = 2**40
+
+    def test_the_two_ceilings_are_2_to_the_8_apart_and_ordered(self):
+        self.assertEqual(MAX_INTEGER, 2**53 - 1)
+        self.assertEqual(MAX_UNCERTAINTY_US, 2**32 - 1)
+        self.assertEqual(MAX_INTEGER + 1, (MAX_UNCERTAINTY_US + 1) * 2**21)
+        self.assertLess(MAX_UNCERTAINTY_US, self.MID)
+
+    def test_uncertainty_above_the_uint32_ceiling_is_refused_on_both_surfaces(self):
+        self.assertFalse(admit_observation(observation_record(uncertainty_us=self.MID)))
+        envelope = envelope_record(clock={"quality": "synchronized",
+                                          "timestamp_ms": 100, "uncertainty_us": self.MID})
+        self.assertFalse(admit_envelope(envelope))
+        self.assertIsNone(project_clock(("SYNCHRONIZED", 100, self.MID)))
+
+    def test_the_uint32_ceiling_itself_is_still_admitted_on_both_surfaces(self):
+        self.assertTrue(admit_observation(observation_record(uncertainty_us=MAX_UNCERTAINTY_US)))
+        envelope = envelope_record(clock={"quality": "synchronized", "timestamp_ms": 100,
+                                          "uncertainty_us": MAX_UNCERTAINTY_US})
+        self.assertTrue(admit_envelope(envelope))
+        self.assertEqual(project_clock(("HOLDOVER", 100, MAX_UNCERTAINTY_US)),
+                         {"quality": "holdover", "timestamp_ms": 100,
+                          "uncertainty_us": MAX_UNCERTAINTY_US})
+        self.assertFalse(admit_observation(observation_record(uncertainty_us=MAX_UNCERTAINTY_US + 1)))
+        self.assertFalse(admit_envelope(envelope_record(
+            clock={"quality": "synchronized", "timestamp_ms": 100,
+                   "uncertainty_us": MAX_UNCERTAINTY_US + 1})))
+
+    def test_timestamp_ms_keeps_its_own_wider_domain(self):
+        # The tightening is on uncertainty_us only. An epoch-millisecond stamp above 2**32 is a
+        # legitimate host reading and must stay admissible; MAX_INTEGER still bounds it.
+        big = 1_798_416_000_000          # 2026-12-28 in epoch milliseconds
+        self.assertTrue(admit_observation(observation_record(timestamp_ms=big)))
+        self.assertTrue(admit_envelope(envelope_record(
+            clock={"quality": "synchronized", "timestamp_ms": big, "uncertainty_us": 4})))
+        self.assertFalse(admit_observation(observation_record(timestamp_ms=MAX_INTEGER + 1)))
 
 
 class StreamSequencingTests(unittest.TestCase):

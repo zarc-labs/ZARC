@@ -37,7 +37,8 @@ The brake and warning members are simulation-only declarations, not real vehicle
 The existing pinned verifier can be used to admit both declarations and restore the legacy object. These commands are operator instructions, not new verification evidence:
 
 ```sh
-python verifier/edition6/check.py validate edition6 edition6/genesis-zonal.json edition6/migrated-temperature.json
+python verifier/edition6/check.py validate edition6 edition6/genesis-zonal.json
+python verifier/edition6/check.py validate edition6 edition6/migrated-temperature.json
 python verifier/edition6/lifecycle.py edition6 restore edition6/migrated-temperature.json edition6/meanings.json
 ```
 

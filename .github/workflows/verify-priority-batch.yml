@@ -39,10 +39,17 @@ jobs:
           build/priority-venv/bin/python -m pip install --disable-pip-version-check \
             --only-binary=:all: --require-hashes --no-deps \
             -r .github/dependencies/native-verification-requirements.txt
+          build/priority-venv/bin/python -m pip install --disable-pip-version-check \
+            --only-binary=:all: --require-hashes --no-deps \
+            -r .github/dependencies/zeromq-verification-requirements.txt
           mkdir -p build/priority-evidence
           git rev-parse HEAD > build/priority-evidence/commit.txt
           { cc --version; c++ --version; cmake --version;
             build/priority-venv/bin/python -m pip freeze; } > build/priority-evidence/tool-versions.txt
+      - name: Verify actual ZeroMQ loopback peer without skips
+        env:
+          ZARC_REQUIRE_ZEROMQ: '1'
+        run: build/priority-venv/bin/python -B -m unittest tests.simulation.test_service_ipc.ZmqService -v
       - name: Provision private virtual CAN interface
         # Both modules stay unconditional exactly as before the withdrawal. The gate sets
         # ZARC_REQUIRE_ISOTP=1 below, so a runner without can-isotp must turn red rather
@@ -315,7 +322,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: zarc-labs/OAIF
-          ref: 8db91c4f068f02be5e23f890462ee686e042eb05
+          ref: 154a7585881b06a0e45547a9b7536eec277e62d3
           path: .oaif6-specification
           persist-credentials: false
       - name: Checkout exact OAIF 6 demonstration verifier
@@ -332,6 +339,7 @@ jobs:
           python -m pip install -r .oaif6-verifier/edition6/requirements.txt
           python simulation/oaif6_genesis_main.py --specification-dir .oaif6-specification/edition6 --verifier-dir .oaif6-verifier/edition6 --interpreter "$(command -v python)" | tee "$RUNNER_TEMP/oaif6-genesis-main.json"
       - name: Retain Genesis host reference result
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: oaif6-genesis-main-host-reference

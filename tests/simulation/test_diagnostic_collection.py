@@ -2,7 +2,7 @@
 import json
 import unittest
 from engineering.local_exchange.serialization import sha256_object
-from engineering.simulation.diagnostic_identity import SCHEMA
+from engineering.services.diagnostic_identity import SCHEMA
 from engineering.simulation.diagnostic_collection import collect, collect_evidence
 
 
@@ -95,7 +95,7 @@ class ControlBudgetTests(unittest.TestCase):
     def setUp(self):
         from engineering.simulation.diagnostic_collection import (
             MAX_ALLOCATED_SPANS, MAX_CAPTURE_BYTES, MAX_RECORDS, MAX_SOURCES)
-        from engineering.simulation.diagnostic_identity import SCHEMA
+        from engineering.services.diagnostic_identity import SCHEMA
         self.allocation = {"trace": ["sensor", "gateway"]}
         self.captures = {}
         for source in self.allocation["trace"]:

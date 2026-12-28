@@ -118,5 +118,28 @@ class MQTTService(unittest.TestCase):
             self.assertEqual(process.exitcode, 0)
 
 
+class MqttEnvelopeInteroperability(unittest.TestCase):
+    def test_reference_envelope_and_replay_conflict(self):
+        from engineering.simulation.service_mqtt import request_payload, response_topic, token_body
+        token = "1" * 32
+        namespace = "2" * 32
+        raw = b'1' * 32 + b'{"wire":1,"op":"hello","epoch":null}'
+        self.assertEqual(request_payload(token, dict(wire=1, op="hello", epoch=None)), raw)
+        self.assertEqual(response_topic(namespace, token),
+                         "zarc/fixture/service/" + namespace + "/reply/" + token)
+        self.assertEqual(token_body(raw), (token, raw[32:]))
+        peer = ProviderDedup()
+        _, first = peer.reply(raw)
+        self.assertTrue(decode(first)["ok"])
+        self.assertEqual(peer.reply(raw)[1], first)
+        other = raw.replace(b'"epoch":null', b'"epoch":1')
+        self.assertFalse(decode(peer.reply(other)[1])["ok"])
+        for bad in (None, "A" * 32, "1" * 31, "+" * 32):
+            with self.assertRaises(ValueError):
+                request_payload(bad, {})
+            with self.assertRaises(ValueError):
+                response_topic(namespace, bad)
+
+
 if __name__ == '__main__':
     unittest.main()

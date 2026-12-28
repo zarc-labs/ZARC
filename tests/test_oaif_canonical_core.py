@@ -50,8 +50,9 @@ import unittest
 from unittest import mock
 
 from engineering.integration.oaif import authority
-from engineering.integration.oaif.canonical import (canonical, canonical_file, digest,
-                                                    load_document, parse_json)
+from engineering.integration.oaif.authority import AuthorityError
+from engineering.integration.oaif.canonical import (canonical, canonical_file, check_tree, digest,
+                                                    load_document, load_schema_carrier, parse_json)
 from engineering.integration.oaif.validate import validate
 from engineering.integration.oaif.yaml_subset import InvalidContract, parse_yaml
 
@@ -65,12 +66,12 @@ CONTRACT = authority.CONTRACT
 
 # --- Measured at this revision; each number is a cross-check of a census, not a floor the
 # --- census is allowed to fall under. `PYTHONPATH=src python -c` recipes are in the comments.
-#: `len(authority.load().files)` -- 138 pinned paths.
-EXPECTED_PINNED_PATHS = 138
+#: `len(authority.load().files)` -- 145 pinned paths.
+EXPECTED_PINNED_PATHS = 145
 #: `len(authority.load().executed_paths)` -- the corpus under `contract/`. Equals the file count of
-#: `Path(authority.CONTRACT).rglob('*')` measured here (111 files on disk, set difference empty
+#: `Path(authority.CONTRACT).rglob('*')` measured here (118 files on disk, set difference empty
 #: both ways), which is what makes the payload-root guard below a real equality.
-EXPECTED_EXECUTED_PATHS = 111
+EXPECTED_EXECUTED_PATHS = 118
 #: `len(authority.load().documented_paths)` -- normative prose under `docs/upstream/oaif-6.0.0/`.
 EXPECTED_DOCUMENTED_PATHS = 28
 #: `set(executed) & set(documented)` measured to exactly one path: `schemas/README.md` is both a
@@ -83,12 +84,13 @@ EXPECTED_FORMAT = "oaif/3.0.0"
 EXPECTED_PROFILE = "oaif-canonical-json/1"
 EXPECTED_PROFILE_VERSION = "4.0.0"
 EXPECTED_STATUS = "CANDIDATE_INTEGRATION"
-EXPECTED_SOURCE_COMMIT = "8db91c4f068f02be5e23f890462ee686e042eb05"
-EXPECTED_SOURCE_TREE = "2118c0bc6ff61712f27c89dd71e4e1429db40672"
+EXPECTED_SOURCE_COMMIT = "154a7585881b06a0e45547a9b7536eec277e62d3"
+EXPECTED_SOURCE_TREE = "6b3383249af01d112cf28739d8de2ceb5b4786de"
 #: `governance/release-gates.json` `candidate_version` -- a fourth axis, and NOT the release.
-#: Measured at `8db91c4f0`, the file upstream ships is byte-identical to the one at `f449a242`
-#: (`git diff --name-only` between the two touches no path under `governance/`), so upstream's own
-#: release-gates record still names the candidate it froze: 5.0.0. At the 5.0.0 vendoring this
+#: Measured at `154a75858`, the file upstream ships is byte-identical to the one at `f449a242`
+#: (blob `8bf391b8e4` at all three of `f449a242`, `8db91c4f` and `154a7585`; the last window does
+#: touch `governance/README.md` and `governance/verification.md`, but not this file), so upstream's
+#: own release-gates record still names the candidate it froze: 5.0.0. At the 5.0.0 vendoring this
 #: value coincided with the release and the guard below read it as one axis; that coincidence is
 #: what broke, not the record. Keeping it separate is what lets the same assertion refuse a real
 #: drift in either direction.
@@ -105,13 +107,16 @@ CANONICAL_ROUND_TRIP_FILES = 36
 #: `source_octets`; all 6 resolve to `authority.json` rows and reproduce `expected.sha256`.
 TRACKED_SOURCE_VECTORS = 6
 #: Executed-census extensions, measured with `collections.Counter` over `load().executed_paths`:
-#: 88 `*.json`, 14 `*.yaml` (all under `examples/`), 6 `*.md`, plus LICENSE/NOTICE/VERSION = 111.
-#: The 9 added `*.json` are the vendored `edition6/` bundle bytes.
-JSON_PAYLOAD_FILES = 88
+#: 95 `*.json`, 14 `*.yaml` (all under `examples/`), 6 `*.md`, plus LICENSE/NOTICE/VERSION = 118.
+#: The 16 added `*.json` are the vendored `edition6/` bundle bytes: nine bundle files plus the
+#: seven example documents named by `edition6/cases.json`.
+JSON_PAYLOAD_FILES = 95
 YAML_PAYLOAD_FILES = 14
-#: `authority.document(rel)` returning a dict, measured over the 102 executed `.json`/`.yaml`
-#: paths: 96 parse, and the 6 below are the only refusals.
-DOCUMENTS_PARSING = 96
+#: `authority.document(rel)` returning a dict, measured over the 109 executed `.json`/`.yaml`
+#: paths: 100 parse, the 6 below are refused as array-topped, the 1 carrier below is refused
+#: because it states a numeric bound as a JSON number, and the 2 payload-route examples below
+#: carry float tokens the instance-document rule rejects.
+DOCUMENTS_PARSING = 100
 #: Executed `.json` documents the declared read dialect refuses because their top level is an
 #: array. Enumerated rather than ignored, so a seventh one is a diff. The three `edition6/` case
 #: corpora join at 6.0.0 with the same shape their 5.0.0-era `conformance/*-cases.json` siblings
@@ -120,8 +125,27 @@ ARRAY_TOP_LEVEL_DOCUMENTS = ("bindings/projections.json", "conformance/evolution
                              "conformance/semantic-cases.json",
                              "edition6/cases.json", "edition6/profile-cases.json",
                              "edition6/result-cases.json")
+#: Executed `.schema.json` carriers that the instance-document rule of `specification/core.md`
+#: section 2 refuses because they state a numeric bound as a JSON number. Measured at `154a75858`,
+#: only this one of the 19 carriers on `authority.schema_carriers()` is affected -- the other 18
+#: are integer-bounded and parse as documents -- so it is a per-file admission where the two
+#: dialects genuinely collide, not a class exemption. Enumerated so a second member is a diff.
+CARRIER_ROUTE_REFUSALS = ("edition6/bundle.schema.json",)
+#: Executed example documents the instance-document route refuses because their PAYLOAD carries
+#: float tokens (`twin/0/measured`, `twin/0/simulated`, `twin/0/tolerance` -- 42.25 and 1.5 at
+#: `154a75858`), which `edition6/LANGUAGE.md` states as Edition 6 payload data (finite binary
+#: float32/64 formats) rather than a declaration defect. These two are read on the payload route
+#: (`authority.edition6_payload_document`); every other example parses on the document route
+#: unchanged. Enumerated so a third float-bearing example is a diff, not a quiet admission.
+PAYLOAD_ROUTE_REFUSALS = ("edition6/links.json", "edition6/typed.json")
+#: The example set derived from the vendored `edition6/cases.json` bytes by
+#: `authority.edition6_case_examples` -- seven paths, asserted equal to this literal so a case
+#: list naming a file nobody vendored fails here instead of inside the scorer.
+EDITION6_EXAMPLES = ("edition6/links.json", "edition6/mappings.json", "edition6/perception.json",
+                     "edition6/sessions.json", "edition6/speed.json", "edition6/typed.json",
+                     "edition6/vehicle.json")
 #: `RECORD['release_census']`, measured from the record itself.
-RELEASE_CENSUS = {"bytes": 957_768, "paths": 162}
+RELEASE_CENSUS = {"bytes": 958_898, "paths": 162}
 #: Published vectors carrying the ordering and encoding parity the 2.0.0-era file proved against
 #: an upstream Python module: code-point order across ASCII/non-ASCII keys, raw U+2028/U+2029, and
 #: a surrogate pair decoded to raw UTF-8.
@@ -443,8 +467,9 @@ class GoldenVectorTests(unittest.TestCase):
                                  row.git_blob, relative)
                 checked += 1
         self.assertEqual(checked, EXPECTED_EXECUTED_PATHS, checked)
-        # The record's own release census: 134 paths / 637,250 bytes in the upstream release tree,
-        # against the 138 paths this build actually vendors. A silent narrowing of the vendored
+        # The record's own release census: 162 paths / 958,898 bytes in the whole upstream release
+        # tree (unchanged by this build vendoring 7 more of them), against the 145 paths pinned here.
+        # A silent narrowing of the vendored
         # subset changes this line, which is the point of keeping it next to the blob census.
         self.assertEqual(RECORD["release_census"], RELEASE_CENSUS, RECORD["release_census"])
 
@@ -518,7 +543,23 @@ class GoldenVectorTests(unittest.TestCase):
                 try:
                     produced = canonical_file(authority.document(relative))
                 except InvalidContract as exc:
-                    # Measured: only the three array-top-level documents are refused, and the
+                    if relative in CARRIER_ROUTE_REFUSALS:
+                        # A carrier whose numeric bounds are JSON numbers has no canonical form by
+                        # construction, so no digest is claimed for it: its integrity rests on the
+                        # `artifact_bytes` hash above, and its readability on the carrier route.
+                        self.assertIn("non-integer or non-finite numeric token", str(exc), exc)
+                        with self.assertRaises(InvalidContract):
+                            canonical_file(authority.schema_carrier(relative))
+                        continue
+                    if relative in PAYLOAD_ROUTE_REFUSALS:
+                        # Same discipline for the two payload-route examples: readable under the
+                        # LANGUAGE.md float law, but the profile itself refuses their float tokens,
+                        # so they join neither the canonical census nor a quiet skip.
+                        self.assertIn("non-integer or non-finite numeric token", str(exc), exc)
+                        with self.assertRaises(InvalidContract):
+                            canonical_file(authority.edition6_payload_document(relative))
+                        continue
+                    # Measured: only the array-top-level case corpora are refused this way, and the
                     # refusal names the declared dialect rule rather than crashing opaquely.
                     self.assertIn(relative, ARRAY_TOP_LEVEL_DOCUMENTS, relative)
                     self.assertIn("top-level document must be an object", str(exc), exc)
@@ -806,11 +847,16 @@ class RestrictedYamlTests(unittest.TestCase):
 
     def test_pinned_documents_all_parse_through_the_declared_route(self):
         # Was `test_pinned_examples_all_parse` over `pin.contract_digests` (13 files). The 6.0.0
-        # corpus is 138 pinned paths, of which 102 executed ones are `.json`/`.yaml` documents; the
-        # array-topped three are refused with a named reason, so the leg counts both outcomes.
+        # corpus is 145 pinned paths, of which 109 executed ones are `.json`/`.yaml` documents; the
+        # array-topped ones are refused as case lists, the one float-bounded carrier is refused
+        # as an instance, and the two float-bearing edition-6 examples are refused by the
+        # instance-document rule and read on the payload route, so the leg counts all four
+        # outcomes instead of only the pass.
         record = authority.load()
         parsed = 0
         refused = []
+        carriers = []
+        payloads = []
         for relative in record.executed_paths:
             if not relative.endswith((".json", ".yaml", ".yml")):
                 continue
@@ -818,6 +864,14 @@ class RestrictedYamlTests(unittest.TestCase):
                 try:
                     document = authority.document(relative)
                 except InvalidContract as exc:
+                    if relative in CARRIER_ROUTE_REFUSALS:
+                        self.assertIn("non-integer or non-finite numeric token", str(exc), exc)
+                        carriers.append(relative)
+                        continue
+                    if relative in PAYLOAD_ROUTE_REFUSALS:
+                        self.assertIn("non-integer or non-finite numeric token", str(exc), exc)
+                        payloads.append(relative)
+                        continue
                     self.assertIn("top-level document must be an object", str(exc), exc)
                     refused.append(relative)
                     continue
@@ -825,6 +879,35 @@ class RestrictedYamlTests(unittest.TestCase):
                 parsed += 1
         self.assertEqual(parsed, DOCUMENTS_PARSING, parsed)
         self.assertEqual(sorted(refused), sorted(ARRAY_TOP_LEVEL_DOCUMENTS), refused)
+        self.assertEqual(sorted(carriers), sorted(CARRIER_ROUTE_REFUSALS), carriers)
+        self.assertEqual(sorted(payloads), sorted(PAYLOAD_ROUTE_REFUSALS), payloads)
+        # The example set the corpus names is derived from the vendored case list, and it is
+        # pinned here as a measured census: the seven files, the two refusals as its float subset,
+        # and every name resolved inside `executed_paths` (the derivation refuses otherwise).
+        self.assertEqual(sorted(authority.edition6_case_examples()), sorted(EDITION6_EXAMPLES))
+        self.assertEqual(sorted(set(PAYLOAD_ROUTE_REFUSALS)
+                                & set(authority.edition6_case_examples())),
+                         sorted(PAYLOAD_ROUTE_REFUSALS), PAYLOAD_ROUTE_REFUSALS)
+        # The admission is real reading, not a skip: the carrier parses under every ceiling, and its
+        # tree still cannot be canonicalised, which is what keeps the instance-document ban on
+        # numeric tokens meaningful for everything that is not a declared carrier.
+        for relative in carriers:
+            with self.subTest(carrier=relative):
+                self.assertIsInstance(authority.schema_carrier(relative), dict, relative)
+                with self.assertRaises(InvalidContract):
+                    canonical(authority.schema_carrier(relative))
+        # Same discipline for the payload examples: the route reads them, the tree is a document,
+        # and the profile still refuses their float payloads -- the admission moves the read
+        # dialect only, never the canonical form. The gate is also narrow: a path the case list
+        # does not name cannot use the route.
+        for relative in payloads:
+            with self.subTest(payload=relative):
+                value = authority.edition6_payload_document(relative)
+                self.assertIsInstance(value, dict, relative)
+                with self.assertRaises(InvalidContract):
+                    canonical(value)
+        with self.assertRaises(authority.AuthorityError):
+            authority.edition6_payload_document("edition6/bundle.schema.json")
 
     def test_the_pinned_yaml_corpus_is_the_example_tree(self):
         # Measured: 14 executed `.yaml` paths, all under `examples/`, none of which are byte-exact
@@ -862,6 +945,88 @@ class ConstTypeDiscriminationTests(unittest.TestCase):
         self.assertFalse(validate(False, {"enum": [False, 0]}))
         self.assertFalse(validate("x", {"const": "x"}))
         self.assertFalse(validate("1", {"enum": [1, "1"]}))
+
+
+class SchemaCarrierTests(unittest.TestCase):
+    """The carrier route: the smallest admission that resolves the collision, and nothing more.
+
+    Upstream's #508 tightened `edition6/bundle.schema.json` by writing its IEEE-754 bounds as JSON
+    numbers. `specification/core.md` section 2 forbids that token in an authored *declaration*, and
+    upstream applies no such rule to its own schema -- its CI compiles the file with
+    `Draft202012Validator`. Two readers therefore cannot share one entrance. These tests hold the
+    exemption to its description: derived from the record, reachable only for a pinned
+    `.schema.json` path, with every ceiling intact and no canonical digest claimed for a carrier.
+    """
+
+    def setUp(self):
+        self.record = authority.load()
+        self.carriers = authority.schema_carriers(auth=self.record)
+
+    def test_the_carrier_set_is_derived_from_the_record(self):
+        self.assertEqual(list(self.carriers),
+                         sorted(p for p in self.record.executed_paths
+                                if p.endswith(".schema.json")))
+        self.assertTrue(self.carriers, "a corpus with no carrier cannot need this route")
+        for relative in self.carriers:
+            self.assertTrue(relative.endswith(".schema.json"), relative)
+        self.assertEqual(len(self.carriers), 19, self.carriers)
+
+    def test_every_carrier_resolves_and_no_non_carrier_does(self):
+        for relative in self.carriers:
+            with self.subTest(carrier=relative):
+                self.assertIsInstance(authority.schema_carrier(relative, auth=self.record),
+                                      dict, relative)
+        for relative, why in (("governance/release-gates.json", "not a .schema.json name"),
+                              ("schemas/nonexistent.schema.json", "not a pinned path"),
+                              ("edition6/bundle.schema.yaml", "wrong extension")):
+            with self.subTest(path=relative, reason=why):
+                self.assertNotIn(relative, self.carriers, why)
+                with self.assertRaises(AuthorityError):
+                    authority.schema_carrier(relative, auth=self.record)
+
+    def test_the_carrier_route_keeps_every_instance_document_ceiling(self):
+        # Exactly one rule is relaxed -- a finite float may reach the tree. Every other refusal the
+        # declared read dialect makes still applies to carrier bytes.
+        limits = self.record.limits
+        cases = [
+            ("duplicate key", b'{"a": 1.5, "a": 2.5}'),
+            ("non-finite NaN literal", b'{"a": NaN}'),
+            ("non-finite Infinity literal", b'{"a": Infinity}'),
+            ("oversized source", b'{"a": "' + b"x" * limits["source_bytes"] + b'"}'),
+            ("too deep", b"[" * (limits["json_depth"] + 2) + b"]" * (limits["json_depth"] + 2)),
+            ("integer out of range", b'{"a": ' + b"9" * 400 + b"}"),
+            ("not valid UTF-8", b'{"a": "\xff"}'),
+            ("array at the top level", b"[1.5]"),
+            ("not a .json name", b'{"a": 1.5}'),
+        ]
+        for why, payload in cases:
+            with self.subTest(case=why):
+                name = "carrier.txt" if why == "not a .json name" else "carrier.schema.json"
+                with self.assertRaises(InvalidContract):
+                    load_schema_carrier(payload, name)
+        # The one relaxation is finite floats, and `check_tree` still refuses a non-finite one that
+        # reached the tree by another route -- while the instance-document route refuses it unread.
+        self.assertEqual(load_schema_carrier(b'{"a": 1.5}', "carrier.schema.json"), {"a": 1.5})
+        with self.assertRaises(InvalidContract):
+            check_tree({"a": float("inf")}, carrier=True)
+
+    def test_a_carrier_with_a_float_bound_never_canonicalises(self):
+        tree = authority.schema_carrier(CARRIER_ROUTE_REFUSALS[0], auth=self.record)
+        with self.assertRaises(InvalidContract):
+            canonical(tree)
+        with self.assertRaises(InvalidContract):
+            check_tree(tree)
+
+    def test_a_float_bounded_non_carrier_is_still_refused_as_a_document(self):
+        # The admission must not become a way to read an instance document loosely: the same token
+        # in a pinned path that is not a carrier still refuses, on both routes.
+        relative = "governance/release-gates.json"
+        payload = json.dumps({"floatBound": -1.7976931348623157e+308}).encode("utf-8")
+        self.assertNotIn(relative, self.carriers)
+        with self.assertRaises(InvalidContract):
+            load_document(payload, relative)
+        with self.assertRaises(AuthorityError):
+            authority.schema_carrier(relative, auth=self.record)
 
 
 class AuthorityBoundaryTests(unittest.TestCase):
@@ -935,7 +1100,7 @@ class AuthorityBoundaryTests(unittest.TestCase):
             report = authority.verify_corpus()
         self.assertEqual(report["status"], authority.UNRESOLVED, report["status"])
         self.assertEqual(report["unresolved"], [victim], report["unresolved"])
-        # `counts.verified` spans both roots, so one drifted payload file is 138 - 1.
+        # `counts.verified` spans both roots, so one drifted payload file is 145 - 1.
         self.assertEqual(report["counts"]["verified"], EXPECTED_PINNED_PATHS - 1,
                          report["counts"])
         # Restored root, restored verdict: the perturbation is what failed, not the environment.
@@ -1042,6 +1207,24 @@ class AuthorityBoundaryTests(unittest.TestCase):
         self.assertNotIn(str(work), roots, roots)
         self.assertTrue(all(str(CONTRACT) in root or "oaif-6.0.0" in root
                             for root in roots), roots)
+
+
+class YamlEmitTests(unittest.TestCase):
+    def test_roundtrip_independent_json_reader(self):
+        import json
+        from engineering.integration.oaif.yaml_subset import dump_yaml, parse_yaml
+        value = {"z": [True, None, -7, "hello # world"], "a": "😀\\n"}
+        output = dump_yaml(value)
+        self.assertEqual(json.loads(output), value)
+        self.assertEqual(parse_yaml(output), value)
+        self.assertEqual(dump_yaml(dict(reversed(list(value.items())))), output)
+
+    def test_outside_dialect_refused(self):
+        from engineering.integration.oaif.yaml_subset import dump_yaml, InvalidContract
+        for bad in (1.25, 2**53, {1: "not a string key"}, "\\ud800".encode().decode("unicode_escape"),
+                    "x" * 1048577):
+            with self.assertRaises(InvalidContract):
+                dump_yaml(bad)
 
 
 if __name__ == "__main__":

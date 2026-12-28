@@ -1,4 +1,6 @@
-# Candidate verification
+# Edition 5 candidate verification (historical)
+
+These instructions describe the archived edition 5 workflow and its pinned verifier. The archived workflow supports candidate checks on the edition 5 branch only. For current checks and release decisions use the [edition 6 instructions](../edition6/README.md) and [release checklist](../RELEASE_CHECKLIST.md).
 
 The workflow checks out the exact GitHub event SHA and the pinned external verifier separately. A disposable copy hosts validation. The verifier compares every tracked byte against the Git tree and runs the semantic cases and regression suite. A successful job uploads candidate.json containing the revision, verifier, run, attempt, file inventory and executed test count.
 
@@ -8,10 +10,6 @@ Paths under `oaif/` and `tests/` in descriptive text, extension pointers and tra
 
 The sole package register is work_packages in edition5-scope.json. Candidate checks enforce engineering evidence and the open state of manual, rights and approval decisions. WP10 requires the successful main push artifact at the exact revision. For publication, record the independent decisions separately and review any change to the candidate-only gate policy.
 
-## Final evidence check
+## Historical final evidence
 
-The candidate files stay frozen. Use the final workflow mode on the exact main revision after human review. Supply an immutable commit from OAIF-verification containing release-evidence/5.0.0/<OAIF SHA>/decisions.json and a separate <key>.md evidence file for every decision. Publish only cleared, nonconfidential evidence. Final mode reads data from that commit and runs code only from the pinned verifier.
-
-The document identifies version, revision, verifier and decisions. The decisions object must contain WP08, WP09, WP11 and the seven manual obligation IDs. Each entry must carry the same revision, APPROVED result, actor, role, rationale and lowercase sha256 of its Markdown evidence containing the full revision. Use the roles independent_specification_reviewer, rights_owner and project_owner for WP08, WP09 and WP11 respectively. For manual obligations use the disposition owner string and identify all responsible reviewers in the evidence. The independent reviewer must differ from the owner.
-
-A successful check confirms record consistency only. Maintainers must authenticate the reviewers and their authority, verify the independent assessment and rights clearance, and compare the candidate inventory with the exact main push before publication. Keep the final evidence commit and the release bundle with the published assets. No workflow creates tags or grants release authority.
+Edition 5 final evidence records remain in the verifier history. The archived workflow supports candidate checks on the edition 5 branch only. Use the edition 6 release checklist for the current candidate.

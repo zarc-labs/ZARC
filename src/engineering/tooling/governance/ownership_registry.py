@@ -16,6 +16,8 @@ This gate enforces the invariants the registry's own prose already claims:
   ``responsible_issues`` entry, and ``authoritative_owner.repository == "AMBIGUOUS"``;
 * every non-ambiguous component names a known repository and its ZARC-side paths
   resolve in this repository at the current revision and at the bound revision;
+  explicitly revision-qualified ZARC file paths resolve at their cited descendant
+  revision and remain tracked at HEAD without moving the historical anchor;
 * implementation drift: a same-capability file that a detection pattern finds but
   the registry does not account for fails the gate.
 
@@ -113,28 +115,7 @@ DEFAULT_DETECTION_PATTERNS = {
 # is reviewed rather than silently ignored: an unlisted new violation fails, and an
 # accepted violation that has since been resolved fails too, so this map can neither
 # accrete by accident nor go stale. Removing an entry is part of closing the item.
-ACCEPTED_DEVIATIONS = {
-    ("PATH_GRAMMAR_INVALID", "CMP-X19"): {
-        "reason": "The registry accounts the OAIF verification modules with a prose "
-                  "paths entry ('src/engineering/tooling/verification/ (12 *oaif* "
-                  "modules)') instead of a path or a detection_patterns glob. The "
-                  "countable claim is TRUE at the working revision (measured: 12 "
-                  "tracked files match *oaif* in that directory), so this is a record "
-                  "grammar defect, not a false statement.",
-        "owner_action": "Replace the prose entry with the directory path and carry the "
-                        "module glob under a detection_patterns key.",
-        "review": "ZARC #1208 WP04 / ZARC #1269 item ZL-Z1",
-    },
-    ("IMPLEMENTATION_DRIFT", "CMP-X08"): {
-        "reason": "src/engineering/simulation/p01_project_build.py matches the CMP-X08 "
-                  "capability glob but is not among the registry's authoritative_owner "
-                  "paths. Whether it is a distinct build-side module or a second P01 "
-                  "project admission implementation is an ownership decision.",
-        "owner_action": "Either add the path to CMP-X08 authoritative_owner.paths or "
-                        "split the capability into a separate component record.",
-        "review": "ZARC #1208 CON-03",
-    },
-}
+ACCEPTED_DEVIATIONS = {}
 
 
 class RegistryError(Exception):
@@ -407,6 +388,59 @@ def validate(registry, root, verify_remote=False, strict=False):
                     fail("ZARC_PATH_MISSING_AT_BOUND_REVISION", component=cid,
                          detail=f"{path} absent at bound revision {zarc_revision[:8]}",
                          path=path)
+        # A later inventory can cite an immutable descendant without rewriting
+        # the historical bound revision. Only exact, tracked ZARC files qualify;
+        # directories, pathspecs, duplicates and unresolved pins never account
+        # for a detector match.
+        owner = component.get("authoritative_owner") or {}
+        qualified = owner.get("revision_paths", [])
+        if (not isinstance(qualified, list)
+                or ("revision_paths" in owner
+                    and owner.get("repository") != "zarc-labs/ZARC")):
+            fail("REVISION_PATHS_INVALID", component=cid,
+                 detail="revision_paths requires a ZARC owner and a list of claims")
+            qualified = []
+        claimed = set(zarc_paths)
+        for claim in qualified:
+            if (not isinstance(claim, dict)
+                    or set(claim) != {"revision", "paths"}
+                    or not isinstance(claim["revision"], str)
+                    or not HEX40.fullmatch(claim["revision"])
+                    or not isinstance(claim["paths"], list)
+                    or not claim["paths"]):
+                fail("REVISION_PATHS_INVALID", component=cid,
+                     detail="each claim needs a full commit SHA and nonempty paths")
+                continue
+            revision = claim["revision"]
+            if (not zarc_revision or not _resolve_git_object(root, revision)
+                    or _git(root, ["merge-base", "--is-ancestor", zarc_revision,
+                                   revision])[0] != 0
+                    or _git(root, ["merge-base", "--is-ancestor", revision, "HEAD"])[0] != 0):
+                fail("REVISION_PATHS_INVALID_REVISION", component=cid,
+                     detail=f"{revision} is not in the bound-to-HEAD ZARC history")
+                continue
+            for path in claim["paths"]:
+                if (not isinstance(path, str) or not looks_like_path(path)
+                        or not re.fullmatch(r"[A-Za-z0-9._/-]+", path)
+                        or any(part in {"", ".", ".."} for part in path.split("/"))):
+                    fail("REVISION_PATHS_INVALID_PATH", component=cid,
+                         detail=f"expected an exact repository file path: {path!r}")
+                    continue
+                if path in claimed:
+                    fail("REVISION_PATHS_DUPLICATE", component=cid,
+                         detail=f"duplicate path claim: {path}")
+                    continue
+                claimed.add(path)
+                code, kind = _git(root, ["cat-file", "-t", f"{revision}:{path}"])
+                if code != 0 or kind != "blob":
+                    fail("REVISION_PATH_MISSING_AT_REVISION", component=cid,
+                         detail=f"{path} is not a file at {revision[:8]}", path=path)
+                    continue
+                if not (root / path).is_file() or path not in tracked_files(root, [path]):
+                    fail("ZARC_PATH_MISSING_AT_HEAD", component=cid,
+                         detail=f"{path} is not a tracked file at HEAD", path=path)
+                    continue
+                zarc_paths.add(path)
         for repository, paths in sorted(foreign_paths.items()):
             revisions = _bound_revisions_for(bound, repository)
             for path in sorted(paths):

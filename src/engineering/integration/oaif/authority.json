@@ -94,11 +94,18 @@
     "edition6/cases.json",
     "edition6/example-leaves.json",
     "edition6/genesis-zonal.json",
+    "edition6/links.json",
+    "edition6/mappings.json",
+    "edition6/perception.json",
     "edition6/profile-cases.json",
     "edition6/provenance.json",
     "edition6/release.json",
     "edition6/result-cases.json",
     "edition6/result.schema.json",
+    "edition6/sessions.json",
+    "edition6/speed.json",
+    "edition6/typed.json",
+    "edition6/vehicle.json",
     "examples/README.md",
     "examples/adaptive_provider.yaml",
     "examples/agent_catalog.yaml",
@@ -410,14 +417,14 @@
       "sha256": "873636af475526c44d63ab51d0425763fe44260a85fba0016d35963ddc1e4329"
     },
     "edition6/INTEGRATION.md": {
-      "bytes": 5418,
-      "git_blob": "bb3f75c4630cdd14c548cc98456431209cb2225a",
-      "sha256": "c6b7853045cdd4ae2610dc240cebeb99fbe57015a93ecb5791a0d295307c3ce8"
+      "bytes": 5470,
+      "git_blob": "bbda929003b3647ccbb39bfba852a7c0dfce7697",
+      "sha256": "571f09044c56bd480c8977d3315ddbf157b92574e9503d480ba673bf81640ff2"
     },
     "edition6/LANGUAGE.md": {
-      "bytes": 8810,
-      "git_blob": "dbec9c9173307b4aa1cb4181853dc3e57d5f2590",
-      "sha256": "36f414b30dce3abf7fa84ed211fb8d9baf4d6d4a1f3bd9efb11b60351a3d1a2f"
+      "bytes": 8965,
+      "git_blob": "cc1b30f2bc158f200ba7d2cd2fd5a1b884a71a9e",
+      "sha256": "dce5e142a448e41882b30d8b43b509b8a865f31b44e58d0a1ba64a21526beb1e"
     },
     "edition6/PROFILE.md": {
       "bytes": 8314,
@@ -430,14 +437,14 @@
       "sha256": "72e39488ab28466cbdc7e03f6d5028768843bd1779b4f153f8c64a392744fb92"
     },
     "edition6/bundle.schema.json": {
-      "bytes": 59388,
-      "git_blob": "ef62403bd5c9b2509c531766a24da4be9b446712",
-      "sha256": "1d417ae6c021402c84b40b4917910f7d18445e25729c13d0ef88720abf089e82"
+      "bytes": 60597,
+      "git_blob": "f92a4d8bb96bdc4303cf2cd8b7002fc59bbffe8f",
+      "sha256": "5bc823290ece80ae5ba3cbc78bc4bf7a4102c2d18afe78bf85f3cfb8a2326c96"
     },
     "edition6/cases.json": {
-      "bytes": 45912,
-      "git_blob": "815b49e25d75e15fffae9d1c9ab6e17c2d6778c3",
-      "sha256": "c2527a3491d8fb5a873e5c232418e09bec9b77d288d6a03fcd3ab5d216b9485f"
+      "bytes": 46071,
+      "git_blob": "4381f0d18bc25895d26de0fdd1e1e555973bd694",
+      "sha256": "f957575f9325033bed8a7cb55a9865bcd4bb892512c498d5f0ac947f441f550b"
     },
     "edition6/example-leaves.json": {
       "bytes": 137,
@@ -448,6 +455,21 @@
       "bytes": 25288,
       "git_blob": "83e8a3d5bf16ad705ac4ff8dd81f36a819704eb9",
       "sha256": "dac1e2f2fb8bfe8514e64c590b6610566df05a6fd31eec7be30e13542a4b5dc6"
+    },
+    "edition6/links.json": {
+      "bytes": 5633,
+      "git_blob": "9edd1c6d0a31130a20dccdb7219d4e86c8266dc0",
+      "sha256": "0a8b642687f72379dcd4b81687b028af410e31ab99b53438bb795a1208141d55"
+    },
+    "edition6/mappings.json": {
+      "bytes": 11149,
+      "git_blob": "e831faeaffb363f45c253f8ebc92268560c4136a",
+      "sha256": "476f534f8c5457da78e62ead98c425b8a5bfa7295b75db0fab1096136a97bbb5"
+    },
+    "edition6/perception.json": {
+      "bytes": 1556,
+      "git_blob": "3905ad55157fbbc540fdb8c7cef2ad663812eb44",
+      "sha256": "dbd620b91587e706ab24e563634c262e0df8b368f01e7b9c3a7058bffcd5c3c9"
     },
     "edition6/profile-cases.json": {
       "bytes": 7768,
@@ -470,9 +492,29 @@
       "sha256": "8b15bf8802434569fc318256bf81d34eb41ae37330c039c58cdda90f6fbf981b"
     },
     "edition6/result.schema.json": {
-      "bytes": 8247,
-      "git_blob": "0c810421e879c33df6480c36e2f9e7000be31c74",
-      "sha256": "03c6d3e5dad3ec98ccc6e70f191b3e080ea26f4e9fee4c3a3f06d2d8a7f1899f"
+      "bytes": 8282,
+      "git_blob": "be642faefa9175fbfda254e3a6e3d91c121fa285",
+      "sha256": "be2449aea27fb0e041ac6c59a4c3dd2222f9b92d6270939fad88db8bbfe96b71"
+    },
+    "edition6/sessions.json": {
+      "bytes": 2526,
+      "git_blob": "c80c6c8d83a0cb8076d40358f5f77f16e279da26",
+      "sha256": "179370db266516a48e77e25d097273e714e3a574ff1fe163f3f7e6acaa435b0f"
+    },
+    "edition6/speed.json": {
+      "bytes": 318,
+      "git_blob": "292f0b12e184e4842332f76b3edf7c330c508d35",
+      "sha256": "477c78ab4219386729552b2865373de7a8e718c426a73f0376b6550957a59faf"
+    },
+    "edition6/typed.json": {
+      "bytes": 4866,
+      "git_blob": "7bfc320b26e070f9b4dadea4cc1d51e385683341",
+      "sha256": "755e61254d6599ba900b832a6bf1a12c9389fd687fca2dd0592eb328b6717cf0"
+    },
+    "edition6/vehicle.json": {
+      "bytes": 3422,
+      "git_blob": "35763a0501df7a372e469567ae5cf6c487896082",
+      "sha256": "339650cd98f00e343e9f55617df9e0f6e99958bd1c1d98a2890ad1034e6eab8d"
     },
     "examples/README.md": {
       "bytes": 175,
@@ -670,9 +712,9 @@
       "sha256": "40fb283544e40ad3385b52e65d3c740f53047861f0dd5a0f5cf8d459f8927bc1"
     },
     "governance/README.md": {
-      "bytes": 1931,
-      "git_blob": "1fb405592e492f23515dec38faff5f6c60f41912",
-      "sha256": "4247701171b58590e94b11772ff3899a4886d0edd5faf0e0b4f37ce54ad59dfa"
+      "bytes": 2088,
+      "git_blob": "56fe6678fc6d084a98e7cc86af28dcb3a870d453",
+      "sha256": "e9d3b889beb6a7f0e0735e2ab918ed9fcefb26bc230100f1b736d57758fa2670"
     },
     "governance/artifact-status.json": {
       "bytes": 7493,
@@ -730,9 +772,9 @@
       "sha256": "1519a6cb8e023bd1903b891f3fe1588d560ee8a1e2233ce95a8a6b487dfe9de6"
     },
     "governance/verification.md": {
-      "bytes": 2757,
-      "git_blob": "22cb9a6a0b4aa7ec8e4cdb36b55fc4a769554f61",
-      "sha256": "f1cb2ed0d61b24de54f39b12b77059eebc2e5f55152550000b2c82ebdb00bce1"
+      "bytes": 1906,
+      "git_blob": "c4fb854db19d2adbf07913001df3b785c153415f",
+      "sha256": "a7c1687dc8da97de0517b79194fe31c77cd35c4f6050e16f080984861e208ebd"
     },
     "grammar/capability-matrix.md": {
       "bytes": 372,
@@ -815,9 +857,9 @@
       "sha256": "dcc222fb20d55878c157127edb1cf7570e64b81c4d0ba6926855d56eb67e91f1"
     },
     "specification/core.md": {
-      "bytes": 54543,
-      "git_blob": "7df66d63c703d241a25db43e92a8f270d0d3094b",
-      "sha256": "b9563a064b2a979a6249454b15af4a4d49d71b16dea9c0b45a8c7c4192af3516"
+      "bytes": 54493,
+      "git_blob": "adbef9e5b2207fd841ea85ecaf32c7b5885439d3",
+      "sha256": "f5b4ab74eba3b138f8e78ae8ff12e762453510de7252cee6fc71011ffa25caa1"
     },
     "specification/extensions.md": {
       "bytes": 26719,
@@ -860,12 +902,12 @@
   "profile_version": "4.0.0",
   "release": "6.0.0",
   "release_census": {
-    "bytes": 957768,
+    "bytes": 958898,
     "paths": 162
   },
   "scope": "Offline contract consumption only: declaration validation, canonicalisation, conformance vectors, declarative bindings and the edition-6 candidate bundle. OAIF 6.0.0 publishes no admitted release: `edition6/release.json` states `publication: blocked` with `independentReview`, `rights` and `owner` pending, and `governance/release-gates.json` at this commit still carries `status CONTRACT_REVIEW_CANDIDATE`. Vendoring these bytes is not admission; this record grants no runtime, transport, product or release qualification, and no third-party rights clearance.",
-  "source_commit": "8db91c4f068f02be5e23f890462ee686e042eb05",
+  "source_commit": "154a7585881b06a0e45547a9b7536eec277e62d3",
   "source_repository": "zarc-labs/OAIF",
-  "source_tree": "2118c0bc6ff61712f27c89dd71e4e1429db40672",
+  "source_tree": "6b3383249af01d112cf28739d8de2ceb5b4786de",
   "status": "CANDIDATE_INTEGRATION"
 }

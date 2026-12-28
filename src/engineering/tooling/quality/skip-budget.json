@@ -1,28 +1,28 @@
 {
   "declared": {
     "EXPECTED_FAILURE": 2,
-    "SKIP_CALL": 71,
-    "SKIP_CONDITION": 111,
+    "SKIP_CALL": 78,
+    "SKIP_CONDITION": 117,
     "SKIP_DECORATOR": 1
   },
-  "declared_total": 185,
-  "files_with_skips": 110,
-  "measured_at": "97434d9fd09de2fbc5596893f530e145dd3c0cc5",
+  "declared_total": 198,
+  "files_with_skips": 117,
+  "measured_at": "1d5d6c7680ccddcaf8d4af49da1b85d1fa6bf159",
   "measurement": {
     "AVAILABLE": 3,
     "CC": 12,
     "HAS_PROTO": 3,
-    "HOST_ALLOWS_SYMLINKS": 2,
     "hasattr(socket, 'AF_UNIX')": 3,
+    "have_git()": 4,
     "importlib.util.find_spec('cryptography')": 3,
     "importlib.util.find_spec('lxml')": 2,
-    "os.name == 'posix'": 7,
+    "os.name == 'posix'": 8,
     "shutil.which('cc')": 14,
     "shutil.which('g++')": 6,
     "shutil.which('openssl')": 3,
     "sys.platform == 'win32'": 14
   },
-  "measurement_revision": "97434d9fd09de2fbc5596893f530e145dd3c0cc5",
+  "measurement_revision": "1d5d6c7680ccddcaf8d4af49da1b85d1fa6bf159",
   "policy": "Ceilings on the declared skip surface of tests/, measured from the source by engineering.tooling.quality.skip_budget. A ceiling may fall and may not rise; adding a skip means recording why it is unavoidable here, never editing this file to match a new skip. Dominant conditions are tool availability and host platform rather than product state, which is why the population is bounded rather than accepted.",
   "recorded_additions": {
     "SKIP_CALL_70": {
@@ -55,6 +55,16 @@
       "recorded": "2026-12-25",
       "suppresses_failure": "No. Measured, not argued. On this host (node/git/tar all present, non-shallow clone) the test executes and FAILS on its assertion, which is how the stale measurement_revision 0db40f717 was caught: the run report at C:/workspace/fixw8/tmp-zcp.txt records 'FAIL: test_the_revision_the_budget_names_reproduces_its_ceilings ... gives {'SKIP_CALL': 70}', a failing assertion, not a skipped test. The same revision's tests/ tree is reachable because native-review.yml checks out with fetch-depth: 0, so the first guard does not fire in CI either."
     },
+    "SKIP_CALL_78": {
+      "condition": "runtime self.skipTest() on host capability: symlink privilege, the executable bit, and SIGKILL availability",
+      "file": "tests/test_genesis_capture.py:320; tests/test_genesis_network_launch.py:156, :268, :419; tests/test_genesis_network_session.py:97, :292; tests/test_p01_interactive.py:174",
+      "measured": "Diffing declared_census(per_file) between the previous measurement_revision 97434d9fd and origin/main c4157e35 gives exactly five changed entries and no removals: test_genesis_capture.py None -> {'SKIP_CALL': 1}, test_genesis_network_launch.py None -> {'SKIP_CALL': 3}, test_genesis_network_session.py None -> {'SKIP_CALL': 2}, test_p01_interactive.py None -> {'SKIP_CALL': 1, 'SKIP_CONDITION': 1}, simulation/test_provider_coordinator.py None -> {'SKIP_CONDITION': 1}. That is SKIP_CALL 71 -> 78 and SKIP_CONDITION 111 -> 113 with files_with_skips 110 -> 115, and the census at c4157e35 reproduces those numbers. Measured a third way: the same diff from c4157e35 to this revision adds only test_ci_artifact_manifest.py (+3 SKIP_CONDITION) and test_studio_edition6_parity.py (+1 SKIP_CONDITION), so none of the seven SKIP_CALL sites below belongs to the Edition 6 campaign.",
+      "policy_note": "This rise is recorded rather than absorbed, and it is not this campaign's: the seven sites arrived on main and the gate has been red there ever since, which is the reason the ceiling is stale rather than the reason it is wrong. Each site is named with its origin commit so the attribution survives the number.",
+      "provenance": "DELEGATED_AGENT_GENESIS_2026-12-28",
+      "reason": "Host capability, the dominant class this budget already documents, and no site is conditioned on the code under test. test_genesis_capture.py:320 and test_p01_interactive.py:174 skip when the host refuses unprivileged symlink creation; test_genesis_network_launch.py:156 and :268 skip on the same refusal and :419 skips where POSIX permission bits are not meaningful; test_genesis_network_session.py:97 skips when the host does not report a file as executable and :292 skips where no SIGKILL exists, the escalation path being Linux-only. Each guards an assertion about behaviour the host cannot exhibit, not about behaviour the product has not implemented.",
+      "recorded": "2026-12-28",
+      "suppresses_failure": "No. Six of the seven are runtime skipTest calls reached only after a capability probe fails on the host, and the probes are exercised for real on the provisioned Linux legs where symlinks, the executable bit and SIGKILL all exist. The three origin commits are test-only additions -- 2b1195d1 'Test the GENESIS zonal deployment and virtual-lab network slice' (4 sites), 1d74fd42 'test(genesis): contract + bound coverage for retained capture and interactive P01' (2 sites), 75f2f7e7 'Expose six-node Genesis native session through Studio provider coordinator' (the one SKIP_CONDITION) -- none of which deletes or edits a pre-existing assertion, so the ceiling records newly-declared guards over newly-added coverage rather than a check that stopped running."
+    },
     "SKIP_CONDITION_111": {
       "condition": "shutil.which(\"bash\")",
       "file": "tests/test_lab_entrypoint_preamble.py:71",
@@ -64,6 +74,26 @@
       "reason": "Tool availability, the dominant class this budget already documents. The module executes docker/entrypoint.sh under bash to prove a refused preparation exits 2 and a writable run still records its row; without the interpreter there is nothing to observe, so the guard is the same shape as the recorded shutil.which('cc') and shutil.which('g++') guards rather than a product-state exemption.",
       "recorded": "2026-12-25",
       "suppresses_failure": "No. The site was added by 2ce589a65 'fix(docker): make lab preparation failures fatal instead of silent [PRD-329]', which introduces this test file to prove a fix for a campaign that reported success with no logs and no ledger. Checked directly: on a host where bash exists the guard does not fire and `PYTHONPATH=src python -m unittest tests.test_lab_entrypoint_preamble -v` runs 4 tests, exit 0, no skips. The provisioned Linux host this leg runs on has bash, so the tests execute there and the ceiling records a declared site, not a hidden failure."
+    },
+    "SKIP_CONDITION_113": {
+      "condition": "os.name == \"posix\" (simulation/test_provider_coordinator.py:280); POSIX (tests/test_p01_interactive.py:416)",
+      "file": "tests/simulation/test_provider_coordinator.py:280, tests/test_p01_interactive.py:416",
+      "measured": "Census at origin/main c4157e35: SKIP_CONDITION 113 over 115 files, against the recorded 111 over 110. Both sites come from the same two test-only commits named under SKIP_CALL_78 above (75f2f7e7 and 1d74fd42) and neither is from the Edition 6 campaign, which is separated from them by the per-file diff recorded there.",
+      "policy_note": "Recorded with the rise it belongs to, not folded into the campaign's own entry, so a reader can see which additions this campaign is answerable for.",
+      "provenance": "DELEGATED_AGENT_GENESIS_2026-12-28",
+      "reason": "Platform shape, not product state. test_provider_coordinator.py:280 guards a native Genesis session whose paths are POSIX-shaped; test_p01_interactive.py:416 states its own reason -- path lockdown resolves Windows drive paths to backslash form -- which is a property of the host's path grammar that the assertion cannot express either way. Both are the same class as the 8 recorded os.name == 'posix' guards this census already counts.",
+      "recorded": "2026-12-28",
+      "suppresses_failure": "No. Both guards are conditions, not skips of a failing assertion: on the Linux legs the guard is false-by-platform and the test runs. The count moved from 7 to 8 in top_conditions for os.name == 'posix', which is the record showing the addition rather than hiding it."
+    },
+    "SKIP_CONDITION_117": {
+      "condition": "have_git() (3 sites) and `pin_dir and basis_dir` (1 site)",
+      "file": "tests/test_ci_artifact_manifest.py:130, :175, :369; tests/test_studio_edition6_parity.py:437",
+      "measured": "Census at 1d5d6c768: {EXPECTED_FAILURE: 2, SKIP_CALL: 78, SKIP_CONDITION: 117, SKIP_DECORATOR: 1} total 198 over 117 files with skips, produced by skip_budget --bootstrap and by declared_census over `git archive 1d5d6c768 tests`. The step from 113 to 117 is exactly these four sites and nothing else: the per-file diff from origin/main to this revision returns only test_ci_artifact_manifest.py None -> {'SKIP_CONDITION': 3} and test_studio_edition6_parity.py None -> {'SKIP_CONDITION': 1}. top_conditions gains have_git(): 4 and os.name == 'posix' 7 -> 8, and HOST_ALLOWS_SYMLINKS: 2 leaves the printed twelve because top_conditions is a twelve-entry view of the most frequent conditions -- the token is still declared twice in tests/ (tests/platform/test_platform_formats.py:83, tests/test_compare_release_artifacts.py:96), measured by grep, so its disappearance from the view is truncation and not retirement.",
+      "policy_note": "These four are the campaign's own and are recorded separately from the nine pre-existing sites so that this branch is answerable for a +4 and not for the +13 the ceiling moved in total.",
+      "provenance": "DELEGATED_AGENT_GENESIS_2026-12-28",
+      "reason": "Tool availability and cross-repo reach, the two classes the budget documents. have_git() guards whole classes in the CI-artifact-manifest suite because a binding is proven by re-hashing a tracked artifact against a git object -- without git there is no such thing as a committed digest to check, and the suite's refusal tests would pass vacuously. The parity guard is different in kind and deliberate: the second Studio tree is not present in a ZARC-only checkout at all, and the check it guards is the cross-repo byte comparison that verify-studio-paired-native.yml runs with both trees fetched, which is why the skip message names that workflow instead of shrugging.",
+      "recorded": "2026-12-28",
+      "suppresses_failure": "No, measured on both sites. tests.test_ci_artifact_manifest runs 51 tests with zero skips on this host where git is present. The parity guard was opened by hand rather than trusted: with ZARC_STUDIO_PIN_DIR and ZARC_STUDIO_BASIS_DIR pointing at real worktrees at f1ff007bb and b60e3241d, tests.test_studio_edition6_parity reports 24 tests OK with the live cross-repo test executed, and the same script in enforce mode over those trees exits 0 with 7/7 rows reproducing; run with no Studio tree it exits 2 as a measurement failure rather than reporting a pass. The guard therefore narrows local runs only, and the hosted leg that removes it is the one this merge wires up."
     }
   },
   "recorded_retirements": {

@@ -2734,12 +2734,12 @@
       "design": "docs/design/engineering-services/svc-008-diagnostic-record-identity.md",
       "source_paths": [
         "src/engineering/simulation/diagnostic_session.py",
-        "src/engineering/simulation/diagnostic_identity.py",
+        "src/engineering/services/diagnostic_identity.py",
         "src/engineering/simulation/diagnostic_collection.py"
       ],
       "test_paths": [
         "tests/simulation/test_diagnostic_session.py",
-        "tests/simulation/test_diagnostic_identity.py",
+        "tests/engineering_services/test_diagnostic_identity.py",
         "tests/simulation/test_diagnostic_collection.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
@@ -2747,9 +2747,9 @@
       "unit_test_ids": [
         "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_event_and_export_provenance",
         "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals",
-        "tests.simulation.test_diagnostic_identity.DiagnosticIdentityTests.test_complete_and_incomplete",
-        "tests.simulation.test_diagnostic_identity.DiagnosticIdentityTests.test_identity_and_disclosure_refused",
-        "tests.simulation.test_diagnostic_identity.DiagnosticIdentityTests.test_epoch_conflicts_and_missing_clock",
+        "tests.engineering_services.test_diagnostic_identity.DiagnosticIdentityTests.test_complete_and_incomplete",
+        "tests.engineering_services.test_diagnostic_identity.DiagnosticIdentityTests.test_identity_and_disclosure_refused",
+        "tests.engineering_services.test_diagnostic_identity.DiagnosticIdentityTests.test_epoch_conflicts_and_missing_clock",
         "tests.simulation.test_diagnostic_collection.DiagnosticCollectionTests.test_order_and_uncertainty",
         "tests.simulation.test_diagnostic_collection.DiagnosticCollectionTests.test_loss_missing_and_expired_clock",
         "tests.simulation.test_diagnostic_collection.DiagnosticCollectionTests.test_truncation_source_and_pin",
@@ -8121,7 +8121,7 @@
       "design": "docs/design/engineering-services/diagnostic-qualification-collection.md",
       "source_paths": [
         "src/engineering/simulation/diagnostic_collection.py",
-        "src/engineering/simulation/diagnostic_identity.py",
+        "src/engineering/services/diagnostic_identity.py",
         "src/engineering/simulation/diagnostic_native_capture.py"
       ],
       "test_paths": [

@@ -1,8 +1,8 @@
 {
-  "reachable_sources": 214,
-  "recorded_ceiling": 274,
+  "reachable_sources": 236,
+  "recorded_ceiling": 273,
   "schema": "zarc.raise-message-census/1",
-  "sources_scanned": 547,
+  "sources_scanned": 594,
   "top_reachable": [
     {
       "count": 17,
@@ -45,6 +45,6 @@
       "file": "src/engineering/simulation/communication_flexray.py"
     }
   ],
-  "unactionable_reachable": 274,
-  "unactionable_tree": 1372
+  "unactionable_reachable": 273,
+  "unactionable_tree": 1373
 }

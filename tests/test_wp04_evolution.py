@@ -53,7 +53,7 @@ class PinnedCaseTests(unittest.TestCase):
     def test_the_runner_stays_on_the_pinned_candidate_release(self):
         report = evolution.run_pinned_cases()
         self.assertEqual(report["release"], "6.0.0")
-        self.assertEqual(report["source_commit"], "8db91c4f068f02be5e23f890462ee686e042eb05")
+        self.assertEqual(report["source_commit"], "154a7585881b06a0e45547a9b7536eec277e62d3")
 
     def test_the_runner_claims_nothing_beyond_the_classes(self):
         report = evolution.run_pinned_cases()

@@ -125,8 +125,10 @@ def encode(value, limits=Limits(), *, collection_limits=()):
     return bytes(out)
 
 
-def decode(data, limits=Limits(), *, collection_limits=()):
-    """Decode exactly one item, bounding lengths before slicing or iteration."""
+def decode(data, limits=Limits(), *, collection_limits=(), require_map_order=True):
+    """Decode one bounded item; map order is strict unless explicitly relaxed."""
+    if type(require_map_order) is not bool:
+        raise CborError("MAP_ORDER_CONFIGURATION")
     if type(data) is not bytes:
         raise CborError("INPUT_TYPE")
     if len(data) > limits.max_bytes:
@@ -196,7 +198,7 @@ def decode(data, limits=Limits(), *, collection_limits=()):
                 raise CborError("MAP_KEY_TYPE")
             key = visit(depth + 1, path)
             raw = data[start:pos]
-            if previous is not None and raw <= previous:
+            if key in result or (require_map_order and previous is not None and raw <= previous):
                 raise CborError("MAP_KEY_ORDER_OR_DUPLICATE")
             previous = raw
             result[key] = visit(depth + 1, path + (key,))

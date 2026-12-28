@@ -93,6 +93,8 @@ KERNEL_ACCOUNTING_READS = {
 
 # Relative to tests/. Each reason names what the wall clock is the subject OF.
 TIMING_DEPENDENT = {
+    "test_genesis_virtual_replacement.py":
+        "real child-process lifetime: the stub retains its capture while the supervisor polls it",
     "engineering_services/test_native_planner_boundaries.py":
         "the child-process timeout report is the subject; the sleep is the deadline fixture",
     "local_exchange/test_studio_recording_gui.py":
@@ -108,6 +110,10 @@ TIMING_DEPENDENT = {
     "simulation/test_service_mqtt.py":
         "broker-startup back-off: the pause is the retry interval inside a condition-driven "
         "deadline loop around an external Mosquitto process",
+    "test_genesis_virtual_replacement.py":
+        "the pause is inside the generated child stub, which stands in for a live HPC session: "
+        "run_slot only polls the capture while that process is still running, and the suite drives "
+        "it synchronously, so no fake clock or in-test event can replace the session runtime",
 }
 
 

@@ -52,7 +52,7 @@ AUTHORITY_REL = "src/engineering/integration/oaif/authority.json"
 RECORD_REL = "docs/governance/oaif6-reference-corpus-census-2026-12-28.json"
 
 SCHEMA = "zarc.oaif6-reference-corpus-census/1"
-SOURCE_COMMIT = "8db91c4f068f02be5e23f890462ee686e042eb05"
+SOURCE_COMMIT = "154a7585881b06a0e45547a9b7536eec277e62d3"
 RELEASE = "6.0.0"
 FORMAT_TOKEN = "oaif/3.0.0"
 

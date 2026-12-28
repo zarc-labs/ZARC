@@ -1,9 +1,14 @@
 # SPDX-License-Identifier: Apache-2.0
 """Explicit, offline OAIF edition 6 candidate consumer (GEN-WP-06/08).
 
-This module does not participate in the edition 5 authority, production runtime,
-provider negotiation or release gates. The caller must provision and trust the
-separate verifier environment. No downloads, installs, fallback or cutover occur.
+This module does not participate in the historical edition-five consumer surface, production
+runtime, provider negotiation or release gates: it takes no verdict, no conformance result and no
+authorization from that surface, and nothing here widens it. It does read the shipped authority
+record for one purpose — `authority_pin_findings` compares this module's typed pin copies against
+it and refuses the Genesis path on drift, so the package holds one answer to "which OAIF revision
+is this" rather than two that are free to disagree.
+The caller must provision and trust the separate verifier environment. No downloads, installs,
+fallback or cutover occur.
 """
 from __future__ import annotations
 
@@ -24,8 +29,8 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
-SPECIFICATION = "8db91c4f068f02be5e23f890462ee686e042eb05"
-SPECIFICATION_TREE = "2118c0bc6ff61712f27c89dd71e4e1429db40672"
+SPECIFICATION = "154a7585881b06a0e45547a9b7536eec277e62d3"
+SPECIFICATION_TREE = "6b3383249af01d112cf28739d8de2ceb5b4786de"
 VERIFIER = "e3abfa19259351655c8884bd89a5faec5eea93ac"
 VERIFIER_TREE = "557aec356dd1c01445624504332113847d6e7558"
 FORMAT = "oaif/6.0.0"
@@ -35,8 +40,17 @@ MAX_DEPTH = 128
 SAFE_INTEGER = 2**53 - 1
 # Exact Git blob identities and byte lengths from the pinned upstream trees.
 # Nothing from the publication-blocked specification is redistributed here.
+#
+# These are upstream identities read out of the pinned revision, so quoting them is permitted by
+# the rule that forbids deriving an expectation from the implementation under test. What quoting
+# does cost is a second copy of one pin, which is why `authority_pin_findings` below compares every
+# line of this table against `authority.json` and refuses on drift: the copy is checkable, not a
+# second authority. The record already pins all four spec-side paths at this very commit
+# (`edition6/bundle.schema.json`, `edition6/example-leaves.json`, `edition6/release.json`,
+# `edition6/genesis-zonal.json`), so the two statements must agree or one of them describes a file
+# the other has never seen.
 _SPEC_FILES = {
-    "bundle.schema.json": ("ef62403bd5c9b2509c531766a24da4be9b446712", 59388),
+    "bundle.schema.json": ("f92a4d8bb96bdc4303cf2cd8b7002fc59bbffe8f", 60597),
     "example-leaves.json": ("d5a813ee75fc415d5b8dd8d297f649cfa0559c52", 137),
     "release.json": ("3869a4c4eac2d2e740e708253474c2d08832a4e4", 1937),
 }
@@ -45,6 +59,24 @@ _VERIFIER_FILES = {
     "check.py": ("ee341da60686654e388e782991b1f1e3af814121", 7880),
     "language.py": ("406588f8845ae2b6fc146d11b36bb66b90c09144", 10066),
 }
+#: `VERIFIER` / `VERIFIER_TREE` / `_VERIFIER_FILES` name the separate OAIF-verification repository
+#: (the conformance-checker source the caller must provision and trust), not the OAIF specification
+#: repository and not the authority record this package ships. They are deliberately NOT compared
+#: against the record's `files` rows: the record carries no row for that repository, so agreement
+#: with it would be an unfalsifiable claim. They ARE compared against the revision the vendored
+#: Edition 6 bundle itself declares (`authority.verifier_identity`, read out of the two digest-pinned
+#: `edition6/` control documents), which is a checkable statement about bytes this record does pin.
+#: Two repositories pinned in one module is a fact to name, not a second reader to consolidate.
+#:
+#: How this module's spec-side keys map onto the paths `authority.json` pins. A table rather than
+#: prefix concatenation, because the correspondence is an assertion to be reviewed: if the candidate
+#: ever reads a file the record does not carry, this mapping is what must be extended.
+_AUTHORITY_SPEC_PATHS = {
+    "bundle.schema.json": "edition6/bundle.schema.json",
+    "example-leaves.json": "edition6/example-leaves.json",
+    "release.json": "edition6/release.json",
+}
+_AUTHORITY_GENESIS_PATH = "edition6/genesis-zonal.json"
 _AUTHORITY = {
     "consumer_cutover": "NOT_AUTHORIZED",
     "normative_admission": "NOT_APPROVED",
@@ -64,8 +96,110 @@ class CandidateRefusal(ValueError):
 
 
 def _require(condition: Any, code: str, detail: str = "") -> None:
+    """Turn a failed predicate into a coded refusal; the only way this module says no."""
     if not condition:
         raise CandidateRefusal(code, detail)
+
+
+#: Three outcomes that are routinely spoken of as one. A document can be well-formed and still
+#: refused on admission; a document can be admitted by upstream's own checker and still be
+#: unsupported here, because this build's authority block reads `normative_admission NOT_APPROVED`
+#: and grants no runtime, transport or product qualification. Naming them apart is what stops the
+#: first from being reported as the third.
+PARSE_WELL_FORMED = "WELL_FORMED"
+PARSE_MALFORMED = "MALFORMED"
+ADMISSION_ADMITTED = "ADMITTED"
+ADMISSION_REFUSED = "REFUSED"
+ADMISSION_NOT_ASSESSED = "NOT_ASSESSED"
+#: The only value this build may ever report on the support axis. It is a constant rather than a
+#: computation on purpose: deriving it from the parse or the admission verdict is the conflation.
+SUPPORT_CANDIDATE_ONLY = "CANDIDATE_ONLY"
+
+
+def parse_well_formed(source: bytes) -> dict[str, Any]:
+    """Outcome one, and only outcome one: are these bytes a well-formed document under the dialect?
+
+    Reads the input through the same bounded, duplicate-refusing, non-finite-refusing parser
+    :meth:`CandidateEnvironment.admit` uses, and stops there. The `format` token is deliberately NOT
+    consulted: an `oaif/5.0.0` bundle is perfectly well-formed bytes whose *admission* is refused, and
+    a reader that reports it as malformed loses the difference between "this is not JSON we can read"
+    and "this is readable and not admitted". No verifier runs, no digest is claimed, no support
+    statement is made.
+    """
+    try:
+        document = _read_json(source)
+    except CandidateRefusal as exc:
+        return {"parse": PARSE_MALFORMED, "code": exc.code, "document": None}
+    return {"parse": PARSE_WELL_FORMED, "code": None, "document": document}
+
+
+def authority_pin_findings() -> list[str]:
+    """Compare this module's typed pin copies against the shipped authority record.
+
+    Returns one line per disagreement, and the empty list when the two statements of the pin are
+    identical. Reads `authority.json` only; never reads corpus bytes, never asks the historical
+    consumer for a verdict, and returns no authorization of any kind. The import is deliberately
+    local: this module is import-safe with no side effects, and a test that patches `_SPEC_FILES`
+    with synthetic blobs must still be able to import it, so the comparison is invoked where an
+    upstream checkout is actually being consumed (`admit_genesis`) and by the guard test.
+
+    The record is the single authority for what the vendored corpus *is*; this table is the second
+    copy that the Genesis path needs because it verifies a live checkout rather than the corpus.
+    Two copies of a pin are acceptable when one is checked against the other; they are not
+    acceptable when they are free to disagree.
+    """
+    try:
+        from engineering.integration.oaif import authority as _record
+    except Exception as exc:  # fail closed: no record, no agreement claim
+        return [f"authority record unreadable from the candidate module: {type(exc).__name__}: {exc}"]
+    try:
+        auth = _record.authority()
+    except Exception as exc:
+        return [f"authority record invalid: {type(exc).__name__}: {exc}"]
+    findings: list[str] = []
+    if auth.commit != SPECIFICATION:
+        findings.append(f"SPECIFICATION {SPECIFICATION[:12]}... but the record pins "
+                        f"{auth.commit[:12]}...")
+    if auth.tree != SPECIFICATION_TREE:
+        findings.append(f"SPECIFICATION_TREE {SPECIFICATION_TREE[:12]}... but the record pins "
+                        f"{auth.tree[:12]}...")
+    for name, relative in _AUTHORITY_SPEC_PATHS.items():
+        pin = _SPEC_FILES.get(name)
+        if pin is None:
+            findings.append(f"{name}: no local pin to compare")
+            continue
+        findings.extend(_pin_against_row(auth, relative, pin))
+    findings.extend(_pin_against_row(auth, _AUTHORITY_GENESIS_PATH, GENESIS_PIN))
+    # The verifier leg reads the identity out of the vendored bundle instead of trusting this
+    # module's typed copy: `authority.verifier_identity` re-reads two digest-pinned `edition6/`
+    # documents, refuses when they disagree with each other, and refuses a bundle whose publication
+    # state or format token moved. That is a statement about bytes the record pins, so it is
+    # falsifiable in a way a comparison against the record's absent verifier key never could be.
+    try:
+        declared = _record.verifier_identity()["revision"]
+    except Exception as exc:
+        findings.append(f"verifier identity unreadable from the vendored bundle: "
+                        f"{type(exc).__name__}: {exc}")
+    else:
+        if declared != VERIFIER:
+            findings.append(f"VERIFIER {VERIFIER[:12]}... but the pinned edition6 bundle declares "
+                            f"{str(declared)[:12]}...")
+    return findings
+
+
+def _pin_against_row(auth: Any, relative: str, pin: tuple[str, int]) -> list[str]:
+    """One `(git blob, byte length)` copy against the record's row for `relative`."""
+    try:
+        row = auth.row(relative)
+    except Exception as exc:
+        return [f"{relative}: the authority record carries no row for it "
+                f"({type(exc).__name__}); the candidate table asserts a file the record has not seen"]
+    if row.git_blob != pin[0]:
+        return [f"{relative}: local blob pin {pin[0][:12]}... but the record pins "
+                f"{row.git_blob[:12]}..."]
+    if row.size != pin[1]:
+        return [f"{relative}: local length pin {pin[1]} but the record pins {row.size}"]
+    return []
 
 
 def _pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -84,10 +218,22 @@ def _integer(token: str) -> int:
     return value
 
 
+#: A decimal significand is nonzero when at least one of its digits is. `1e-400` and `-0` are
+#: told apart by this and by nothing else the module owns: both parse to a finite double, and
+#: the schema admits `0` for every bounded float, so only the token carries the identity.
+_NONZERO_DIGIT = re.compile(r"[1-9]")
+
+
 def _float(token: str) -> float:
     value = float(token)
     _require(math.isfinite(value), "NONFINITE",
                    f"JSON number token {token} is not a finite number")
+    # FINDING F-1 closed: a token with a nonzero significand that parses to exactly zero has
+    # underflowed, and admitting it would silently replace "compare within a band" with an
+    # exact-equality claim while leaving a digest over the projected value. Refuse, never saturate.
+    if value == 0.0 and _NONZERO_DIGIT.search(token):
+        raise CandidateRefusal("UNDERFLOW",
+                               f"JSON number token {token} is nonzero but underflows to 0.0")
     return value
 
 
@@ -329,8 +475,43 @@ class CandidateEnvironment:
     def admit_file(self, path: Path) -> CandidateBundle:
         return self.admit(_read_file(Path(path), MAX_BYTES))
 
+    def assess(self, source: bytes) -> dict[str, Any]:
+        """Report the three outcomes separately, and refuse to let one stand for another.
+
+        `parse` is answered from the bytes. `admission` is answered by the pinned verifier over the
+        pinned artifacts, and is `NOT_ASSESSED` when the bytes never parsed — running a checker over
+        input this module cannot read would produce a verdict about the checker. `runtime_support` is
+        the constant :data:`SUPPORT_CANDIDATE_ONLY` on every path, including the admitted one, because
+        it is a fact about this build's authority rather than a conclusion about the document: the
+        record this package ships says `normative_admission NOT_APPROVED`. A caller that reads an
+        admitted bundle as a supported one has skipped the only field that says otherwise.
+        """
+        outcome = parse_well_formed(source)
+        if outcome["parse"] == PARSE_MALFORMED:
+            outcome.update({"admission": ADMISSION_NOT_ASSESSED, "admission_code": outcome["code"],
+                            "digest": None})
+        else:
+            try:
+                bundle = self.admit(source)
+            except CandidateRefusal as exc:
+                outcome.update({"admission": ADMISSION_REFUSED, "admission_code": exc.code,
+                                "digest": None})
+            else:
+                outcome.update({"admission": ADMISSION_ADMITTED, "admission_code": None,
+                                "digest": bundle.source_digest,
+                                "bundle_digest": bundle.bundle_digest,
+                                "contract_digest": bundle.contract_digest})
+        outcome["runtime_support"] = SUPPORT_CANDIDATE_ONLY
+        outcome["authority"] = dict(_AUTHORITY)
+        outcome.pop("document")
+        return outcome
+
     def admit_genesis(self) -> CandidateBundle:
         """No relabelled edition-five input or alternate Genesis artifact is admitted."""
+        drift = authority_pin_findings()
+        _require(not drift, "AUTHORITY_DRIFT",
+                 "this module's typed pin table disagrees with authority.json: "
+                 + "; ".join(drift))
         def identity():
             _check_checkout(self.specification_dir, SPECIFICATION, SPECIFICATION_TREE)
             _check_checkout(self.verifier_dir, VERIFIER, VERIFIER_TREE)

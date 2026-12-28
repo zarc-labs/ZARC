@@ -36,6 +36,7 @@ import argparse
 import csv
 from collections import Counter
 from engineering.local_exchange.serialization import duplicate_key_rejector, sha256_bytes, sha256_input_set
+from engineering.tooling.evidence import ci_artifact_manifest
 import json
 from pathlib import Path
 import re
@@ -61,6 +62,12 @@ CLAUSE_TRACE = Path("docs/architecture/traceability/clause-traceability.csv")
 ALLOCATION_REVIEW = Path("docs/architecture/review/allocation-review.csv")
 TASK_REGISTER = Path("docs/governance/master-task-register.csv")
 EVIDENCE_CLAIMS = Path("simulation/evidence-claims.json")
+# The in-tree CI-artifact digest manifest named by audit finding ZARC-REV-000003. This is the
+# only input that can carry an evidence binding into the register: `build_mappings` reads it for
+# the `requirements-to-evidence.csv` join and `build_rows` reads it for the five reserved
+# execution columns. A manifest with no verified binding leaves every one of those cells at its
+# fail-closed token, which is the state at this revision.
+CI_ARTIFACTS = Path("docs/traceability/evidence/ci-artifact-manifest.json")
 OUTPUT = Path("docs/traceability")
 # The normalized test mapping is the row-level test-pointer source for the RTM
 # (G4-02): WORKFLOW_TEST_REF and CANDIDATE_TEST_PATH rows become the verbatim
@@ -184,7 +191,7 @@ INPUT_PATHS = [
     REGISTER / "trace.csv", REGISTER / "needs.csv",
     REGISTER / "manifest.json", REGISTER / "approval.json",
     LINKS, ASSESSMENTS, ARCH_TRACE, CLAUSE_TRACE, ALLOCATION_REVIEW,
-    TASK_REGISTER, EVIDENCE_CLAIMS, MAPPING_TESTS,
+    TASK_REGISTER, EVIDENCE_CLAIMS, MAPPING_TESTS, CI_ARTIFACTS,
 ]
 
 
@@ -204,12 +211,16 @@ def collect(root):
     tasks = read_csv(root / TASK_REGISTER)
     claims = read_json(root / EVIDENCE_CLAIMS)
     mapping_tests = read_csv(root / MAPPING_TESTS)
+    # Fail-closed by construction: an empty mapping is the truthful state while no CI artifact is
+    # retained in-tree, and a manifest whose rows do not verify refuses rather than degrading.
+    evidence_bindings = ci_artifact_manifest.verified_bindings(root)
     digests = digest_of(root, INPUT_PATHS)
     return dict(requirements=requirements, clauses=clauses, trace=trace,
                 needs=needs, manifest=manifest, approval=approval, links=links,
                 assessments=assessments, arch=arch, clause_arch=clause_arch,
                 allocation_review=allocation_review, tasks=tasks,
                 claims=claims, mapping_tests=mapping_tests, digest=digests,
+                evidence_bindings=evidence_bindings,
                 input_hashes={path.as_posix(): sha256_bytes((root / path).read_bytes())
                               for path in INPUT_PATHS})
 
@@ -310,6 +321,41 @@ def select_mirror_rows(tasks, matcher):
     return rows
 
 
+def evidence_cells(bindings, obligation):
+    """The seven evidence/execution columns for one obligation, read from the digest manifest.
+
+    Every populated cell is a value the in-tree CI-artifact manifest already records and that
+    `engineering.tooling.evidence.ci_artifact_manifest` has verified against the retained bytes.
+    With no verified binding the columns keep their fail-closed tokens: `actual_result` stays
+    `NOT RUN`, the pointer columns stay `-`, `evidence_status` stays `MISSING`. Nothing here can
+    assert an executed result, because nothing here invents one -- and `verification_status` is
+    deliberately absent from this helper: one retained artifact is a binding, not a verified
+    requirement, so a binding never promotes the status vocabulary on its own.
+    """
+    binding = (bindings or {}).get(obligation)
+    if not binding:
+        return {
+            "actual_result": "NOT RUN",
+            "execution_environment": NONE,
+            "execution_timestamp": NONE,
+            "tested_commit_sha": NONE,
+            "evidence_location": NONE,
+            "evidence_checksum": NONE,
+            "evidence_status": "MISSING",
+        }
+    produced = binding["produced_by"]
+    return {
+        "actual_result": binding["verdict"],
+        "execution_environment": binding.get("execution_environment") or NONE,
+        "execution_timestamp": binding.get("executed_at") or NONE,
+        "tested_commit_sha": produced["revision"],
+        "evidence_location": binding["artifact"]["path"],
+        "evidence_checksum": binding["artifact"]["sha256"],
+        "evidence_status": "VALID",
+        "verification_status": "SOFTWARE_VERIFIED",
+    }
+
+
 def baseline_rows(data):
     requirements = {row["ID"]: row for row in data["requirements"]}
     clauses = {row["Clause_ID"]: row for row in data["clauses"]}
@@ -319,6 +365,7 @@ def baseline_rows(data):
     sources = source_pointers(data["links"])
     tests = test_pointers(data["mapping_tests"])
     approval_status = data["approval"]["decision"]["status"]
+    bindings = data.get("evidence_bindings") or {}
     rows = []
     for obligation in sorted(set(requirements) | set(clauses)):
         is_clause = obligation in clauses
@@ -342,7 +389,8 @@ def baseline_rows(data):
             linkage = "test path linked; no explicit unit selector"
         else:
             linkage = "unit selectors linked"
-        gaps = [linkage, "executed verification evidence absent"]
+        gaps = [linkage, "executed verification evidence absent" if obligation not in bindings
+                else f"in-tree CI-artifact binding recorded at {bindings[obligation]['artifact']['path']}"]
         if disposition == "PHYSICAL_GATE":
             gaps.append("physical validation gated; no physical evidence")
         elif disposition == "EXTERNAL_GATE":
@@ -391,15 +439,9 @@ def baseline_rows(data):
             "test_symbol": NONE,
             "test_assertion": NONE,
             "expected_result": NONE,
-            "actual_result": "NOT RUN",
-            "execution_environment": NONE,
-            "execution_timestamp": NONE,
-            "tested_commit_sha": NONE,
             "verification_status": "NOT_EXECUTED",
             "integration_status": NONE,
-            "evidence_location": NONE,
-            "evidence_checksum": NONE,
-            "evidence_status": "MISSING",
+            **evidence_cells(bindings, obligation),
             "baseline_approval_status": approval_status,
             "release_version": NONE,
             "physical_verification_required": "YES" if hil else "NO",
@@ -564,10 +606,26 @@ def build_mappings(data):
             if adr.strip():
                 requirements_to_architecture.append(
                     {"Obligation_ID": obligation, "Kind": "ADR", "Value": adr.strip()})
-    requirements_to_evidence = [
-        {"Obligation_ID": obligation, "In_Tree_Binding": "NONE",
-         "Trace_Evidence": "NOT RUN", "Evidence_Status": "MISSING"}
-        for obligation in obligations]
+    # The evidence join (ZARC-REV-000003). A row is BOUND only when the in-tree CI-artifact
+    # digest manifest carries a binding for that obligation whose bytes, git tracking, blob and
+    # provenance all verify; that is the producer. With no such binding -- the measured state at
+    # this revision -- the row keeps its fail-closed tokens, and the `-`/NONE/MISSING values are
+    # never edited by hand: the schema invariant forbids an evidence binding the registers do not
+    # record, so the only legal way to move a row is to retain a real artifact and record it.
+    bindings = data.get("evidence_bindings") or {}
+    requirements_to_evidence = []
+    for obligation in obligations:
+        binding = bindings.get(obligation)
+        if binding:
+            requirements_to_evidence.append(
+                {"Obligation_ID": obligation,
+                 "In_Tree_Binding": binding["artifact"]["path"],
+                 "Trace_Evidence": binding["verdict"],
+                 "Evidence_Status": "VALID"})
+        else:
+            requirements_to_evidence.append(
+                {"Obligation_ID": obligation, "In_Tree_Binding": "NONE",
+                 "Trace_Evidence": "NOT RUN", "Evidence_Status": "MISSING"})
     return {
         "needs-to-requirements.csv": needs_to_requirements,
         "requirements-to-clauses.csv": requirements_to_clauses,
@@ -634,6 +692,11 @@ def compute_metrics(data, rows):
                      if row["review_status"] == "ALLOCATION_REVIEW_PENDING")
     in_tree_bindings = sum(1 for binding in data["claims"].get("bindings", [])
                            if binding.get("reproducible_in_tree"))
+    # The evidence_integrity numerator was a literal `0` until the ZARC-REV-000003 producer landed.
+    # It is now a computation over the in-tree CI-artifact digest manifest, so the metric can move
+    # when a hosted run retains a real artifact and still reports 0 while none exists.
+    bindings = data.get("evidence_bindings") or {}
+    bound_requirements = sorted(set(requirements) & set(bindings))
     metrics = [
         metric("requirements_analysis_coverage", len(obligations & assessed),
                len(obligations),
@@ -661,10 +724,16 @@ def compute_metrics(data, rows):
                sum(1 for row in data["trace"] if row["Evidence"] != "NOT RUN"),
                len(data["trace"]),
                "trace rows recording a verdict other than NOT RUN / trace rows"),
-        metric("evidence_integrity", 0, len(requirements),
-               "requirements with a formally linked in-tree evidence binding / requirements; "
-               "the simulation evidence-claims register carries "
-               f"{in_tree_bindings} in-tree bindings"),
+        metric("evidence_integrity", len(bound_requirements), len(requirements),
+               "requirements with a formally linked in-tree evidence binding / requirements; the "
+               "binding source is docs/traceability/evidence/ci-artifact-manifest.json, whose rows "
+               "are verified against the tracked artifact bytes, and the simulation evidence-claims "
+               f"register carries {in_tree_bindings} in-tree bindings"),
+        metric("in_tree_evidence_binding_coverage", len(bindings), len(obligations),
+               "obligations with a verified in-tree CI-artifact digest binding / controlled "
+               f"obligations ({len(requirements)} requirements + {len(clauses)} clauses); the "
+               "manifest attests a binding only for bytes it can re-hash from this tree, so this "
+               "is 0 until a hosted run retains one"),
         metric("integration_verification_coverage", 0, len(requirements),
                "requirements with recorded integration verification / requirements"),
         metric("physical_verification_planning",

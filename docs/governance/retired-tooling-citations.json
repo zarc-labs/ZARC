@@ -1,0 +1,156 @@
+{
+  "schema": "zarc.retired-tooling-citations/1",
+  "recorded": "2026-12-28",
+  "purpose": "A tracked file sometimes tells a reader to run a command that no longer exists. The tools that produced a dated governance record were themselves retired during the single-contract-era purge, and nothing noticed, because no gate resolved a documented command against the live catalog. This register is the only place such a citation may be recorded as dead, and it exists so that a NEW dead citation fails CI instead of quietly becoming a second one.",
+  "read_by": [
+    "tests/test_tooling_catalog_reachability.py::DocumentedCommandCurrencyTests"
+  ],
+  "citation_key_forms": {
+    "verb": "domain and verb only, e.g. \"verification oaif200-cross-repo-inventory\", never the `python -m engineering` prefix",
+    "module": "a dotted module path as it appears after `python -m`, e.g. \"engineering.tooling.verification.oaif_format_tokens\"",
+    "path": "a repository-relative file path as it appears in a self-describing record key, e.g. \"src/engineering/.../x.py\""
+  },
+  "why_the_prefix_is_stripped": "The scanner matches the literal text `python -m engineering <domain> <verb>`. Storing the bare form here means this file cannot satisfy its own exemption, so the register can never certify itself.",
+  "scope": {
+    "included_globs": [
+      "docs/**",
+      "src/**",
+      "simulation/**",
+      ".github/**",
+      "*.md"
+    ],
+    "excluded": [
+      "tests/fixtures/**"
+    ],
+    "why_excluded": "A fixture's provenance fields are data under test: they state which tool produced the recorded input at the time the fixture was captured. Rewriting them would destroy the thing a test asserts about, and would change bytes that other tests hash. The fixture-side dead citations are therefore left as authored and are named here rather than silently skipped: tests/fixtures/oaif-200/vectors.json and tests/fixtures/oaif-200/yaml-refusals.json name engineering.tooling.verification.oaif_candidate_vectors, and tests/fixtures/oaif-200/format-tokens.json names engineering.tooling.verification.oaif_format_tokens."
+  },
+  "rules": [
+    "Every citation in scope must resolve against the live catalog and dispatcher, or appear in entries below.",
+    "Every entry must name the commit that retired the thing, the date this register recorded it, the files that still carry the citation, and what the entry does NOT re-establish.",
+    "An entry whose every cited file has stopped containing the citation is itself stale and must be deleted; the gate refuses a lingering entry.",
+    "A non-null successor must resolve on the same terms as a live citation; an entry may not vouch for a dead successor."
+  ],
+  "entries": [
+    {
+      "citation": "verification oaif200-cross-repo-inventory",
+      "kind": "verb",
+      "found_in": [
+        "docs/governance/oaif-200-cross-repo-inventory-2026-12-19.json"
+      ],
+      "retired_at_commit": "e93bdceb",
+      "recorded": "2026-12-28",
+      "successor": null,
+      "meaning": "The record's check_command and regenerate keys instruct a dispatcher verb whose tool was never carried into the catalogued tooling tree; the generating module was deleted at the named commit.",
+      "does_not_re_establish": [
+        "It does not re-admit the OAIF 2.0.0 candidate line, which is not the Edition 6 axis.",
+        "It does not make the record's counts re-measurable: five of the record's six disposition tokens (CANDIDATE_REPOINT, HISTORICAL_IMMUTABLE, MIGRATED_CANDIDATE, PRESERVE_AUTHORIZED_PATH, BLOCKED_PENDING_APPROVAL) exist in no live module, so the inventory has no successor implementation to run.",
+        "It does not authorize republishing the record from a different tool."
+      ]
+    },
+    {
+      "citation": "verification oaif-format-tokens",
+      "kind": "verb",
+      "found_in": [
+        "docs/governance/oaif-upstream-dialect-claim-2026-12-23.json"
+      ],
+      "retired_at_commit": "e93bdceb",
+      "recorded": "2026-12-28",
+      "successor": null,
+      "meaning": "Named as a re-measure leg in the dialect-claim record; the module behind it was deleted, and the function the record's re_check imports, measure_upstream_dialects, exists in no tracked file under src or tests.",
+      "does_not_re_establish": [
+        "It does not make the dialect claim re-measurable. The live format-token census (engineering.tooling.verification.oaif200_token_census, registered as a verification tool) answers a different question -- token classification and adjudication -- and is NOT named as this entry's successor.",
+        "It does not date the record's observation forward: observed_at stays as authored."
+      ]
+    },
+    {
+      "citation": "engineering.tooling.verification.oaif200_cross_repo_inventory",
+      "kind": "module",
+      "found_in": [
+        "docs/governance/expert-review-remediation-2026-12-19.md"
+      ],
+      "retired_at_commit": "e93bdceb",
+      "recorded": "2026-12-28",
+      "successor": null,
+      "meaning": "A remediation note cites the module path as the instrument of a leg it describes as runnable.",
+      "does_not_re_establish": [
+        "It does not show that the remediation leg was ever executed after the deletion.",
+        "It does not substitute oaif200_reference_sweep, which resolves Markdown link targets rather than cross-repo revision dispositions."
+      ]
+    },
+    {
+      "citation": "engineering.tooling.verification.oaif_format_tokens",
+      "kind": "module",
+      "found_in": [
+        "docs/governance/oaif-200-format-token-coverage-2026-12-19.json"
+      ],
+      "retired_at_commit": "e93bdceb",
+      "recorded": "2026-12-28",
+      "successor": null,
+      "meaning": "The record's generated_by is a whole command line that invokes this module with --write; the module is gone.",
+      "does_not_re_establish": [
+        "It does not make the coverage record regenerable.",
+        "It does not license editing the record's counted values, which stay as measured on 2026-12-19."
+      ]
+    },
+    {
+      "citation": "engineering.tooling.verification.oaif_candidate_vectors",
+      "kind": "module",
+      "found_in": [
+        "docs/governance/oaif-200-candidate-migration-register-2026-12-19.json",
+        "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json"
+      ],
+      "retired_at_commit": "0ed7ebc2",
+      "recorded": "2026-12-28",
+      "successor": null,
+      "meaning": "Retired with the four era surfaces when the estate collapsed onto a single contract line.",
+      "does_not_re_establish": [
+        "It does not remove the vectors the record cites as historical evidence.",
+        "It does not establish that any current Edition 6 vector set is equivalent to it."
+      ]
+    },
+    {
+      "citation": "engineering.tooling.verification.oaif5_corpus_census",
+      "kind": "module",
+      "found_in": [
+        "docs/governance/oaif5-100pct-wave-2026-12-28.md"
+      ],
+      "retired_at_commit": "e12c5ae8",
+      "recorded": "2026-12-28",
+      "successor": "engineering.tooling.verification.oaif6_corpus_census",
+      "meaning": "Not a lost capability: the commit that retired this name is the rename of the edition-5 carriers onto the edition-6 axis. The live module keeps a main guard and is catalogued, under domain oaif rather than verification, so the current command is `python -m engineering oaif oaif6-corpus-census`.",
+      "does_not_re_establish": [
+        "It does not prove the wave document's 2026-12-28 census numbers were produced by the renamed module: the note says the command exits 0 at the tip, and that assertion belongs to the revision it names, not to this register.",
+        "It does not carry the edition-5 corpus forward as a supported surface."
+      ]
+    },
+    {
+      "citation": "src/engineering/tooling/verification/oaif200_cross_repo_inventory.py",
+      "kind": "path",
+      "found_in": [
+        "docs/governance/oaif-200-cross-repo-inventory-2026-12-19.json"
+      ],
+      "retired_at_commit": "e93bdceb",
+      "recorded": "2026-12-28",
+      "successor": null,
+      "meaning": "The generated_by key of that record points at a file that no longer exists, so the record's own attribution is a dead link even though its counts stay valid as a dated measurement.",
+      "does_not_re_establish": [
+        "It does not let the record be described as currently generated."
+      ]
+    },
+    {
+      "citation": "src/engineering/tooling/verification/oaif_format_tokens.py",
+      "kind": "path",
+      "found_in": [
+        "docs/governance/oaif-upstream-dialect-claim-2026-12-23.json"
+      ],
+      "retired_at_commit": "e93bdceb",
+      "recorded": "2026-12-28",
+      "successor": null,
+      "meaning": "The instrument key of the dialect-claim record names a deleted file; the same deletion retired the re_check import.",
+      "does_not_re_establish": [
+        "It does not convert the record's observation into a live re-check capability.",
+        "It does not alter the upstream_gates values the record copied from OAIF, which stay as read."
+      ]
+    }
+  ]
+}

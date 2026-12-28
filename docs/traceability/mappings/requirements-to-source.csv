@@ -338,8 +338,8 @@ ZARC-CON-030,src/runtime/core/src/cyclic_exchange.c,CANDIDATE_SOURCE
 ZARC-CON-031,src/engineering/platform/native_signal_generation.py,CANDIDATE_SOURCE
 ZARC-CON-031,src/engineering/platform/signal_migration.py,CANDIDATE_SOURCE
 ZARC-CON-031,src/runtime/core/src/packed_signals.c,CANDIDATE_SOURCE
+ZARC-CON-032,src/engineering/services/diagnostic_identity.py,CANDIDATE_SOURCE
 ZARC-CON-032,src/engineering/simulation/diagnostic_collection.py,CANDIDATE_SOURCE
-ZARC-CON-032,src/engineering/simulation/diagnostic_identity.py,CANDIDATE_SOURCE
 ZARC-CON-032,src/engineering/simulation/diagnostic_native_capture.py,CANDIDATE_SOURCE
 ZARC-CON-033,src/engineering/local_exchange/studio_mdf_peer.py,CANDIDATE_SOURCE
 ZARC-CON-033,src/engineering/local_exchange/studio_recording.py,CANDIDATE_SOURCE
@@ -820,8 +820,8 @@ ZARC-SVC-006,src/runtime/core/include/zarc/resource_feedback.h,CANDIDATE_SOURCE
 ZARC-SVC-006,src/runtime/core/include/zarc/resource_provider.h,CANDIDATE_SOURCE
 ZARC-SVC-006,src/runtime/core/src/core.c,CANDIDATE_SOURCE
 ZARC-SVC-007,src/engineering/platform/reset_admission.py,CANDIDATE_SOURCE
+ZARC-SVC-008,src/engineering/services/diagnostic_identity.py,CANDIDATE_SOURCE
 ZARC-SVC-008,src/engineering/simulation/diagnostic_collection.py,CANDIDATE_SOURCE
-ZARC-SVC-008,src/engineering/simulation/diagnostic_identity.py,CANDIDATE_SOURCE
 ZARC-SVC-008,src/engineering/simulation/diagnostic_session.py,CANDIDATE_SOURCE
 ZARC-SVC-009,src/runtime/core/include/zarc/native_records.h,CANDIDATE_SOURCE
 ZARC-SVC-009,src/runtime/core/include/zarc/record_buffer.h,CANDIDATE_SOURCE

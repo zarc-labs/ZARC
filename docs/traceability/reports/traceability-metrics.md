@@ -3,7 +3,7 @@
 **Generated file.** `python -m engineering evidence master-rtm` rewrites it;
 `--check` fails when the committed copy no longer matches the registers.
 
-- Input digest: `sha256:edf3c7425f3914be60dea7da2cbcb3cdee69a6eaaf1113195e185d1d69114c7b`
+- Input digest: `sha256:f34369cf3220408f05da74d618068fa97a824769f1b41758c4831aef83e6f7ac`
 - Matrix rows: BASELINE_CLAUSE 46, BASELINE_REQUIREMENT 382, CROSS_REPO_CANDIDATE 161
 - Every metric publishes numerator, denominator, formula and exclusions.
 - No metric is an acceptance, approval or certification claim.
@@ -21,6 +21,7 @@
 | test_path_traceability | 422 | 428 | 98.6% |
 | executed_verification_coverage | 0 | 382 | 0.0% |
 | evidence_integrity | 0 | 382 | 0.0% |
+| in_tree_evidence_binding_coverage | 0 | 428 | 0.0% |
 | integration_verification_coverage | 0 | 382 | 0.0% |
 | physical_verification_planning | 18 | 18 | 100.0% |
 | unreviewed_blanket_allocations | 0 | 382 | 0.0% |
@@ -37,7 +38,8 @@
 - **unit_selector_traceability**: requirements with at least one explicit unit_test_ids selector (TR-11 census definition) / requirements. Exclusions: none. Justification: no exclusions applied.
 - **test_path_traceability**: obligations with at least one candidate test path / controlled obligations (TR-05 census definition). Exclusions: none. Justification: no exclusions applied.
 - **executed_verification_coverage**: trace rows recording a verdict other than NOT RUN / trace rows. Exclusions: none. Justification: no exclusions applied.
-- **evidence_integrity**: requirements with a formally linked in-tree evidence binding / requirements; the simulation evidence-claims register carries 0 in-tree bindings. Exclusions: none. Justification: no exclusions applied.
+- **evidence_integrity**: requirements with a formally linked in-tree evidence binding / requirements; the binding source is docs/traceability/evidence/ci-artifact-manifest.json, whose rows are verified against the tracked artifact bytes, and the simulation evidence-claims register carries 0 in-tree bindings. Exclusions: none. Justification: no exclusions applied.
+- **in_tree_evidence_binding_coverage**: obligations with a verified in-tree CI-artifact digest binding / controlled obligations (382 requirements + 46 clauses); the manifest attests a binding only for bytes it can re-hash from this tree, so this is 0 until a hosted run retains one. Exclusions: none. Justification: no exclusions applied.
 - **integration_verification_coverage**: requirements with recorded integration verification / requirements. Exclusions: none. Justification: no exclusions applied.
 - **physical_verification_planning**: HIL-method requirements carrying a recorded deferral / HIL-method requirements (verification method contains HIL). Exclusions: none. Justification: no exclusions applied.
 - **unreviewed_blanket_allocations**: requirements whose blanket allocation review is UNREVIEWED / requirements; this is a gap metric, a lower value is better. Exclusions: none. Justification: no exclusions applied.

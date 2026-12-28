@@ -42,13 +42,13 @@
     },
     "tests/engineering_services": {
       "aggregate_only": 0,
-      "specialized": 47,
-      "suites": 47
+      "specialized": 54,
+      "suites": 54
     },
     "tests/local_exchange": {
       "aggregate_only": 0,
-      "specialized": 47,
-      "suites": 47
+      "specialized": 48,
+      "suites": 48
     },
     "tests/platform": {
       "aggregate_only": 94,
@@ -171,6 +171,11 @@
       "suites": 1
     },
     "tests/test_b02_native_contract_gate.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_b03_composition_gate_caller.py": {
       "aggregate_only": 1,
       "specialized": 0,
       "suites": 1
@@ -331,6 +336,11 @@
       "suites": 1
     },
     "tests/test_checkout_anchor_ledger.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_ci_artifact_manifest.py": {
       "aggregate_only": 1,
       "specialized": 0,
       "suites": 1
@@ -515,6 +525,11 @@
       "specialized": 1,
       "suites": 1
     },
+    "tests/test_e02_oaif_authority_reproducible.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_e02_oaif_consumer.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -540,7 +555,32 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_edition6_boundary_vectors.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_edition6_candidate.py": {
+      "aggregate_only": 0,
+      "specialized": 1,
+      "suites": 1
+    },
+    "tests/test_edition6_observation_identity.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_edition6_projection_identity.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_edition6_responsibility_map.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_edition6_timing_boundary.py": {
       "aggregate_only": 1,
       "specialized": 0,
       "suites": 1
@@ -591,8 +631,8 @@
       "suites": 1
     },
     "tests/test_genesis_capture.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
+      "aggregate_only": 0,
+      "specialized": 1,
       "suites": 1
     },
     "tests/test_genesis_command_surface.py": {
@@ -610,9 +650,14 @@
       "specialized": 0,
       "suites": 1
     },
-    "tests/test_genesis_network_launch.py": {
+    "tests/test_genesis_journey.py": {
       "aggregate_only": 1,
       "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_genesis_network_launch.py": {
+      "aggregate_only": 0,
+      "specialized": 1,
       "suites": 1
     },
     "tests/test_genesis_network_session.py": {
@@ -626,6 +671,11 @@
       "suites": 1
     },
     "tests/test_genesis_scenario.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_genesis_topology_identity.py": {
       "aggregate_only": 1,
       "specialized": 0,
       "suites": 1
@@ -786,18 +836,23 @@
       "suites": 1
     },
     "tests/test_oaif6_data_projection.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
+      "aggregate_only": 0,
+      "specialized": 1,
       "suites": 1
     },
     "tests/test_oaif6_health_stream.py": {
+      "aggregate_only": 0,
+      "specialized": 1,
+      "suites": 1
+    },
+    "tests/test_oaif6_interop_ledger.py": {
       "aggregate_only": 1,
       "specialized": 0,
       "suites": 1
     },
     "tests/test_oaif6_peer_session.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
+      "aggregate_only": 0,
+      "specialized": 1,
       "suites": 1
     },
     "tests/test_oaif_canonical_core.py": {
@@ -901,8 +956,8 @@
       "suites": 1
     },
     "tests/test_python_api_compatibility.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
+      "aggregate_only": 0,
+      "specialized": 1,
       "suites": 1
     },
     "tests/test_quality_gate_cli.py": {
@@ -916,6 +971,11 @@
       "suites": 1
     },
     "tests/test_raise_message_census.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_reference_host_benchmark_record.py": {
       "aggregate_only": 1,
       "specialized": 0,
       "suites": 1
@@ -1000,6 +1060,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_scenario_snapshot.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_site_verification.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -1035,7 +1100,17 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_studio_edition6_parity.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_studio_install.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_studio_operation_matrix.py": {
       "aggregate_only": 1,
       "specialized": 0,
       "suites": 1
@@ -1175,6 +1250,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_virtual_lab_surface.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_website_i18n.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -1261,6 +1341,11 @@
       "suites": 1
     },
     "tests/test_wp13_session_replay.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_wp14_register_binding.py": {
       "aggregate_only": 1,
       "specialized": 0,
       "suites": 1
@@ -1909,6 +1994,10 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
+    "tests/engineering_services/test_calibration_datasets.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
     "tests/engineering_services/test_calibration_records.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
@@ -1961,6 +2050,14 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
+    "tests/engineering_services/test_diagnosis_records.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
+    "tests/engineering_services/test_diagnostic_identity.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
     "tests/engineering_services/test_engineering_client_access.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
@@ -1986,6 +2083,22 @@
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
     "tests/engineering_services/test_maintenance_turnaround.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
+    "tests/engineering_services/test_measurement_evidence.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
+    "tests/engineering_services/test_measurement_exchange.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
+    "tests/engineering_services/test_measurement_metrics.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
+    "tests/engineering_services/test_measurement_streams.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
@@ -2235,6 +2348,10 @@
       ".github/workflows/verify-renode.yml (module)"
     ],
     "tests/local_exchange/test_studio_project.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-local-engineering.yml (unittest-discover)"
+    ],
+    "tests/local_exchange/test_studio_project_exchange.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-local-engineering.yml (unittest-discover)"
     ],
@@ -2762,10 +2879,6 @@
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
     "tests/simulation/test_diagnostic_events.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
-    ],
-    "tests/simulation/test_diagnostic_identity.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
@@ -3304,6 +3417,10 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
+    "tests/simulation/test_time_units.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
+    ],
     "tests/simulation/test_tls_protection.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
@@ -3456,6 +3573,9 @@
     "tests/test_b02_native_contract_gate.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_b03_composition_gate_caller.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_b03_distributed_composition.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -3551,6 +3671,9 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_checkout_anchor_ledger.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_ci_artifact_manifest.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_clause_review_verifier.py": [
@@ -3669,6 +3792,9 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-repository-inventory.yml (module)"
     ],
+    "tests/test_e02_oaif_authority_reproducible.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_e02_oaif_consumer.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -3684,7 +3810,23 @@
     "tests/test_e07_reference_host.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_edition6_boundary_vectors.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_edition6_candidate.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-priority-batch.yml (module)"
+    ],
+    "tests/test_edition6_observation_identity.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_edition6_projection_identity.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_edition6_responsibility_map.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_edition6_timing_boundary.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_execution_benchmark_report.py": [
@@ -3717,7 +3859,8 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_genesis_capture.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-priority-batch.yml (module)"
     ],
     "tests/test_genesis_command_surface.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
@@ -3728,8 +3871,12 @@
     "tests/test_genesis_diagnostics.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
-    "tests/test_genesis_network_launch.py": [
+    "tests/test_genesis_journey.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_genesis_network_launch.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-priority-batch.yml (module)"
     ],
     "tests/test_genesis_network_session.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
@@ -3738,6 +3885,9 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_genesis_scenario.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_genesis_topology_identity.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_genesis_virtual_replacement.py": [
@@ -3848,13 +3998,19 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_oaif6_data_projection.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-priority-batch.yml (module)"
     ],
     "tests/test_oaif6_health_stream.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-priority-batch.yml (module)"
+    ],
+    "tests/test_oaif6_interop_ledger.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_oaif6_peer_session.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-priority-batch.yml (module)"
     ],
     "tests/test_oaif_canonical_core.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
@@ -3923,7 +4079,8 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_python_api_compatibility.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-priority-batch.yml (module)"
     ],
     "tests/test_quality_gate_cli.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
@@ -3932,6 +4089,9 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_raise_message_census.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_reference_host_benchmark_record.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_release_version_consistency.py": [
@@ -3990,6 +4150,9 @@
     "tests/test_runtime_include_direction.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_scenario_snapshot.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_site_verification.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -4012,7 +4175,13 @@
     "tests/test_structural_coverage_gate.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_studio_edition6_parity.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_studio_install.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_studio_operation_matrix.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_studio_pin_shared_gate.py": [
@@ -4111,6 +4280,9 @@
     "tests/test_virtual_lab_campaign_verdict.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_virtual_lab_surface.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_website_i18n.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -4167,6 +4339,9 @@
     "tests/test_wp13_session_replay.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_wp14_register_binding.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_wp_completion_register.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -4181,13 +4356,13 @@
     ]
   },
   "totals": {
-    "ci_source_files": 132,
+    "ci_source_files": 133,
     "discovery_rules": 53,
-    "suites": 670,
-    "suites_only_in_aggregate_campaign": 280,
-    "suites_under_tests": 624,
+    "suites": 695,
+    "suites_only_in_aggregate_campaign": 290,
+    "suites_under_tests": 649,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 300
+    "suites_with_one_executor": 310
   },
   "uncovered_unexempt": []
 }

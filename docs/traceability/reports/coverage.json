@@ -1,6 +1,6 @@
 {
   "schema": "zarc.master-rtm/1",
-  "input_digest": "sha256:edf3c7425f3914be60dea7da2cbcb3cdee69a6eaaf1113195e185d1d69114c7b",
+  "input_digest": "sha256:f34369cf3220408f05da74d618068fa97a824769f1b41758c4831aef83e6f7ac",
   "row_counts": {
     "BASELINE_REQUIREMENT": 382,
     "BASELINE_CLAUSE": 46,
@@ -91,7 +91,17 @@
       "name": "evidence_integrity",
       "numerator": 0,
       "denominator": 382,
-      "formula": "requirements with a formally linked in-tree evidence binding / requirements; the simulation evidence-claims register carries 0 in-tree bindings",
+      "formula": "requirements with a formally linked in-tree evidence binding / requirements; the binding source is docs/traceability/evidence/ci-artifact-manifest.json, whose rows are verified against the tracked artifact bytes, and the simulation evidence-claims register carries 0 in-tree bindings",
+      "exclusions": "none",
+      "exclusion_justification": "no exclusions applied",
+      "value": 0.0,
+      "baseline": "3.0.0 (DRAFT, approval PENDING)"
+    },
+    {
+      "name": "in_tree_evidence_binding_coverage",
+      "numerator": 0,
+      "denominator": 428,
+      "formula": "obligations with a verified in-tree CI-artifact digest binding / controlled obligations (382 requirements + 46 clauses); the manifest attests a binding only for bytes it can re-hash from this tree, so this is 0 until a hosted run retains one",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 0.0,

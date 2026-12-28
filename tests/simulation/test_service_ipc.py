@@ -164,6 +164,20 @@ class GrpcService(unittest.TestCase):
         try:
             self.assertTrue(ready.poll(10))
             port = ready.recv()
+            import json
+            grpc, BytesValue = grpc_dependencies()
+            with grpc.insecure_channel(f'127.0.0.1:{port}') as channel:
+                # A separately serialized peer does not call ZARC encode/decode or adapter.
+                exchange = channel.unary_unary(
+                    '/zarc.communication.v1.ServiceFixture/Exchange',
+                    request_serializer=BytesValue.SerializeToString,
+                    response_deserializer=BytesValue.FromString)
+                for wire, expected in ((2, False), (1, True)):
+                    request = {'wire': wire, 'op': 'hello', 'epoch': None,
+                               'incarnation': None}
+                    response = exchange(BytesValue(value=json.dumps(request).encode()),
+                                        timeout=3)
+                    self.assertIs(json.loads(response.value)['ok'], expected)
             producer, consumer = GrpcAdapter(port), GrpcAdapter(port)
             producer.reconnect()
             consumer.reconnect()
@@ -220,6 +234,146 @@ class ClientAbstractBaseTests(unittest.TestCase):
 
         with self.assertRaises(TypeError):
             HalfClient()
+
+
+class TcpInteroperability(unittest.TestCase):
+    def test_raw_peer_and_service_lifecycle(self):
+        import json
+        from engineering.simulation.service_ipc import TCPAdapter, serve_tcp
+        ctx = mp.get_context("spawn")
+        ready, send = ctx.Pipe(duplex=False)
+        stop = ctx.Event()
+        process = ctx.Process(target=serve_tcp, args=(send, stop))
+        process.start()
+        send.close()
+        try:
+            self.assertTrue(ready.poll(10))
+            port = ready.recv()
+            # Independently assemble and parse the framed handshake.
+            body = b'{"wire":1,"op":"hello","epoch":null,"incarnation":null}'
+            with socket.create_connection(("127.0.0.1", port), timeout=3) as raw:
+                raw.sendall(struct.pack("!I", len(body)) + body)
+                reader = raw.makefile("rb")
+                with reader:
+                    length, = struct.unpack("!I", reader.read(4))
+                    hello = json.loads(reader.read(length))
+            self.assertTrue(hello["ok"])
+            client = TCPAdapter(port)
+            self.assertEqual(client.reconnect()["incarnation"], hello["incarnation"])
+            spec = dict(service="speed", major=1, minor=0)
+            self.assertTrue(client.request("register", **spec)["ok"])
+            self.assertEqual(client.request("call", **spec, method="echo", value=7)["value"], 7)
+            self.assertFalse(client.request("call", **{**spec, "major": 2},
+                                            method="echo", value=7)["ok"])
+            self.assertTrue(client.request("reset")["ok"])
+            self.assertFalse(client.request("discover")["ok"])
+            self.assertEqual(client.reconnect()["stamp"]["epoch"], 2)
+        finally:
+            ready.close()
+            stop.set()
+            process.join(6)
+            if process.is_alive():
+                process.terminate()
+                process.join(3)
+        self.assertEqual(process.exitcode, 0)
+
+
+@unittest.skipUnless(hasattr(socket, 'AF_UNIX'), 'Unix sockets unavailable')
+class UnixNamespaceTests(unittest.TestCase):
+    def test_namespace_refusal_and_independent_peer(self):
+        import json
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'service.sock'
+            public = Path(directory) / 'public'
+            public.mkdir(mode=0o755)
+            with self.assertRaises(ValueError):
+                LocalAdapter(str(public / 'service.sock')).reconnect()
+            path.write_text('not a socket')
+            with self.assertRaises(ValueError):
+                LocalAdapter(str(path)).reconnect()
+            path.unlink()
+            with socket.socket(socket.AF_UNIX) as raw:
+                raw.bind(str(path))
+                alias = Path(directory) / 'alias.sock'
+                alias.symlink_to(path)
+                with self.assertRaises(ValueError):
+                    LocalAdapter(str(alias)).reconnect()
+            path.unlink()
+            ctx = mp.get_context('spawn')
+            ready = ctx.Event()
+            server = ctx.Process(target=serve, args=(str(path), ready, 1))
+            server.start()
+            try:
+                self.assertTrue(ready.wait(5))
+                with socket.socket(socket.AF_UNIX) as peer:
+                    peer.settimeout(3)
+                    peer.connect(str(path))
+                    payload = json.dumps({'wire': 1, 'op': 'hello', 'epoch': None,
+                                          'incarnation': None}).encode()
+                    peer.sendall(struct.pack('!I', len(payload)) + payload)
+                    with peer.makefile('rb') as reply:
+                        size, = struct.unpack('!I', reply.read(4))
+                        value = json.loads(reply.read(size))
+                    self.assertIs(value['ok'], True)
+                    self.assertEqual(value['stamp']['epoch'], 1)
+                server.join(6)
+                self.assertEqual(server.exitcode, 0)
+            finally:
+                if server.is_alive():
+                    server.terminate()
+                server.join(3)
+
+class ZmqService(unittest.TestCase):
+    def test_independent_req_rep_peer(self):
+        import json
+        import os
+        from engineering.simulation.service_ipc import ZmqAdapter, serve_zmq, zmq_dependencies
+        try:
+            zmq = zmq_dependencies()
+        except (ImportError, PackageNotFoundError, RuntimeError) as exc:
+            if os.environ.get('ZARC_REQUIRE_ZEROMQ') == '1':
+                self.fail(str(exc))
+            self.skipTest(str(exc))
+        ctx = mp.get_context('spawn')
+        ready, send = ctx.Pipe(duplex=False)
+        stop = ctx.Event()
+        server = ctx.Process(target=serve_zmq, args=(send, stop))
+        server.start()
+        send.close()
+        try:
+            self.assertTrue(ready.poll(10))
+            port = ready.recv()
+            with zmq.Context() as context:
+                with context.socket(zmq.REQ) as peer:
+                    peer.setsockopt(zmq.LINGER, 0)
+                    peer.setsockopt(zmq.RCVTIMEO, 3000)
+                    peer.setsockopt(zmq.SNDTIMEO, 3000)
+                    peer.connect(f'tcp://127.0.0.1:{port}')
+                    for wire, expected in ((2, False), (1, True)):
+                        peer.send(json.dumps({'wire': wire, 'op': 'hello', 'epoch': None,
+                                              'incarnation': None}).encode())
+                        self.assertIs(json.loads(peer.recv())['ok'], expected)
+            producer, consumer = ZmqAdapter(port), ZmqAdapter(port)
+            self.assertTrue(producer.reconnect()['ok'])
+            self.assertTrue(consumer.reconnect()['ok'])
+            spec = dict(service='speed', major=1, minor=0)
+            self.assertTrue(producer.request('register', **spec)['ok'])
+            self.assertEqual(consumer.request('discover')['services'], [spec])
+            self.assertEqual(consumer.request('call', **spec, method='echo', value=42)['value'], 42)
+            sub = consumer.request('subscribe', **spec, ttl=3)['subscription']
+            producer.request('publish', **spec, value=42)
+            self.assertEqual(consumer.request('poll', subscription=sub)['events'][0]['value'], 42)
+            producer.request('reset')
+            self.assertFalse(consumer.request('discover')['ok'])
+            self.assertEqual(consumer.reconnect()['stamp']['epoch'], 2)
+        finally:
+            ready.close()
+            stop.set()
+            server.join(6)
+            if server.is_alive():
+                server.terminate()
+                server.join(3)
+        self.assertEqual(server.exitcode, 0)
 
 
 if __name__ == '__main__':

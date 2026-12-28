@@ -2,7 +2,21 @@
 import copy
 import hashlib
 import unittest
+from engineering.platform.profiling_comparison import (MAX_UNCERTAINTY_BUDGET_NS,
+                                                       MAX_VALUE)
 from engineering.platform.profiling_trace import validate_capture
+
+
+def pair_capture(raw, expected, release_uncertainty, completion_uncertainty, *, bound):
+    """A minimal complete one-sample capture with an explicit uncertainty pair."""
+    capture = dict(expected, schema="zarc.normalized-profiling-trace/1",
+                   overflow=False, lost_events=0, events=[
+        dict(sequence=0, id="sample", kind="release", timestamp_ns=10,
+             uncertainty_ns=release_uncertainty),
+        dict(sequence=1, id="sample", kind="completion", timestamp_ns=20,
+             uncertainty_ns=completion_uncertainty)])
+    return validate_capture(capture, raw, expected=expected, sample_ids=["sample"],
+                            max_uncertainty_ns=bound)
 
 
 class ProfilingTraceTests(unittest.TestCase):
@@ -53,6 +67,43 @@ class ProfilingTraceTests(unittest.TestCase):
         self.raw += b"changed"
         with self.assertRaises(ValueError):
             self.check()
+
+    # --- accumulated uncertainty budget (regression for the unbounded sum) ------------------
+    # Independent expectation, from the Edition 6 candidate schema and not from this module's
+    # return value: `timing.uncertainty_ns` carries `maximum: 9007199254740991` at OAIF
+    # 154a7585881b06a0e45547a9b7536eec277e62d3, i.e. 2**53 - 1, the largest integer a double
+    # represents exactly. Each operand below passes `_quantity` on its own (int64-max), which is
+    # precisely the state the review lane measured returning 18446744073709551614 = 2**64 - 2.
+
+    def test_int64_pair_that_accumulates_past_the_ceiling_is_refused(self):
+        with self.assertRaises(ValueError) as caught:
+            pair_capture(self.raw, self.expected, MAX_VALUE, MAX_VALUE,
+                         bound=MAX_VALUE)
+        self.assertIn("accumulated uncertainty budget", str(caught.exception))
+
+    def test_accumulation_at_the_exact_ceiling_is_admitted(self):
+        half = MAX_UNCERTAINTY_BUDGET_NS // 2
+        report = pair_capture(self.raw, self.expected, half,
+                              MAX_UNCERTAINTY_BUDGET_NS - half, bound=MAX_VALUE)
+        self.assertEqual([dict(id="sample", elapsed_ns=10,
+                               uncertainty_ns=MAX_UNCERTAINTY_BUDGET_NS)], report["samples"])
+
+    def test_one_nanosecond_past_the_ceiling_is_refused(self):
+        with self.assertRaises(ValueError):
+            pair_capture(self.raw, self.expected, MAX_UNCERTAINTY_BUDGET_NS, 1,
+                         bound=MAX_VALUE)
+
+    def test_accumulated_budget_survives_the_json_round_trip_exactly(self):
+        # The refused quantity is the one a reviewer reads as the measurement uncertainty budget,
+        # so what this module *does* return must be a value an Edition 6 reader can represent.
+        import json
+        half = MAX_UNCERTAINTY_BUDGET_NS // 2
+        report = pair_capture(self.raw, self.expected, half, half, bound=MAX_VALUE)
+        reloaded = json.loads(json.dumps(report, allow_nan=False))
+        self.assertEqual(report, reloaded)
+        for sample in reloaded["samples"]:
+            self.assertLessEqual(sample["uncertainty_ns"], MAX_UNCERTAINTY_BUDGET_NS)
+            self.assertLess(sample["uncertainty_ns"], 2**63)
 
 
 if __name__ == "__main__":

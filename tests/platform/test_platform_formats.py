@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from engineering.platform.oci_layout import CONFIG, MANIFEST, inspect_layout
+from engineering.platform.oci_layout import CONFIG, MANIFEST, inspect_layout, select_image
 from engineering.platform.platform_inventory import inspect_inventory
 from engineering.platform.platform_report import build_report, render_report
 
@@ -62,6 +62,25 @@ class PlatformFormatsTests(unittest.TestCase):
         self.assertEqual(result["images"][0]["architecture"], "arm64")
         self.assertEqual(result["runtime"], "NOT RUN")
         self.assertEqual(result, inspect_layout(self.root))
+
+    def test_oci_exact_platform_selection(self):
+        manifest = self.index["manifests"][0]
+        manifest["platform"] = {"architecture": "arm64", "os": "linux", "variant": "v8"}
+        self.write_index()
+        options = {"architecture": "arm64", "os_name": "linux", "variant": "v8",
+                   "expected_index_sha256": hashlib.sha256((self.root / "index.json").read_bytes()).hexdigest()}
+        result = select_image(self.root, **options)
+        self.assertEqual(result["image"]["manifest_digest"], manifest["digest"])
+        self.assertEqual(result["runtime"], "NOT RUN")
+        for replacement in ({"variant": None}, {"architecture": "amd64"},
+                            {"expected_index_sha256": "0" * 64}):
+            with self.assertRaises(ValueError):
+                select_image(self.root, **{**options, **replacement})
+        self.index["manifests"].append(manifest)
+        self.write_index()
+        options["expected_index_sha256"] = hashlib.sha256((self.root / "index.json").read_bytes()).hexdigest()
+        with self.assertRaises(ValueError):
+            select_image(self.root, **options)
 
     def test_oci_corruption_refused(self):
         (self.root / "blobs/sha256" / self.layer["digest"][7:]).write_bytes(b"corrupted!")

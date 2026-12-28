@@ -14,6 +14,7 @@ from engineering.integration.oaif.edition6_candidate import CandidateEnvironment
 from engineering.integration.oaif.edition6_data_projection import project as data_project
 from engineering.integration.oaif.edition6_health_stream import HealthStream
 from engineering.integration.oaif.edition6_peer_session import PeerSession, SCHEMA, exchange_local as peer_exchange
+from engineering.integration.oaif.edition6_timing_boundary import declared as boundary_review
 from engineering.simulation.oaif6_can_binding import project as can_project
 from engineering.simulation.oaif6_someip_diagnostics import exchange_local as diagnostic_exchange
 
@@ -32,6 +33,20 @@ def campaign(environment):
             "Genesis node inventory mismatch")
     require(len(bundle.contract()["members"]) == 21 and len(bundle.document()["mapping"]) == 8,
             "Genesis contract inventory mismatch")
+    # The Edition 6 timing law has to be executed somewhere. Until now `timing[]` and `delivery[]`
+    # -- where the candidate schema put its new 9007199254740991 maxima -- were read by no ZARC
+    # code at all, so a campaign could pass while asserting nothing about timing. This reads the
+    # admitted bundle's own rows and re-asserts each bounded quantity against the bound derived
+    # from the vendored schema, and it is the host path CI runs.
+    boundary = boundary_review(bundle)
+    require(boundary["bounds_source"] == "DERIVED_FROM_VENDORED_SCHEMA",
+            "Edition 6 timing bounds were not read from the vendored schema")
+    require(boundary["sections"]["timing"]["rows"] >= 1
+            and boundary["sections"]["delivery"]["rows"] >= 1,
+            "Genesis bundle declares no timing or delivery rows to bound")
+    require(boundary["sections"]["timing"]["checked"] == boundary["sections"]["timing"]["rows"]
+            and boundary["sections"]["delivery"]["checked"] == boundary["sections"]["delivery"]["rows"],
+            "Edition 6 timing boundary did not check every declared row")
     stamp = {"source": "synthetic-main-ci", "epoch": "reference", "sequence": "1",
              "timestamp_ns": "1", "clock": "fixture"}
     projections = []
@@ -94,7 +109,22 @@ def campaign(environment):
     stream.disconnect("studio-observer", token)
     stream.resume("studio-observer", token, 0)
     replayed = stream.read_next("studio-observer", token)
-    require(first == replayed and replayed["value"] == observed, "health replay mismatch")
+    # The replay law: the retained row is re-delivered with every other member identical. The one
+    # member a resume is defined to change is `recovered_after_resume` -- the watermark comment in
+    # edition6_health_stream.py says a read below it is "a recovery from the retained buffer, not a
+    # live delivery", and tests/test_edition6_observation_identity.py pins False for the live read
+    # (line 654) and True for the post-resume read (line 665). Comparing the two whole records
+    # therefore refused a campaign that replayed correctly. Everything else stays under the gate, and
+    # the flag transition is now asserted rather than merely tolerated.
+    require(first["kind"] == replayed["kind"] == "SAMPLE"
+            and first["sequence"] == replayed["sequence"] == 1
+            and first["provenance_state"] == replayed["provenance_state"],
+            "health replay mismatch")
+    require(first["recovered_after_resume"] is False
+            and replayed["recovered_after_resume"] is True, "health recovery marker mismatch")
+    require({key: value for key, value in first.items() if key != "recovered_after_resume"}
+            == {key: value for key, value in replayed.items() if key != "recovered_after_resume"}
+            and replayed["value"] == observed, "health replay mismatch")
     stream.acknowledge("studio-observer", token, 1)
     stream.close("studio-observer", token)
     # Unprefixed artifact digests must not silently become OAIF contract identities.
@@ -108,6 +138,7 @@ def campaign(environment):
         raise ValueError("bare artifact digest was admitted as an OAIF identity")
     return {"schema": "zarc.genesis-oaif6-main-campaign/1", "status": "HOST_REFERENCE_PASS",
             "admission": bundle.summary(), "node_ids": nodes,
+            "timing_boundary": boundary,
             "data_projections": projections, "can_projections": can, "diagnostic": diagnostic,
             "peer": peer, "health": {"first": first, "replayed": replayed, "final": stream.status()},
             "scope": "SYNTHETIC_HOST_REFERENCE_WITH_ACTUAL_LOCAL_SOCKETS",

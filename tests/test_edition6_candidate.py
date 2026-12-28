@@ -110,10 +110,12 @@ def release_json(**overrides):
         "format": "oaif/6.0.0",
         "publication": "blocked",
         "decisions": {"independentReview": "pending", "rights": "pending", "owner": "pending"},
-        # Upstream identity, not the module's constant: read from zarc-labs/OAIF main 8db91c4f0
+        # Upstream identity, not the module's constant: read from zarc-labs/OAIF main 154a75858
         # (`git show origin/main:edition6/release.json`), whose own record still says
-        # publication "blocked". PR #1752 re-pinned the candidate to that revision, and this
-        # fixture had to move with it -- a stale dependency identity now trips the module's
+        # publication "blocked". PR #1752 re-pinned the candidate to 8db91c4f0 and this fixture
+        # had to move with it; the 154a75858 re-key does NOT move it, because that file is
+        # byte-identical across the window (blob 3869a4c4), which is itself what the guard below
+        # would catch if upstream ever changed it. A stale dependency identity trips the module's
         # AUTHORITY_DRIFT gate before any VerifierResponse case reaches its own assertion.
         "dependencies": {"verifier": "e3abfa19259351655c8884bd89a5faec5eea93ac"},
     }
@@ -366,15 +368,33 @@ class StrictJsonLayerTests(RefusalTestCase):
         self.assert_refuses("INVALID_UNICODE", ed._read_json, b'{"a": "\\ud800"}')
         self.assert_accepts(ed._read_json, b'{"a": "\\ud83d\\ude00"}')
 
-    def test_float_underflow_is_not_detected_recorded_finding(self):
-        # FINDING F-1: the finite guard admits a literal that underflows to zero, so a
-        # document can lose a value's identity without any refusal. Pinned as an aliasing
-        # inequality: it must start failing if underflow is ever refused.
-        tiny = ed._read_json(b'{"a": 1e-400}')
-        zero = ed._read_json(b'{"a": 0}')
-        self.assertEqual(zero, tiny)
-        self.assertIs(float, type(tiny["a"]))
-        self.assertEqual(0.0, tiny["a"])
+    def test_nonzero_token_that_underflows_to_zero_is_refused(self):
+        # FINDING F-1 CLOSED (was: "float underflow is not detected"). The assertion below is a
+        # correction of a recorded defect, NOT a relaxed assertion. It replaces the aliasing
+        # inequality `self.assertEqual(zero, tiny)` that pinned the wrong behaviour -- that line
+        # asserted the refusal was absent, and its own comment said "it must start failing if
+        # underflow is ever refused". It does, and this is that failure, now stated as the law.
+        #
+        # Independent expectation, not read back from the implementation: `1e-400` is a nonzero
+        # exact decimal. The Edition 6 candidate schema bounds `twin[].tolerance` with
+        # `minimum: 0` and a float64 maximum only, so it cannot catch a silently-zero tolerance,
+        # and a zero tolerance converts a band comparison into an exact-equality claim. A reader
+        # that cannot represent the value must refuse it rather than substitute 0.0.
+        for token in (b"1e-400", b"-1e-400", b"1.5e-400", b"-3e-350",
+                      b"0.000000000000000000000000000001e-320"):
+            with self.subTest(token=token.decode()):
+                self.assert_refuses("UNDERFLOW", ed._read_json, b'{"a": ' + token + b"}")
+
+    def test_exact_zero_and_representable_small_floats_are_still_admitted(self):
+        # The negative control for the F-1 correction: refusal is for underflow, not for zero.
+        # `-0` and `0.0` have a zero significand and stay admissible; the smallest normal double
+        # and the smallest subnormal double are exact float64 values, so nothing was lost.
+        self.assertEqual({"a": 0.0}, ed._read_json(b'{"a": 0.0}'))
+        self.assertEqual(0.0, ed._read_json(b'{"a": -0.0}')["a"])
+        self.assertEqual(0.0, ed._read_json(b'{"a": -0}')["a"])
+        self.assert_accepts(ed._read_json, b'{"a": 2.2250738585072014e-308}')
+        self.assert_accepts(ed._read_json, b'{"a": 5e-324}')
+        self.assertNotEqual(0.0, ed._read_json(b'{"a": 5e-324}')["a"])
 
 
 # ==========================================================================
@@ -1637,6 +1657,24 @@ class ModuleClaimTests(RefusalTestCase):
         self.source = MODULE_PATH.read_text(encoding="utf-8")
         self.tree = ast.parse(self.source)
 
+    def _in_repo_targets(self):
+        """Every repository module the candidate binds, as a dotted target.
+
+        Spelling is not the rule: `from pkg import name` reaches `pkg.name`, and that is what a
+        surface claim has to be measured against. A relative import is refused rather than resolved
+        here -- the candidate states no in-package side channel, so one appearing is itself the
+        finding.
+        """
+        reached = set()
+        for node in ast.walk(self.tree):
+            if isinstance(node, ast.Import):
+                reached.update(alias.name for alias in node.names)
+            elif isinstance(node, ast.ImportFrom):
+                self.assertEqual(0, node.level, "the candidate gained a relative import; its "
+                                                "documented surface states absolute targets only")
+                reached.update(f"{node.module}.{alias.name}" for alias in node.names)
+        return {name for name in reached if name.startswith("engineering")}
+
     def test_no_third_party_or_network_library_is_imported(self):
         roots = set()
         for node in ast.walk(self.tree):
@@ -1647,14 +1685,37 @@ class ModuleClaimTests(RefusalTestCase):
         stdlib_only = {"__future__", "argparse", "base64", "dataclasses", "decimal",
                        "fractions", "hashlib", "json", "math", "os", "pathlib", "re",
                        "struct", "subprocess", "sys", "tempfile", "typing"}
-        self.assertEqual(set(), roots - stdlib_only, "an import outside the documented set")
+        # One in-repo read exists: `authority_pin_findings` imports the shipped authority record so
+        # the module's typed pin copy is checked against it instead of being free to disagree
+        # (commit f2ea14d5; `admit_genesis` refuses AUTHORITY_DRIFT from it). Adding "engineering"
+        # to `stdlib_only` would have erased this rule, so the allowance is the exact dotted target
+        # asserted below: any second in-repo module, or any non-stdlib third-party root, still fails.
+        self.assertEqual(set(), roots - stdlib_only - {"engineering"},
+                         "an import outside the documented set")
+        self.assertEqual({"engineering.integration.oaif.authority"}, self._in_repo_targets(),
+                         "the candidate's in-repo dependency surface changed; it may read exactly "
+                         "the shipped authority record and nothing else")
         for forbidden in ("requests", "urllib", "http", "socket", "ssl", "pip", "git"):
             self.assertNotIn(forbidden, roots)
 
     def test_the_module_does_not_reference_the_edition_5_authority_surface(self):
-        for marker in ("from engineering", "import engineering", "release_gates",
-                       "docs/upstream", "oaif-6.0.0"):
+        # "from engineering" and "import engineering" were spelling proxies for "reaches the
+        # repository tree at all". f2ea14d5 ended that premise: the candidate now reads the shipped
+        # authority record for one stated purpose -- pin identity agreement through
+        # `authority_pin_findings`, which takes no verdict, conformance result or authorization --
+        # and 1b07bd65 already pinned that third load-bearing use of the identity constants inside
+        # this same class. The rule's substance is kept as identity rather than syntax: the
+        # historical surface is still named and refused anywhere in the file, and every repository
+        # target the module binds is enumerated exactly, so a fourth-era read fails here too.
+        for marker in ("release_gates", "docs/upstream", "oaif-6.0.0",
+                       "engineering.integration.oaif.consumer",
+                       "engineering.integration.oaif.conformance",
+                       "engineering.integration.oaif.negotiation",
+                       "engineering.integration.oaif.crosscheck"):
             self.assertNotIn(marker, self.source)
+        self.assertEqual({"engineering.integration.oaif.authority"}, self._in_repo_targets(),
+                         "the candidate reaches an edition-6-surface module other than the shipped "
+                         "authority record")
 
     def test_the_module_ships_no_redistributed_upstream_bytes(self):
         # The comment at edition6_candidate.py:35-36 promises nothing from the blocked
@@ -1703,10 +1764,22 @@ class ModuleClaimTests(RefusalTestCase):
                     verified.update(x.id for x in ast.walk(arg)
                                     if isinstance(x, ast.Name) and x.id in checked_args)
         report_lines, other = set(), set()
+        agreement_names: set[str] = set()
         check_lines = set()
         for node in ast.walk(tree):
             if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "_check_checkout":
                 check_lines.update(x.lineno for x in ast.walk(node) if hasattr(x, "lineno"))
+        # A third load-bearing kind was added by the authority-consolidation pass: the constants are
+        # also compared against `authority.json` inside `authority_pin_findings`, so the typed copy
+        # in this module cannot silently disagree with the record the package ships. That is a new
+        # use of the kind this case was written to catch, so it is enumerated by name and pinned
+        # exactly rather than absorbed -- a fourth kind still has to be re-read.
+        agreement = next((n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)
+                          and n.name == "authority_pin_findings"), None)
+        self.assertIsNotNone(agreement,
+                             "authority_pin_findings is gone; the record-agreement claim needs re-reading")
+        agreement_lines = (set() if agreement is None
+                           else set(range(agreement.lineno, agreement.end_lineno + 1)))
         for node in ast.walk(tree):
             if not (isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load)
                     and node.id in ("SPECIFICATION", "SPECIFICATION_TREE")):
@@ -1716,12 +1789,17 @@ class ModuleClaimTests(RefusalTestCase):
             line = self.source.splitlines()[node.lineno - 1]
             if re.match(r'\s*"(?:specification|specification_tree)": ', line):
                 report_lines.add(node.lineno)
+            elif node.lineno in agreement_lines:
+                agreement_names.add(node.id)
             else:
                 other.add((node.lineno, line.strip()[:60]))
         self.assertEqual({"SPECIFICATION", "SPECIFICATION_TREE", "VERIFIER", "VERIFIER_TREE"}, verified,
                          f"identity constants no longer all reach the checkout check: {sorted(verified)}")
         self.assertEqual(set(), other, f"identity constants used outside a report or the check: {sorted(other)}")
         self.assertEqual(2, len(report_lines), f"expected exactly the two report literals, got {report_lines}")
+        self.assertEqual({"SPECIFICATION", "SPECIFICATION_TREE"}, agreement_names,
+                         "authority_pin_findings no longer compares exactly the two specification "
+                         f"identity constants against the record: {sorted(agreement_names)}")
 
     def test_references_under_src_are_enumerated_by_kind_tripwire(self):
         # Records every reference to this module in the shipped tree, split by KIND. An `import`
@@ -1770,8 +1848,25 @@ class ModuleClaimTests(RefusalTestCase):
         # The second prose-only mention is the vendor generator: it cites `edition6_candidate
         # ._SPEC_FILES` and `GENESIS_PIN` as the measured reason each edition-6 path is classified
         # executed rather than documented. It names the candidate to explain a decision; it does not
-        # read it, so it stays prose and the import census below is untouched.
-        self.assertEqual(["src/engineering/simulation/oaif6_can_binding.py",
+        # read it, so it stays prose and the import census above is untouched.
+        # Three further prose entries arrived with the rest of the edition-6 family, each verified by
+        # reading its site, and none of them is an import:
+        #   `authority.py:562` is the `verifier_identity` docstring naming where the verifier tree
+        #     identity IS checked (3cc286ec); the record states the boundary, it does not read the
+        #     candidate, and the candidate is the one-way reader there.
+        #   `edition6_responsibility_map.py:85` is the `contract` row's `anchor=` value (92ede8c5):
+        #     the map's whole purpose is naming the module that owns a concept, so the candidate path
+        #     is load-bearing data in a record that imports nothing.
+        #   `edition6_timing_boundary.py:325` is the provenance comment stating which revision pins
+        #     the transcribed arithmetic (78c4f314); it cites `SPECIFICATION`/`VERIFIER` as names in
+        #     prose and reaches no object.
+        # GEN-TEST-B.md is not in this checkout, so its section 5 could not be re-read here; the
+        # importer list -- the scope-bearing half -- is unchanged, and this list stays an exact
+        # enumeration that fails on the next new reference.
+        self.assertEqual(["src/engineering/integration/oaif/authority.py",
+                          "src/engineering/integration/oaif/edition6_responsibility_map.py",
+                          "src/engineering/integration/oaif/edition6_timing_boundary.py",
+                          "src/engineering/simulation/oaif6_can_binding.py",
                           "src/engineering/tooling/verification/oaif6_vendor.py"], prose,
                          f"unexpected prose-only mentions: {prose}")
         # The candidate is reachable as a product command surface now, which is what the wiring was
@@ -1876,6 +1971,140 @@ class Edition6DefectTests(RefusalTestCase):
         self.assertEqual("FIXED_TYPE", refuse(self.bundle.fixed_physical, "@lossy", 5))
         code = refuse(self.bundle.fixed_raw, "@lossy", Fraction(11, 2))
         self.assertIn(code, {"FIXED_VALUE", "FIXED_TYPE"})
+
+
+# ==========================================================================
+# Group 13 - the three outcomes: parse, admission, support (Z-WP03)
+# ==========================================================================
+class OutcomeSeparationTests(RefusalTestCase):
+    """Well-formed bytes, admitted semantics and supported runtime are three separate answers.
+
+    The report surface is what a caller logs, so the test that matters is that a document can be
+    readable and refused, refused and still candidate-only-supported, and admitted and still
+    candidate-only-supported. Expected canonical bytes and digests are written from the profile
+    recipe here, never read back out of the module under test.
+    """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory(prefix="zarc-outcomes-")
+        self.dir = pathlib.Path(self._tmp.name)
+        self.addCleanup(self._tmp.cleanup)
+        self.checkout = Checkout(self.dir)
+        self.doc = {"format": "oaif/6.0.0",
+                    "contract": {"id": "zarc.genb", "version": "1", "members": [], "types": []},
+                    "mapping": [{"target": "CAN", "edition": "1", "selector": "0:5:12"}]}
+        self.source = json.dumps(self.doc).encode("utf-8")
+        self.foreign = json.dumps({"format": "oaif/5.0.0", "contract": {}}).encode("utf-8")
+        self.broken = b'{"format": "oaif/6.0.0", "contract": {'
+
+    @staticmethod
+    def response(document):
+        """The verifier's success shape for `document`, computed inside the test."""
+        bundle = json.dumps(document, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        contract = json.dumps(document["contract"], sort_keys=True,
+                              separators=(",", ":")).encode("utf-8")
+        return {"bundle": base64.b64encode(bundle).decode("ascii"),
+                "contract": base64.b64encode(contract).decode("ascii"),
+                "digest": sha256_digest(bundle)}
+
+    def assess(self, source, fake):
+        env = self.checkout.environment()
+        spec, verifier = self.checkout.patchers()
+        with spec, verifier, mock.patch.object(ed, "subprocess", fake):
+            return env.assess(source)
+
+    def test_the_parse_leg_is_silent_about_edition_and_about_support(self):
+        cases = {b"": "INVALID_JSON", self.broken: "INVALID_JSON",
+                 b'{"a": 1, "a": 2}': "DUPLICATE_KEY", b"[1, 2]": "DOCUMENT_OBJECT",
+                 "a string": "DOCUMENT_LIMIT",
+                 b"x" * (ed.MAX_BYTES + 1): "DOCUMENT_LIMIT"}
+        for raw, code in cases.items():
+            with self.subTest(input=repr(raw)[:40]):
+                outcome = ed.parse_well_formed(raw)
+                self.assertEqual(ed.PARSE_MALFORMED, outcome["parse"])
+                self.assertEqual(code, outcome["code"])
+                self.assertIsNone(outcome["document"])
+                self.assertNotIn("admission", outcome)
+                self.assertNotIn("runtime_support", outcome)
+        for raw in (self.source, self.foreign, b'{"format": "oaif/3.0.0"}'):
+            outcome = ed.parse_well_formed(raw)
+            with self.subTest(well_formed=repr(raw)[:40]):
+                self.assertEqual(ed.PARSE_WELL_FORMED, outcome["parse"])
+                self.assertIsNone(outcome["code"])
+                self.assertIsInstance(outcome["document"], dict)
+
+    def test_bytes_that_never_parse_are_not_reported_as_an_admission_refusal(self):
+        fake = VerifierResponseTests.FakeProcess(self.response(self.doc))
+        outcome = self.assess(self.broken, fake)
+        self.assertEqual(ed.PARSE_MALFORMED, outcome["parse"])
+        self.assertEqual("INVALID_JSON", outcome["code"])
+        self.assertEqual(ed.ADMISSION_NOT_ASSESSED, outcome["admission"])
+        self.assertEqual("INVALID_JSON", outcome["admission_code"])
+        self.assertIsNone(outcome["digest"])
+        self.assertFalse(fake.calls, "a checker ran over bytes this build cannot read")
+
+    def test_a_well_formed_foreign_edition_is_refused_before_the_verifier_runs(self):
+        fake = VerifierResponseTests.FakeProcess(self.response(self.doc))
+        outcome = self.assess(self.foreign, fake)
+        self.assertEqual(ed.PARSE_WELL_FORMED, outcome["parse"])
+        self.assertEqual(ed.ADMISSION_REFUSED, outcome["admission"])
+        self.assertEqual("EDITION_REFUSED", outcome["admission_code"])
+        self.assertIsNone(outcome["digest"])
+        self.assertFalse(fake.calls, "a foreign edition reached the Edition 6 verifier")
+
+    def test_an_admitted_bundle_reports_the_three_digests_it_claims(self):
+        outcome = self.assess(self.source, VerifierResponseTests.FakeProcess(
+            self.response(self.doc)))
+        self.assertEqual(ed.PARSE_WELL_FORMED, outcome["parse"])
+        self.assertEqual(ed.ADMISSION_ADMITTED, outcome["admission"])
+        self.assertIsNone(outcome["admission_code"])
+        bundle = json.dumps(self.doc, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        contract = json.dumps(self.doc["contract"], sort_keys=True,
+                              separators=(",", ":")).encode("utf-8")
+        self.assertEqual(sha256_digest(self.source), outcome["digest"])
+        self.assertEqual(sha256_digest(bundle), outcome["bundle_digest"])
+        self.assertEqual(sha256_digest(contract), outcome["contract_digest"])
+        self.assertNotEqual(outcome["digest"], outcome["bundle_digest"])
+
+    def test_an_admission_that_is_not_a_digest_still_answers_refused(self):
+        fake = VerifierResponseTests.FakeProcess({"error": "DEPENDENCY_PIN"})
+        outcome = self.assess(self.source, fake)
+        self.assertEqual(ed.PARSE_WELL_FORMED, outcome["parse"])
+        self.assertEqual(ed.ADMISSION_REFUSED, outcome["admission"])
+        self.assertEqual("DEPENDENCY_PIN", outcome["admission_code"])
+        self.assertIsNone(outcome["digest"])
+
+    def test_the_support_axis_is_a_constant_on_every_outcome(self):
+        outcomes = [self.assess(self.broken, VerifierResponseTests.FakeProcess(
+                        self.response(self.doc))),
+                    self.assess(self.foreign, VerifierResponseTests.FakeProcess(
+                        self.response(self.doc))),
+                    self.assess(self.source, VerifierResponseTests.FakeProcess(
+                        self.response(self.doc)))]
+        self.assertEqual({ed.ADMISSION_NOT_ASSESSED, ed.ADMISSION_REFUSED,
+                          ed.ADMISSION_ADMITTED}, {o["admission"] for o in outcomes})
+        for outcome in outcomes:
+            with self.subTest(admission=outcome["admission"]):
+                self.assertEqual(ed.SUPPORT_CANDIDATE_ONLY, outcome["runtime_support"])
+                self.assertNotIn("document", outcome)
+                self.assertEqual({
+                    "consumer_cutover": "NOT_AUTHORIZED",
+                    "normative_admission": "NOT_APPROVED",
+                    "rights_clearance": "NOT_RECORDED",
+                    "release_authorization": "NOT_GRANTED",
+                    "independent_review": "NOT_RUN",
+                }, outcome["authority"])
+
+    def test_the_three_axes_cannot_be_collapsed_into_one_vocabulary(self):
+        tokens = {ed.PARSE_WELL_FORMED, ed.PARSE_MALFORMED, ed.ADMISSION_ADMITTED,
+                  ed.ADMISSION_REFUSED, ed.ADMISSION_NOT_ASSESSED, ed.SUPPORT_CANDIDATE_ONLY}
+        self.assertEqual(6, len(tokens),
+                         "two axes now share a token; a reader cannot tell them apart")
+        for outcome in (self.assess(self.broken, VerifierResponseTests.FakeProcess(
+                self.response(self.doc))), self.assess(self.foreign,
+                VerifierResponseTests.FakeProcess(self.response(self.doc)))):
+            self.assertNotEqual(outcome["parse"], outcome["admission"])
+            self.assertNotEqual(outcome["admission"], outcome["runtime_support"])
 
 
 if __name__ == "__main__":

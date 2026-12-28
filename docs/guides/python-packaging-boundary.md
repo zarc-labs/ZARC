@@ -29,7 +29,7 @@ The build discovers packages under `src/` only, and only these two roots:
 
 | Root | Packages | Content |
 | --- | --- | --- |
-| `engineering` | `engineering`, `engineering.integration`, `engineering.integration.oaif`, `engineering.local_exchange`, `engineering.pipeline`, `engineering.platform`, `engineering.services`, `engineering.simulation`, `engineering.tooling` and its eleven `engineering.tooling.*` subpackages, plus `website` and `website.locales` | The Python engineering modules of the checkout, including the repository verification and publication tools reached by the `zarc` console script and by `python -m engineering`. OAIF is one package: the four era-named surfaces it used to install are retired, so no install carries a second revision pin beside the vendored 5.0.0 bytes. |
+| `engineering` | `engineering`, `engineering.integration`, `engineering.integration.oaif`, `engineering.local_exchange`, `engineering.pipeline`, `engineering.platform`, `engineering.services`, `engineering.simulation`, `engineering.tooling` and its eleven `engineering.tooling.*` subpackages, plus `website` and `website.locales` | The Python engineering modules of the checkout, including the repository verification and publication tools reached by the `zarc` console script and by `python -m engineering`. OAIF is one package: the four era-named surfaces it used to install are retired, so no install carries a second revision pin beside the vendored 6.0.0 bytes. Dated correction 2026-12-28: this cell said "5.0.0". `src/engineering/integration/oaif/contract/VERSION` reads `6.0.0` at this tip and `authority.json` names the same release with interface format `oaif/3.0.0`; the edition-five vendor directory this sentence referred to (`docs/upstream/oaif-5.0.0`) is no longer in the tree, and the surviving `docs/upstream/oaif-2.0.0` is a repository record that no install carries, because the build discovers packages under `src/` only. |
 | `website` | `website`, `website.locales` | The portal generation modules used by `engineering publication build`, plus the per-locale page-resource package (`website.locales`, currently the `de` resource module) that `website.build` and `website.layout` import; a locale is added as a resource module there, never as literals inside the builders. |
 
 The relationship between these two roots is reciprocal and is declared here as such: the
@@ -43,13 +43,44 @@ between independently versioned packages. The import census that gates package d
 installed-surface document from implying that `website` is a leaf the engineering root merely
 drives.
 
-That is the whole surface: 26 packages (24 under `engineering`, 2 under `website`), with Python module membership checked against the actual source tree. Packaging them does
+That is the whole surface: 22 packages (20 under `engineering`, 2 under `website`), which is
+exactly the set the table above enumerates, with Python module membership checked against the
+actual source tree. The count is a measurement, not an invariant: `tests/test_distribution_packaging.py`
+holds that set as `EXPECTED_PACKAGES`, and `test_discovery_matches_the_recorded_public_surface`
+and `test_the_census_reads_the_shipped_module_set` fail when the tree, the discovery rule or the
+built wheel disagree with it — so re-derive there rather than trusting a number quoted here.
+Packaging them does
 not promote them. The tree stays a source-checkout engineering framework, and
 `README.md` states which command classes need the checkout: the verification commands read
 controlled schemas, fixtures and repository documents that the wheel does not ship, except for the four explicitly pinned OAIF offline authority files. The wheel
 mirrors the checkout layout so that `pip install` produces the same importable
 modules that `PYTHONPATH=src` provides, not a second, smaller product
 application programming interface (API).
+
+Dated note 2026-12-28 (Edition 6 candidate, `3f922db8`): fifteen modules landed under
+`src/engineering/` in that wave, and the package set above did **not** change — measured,
+`git diff --name-only a4e693ab..3f922db8` contains zero `__init__.py` paths, so all fifteen fall
+inside already-declared roots (`engineering.integration.oaif`, `engineering.local_exchange`,
+`engineering.services`, `engineering.simulation`, `engineering.tooling.evidence`) and every one of
+them is installed by the wheel. Being installed is not being runnable: four of them read repository
+files the wheel does not ship — `engineering/simulation/scenario_snapshot.py:91-92` names
+`docs/requirements/requirements.csv`, `engineering/simulation/virtual_lab_surface.py:161-162` names
+`docs/governance/master-task-register.csv`, and `engineering/integration/oaif/edition6_interop_ledger.py:63`
+names `docs/governance/oaif6-interop-capability-ledger-2026-12-28.json`. Those modules are therefore
+**installed but checkout-dependent**: `import` succeeds from an installed distribution, the call
+refuses or finds nothing without the checkout. This guide records that as a fourth category rather
+than pretending the wheel carries the capability.
+
+The other half of the split is equally measured. `src/runtime/core/` carries **387 tracked paths**
+(MEASURED at `3f922db8` with `git ls-tree -r --name-only HEAD src/runtime/core/ | wc -l`) of C,
+CMake and Zephyr sources — real, native, and excluded by name at `pyproject.toml:126`, so no wheel
+built from this tree ships a single byte of it, and no document may imply that `pip install
+zarc-engineering` provides a runtime core. Conversely the repository-root `simulation/` tree is
+outside `where = ["src"]` and is never installed: the new
+`simulation/virtual-lab/surface_report.py` is a **checkout-only script**, not an entry point. It has
+no console-script target and no catalog entry, and `tests/test_scenario_snapshot.py:29-35` loads it
+by file path with `importlib.util.spec_from_file_location` rather than importing it as a module —
+which is the proof that the installed surface does not contain it.
 
 The integration packages contain checkout-oriented draft consumers and campaign
 harnesses, not an accepted production interface. Register governance commands
@@ -115,10 +146,14 @@ pages, and the manifest of inputs is not stated twice.
 
 `zarc-engineering` declares **no required runtime dependency**: `[project]` carries no
 `dependencies` key, so installing the wheel pulls the wheel. That is a measurement, not
-an aspiration. An AST walk over the 561 tracked modules under `src/engineering` and
+an aspiration. An AST walk over the 590 tracked modules (re-measured at `2d7a79825` on
+2026-12-28; the live census is `git ls-tree -r --name-only HEAD src/engineering src/website`
+filtered to `.py`) under `src/engineering` and
 `src/website` finds 23 top-level import names outside the standard library and the two
 roots, and **no third-party library among them is reachable at module scope**: every one
-sits inside the function that needs it.
+sits inside the function that needs it. `tests/test_distribution_packaging.py` recomputes
+that import census in `test_every_import_name_is_adjudicated`, so a drifted name list fails a
+gate; the module count above is the dated measurement behind this sentence, not an invariant.
 
 That is a stronger claim than the one this paragraph carried until 2026-12-27, and it is
 stated because the revision that retired the 2.0.0-era OAIF candidate reader made it
@@ -159,6 +194,7 @@ being named here.
 | `verification-requirements.txt` | `coverage==7.16.2` | `tooling/quality/measure_coverage.py` | `verify-offline-review-gates.yml:111` |
 | `studio-mdf-verification-requirements.txt` | `asammdf==8.8.35` and `mdfreader[fallback]==4.8.1` as direct pins, plus `numpy==2.5.5` and `lxml==6.2.1` in its closure | `local_exchange/studio_recording.py` (`asammdf`, `numpy`), `local_exchange/studio_mdf_peer.py` (`mdfreader`) | `verify-mdf-source-boundary.yml:23`, `verify-studio-recordings.yml:22` |
 | `inference-verification-requirements.txt` | `torch==2.13.0+cpu` and its closure | `platform/inference_runtime.py` | `native-review.yml:181`, `record-requirement-execution.yml:47` |
+| `zeromq-verification-requirements.txt` | `pyzmq==27.1.0`, CPython 3.12 Linux x86_64 wheel only | `simulation/service_ipc.py` (`zmq`, optional loopback REQ/REP fixture) | `verify-priority-batch.yml` |
 | `native-verification-requirements.txt` | `protobuf==7.37.1`, which provides the `google.protobuf` namespace | `simulation/communication_ipc.py`, `simulation/service_ipc.py` | `native-review.yml:175`, `record-requirement-execution.yml:41`, `verify-priority-batch.yml:41` |
 | `ci-python-tools-requirements.txt` | Checkout-side CI tooling (`pyyaml`, `ruamel.yaml`, `pytest`, `cmake`, `west`); a hash-free exact pin list, not a hash lock | CI harnesses, not wheel modules | the `verify-*` provisioning steps, e.g. `verify-native-core.yml:99` |
 | `container-build-requirements.txt` | `cmake==3.27.7` for the containerised local lab; partial by design, as its header states | container image build only | `docker/dockerfile:81` (COPY) and `:85` (`pip install -r`); `verify-distribution-packaging.yml` names the file only in the `container-scope` path filter (`:442`), and the `container-image` job is at `:465` |

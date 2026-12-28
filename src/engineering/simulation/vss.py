@@ -174,3 +174,37 @@ def project_signal(event, mappings, stable_id, *, catalog_version, mapping_versi
         "reverse_authority": False,
     }
 
+
+
+def verify_flat_catalog_mapping(mapping, catalog):
+    """Verify one selected mapping against an explicit flat VSS JSON catalog.
+
+    A flat path is looked up exactly. No inference from suffixes, aliases or
+    undeclared unit/type conversions is performed.
+    """
+    if not isinstance(mapping, SignalMapping) or type(catalog) is not dict:
+        raise ValueError("VSS: mapping and flat catalog required")
+    node = catalog.get(mapping.identifier)
+    if type(node) is not dict:
+        raise ValueError("VSS: allocated flat path unavailable")
+    if (node.get("type"), node.get("datatype"), node.get("unit")) != (
+            mapping.signal_kind, mapping.datatype, mapping.unit):
+        raise ValueError("VSS: flat catalog signal semantics changed")
+    return mapping.identifier
+
+
+def project_flat_catalog(event, mappings, catalog, *, catalog_version, mapping_version):
+    """Project all declared mappings for an event after exact catalog review."""
+    indexed, versions = _index(mappings)
+    if versions != (catalog_version, mapping_version):
+        raise ValueError("VSS: mapping revision mismatch")
+    if not isinstance(event, Mapping):
+        raise ValueError("VSS: source event required")
+    selected = [item for item in indexed.values() if item.source_role == event.get("role")]
+    if not selected:
+        raise ValueError("VSS: no allocated source role")
+    for item in selected:
+        verify_flat_catalog_mapping(item, catalog)
+    return tuple(project_signal(event, tuple(indexed.values()), item.stable_id,
+                                catalog_version=catalog_version, mapping_version=mapping_version)
+                 for item in sorted(selected, key=lambda x: x.stable_id))

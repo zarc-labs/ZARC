@@ -128,5 +128,19 @@ class TypedCborTests(unittest.TestCase):
         self.assertEqual(cbor2.dumps(value, canonical=True), encode(value))
 
 
+class CborDocumentInteroperability(unittest.TestCase):
+    def test_reference_unordered_map(self):
+        raw = bytes.fromhex("a2616202616101")
+        self.assertEqual(decode(raw, require_map_order=False), {"b": 2, "a": 1})
+        self.assertEqual(encode(decode(raw, require_map_order=False)).hex(), "a2616101616202")
+        with self.assertRaises(CborError):
+            decode(raw)
+        for malformed in ("a2616101616102", "a26162026162", "a161611801", "a161610100"):
+            with self.subTest(wire=malformed), self.assertRaises(CborError):
+                decode(bytes.fromhex(malformed), require_map_order=False)
+        with self.assertRaises(CborError):
+            decode(raw, require_map_order=1)
+
+
 if __name__ == "__main__":
     unittest.main()

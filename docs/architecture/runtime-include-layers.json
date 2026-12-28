@@ -148,7 +148,7 @@
       },
       "expect_classes": {
         "contract_api": 10,
-        "zephyr": 12,
+        "zephyr": 16,
         "vendor_sdk": 0
       }
     },

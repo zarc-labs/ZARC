@@ -4,7 +4,7 @@ import json
 import unittest
 
 from engineering.local_exchange.serialization import sha256_object
-from engineering.simulation.diagnostic_identity import SCHEMA
+from engineering.services.diagnostic_identity import SCHEMA
 from engineering.simulation.oaif_collection_review import capture_inventory, project_collection_review
 
 

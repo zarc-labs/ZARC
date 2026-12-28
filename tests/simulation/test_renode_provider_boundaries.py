@@ -93,10 +93,15 @@ class NativeProviderBoundaryTests(unittest.TestCase):
                     patch.object(renode_provider, 'run_native_command', return_value=None):
                 with self.assertRaisesRegex(ValueError, 'did not produce the sensor ELF'):
                     provider.execute_native('DEMO-LIGHT-001', 'baseline', source, workspace, root / 'failed')
+            def observed(directory, variant):
+                return {"nodes": {role: {"sha256": hashlib.sha256(
+                    (directory / (role + ".uart")).read_bytes()).hexdigest()}
+                    for role in renode_provider.NATIVE_ROLES}}
+
             with patch.dict(os.environ, {'ZEPHYR_BASE': str(workspace / 'zephyr')}), \
                     patch.object(renode_provider.shutil, 'which', return_value='fixture-tool'), \
                     patch.object(renode_provider, 'run_native_command', side_effect=fixture_command), \
-                    patch.object(renode_provider.RenodeArtifactProvider, 'observe', return_value={'fixture': True}), \
+                    patch.object(renode_provider.RenodeArtifactProvider, 'observe', side_effect=observed), \
                     patch.object(renode_provider, 'compare_replays', return_value={'fixture': True}):
                 report = renode_provider.execute_native(
                     provider, 'DEMO-LIGHT-001', 'baseline', source, workspace, output)
@@ -109,6 +114,19 @@ class NativeProviderBoundaryTests(unittest.TestCase):
             unsigned = dict(report)
             digest = unsigned.pop('execution_sha256')
             self.assertEqual(digest, renode_provider.sha256_object(unsigned))
+
+            def stale(directory, variant):
+                result = observed(directory, variant)
+                (directory / "sensor.uart").write_bytes(b"changed")
+                return result
+
+            with patch.dict(os.environ, {'ZEPHYR_BASE': str(workspace / 'zephyr')}), \
+                    patch.object(renode_provider.shutil, 'which', return_value='fixture-tool'), \
+                    patch.object(renode_provider, 'run_native_command', side_effect=fixture_command), \
+                    patch.object(renode_provider.RenodeArtifactProvider, 'observe', side_effect=stale):
+                with self.assertRaisesRegex(ValueError, "capture changed after observation"):
+                    provider.execute_native('DEMO-LIGHT-001', 'baseline', source, workspace, root / 'stale')
+            self.assertFalse((root / 'stale' / 'native-execution.json').exists())
 
     def test_native_dispatch_rejects_non_native_and_invalid_variant(self):
         with self.assertRaisesRegex(ValueError, 'not admitted'):

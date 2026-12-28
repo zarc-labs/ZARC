@@ -73,6 +73,10 @@ class HealthStream:
         self.rows = deque()
         self.next_sequence = 1
         self.checkpoint = 0
+        #: The source sequence the consumer had reached when it last reconnected. A read below it is
+        #: a recovery from the retained buffer, not a live delivery, and the two stay distinguishable
+        #: because this marker is written only by `resume`.
+        self.resume_watermark = 0
         self.pending = None
         self.token = None
         self.deadline = None
@@ -99,6 +103,22 @@ class HealthStream:
         self._prune(now)
         return now
 
+    def declaration(self):
+        """The contract's own words for this stream member, verbatim from the admitted bundle.
+
+        A Studio panel needs `unit` and `meaning` to render a value at all. Reading them from the
+        bundle the stream is pinned to -- rather than restating them here -- keeps one copy of the
+        data model, and the returned `basis` token says out loud that this is a declaration and not an
+        observation of execution.
+        """
+        member = self.bundle.member("zoneHealth")
+        return {"member": "zoneHealth", "kind": member["kind"], "type": member["type"],
+                "unit": member["unit"], "meaning": member["meaning"],
+                "access": member.get("access"),
+                "flow": dict(member["flow"]),
+                "basis": "ADMITTED_CANDIDATE_DECLARATION_NOT_AN_OBSERVATION",
+                "bundle_sha256": self.bundle_sha256}
+
     def publish(self, provider, value):
         """Copies a real caller-provided typed sample; never generates health."""
         require(self.state != "CLOSED" and provider == self.provider, f"publish provider {provider!r} while the stream state is {self.state!r}: stream producer mismatch; expected the pinned provider of a stream that is not CLOSED")
@@ -110,7 +130,12 @@ class HealthStream:
         if len(self.rows) == self.capacity:
             self.rows.popleft()
             self.capacity_drops += 1
-        self.rows.append((self.next_sequence, now + self.lifetime, deepcopy(value)))
+        # `live` here means one specific measurable thing: a consumer session was open at the moment
+        # this sample entered the buffer. A sample buffered while no session was open is `recorded`
+        # from the instant it lands, and stays so after a resume. The token is fixed at publish time,
+        # so a later reconnect cannot upgrade a stored value into a live one.
+        self.rows.append((self.next_sequence, now + self.lifetime, deepcopy(value),
+                          "live" if self.state == "OPEN" else "recorded"))
         self.next_sequence += 1
 
     def open(self, consumer, features):
@@ -134,23 +159,40 @@ class HealthStream:
         self._session(consumer, token, "OFFLINE")
         require(type(checkpoint) is int and checkpoint == self.checkpoint, f"resume checkpoint {checkpoint!r}: resume checkpoint mismatch; expected an int equal to the retained checkpoint {self.checkpoint}")
         self.state = "OPEN"
+        self.resume_watermark = self.next_sequence
         return self.checkpoint
 
     def read_next(self, consumer, token):
         self._session(consumer, token, "OPEN")
         require(self.pending is None, "acknowledge or disconnect before next read")
         wanted = self.checkpoint + 1
+        declaration = self.declaration()
+        identity = {"unit": declaration["unit"], "meaning": declaration["meaning"],
+                    "member": "zoneHealth", "bundle_sha256": self.bundle_sha256,
+                    "clock": "HOST_MONOTONIC_NOT_SHARED"}
         if wanted == self.next_sequence:
-            return {"kind": "EMPTY", "checkpoint": self.checkpoint}
+            return {"kind": "EMPTY", "checkpoint": self.checkpoint, **identity,
+                    "provenance_state": "unavailable", "reason": "NO_SAMPLE_AT_HEAD",
+                    "value": None}
         first = self.rows[0][0] if self.rows else self.next_sequence
         if wanted < first:
             self.pending = ("GAP", first - 1)
             return {"kind": "GAP", "first_missing": wanted, "last_missing": first - 1,
-                    "capacity_drops": self.capacity_drops, "expiry_drops": self.expiry_drops}
+                    "capacity_drops": self.capacity_drops, "expiry_drops": self.expiry_drops,
+                    **identity, "provenance_state": "unavailable", "value": None,
+                    "reason": "SEQUENCES_EVICTED_BEFORE_DELIVERY"}
         row = next((entry for entry in self.rows if entry[0] == wanted), None)
         require(row is not None, f"read_next wanted sequence {wanted} among retained rows from {first}: inconsistent stream retention; expected a buffered row for the next unread sequence")
         self.pending = ("SAMPLE", wanted)
-        return {"kind": "SAMPLE", "sequence": wanted, "value": deepcopy(row[2]), "ownership": "COPY"}
+        # All four states have exactly one spelling here and none of them is an absent field:
+        # `live` / `recorded` were fixed when the sample entered the buffer, `unavailable` is the
+        # EMPTY and GAP branches above, and `synthetic` is never produced by this class because a
+        # provider supplies every value it publishes.
+        return {"kind": "SAMPLE", "sequence": wanted, "value": deepcopy(row[2]),
+                "ownership": "COPY", "provenance_state": row[3],
+                "recovered_after_resume": wanted < self.resume_watermark,
+                "retained_from": "IN_MEMORY_BOUNDED_BUFFER",
+                **identity, "declaration": declaration}
 
     def acknowledge(self, consumer, token, sequence, *, gap=False):
         self._session(consumer, token, "OPEN")
@@ -170,7 +212,23 @@ class HealthStream:
 
     def status(self):
         self._prune(self._time())
+        live = sum(1 for row in self.rows if row[3] == "live")
         return {"schema": "zarc.oaif6-health-stream-status/1", "bundle_sha256": self.bundle_sha256,
                 "state": self.state, "checkpoint": self.checkpoint, "next_sequence": self.next_sequence,
                 "retained": len(self.rows), "capacity_drops": self.capacity_drops, "expiry_drops": self.expiry_drops,
+                # Bounded retention stated as facts a consumer can check: the declared ceiling, the
+                # declared lifetime, and every drop the buffer actually took. Not a "retention: ok".
+                "retention": {"capacity": self.capacity, "lifetime_ns": self.lifetime,
+                              "retained": len(self.rows), "headroom": self.capacity - len(self.rows),
+                              "capacity_drops": self.capacity_drops,
+                              "expiry_drops": self.expiry_drops,
+                              "resume_watermark": self.resume_watermark, "durable": False},
+                # All four provenance states are named on every status read, including the ones this
+                # stream cannot hold. A consumer shown only `live: 3` would have to infer that
+                # synthetic is zero; stating it removes the inference.
+                "provenance_states": {"live": live, "recorded": len(self.rows) - live,
+                                      "synthetic": 0,
+                                      "unavailable": self.capacity_drops + self.expiry_drops},
+                "synthetic_basis": "NOT_PRODUCED_BY_THIS_STREAM_PROVIDER_ROUTE",
+                "declaration": self.declaration(),
                 "clock": "HOST_MONOTONIC_NOT_SHARED", "acceptance": "NOT RUN"}

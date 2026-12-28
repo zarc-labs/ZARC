@@ -28,9 +28,9 @@ that tree):
   2026-12-18 (ODR-1 for CMP-X05, ODR-R1 for CMP-X22), so the committed counts are now
   {24, 24, 0}; the decisions and what remains implementation-only are recorded in
   ``docs/governance/delegated-decisions-2026-12-18.md`` and in each record's evidence.
-* Open items accepted rather than fixed: CMP-X19 accounts its OAIF modules with a prose
-  ``paths`` entry instead of a path/glob, and CMP-X08 does not account for
-  ``src/engineering/simulation/p01_project_build.py``.
+* CMP-X19 lists exact historical and revision-qualified OAIF files; the historical
+  anchor is unchanged. CMP-X08 inventories both the admission module and its
+  build-side consumer; no accepted deviations remain in the committed ledger.
 * Reported, deliberately not gated: ``ZARC_STUDIO_MASTER_TODO.md`` (CMP-X10) is present
   at the Studio pin 41e47283 but absent from Studio 9944724d and the Studio tip, so the
   CMP-X10 evidence string "files verified at Studio pin 41e47283 and main 9944724d"
@@ -42,6 +42,7 @@ import json
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from engineering.tooling.governance import ownership_registry as gate
 
@@ -184,14 +185,13 @@ class OwnershipRegistryGateTests(unittest.TestCase):
     def test_fail_new_same_capability_implementation(self):
         """Implementation drift: an unaccounted file matching a component capability.
 
-        Asserted in strict mode because this particular offender is the accepted
-        CMP-X08 open item; strict mode proves the detector fires regardless of the
-        ledger rather than proving the ledger suppresses everything.
+        Remove the build-side consumer from the reviewed CMP-X08 inventory and
+        prove the ordinary gate reports it as unaccounted; no exception is needed.
         """
         registry = committed_registry()
         component(registry, "CMP-X08")["authoritative_owner"]["paths"] = [
             "src/engineering/simulation/p01_project.py"]
-        report = gate.validate(registry, ROOT, strict=True)
+        report = gate.validate(registry, ROOT)
         drift = [v for v in report["violations"] if v["code"] == "IMPLEMENTATION_DRIFT"]
         self.assertTrue(any(any(p.endswith("p01_project_build.py") for p in v.get("paths") or [])
                             for v in drift),
@@ -208,6 +208,48 @@ class OwnershipRegistryGateTests(unittest.TestCase):
         self.assertGreater(len(drift[0]["paths"]), 1,
                            "the widened pattern must expose several unaccounted modules")
         self.assertEqual(report["result"], "FAIL")
+
+    def test_revision_paths_preserve_historical_anchor_and_close_cmp_x19(self):
+        registry = committed_registry()
+        self.assertEqual(registry["bound_revisions"]["zarc"],
+                         "2eb68bfb2e12ce7890c8d2c401d35dc739f3e151")
+        report = gate.validate(registry, ROOT, strict=True)
+        self.assertFalse(any(v.get("component") == "CMP-X19"
+                             for v in report["violations"]))
+        self.assertNotIn(("PATH_GRAMMAR_INVALID", "CMP-X19"), gate.ACCEPTED_DEVIATIONS)
+        self.assertNotIn(("IMPLEMENTATION_DRIFT", "CMP-X19"), gate.ACCEPTED_DEVIATIONS)
+
+    def test_revision_qualified_file_removed_from_inventory_exposes_drift(self):
+        registry = committed_registry()
+        owner = component(registry, "CMP-X19")["authoritative_owner"]
+        omitted = owner["revision_paths"][0]["paths"].pop()
+        report = gate.validate(registry, ROOT)
+        self.assertTrue(any(v["code"] == "IMPLEMENTATION_DRIFT"
+                            and v["component"] == "CMP-X19"
+                            and omitted in v["paths"] for v in report["violations"]))
+
+    def test_revision_qualified_paths_fail_for_unresolved_commit(self):
+        registry = committed_registry()
+        owner = component(registry, "CMP-X19")["authoritative_owner"]
+        owner["revision_paths"][0]["revision"] = "0" * 40
+        report = gate.validate(registry, ROOT)
+        self.assertIn(("REVISION_PATHS_INVALID_REVISION", "CMP-X19"), codes(report))
+
+    def test_revision_qualified_path_cannot_claim_file_before_it_existed(self):
+        registry = committed_registry()
+        owner = component(registry, "CMP-X19")["authoritative_owner"]
+        owner["revision_paths"][0]["revision"] = registry["bound_revisions"]["zarc"]
+        report = gate.validate(registry, ROOT)
+        self.assertIn(("REVISION_PATH_MISSING_AT_REVISION", "CMP-X19"), codes(report))
+
+    def test_revision_qualified_path_rejects_directory_and_duplicate(self):
+        registry = committed_registry()
+        owner = component(registry, "CMP-X19")["authoritative_owner"]
+        paths = owner["revision_paths"][0]["paths"]
+        paths.extend([paths[0], "src/engineering/tooling/verification"])
+        report = gate.validate(registry, ROOT)
+        self.assertIn(("REVISION_PATHS_DUPLICATE", "CMP-X19"), codes(report))
+        self.assertIn(("REVISION_PATH_MISSING_AT_REVISION", "CMP-X19"), codes(report))
 
     def test_fail_dead_detection_pattern(self):
         registry = committed_registry()
@@ -246,19 +288,34 @@ class OwnershipRegistryGateTests(unittest.TestCase):
         reproduced = {(v["code"], v.get("component")) for v in report_strict["violations"]}
         self.assertEqual(reproduced, set(gate.ACCEPTED_DEVIATIONS),
                          "the committed registry's open items must equal the ledger exactly")
-        self.assertEqual(report_strict["result"], "FAIL",
-                         "strict mode must surface the accepted open items")
+        self.assertEqual(report_strict["result"], "FAIL" if reproduced else "PASS",
+                         "strict mode must surface any outstanding accepted items")
+        self.assertEqual(gate.ACCEPTED_DEVIATIONS, {})
 
     def test_accepted_deviation_resolves_to_stale_failure(self):
         registry = committed_registry()
-        # Make the CMP-X08 prose entry a real path so the drift vanishes from that
-        # shape, and confirm an accepted item that no longer reproduces is reported.
-        component(registry, "CMP-X08")["authoritative_owner"]["paths"] = [
-            "src/engineering/simulation/p01_project.py",
-            "src/engineering/simulation/p01_project_build.py"]
-        report = gate.validate(registry, ROOT)
+        # A synthetic obsolete exception must still fail after the underlying
+        # inventory has been corrected; the production ledger remains empty.
+        exception = {("IMPLEMENTATION_DRIFT", "CMP-X08"): {
+            "reason": "synthetic previously observed drift"}}
+        with patch.dict(gate.ACCEPTED_DEVIATIONS, exception, clear=True):
+            report = gate.validate(registry, ROOT)
         stale = {(s["code"], s["component"]) for s in report["stale_accepted_deviations"]}
         self.assertIn(("IMPLEMENTATION_DRIFT", "CMP-X08"), stale)
+        self.assertIn(("ACCEPTED_DEVIATION_STALE", "CMP-X08"), codes(report))
+
+    def test_accepted_deviation_only_applies_to_exact_pair(self):
+        registry = committed_registry()
+        component(registry, "CMP-X08")["authoritative_owner"]["paths"] = [
+            "src/engineering/simulation/p01_project.py"]
+        exception = {("IMPLEMENTATION_DRIFT", "CMP-X08"): {
+            "reason": "synthetic previously observed drift"}}
+        with patch.dict(gate.ACCEPTED_DEVIATIONS, exception, clear=True):
+            ordinary = gate.validate(registry, ROOT)
+            strict = gate.validate(registry, ROOT, strict=True)
+        self.assertEqual(ordinary["result"], "PASS")
+        self.assertIn(("IMPLEMENTATION_DRIFT", "CMP-X08"), codes(strict))
+        self.assertEqual(strict["result"], "FAIL")
 
     def test_no_unaccepted_violation_in_committed_state(self):
         """Guard against an accepted-deviation entry masking a different violation."""

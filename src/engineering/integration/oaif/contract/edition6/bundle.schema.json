@@ -229,20 +229,25 @@
           "measured": {
             "type": "array",
             "items": {
-              "type": "number"
+              "type": "number",
+              "minimum": -1.7976931348623157e+308,
+              "maximum": 1.7976931348623157e+308
             },
             "minItems": 1
           },
           "simulated": {
             "type": "array",
             "items": {
-              "type": "number"
+              "type": "number",
+              "minimum": -1.7976931348623157e+308,
+              "maximum": 1.7976931348623157e+308
             },
             "minItems": 1
           },
           "tolerance": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 1.7976931348623157e+308
           }
         },
         "required": [
@@ -286,10 +291,14 @@
             "maximum": 9007199254740991
           },
           "temperatureMc": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
           },
           "ceilingMc": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
           }
         },
         "required": [
@@ -991,11 +1000,13 @@
         },
         "next": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "sequence": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "replay": {
           "type": "boolean"
@@ -1041,26 +1052,31 @@
         },
         "uncertainty_ns": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "deadline_ns": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "freshness_ns": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "stages_ns": {
           "type": "array",
           "items": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 9007199254740991
           }
         },
         "age_ns": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "on_miss": {
           "enum": [
@@ -1099,15 +1115,18 @@
         },
         "cpu": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "memory": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "bandwidth": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         }
       },
       "required": [
@@ -1133,15 +1152,18 @@
         },
         "cpu": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "memory": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "bandwidth": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "evidence": {
           "enum": [
@@ -1333,7 +1355,8 @@
         },
         "retention_days": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "residency": {
           "type": "string",
@@ -1384,7 +1407,8 @@
           "type": "array",
           "items": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 9007199254740991
           }
         },
         "precision": {
@@ -1396,11 +1420,13 @@
         },
         "confidence_ppm": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "threshold_ppm": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "fallback": {
           "type": "string",
@@ -1438,7 +1464,8 @@
         },
         "revision": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         }
       },
       "required": [
@@ -1833,7 +1860,9 @@
               "maximum": 9007199254740991
             },
             "offset": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
             },
             "rounding": {
               "enum": [

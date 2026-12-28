@@ -18,6 +18,11 @@ from dataclasses import dataclass, field, replace
 MAX_INTEGER = 2**53 - 1
 MAX_VALUE_PPM = 1_000_000
 MAX_UNCERTAINTY_US = 2**32 - 1
+#: The width the native runtime actually carries for an observation stamp:
+#: `src/runtime/core/include/zarc/core.h:52` declares `uint32_t epoch, sequence, timestamp_ms`.
+#: A host-side age computed inside this domain cannot distinguish a real interval from one that
+#: wrapped at the modulus, which is why `classify_freshness` refuses to name a verdict there.
+NATIVE_TIMESTAMP_MS_MODULUS = 2**32
 
 OBSERVATION_CONTRACT = "draft.oaif.observation/1"
 ENVELOPE_CONTRACT = "draft.oaif.observation-envelope/1"
@@ -101,7 +106,16 @@ def _valid_clock(clock) -> bool:
     return (quality in ("synchronized", "holdover")
             and set(clock) == {"quality", "timestamp_ms", "uncertainty_us"}
             and _integer(clock["timestamp_ms"], MAX_INTEGER)
-            and _integer(clock["uncertainty_us"], MAX_INTEGER))
+            # One field name, one ceiling. `admit_observation` bounds `uncertainty_us` with
+            # MAX_UNCERTAINTY_US at :80; this envelope path used to bound the same field name with
+            # MAX_INTEGER, 2**8 wider, so `uncertainty_us = 2**40` was refused on a
+            # `draft.oaif.observation/1` record and admitted on a
+            # `draft.oaif.observation-envelope/1` clock. Tightening the envelope to the
+            # observation ceiling removes the divergence in the fail-closed direction and is what
+            # `project_clock` now returns ``None`` for. `timestamp_ms` keeps MAX_INTEGER: it is a
+            # host-supplied epoch millisecond stamp, not an uncertainty, and is a different domain
+            # (see NATIVE_TIMESTAMP_MS_MODULUS for the width the native field carries).
+            and _integer(clock["uncertainty_us"], MAX_UNCERTAINTY_US))
 
 
 def admit_envelope(record) -> bool:
@@ -129,7 +143,9 @@ def project_clock(projection):
     ``projection`` is a ``(quality, reference_ms, uncertainty_us)`` triple as
     produced by :mod:`engineering.integration.oaif.lifecycle`. LOST
     yields a bare ``{"quality": "lost"}`` with no timestamp or uncertainty;
-    INVALID (``None`` quality) yields ``None``.
+    INVALID (``None`` quality) yields ``None``, and so does a triple whose
+    uncertainty exceeds ``MAX_UNCERTAINTY_US`` -- a live clock reading is not
+    projected into an envelope the sibling admission would refuse.
     """
     if not isinstance(projection, (list, tuple)) or len(projection) != 3:
         return None
@@ -149,6 +165,11 @@ def classify_freshness(record, domain, epoch, now_ms, max_age_ms) -> str:
     Returns ``OK``, ``FUTURE``, ``STALE``, ``UNAVAILABLE`` (lost clock),
     ``INCOMPATIBLE`` (domain/epoch mismatch) or ``INVALID``. This policy does
     not infer a trusted clock from a label.
+
+    ``INVALID`` also covers an age that cannot be distinguished from a native uint32 wrap: when
+    both operands sit inside the width ``zarc/core.h`` declares and the *other* reading of the same
+    bytes -- ``age + 2**32`` -- lands inside the caller's own freshness budget, ``FUTURE`` and
+    ``OK`` are equally consistent with the evidence. Naming either would invent a clock ordering.
     """
     if not admit_envelope(record) or not _integer(now_ms, MAX_INTEGER) or not _integer(max_age_ms, MAX_INTEGER):
         return "INVALID"
@@ -159,6 +180,13 @@ def classify_freshness(record, domain, epoch, now_ms, max_age_ms) -> str:
         return "UNAVAILABLE"
     age = now_ms - clock["timestamp_ms"]
     if age < 0:
+        # A native `uint32_t timestamp_ms` wraps at ~49.7 days. A negative age whose wrapped
+        # alternative is itself stale is an ordinary clock regression and stays FUTURE; a negative
+        # age whose wrapped alternative is fresh is a modulus artefact and gets no verdict.
+        if (now_ms < NATIVE_TIMESTAMP_MS_MODULUS
+                and clock["timestamp_ms"] < NATIVE_TIMESTAMP_MS_MODULUS
+                and age + NATIVE_TIMESTAMP_MS_MODULUS <= max_age_ms):
+            return "INVALID"
         return "FUTURE"
     return "STALE" if age > max_age_ms else "OK"
 
@@ -227,6 +255,7 @@ class StreamSequencing:
 
 __all__ = [
     "MAX_INTEGER", "MAX_VALUE_PPM", "MAX_UNCERTAINTY_US",
+    "NATIVE_TIMESTAMP_MS_MODULUS",
     "OBSERVATION_CONTRACT", "ENVELOPE_CONTRACT", "ENVELOPE_REVISION",
     "IDENTITY_FIELDS",
     "admit_observation", "admit_envelope", "project_clock",
