@@ -43,7 +43,9 @@ def decode_json(text, *, expected_sha256=None):
     try:
         record = json.loads(text)
     except (ValueError, RecursionError) as exc:
-        raise MeasurementRejection("invalid JSON", constraint="exchange-encoding") from exc
+        raise MeasurementRejection("the text argument is not decodable JSON: expected one JSON "
+                                   "object, per the canonical exchange profile",
+                                   constraint="exchange-encoding") from exc
     require(isinstance(record, dict), "expected a JSON object", constraint="exchange-encoding")
     if expected_sha256 is not None:
         require(sha256_object(record) == expected_sha256,
