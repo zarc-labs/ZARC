@@ -1,0 +1,619 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Explicit, offline OAIF edition 6 candidate consumer (GEN-WP-06/08).
+
+This module does not participate in the edition 5 authority, production runtime,
+provider negotiation or release gates. The caller must provision and trust the
+separate verifier environment. No downloads, installs, fallback or cutover occur.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import hashlib
+import json
+import math
+import os
+import re
+import struct
+import subprocess
+import sys
+import tempfile
+from dataclasses import dataclass
+from decimal import Decimal
+from fractions import Fraction
+from pathlib import Path
+from typing import Any
+
+SPECIFICATION = "b78f386513d1b143edf129ffbe020ed0db838687"
+SPECIFICATION_TREE = "beab414a6a00be74ae80045016e165e64169997e"
+VERIFIER = "158db7b642ae22fdc9d1659512df105545f25e05"
+FORMAT = "oaif/6.0.0"
+MAX_BYTES = 4 * 1024 * 1024
+MAX_NODES = 100_000
+MAX_DEPTH = 128
+SAFE_INTEGER = 2**53 - 1
+# Exact Git blob identities and byte lengths from the pinned upstream trees.
+# Nothing from the publication-blocked specification is redistributed here.
+_SPEC_FILES = {
+    "bundle.schema.json": ("ef62403bd5c9b2509c531766a24da4be9b446712", 59388),
+    "example-leaves.json": ("d5a813ee75fc415d5b8dd8d297f649cfa0559c52", 137),
+    "release.json": ("d7adc5fb9fc2cdcadb91bd04c12352bfbcf11c05", 1830),
+}
+_VERIFIER_FILES = {
+    "check.py": ("ee341da60686654e388e782991b1f1e3af814121", 7880),
+    "language.py": ("406588f8845ae2b6fc146d11b36bb66b90c09144", 10066),
+}
+_AUTHORITY = {
+    "consumer_cutover": "NOT_AUTHORIZED",
+    "normative_admission": "NOT_APPROVED",
+    "rights_clearance": "NOT_RECORDED",
+    "release_authorization": "NOT_GRANTED",
+    "independent_review": "NOT_RUN",
+}
+
+
+class CandidateRefusal(ValueError):
+    """A stable local refusal code; never an OAIF conformance verdict."""
+
+    def __init__(self, code: str, detail: str = ""):
+        self.code = code
+        self.detail = detail
+        super().__init__(f"{code}: {detail}" if detail else code)
+
+
+def _require(condition: Any, code: str, detail: str = "") -> None:
+    if not condition:
+        raise CandidateRefusal(code, detail)
+
+
+def _pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result = dict(pairs)
+    _require(len(result) == len(pairs), "DUPLICATE_KEY")
+    return result
+
+
+def _integer(token: str) -> int:
+    _require(len(token) <= 17, "UNSAFE_INTEGER")
+    value = int(token)
+    _require(abs(value) <= SAFE_INTEGER, "UNSAFE_INTEGER")
+    return value
+
+
+def _float(token: str) -> float:
+    value = float(token)
+    _require(math.isfinite(value), "NONFINITE")
+    return value
+
+
+def _constant(token: str) -> Any:
+    raise CandidateRefusal("NONFINITE", token)
+
+
+def _limits(value: Any) -> None:
+    pending = [(value, 0)]
+    count = 0
+    while pending:
+        item, depth = pending.pop()
+        count += 1
+        _require(count <= MAX_NODES and depth <= MAX_DEPTH, "DOCUMENT_LIMIT")
+        if isinstance(item, dict):
+            pending.extend((key, depth + 1) for key in item)
+            pending.extend((child, depth + 1) for child in item.values())
+        elif isinstance(item, list):
+            pending.extend((child, depth + 1) for child in item)
+        elif isinstance(item, str):
+            try:
+                item.encode("utf-8", errors="strict")
+            except UnicodeError as exc:
+                raise CandidateRefusal("INVALID_UNICODE") from exc
+
+
+def _read_json(raw: bytes) -> dict[str, Any]:
+    _require(isinstance(raw, bytes) and len(raw) <= MAX_BYTES, "DOCUMENT_LIMIT")
+    try:
+        value = json.loads(raw.decode("utf-8"), object_pairs_hook=_pairs,
+                           parse_int=_integer, parse_float=_float, parse_constant=_constant)
+    except (UnicodeError, json.JSONDecodeError, RecursionError, OverflowError) as exc:
+        raise CandidateRefusal("INVALID_JSON") from exc
+    _require(isinstance(value, dict), "DOCUMENT_OBJECT")
+    _limits(value)
+    return value
+
+
+def _read_file(path: Path, limit: int) -> bytes:
+    try:
+        with path.open("rb") as stream:
+            raw = stream.read(limit + 1)
+    except OSError as exc:
+        raise CandidateRefusal("ARTIFACT_UNAVAILABLE", str(path)) from exc
+    _require(len(raw) <= limit, "ARTIFACT_LIMIT", str(path))
+    return raw
+
+
+def _pin_bytes(path: Path, pin: tuple[str, int]) -> bytes:
+    oid, size = pin
+    raw = _read_file(path, size)
+    # Git blob identity includes the object type and byte count.
+    actual = hashlib.sha1(f"blob {len(raw)}\0".encode("ascii") + raw).hexdigest()
+    _require(len(raw) == size and actual == oid, "PIN_MISMATCH", path.name)
+    return raw
+
+
+def _digest(raw: bytes) -> str:
+    return "sha256:" + hashlib.sha256(raw).hexdigest()
+
+
+# Executed only in the explicitly provisioned interpreter. The two imported
+# upstream source files and the schema/catalogue are copied from verified bytes
+# into an ephemeral directory. The subprocess is not a security sandbox.
+_WORKER = r"""
+import base64
+import importlib.metadata
+import json
+import pathlib
+import re
+import sys
+
+def emit(value):
+    print(json.dumps(value, separators=(",", ":"), ensure_ascii=True))
+
+try:
+    if (importlib.metadata.version("jsonschema") != "4.23.0"
+            or importlib.metadata.version("rfc8785") != "0.1.4"):
+        emit({"error": "VERIFIER_DEPENDENCY_PIN"})
+        sys.exit(0)
+    root = pathlib.Path(sys.argv[1])
+    sys.path.insert(0, str(root))
+    import check
+    import rfc8785
+    from jsonschema import Draft202012Validator
+    spec = check.read(root / "bundle.schema.json")
+    Draft202012Validator.check_schema(spec)
+    schema = Draft202012Validator(spec)
+    catalogue = check.read(root / "example-leaves.json")
+    bundle = json.loads(sys.stdin.buffer.read(), object_pairs_hook=check.unique)
+    canonical_bundle = rfc8785.dumps(bundle)
+    digest = check.validate(bundle, schema, catalogue)
+    contract = rfc8785.dumps(bundle["contract"])
+    emit({"bundle": base64.b64encode(canonical_bundle).decode("ascii"),
+          "contract": base64.b64encode(contract).decode("ascii"),
+          "digest": digest})
+except (ImportError, importlib.metadata.PackageNotFoundError):
+    emit({"error": "VERIFIER_DEPENDENCY_UNAVAILABLE"})
+except ValueError as exc:
+    code = str(exc)
+    emit({"error": code if re.fullmatch(r"[A-Z][A-Z0-9_]{0,80}", code)
+          else "SEMANTIC_REFUSAL"})
+except Exception:
+    emit({"error": "VERIFIER_FAILURE"})
+"""
+
+
+@dataclass(frozen=True)
+class CandidateEnvironment:
+    """Trusted, separately provisioned OAIF and verifier edition6 directories.
+
+    interpreter is an absolute path to the dedicated verifier Python executable
+    with the upstream verifier's own dependency pins installed. It must not be a
+    path selected by an untrusted bundle. No interpreter or code is fetched.
+    """
+
+    specification_dir: Path
+    verifier_dir: Path
+    interpreter: Path
+    timeout_seconds: int = 30
+
+    def _artifacts(self) -> dict[str, bytes]:
+        artifacts = {
+            name: _pin_bytes(Path(self.specification_dir) / name, pin)
+            for name, pin in _SPEC_FILES.items()
+        }
+        artifacts.update({
+            name: _pin_bytes(Path(self.verifier_dir) / name, pin)
+            for name, pin in _VERIFIER_FILES.items()
+        })
+        release = _read_json(artifacts["release.json"])
+        _require(release.get("format") == FORMAT
+                 and release.get("publication") == "blocked"
+                 and release.get("decisions") == {
+                     "independentReview": "pending", "rights": "pending", "owner": "pending"}
+                 and release.get("dependencies", {}).get("verifier") == VERIFIER,
+                 "AUTHORITY_DRIFT")
+        return artifacts
+
+    def admit(self, source: bytes) -> CandidateBundle:
+        """Strict JSON, pinned structural/semantic admission, canonical identities."""
+        doc = _read_json(source)
+        _require(doc.get("format") == FORMAT, "EDITION_REFUSED")
+        interpreter = Path(self.interpreter)
+        _require(interpreter.is_absolute() and interpreter.is_file(), "VERIFIER_INTERPRETER")
+        _require(type(self.timeout_seconds) is int and 1 <= self.timeout_seconds <= 120,
+                 "VERIFIER_TIMEOUT_CONFIGURATION")
+        artifacts = self._artifacts()
+        # Copy exact verified artifacts, not arbitrary modules from either checkout.
+        with tempfile.TemporaryDirectory(prefix="zarc-oaif6-") as directory:
+            root = Path(directory)
+            for name, raw in artifacts.items():
+                (root / name).write_bytes(raw)
+            # Do not pass application credentials or PYTHONPATH to the verifier.
+            env = {name: os.environ[name] for name in ("SYSTEMROOT", "WINDIR", "TMP", "TEMP")
+                   if name in os.environ}
+            try:
+                result = subprocess.run(
+                    [str(interpreter), "-I", "-B", "-c", _WORKER, str(root)],
+                    input=source, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                    cwd=root, env=env, timeout=self.timeout_seconds, check=False,
+                )
+            except subprocess.TimeoutExpired as exc:
+                raise CandidateRefusal("VERIFIER_TIMEOUT") from exc
+            except OSError as exc:
+                raise CandidateRefusal("VERIFIER_UNAVAILABLE") from exc
+        _require(result.returncode == 0, "VERIFIER_FAILURE")
+        _require(len(result.stdout) <= 12 * MAX_BYTES, "VERIFIER_OUTPUT_LIMIT")
+        try:
+            response = json.loads(result.stdout, object_pairs_hook=_pairs)
+            _require(isinstance(response, dict), "VERIFIER_OUTPUT")
+            if "error" in response:
+                error = response["error"]
+                _require(isinstance(error, str) and re.fullmatch(r"[A-Z][A-Z0-9_]{0,80}", error),
+                         "VERIFIER_OUTPUT")
+                raise CandidateRefusal(error)
+            _require(set(response) == {"bundle", "contract", "digest"}, "VERIFIER_OUTPUT")
+            bundle_bytes = base64.b64decode(response["bundle"], validate=True)
+            contract_bytes = base64.b64decode(response["contract"], validate=True)
+        except (TypeError, KeyError, UnicodeError, json.JSONDecodeError) as exc:
+            raise CandidateRefusal("VERIFIER_OUTPUT") from exc
+        except ValueError as exc:
+            if isinstance(exc, CandidateRefusal):
+                raise
+            raise CandidateRefusal("VERIFIER_OUTPUT") from exc
+        _require(_read_json(bundle_bytes) == doc
+                 and _read_json(contract_bytes) == doc.get("contract")
+                 and _digest(bundle_bytes) == response["digest"], "CANONICAL_MISMATCH")
+        # Recheck normalized mapping identity after upstream admission. In
+        # particular, decimal frame selectors must not be aliases by padding.
+        selectors = set()
+        for row in doc.get("mapping", []):
+            key = (row["target"], row["edition"], _selector(row["target"], row["selector"]))
+            _require(key not in selectors, "COLLISION")
+            selectors.add(key)
+        return CandidateBundle(bundle_bytes, contract_bytes, _digest(source))
+
+    def admit_file(self, path: Path) -> CandidateBundle:
+        return self.admit(_read_file(Path(path), MAX_BYTES))
+
+
+@dataclass(frozen=True)
+class CandidateBundle:
+    """Immutable admitted canonical bytes; this is not an authorization token."""
+
+    canonical_bundle: bytes
+    canonical_contract: bytes
+    source_digest: str
+
+    @property
+    def bundle_digest(self) -> str:
+        return _digest(self.canonical_bundle)
+
+    @property
+    def contract_digest(self) -> str:
+        return _digest(self.canonical_contract)
+
+    def document(self) -> dict[str, Any]:
+        return _read_json(self.canonical_bundle)
+
+    def contract(self) -> dict[str, Any]:
+        return _read_json(self.canonical_contract)
+
+    def summary(self) -> dict[str, Any]:
+        doc = self.document()
+        contract = doc["contract"]
+        return {
+            "status": "CANDIDATE_ADMITTED",
+            "format": FORMAT,
+            "specification": SPECIFICATION,
+            "specification_tree": SPECIFICATION_TREE,
+            "verifier": VERIFIER,
+            "source_digest": self.source_digest,
+            "bundle_digest": self.bundle_digest,
+            "contract_digest": self.contract_digest,
+            "contract_id": contract["id"],
+            "contract_version": contract["version"],
+            "profiles": list(dict.fromkeys(["core", *doc.get("profiles", [])])),
+            "members": len(contract["members"]),
+            "authority": dict(_AUTHORITY),
+            "limitations": [
+                "Pinned upstream declaration admission, not independent conformance.",
+                "No native binding, transport, deployment or provider authentication.",
+            ],
+        }
+
+    def member(self, name: str) -> dict[str, Any]:
+        for member in self.contract()["members"]:
+            if member["name"] == name:
+                return member
+        raise CandidateRefusal("UNKNOWN_MEMBER", name)
+
+    def _types(self) -> dict[str, dict[str, Any]]:
+        return {"@" + row["name"]: row for row in self.contract().get("types", [])}
+
+    def validate_value(self, type_name: str, value: Any) -> None:
+        """Validate caller-native typed values, not an OAIF wire encoding.
+
+        Integer values are Python ints (including full 64-bit range). Bytes and
+        opaque values are bytes. Fixed values are raw storage integers. Variants
+        are a one-key dict, tensors are flat lists in declared layout, maps are
+        dicts with typed keys. No coercion or implicit unit conversion is made.
+        """
+        _validate_value(self._types(), type_name, value, [MAX_NODES], 0)
+
+    def validate_member_value(self, name: str, value: Any, *,
+                              purpose: str, quality: str | None = None) -> None:
+        member = self.member(name)
+        kind, access = member["kind"], member["access"]
+        allowed = (
+            (kind == "property" and purpose == "read" and access in ("read", "read-write"))
+            or (kind == "property" and purpose == "write" and access in ("write", "read-write"))
+            or (kind in ("event", "stream") and purpose == "payload")
+            or (kind == "operation" and purpose == "result")
+        )
+        _require(allowed, "MEMBER_ACCESS", name)
+        if "quality" in member and purpose in ("read", "payload", "result"):
+            _require(quality in member["quality"], "QUALITY", name)
+        elif quality is not None:
+            _require(quality in member.get("quality", []), "QUALITY", name)
+        self.validate_value(member["type"], value)
+        if "range" in member:
+            lo, hi = map(Decimal, member["range"])
+            number = Decimal(str(value))
+            _require(lo <= number <= hi, "RANGE", name)
+
+    def validate_call(self, name: str, fields: dict[str, Any], *, phase: str = "inputs") -> None:
+        """Check exact declared operation inputs or error fields."""
+        member = self.member(name)
+        _require(member["kind"] == "operation" and phase in ("inputs", "errors"),
+                 "CALL_SIGNATURE", name)
+        _require(phase != "errors" or member["call"]["mode"] != "oneway", "ONEWAY", name)
+        _fields(self._types(), member["call"][phase], fields, [MAX_NODES], 0)
+
+    def mapping(self, target: str, edition: str, selector: str, *,
+                inverse: bool = False) -> dict[str, Any]:
+        """Resolve only a mapping present in this admitted bundle.
+
+        This yields metadata for a future binding, never transport authority.
+        """
+        if inverse:
+            _require(target in ("VSS", "KUKSA") and selector == "Vehicle.Speed",
+                     "INVERSE_REFUSED")
+        key = _selector(target, selector)
+        matches = [row for row in self.document().get("mapping", [])
+                   if (row["target"], row["edition"], _selector(target, row["selector"]))
+                   == (target, edition, key)]
+        _require(len(matches) == 1, "MAPPING_UNRESOLVED")
+        return matches[0]
+
+    def compare(self, successor: CandidateBundle) -> dict[str, Any]:
+        """Old-consumer direction; changed side sections require reassessment."""
+        old, new = self.document(), successor.document()
+        a, b = old["contract"], new["contract"]
+        _require(a["id"] == b["id"], "IDENTITY")
+        after = {row["name"]: row for row in b["members"]}
+        changed = sorted(row["name"] for row in a["members"] if after.get(row["name"]) != row)
+        types_changed = a.get("types", []) != b.get("types", [])
+        side = sorted(key for key in (old.keys() | new.keys()) - {"format", "contract"}
+                      if old.get(key) != new.get(key))
+        return {
+            "member_compatibility": "BREAKING" if changed or types_changed else "COMPATIBLE",
+            "changed_or_removed_members": changed,
+            "added_members": sorted(after.keys() - {row["name"] for row in a["members"]}),
+            "types_changed": types_changed,
+            "side_sections_changed": side,
+            "reassessment_required": bool(side or changed or types_changed),
+            "old_contract_digest": self.contract_digest,
+            "new_contract_digest": successor.contract_digest,
+            "authority": dict(_AUTHORITY),
+        }
+
+    def fixed_physical(self, type_name: str, raw: int) -> Fraction:
+        definition = self._types().get(type_name, {})
+        _require(definition.get("kind") == "fixed", "FIXED_TYPE")
+        self.validate_value(type_name, raw)
+        return (Fraction(raw * definition["numerator"], definition["denominator"])
+                + definition["offset"])
+
+    def fixed_raw(self, type_name: str, physical: Fraction | Decimal | int) -> int:
+        definition = self._types().get(type_name, {})
+        _require(definition.get("kind") == "fixed", "FIXED_TYPE")
+        _require(isinstance(physical, (Fraction, Decimal, int)) and type(physical) is not bool,
+                 "FIXED_VALUE")
+        try:
+            value = ((Fraction(physical) - definition["offset"]) * definition["denominator"]
+                     / definition["numerator"])
+        except (ValueError, OverflowError) as exc:
+            raise CandidateRefusal("FIXED_VALUE") from exc
+        mode = definition["rounding"]
+        if mode == "reject":
+            _require(value.denominator == 1, "FIXED_FRACTION")
+            raw = value.numerator
+        elif mode == "floor":
+            raw = math.floor(value)
+        else:
+            raw = round(value)
+        self.validate_value(type_name, raw)
+        return raw
+
+    def encode_scalar(self, name: str, value: Any, *, purpose: str,
+                      quality: str | None = None) -> bytes:
+        """Explicit scalar wire subset, no framing, padding or transport."""
+        self.validate_member_value(name, value, purpose=purpose, quality=quality)
+        member = self.member(name)
+        codec = self._scalar_codec(member)
+        try:
+            raw = codec.pack(float(value) if member["type"] in _FLOAT_MAX else value)
+            # Check the representable value as well, including post-rounding range.
+            self.validate_member_value(name, codec.unpack(raw)[0], purpose=purpose, quality=quality)
+        except (struct.error, OverflowError) as exc:
+            raise CandidateRefusal("WIRE_VALUE", name) from exc
+        return raw
+
+    def decode_scalar(self, name: str, raw: bytes, *, purpose: str,
+                      quality: str | None = None) -> Any:
+        member = self.member(name)
+        codec = self._scalar_codec(member)
+        _require(type(raw) is bytes and len(raw) == codec.size, "WIRE_SIZE", name)
+        if member["type"] == "bool":
+            _require(raw in (b"\x00", b"\x01"), "WIRE_BOOL", name)
+        value = codec.unpack(raw)[0]
+        self.validate_member_value(name, value, purpose=purpose, quality=quality)
+        return value
+
+    def _scalar_codec(self, member: dict[str, Any]) -> struct.Struct:
+        type_name = member["type"]
+        definition = self._types().get(type_name, {})
+        if definition.get("kind") == "fixed":
+            storage = definition["storage"]
+        elif definition.get("kind") in ("enum", "flags"):
+            storage = "uint" + str(definition["bits"])
+        else:
+            storage = type_name
+        wire = member.get("wire")
+        _require(wire is not None and storage in _SCALARS, "WIRE_UNSUPPORTED", member["name"])
+        codec = struct.Struct(("<" if wire["order"] == "little" else ">") + _SCALARS[storage])
+        _require(codec.size <= wire["maxBytes"], "WIRE_SIZE", member["name"])
+        return codec
+
+
+_SCALARS = {
+    "bool": "?", "int8": "b", "uint8": "B", "int16": "h", "uint16": "H",
+    "int32": "i", "uint32": "I", "int64": "q", "uint64": "Q",
+    "float16": "e", "float32": "f", "float64": "d", "timestamp": "q", "duration": "q",
+}
+_FLOAT_MAX = {
+    "float16": Decimal("65504"),
+    "float32": Decimal("3.402823466e38"),
+    "float64": Decimal("1.7976931348623157e308"),
+}
+
+
+def _selector(target: str, selector: str) -> str:
+    if target in ("CAN", "CAN FD", "LIN", "DBC"):
+        parts = selector.split(":")
+        _require(len(parts) == 3 and all(re.fullmatch(r"[0-9]+", p) for p in parts),
+                 "SELECTOR")
+        return ":".join(part.lstrip("0") or "0" for part in parts)
+    return selector
+
+
+def _fields(types: dict[str, Any], fields: list[dict[str, Any]],
+            value: Any, budget: list[int], depth: int) -> None:
+    _require(type(value) is dict, "RECORD_VALUE")
+    declared = {field["name"]: field for field in fields}
+    _require(value.keys() <= declared.keys()
+             and all(field["optional"] or field["name"] in value for field in fields),
+             "RECORD_FIELDS")
+    for name, child in value.items():
+        _validate_value(types, declared[name]["type"], child, budget, depth + 1)
+
+
+def _validate_value(types: dict[str, Any], name: str, value: Any,
+                    budget: list[int], depth: int) -> None:
+    budget[0] -= 1
+    _require(budget[0] >= 0 and depth <= MAX_DEPTH, "VALUE_LIMIT")
+    if name == "void":
+        _require(value is None, "VOID_VALUE")
+    elif name == "bool":
+        _require(type(value) is bool, "BOOL_VALUE")
+    elif name in ("timestamp", "duration") or re.fullmatch(r"u?int(8|16|32|64)", name):
+        bits = 64 if name in ("timestamp", "duration") else int(re.search(r"[0-9]+", name)[0])
+        signed = not name.startswith("uint")
+        top = 2**(bits - int(signed))
+        _require(type(value) is int and (-top if signed else 0) <= value < top, "INTEGER_VALUE")
+    elif name in _FLOAT_MAX:
+        _require(type(value) in (float, int, Decimal) and not isinstance(value, bool),
+                 "FLOAT_VALUE")
+        _require(not isinstance(value, Decimal) or value.is_finite(), "FLOAT_VALUE")
+        _require(type(value) is not float or math.isfinite(value), "FLOAT_VALUE")
+        # Bound integers before string conversion (Python's integer digit limit).
+        _require(type(value) is not int or value.bit_length() <= 1024, "FLOAT_VALUE")
+        _require(abs(Decimal(str(value))) <= _FLOAT_MAX[name], "FLOAT_VALUE")
+    elif name == "string":
+        _require(type(value) is str and len(value) <= MAX_BYTES, "STRING_VALUE")
+        try:
+            _require(len(value.encode("utf-8")) <= MAX_BYTES, "VALUE_LIMIT")
+        except UnicodeError as exc:
+            raise CandidateRefusal("INVALID_UNICODE") from exc
+    elif name == "bytes":
+        _require(type(value) is bytes and len(value) <= MAX_BYTES, "BYTES_VALUE")
+    else:
+        _require(name in types, "UNKNOWN_TYPE", name)
+        definition = types[name]
+        kind = definition["kind"]
+
+        def child(type_name: str, item: Any) -> None:
+            _validate_value(types, type_name, item, budget, depth + 1)
+
+        if kind == "record":
+            _fields(types, definition["fields"], value, budget, depth)
+        elif kind == "variant":
+            _require(type(value) is dict and len(value) == 1, "VARIANT_VALUE")
+            tag, item = next(iter(value.items()))
+            fields = {field["name"]: field["type"] for field in definition["fields"]}
+            _require(tag in fields, "VARIANT_TAG")
+            child(fields[tag], item)
+        elif kind in ("enum", "flags"):
+            child("uint" + str(definition["bits"]), value)
+            codes = {symbol["value"] for symbol in definition["symbols"]}
+            _require(value in codes if kind == "enum" else value & ~sum(codes) == 0,
+                     "SYMBOL_VALUE")
+        elif kind == "fixed":
+            child(definition["storage"], value)
+        elif kind == "optional":
+            if value is not None:
+                child(definition["element"], value)
+        elif kind in ("array", "sequence", "tensor"):
+            _require(type(value) is list, "SEQUENCE_VALUE")
+            bound = math.prod(definition["shape"]) if kind == "tensor" else definition["bound"]
+            _require(len(value) <= bound if kind == "sequence" else len(value) == bound,
+                     "SEQUENCE_BOUND")
+            _require(len(value) <= budget[0], "VALUE_LIMIT")
+            for item in value:
+                child(definition["element"], item)
+        elif kind == "map":
+            _require(type(value) is dict and len(value) <= definition["bound"], "MAP_BOUND")
+            _require(2 * len(value) <= budget[0], "VALUE_LIMIT")
+            for key, item in value.items():
+                child(definition["key"], key)
+                child(definition["value"], item)
+        elif kind == "opaque":
+            child("bytes", value)
+            _require(len(value) <= definition["bound"], "OPAQUE_BOUND")
+        else:
+            raise CandidateRefusal("TYPE_UNSUPPORTED", kind)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--specification-dir", type=Path, required=True)
+    parser.add_argument("--verifier-dir", type=Path, required=True)
+    parser.add_argument("--interpreter", type=Path, required=True)
+    parser.add_argument("--timeout", type=int, default=30)
+    parser.add_argument("bundle", type=Path)
+    parser.add_argument("--compare", type=Path)
+    args = parser.parse_args(argv)
+    environment = CandidateEnvironment(args.specification_dir, args.verifier_dir,
+                                       args.interpreter, args.timeout)
+    try:
+        bundle = environment.admit_file(args.bundle)
+        output = bundle.summary()
+        if args.compare:
+            output["comparison"] = bundle.compare(environment.admit_file(args.compare))
+        print(json.dumps(output, indent=2, sort_keys=True))
+    except CandidateRefusal as exc:
+        print(json.dumps({"status": "REFUSED", "code": exc.code, "detail": exc.detail,
+                          "format": FORMAT, "authority": dict(_AUTHORITY)}, sort_keys=True))
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
