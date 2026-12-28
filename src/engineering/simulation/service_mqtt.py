@@ -20,18 +20,33 @@ def mqtt_dependency():
 
 
 def prefix(namespace):
-    if len(namespace) != 32 or any(c not in '0123456789abcdef' for c in namespace):
+    if type(namespace) is not str or len(namespace) != 32 or any(c not in '0123456789abcdef' for c in namespace):
         raise ValueError('namespace')
     return 'zarc/fixture/service/' + namespace
 
 
 def token_body(raw):
-    if not 33 <= len(raw) <= 32 + MAX_FRAME:
+    if type(raw) is not bytes or not 33 <= len(raw) <= 32 + MAX_FRAME:
         raise ValueError('MQTT payload size')
     token = raw[:32].decode('ascii')
     if any(c not in '0123456789abcdef' for c in token):
         raise ValueError('correlation token')
     return token, raw[32:]
+
+
+def request_payload(token, request):
+    """Public selected MQTT envelope; exact lowercase correlation identity."""
+    if type(token) is not str or len(token) != 32 or any(
+            c not in "0123456789abcdef" for c in token):
+        raise ValueError("MQTT: invalid correlation identity")
+    return token.encode("ascii") + encode(request)[4:]
+
+
+def response_topic(namespace, token):
+    if type(token) is not str or len(token) != 32 or any(
+            c not in "0123456789abcdef" for c in token):
+        raise ValueError("MQTT: invalid correlation identity")
+    return prefix(namespace) + "/reply/" + token
 
 
 class Dedup:
@@ -127,6 +142,7 @@ class MQTTAdapter(Client):
     def __init__(self, port, namespace):
         super().__init__()
         self.port = integer(port, 1, 65535)
+        self.namespace = namespace
         self.base = prefix(namespace)
         self.incarnation = None
 
@@ -138,7 +154,7 @@ class MQTTAdapter(Client):
         mqtt = mqtt_dependency()
         token = uuid4().hex
         client = make_client(mqtt)
-        topic = self.base + '/reply/' + token
+        topic = response_topic(self.namespace, token)
         response, failed, ready = Event(), Event(), Event()
         results = []
         def on_message(c, userdata, message):
@@ -153,7 +169,7 @@ class MQTTAdapter(Client):
         client.on_message = on_message
         try:
             start(mqtt, client, self.port, topic, ready, failed)
-            info = client.publish(self.base + '/request', token.encode('ascii') + encode(request)[4:], qos=1, retain=False)
+            info = client.publish(self.base + '/request', request_payload(token, request), qos=1, retain=False)
             if info.rc != mqtt.MQTT_ERR_SUCCESS:
                 raise RuntimeError('MQTT request refused')
             info.wait_for_publish(timeout=3)
