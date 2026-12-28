@@ -95,16 +95,64 @@ def inspect(raw, expected_sha256):
     }
 
 
+def project_warning(raw, capture_sha256, bundle, contract_sha256):
+    """Project complete central warning reports into the admitted Genesis event.
+
+    The caller must obtain the bundle through CandidateEnvironment.admit_genesis.
+    Capture integrity does not authenticate the producer or establish a common clock.
+    No event is emitted for incomplete rounds.
+    """
+    need(isinstance(contract_sha256, str)
+         and re.fullmatch(r"sha256:[0-9a-f]{64}", contract_sha256)
+         and bundle.contract_digest == contract_sha256, "Genesis contract pin mismatch")
+    member = bundle.member("warning")
+    need(member.get("kind") == "event" and member.get("type") == "bool"
+         and member.get("unit") == "1"
+         and member.get("meaning") == "simulated-obstacle-warning",
+         "Genesis warning contract mismatch")
+    capture = inspect(raw, capture_sha256)
+    events, refused = [], []
+    for row in capture["rounds"]:
+        if not row["all_zones_observed"]:
+            refused.append({"sequence": row["sequence"], "reason": "INCOMPLETE_ROUND"})
+            continue
+        value = row["warning"]
+        bundle.validate_member_value("warning", value, purpose="payload", quality="valid")
+        events.append({"member": "warning", "sequence": row["sequence"],
+                       "value": value, "quality": "valid"})
+    return {"schema": "zarc.genesis-warning-projection/1",
+            "contract_sha256": contract_sha256, "capture_sha256": capture_sha256,
+            "events": events, "refused": refused,
+            "producer_authenticity": "NOT_ESTABLISHED",
+            "clock": "CAPTURE_SEQUENCE_ONLY", "acceptance": "NOT RUN"}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--capture", type=Path, required=True)
     parser.add_argument("--sha256", required=True)
+    parser.add_argument("--warning-contract-sha256")
+    parser.add_argument("--specification-dir", type=Path)
+    parser.add_argument("--verifier-dir", type=Path)
+    parser.add_argument("--interpreter", type=Path)
     args = parser.parse_args()
+    projection = (args.warning_contract_sha256, args.specification_dir,
+                  args.verifier_dir, args.interpreter)
+    if any(projection) and not all(projection):
+        parser.error("warning projection requires contract pin and all verifier paths")
     try:
         need(args.capture.is_file() and not args.capture.is_symlink(), f"capture path {args.capture}: regular capture required; expected an existing regular file that is not a symlink")
         with args.capture.open("rb") as stream:
             raw = stream.read(MAX_CAPTURE+1)
-        print(json.dumps(inspect(raw, args.sha256), sort_keys=True, allow_nan=False))
+        if args.warning_contract_sha256:
+            from engineering.integration.oaif.edition6_candidate import CandidateEnvironment
+            environment = CandidateEnvironment(args.specification_dir, args.verifier_dir,
+                                               args.interpreter)
+            result = project_warning(raw, args.sha256, environment.admit_genesis(),
+                                     args.warning_contract_sha256)
+        else:
+            result = inspect(raw, args.sha256)
+        print(json.dumps(result, sort_keys=True, allow_nan=False))
     except (ValueError, OSError) as exc:
         print("Genesis native capture refused: " + str(exc), file=sys.stderr)
         return 2
