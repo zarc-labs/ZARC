@@ -55,6 +55,10 @@ class AllocationCandidateGeneratorTests(unittest.TestCase):
         original = self.controlled.read_bytes()
         result = self.invoke("--check")
         self.assertNotEqual(result.returncode, 0)
+        # The divergence status is 1 specifically. 0 means agreement and 2 means nothing was
+        # compared, so pinning the middle code is what keeps a red reconciliation from being
+        # read as a broken tool, and a broken tool from being read as a red reconciliation.
+        self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn("differ from the controlled allocation register", result.stderr)
         # The refusal is a parser message, so it has to arrive as a terminated line. A
         # doubled backslash in the source reached the reader verbatim as `register.\n`,
@@ -78,6 +82,38 @@ class AllocationCandidateGeneratorTests(unittest.TestCase):
                 self.assertNotEqual(self.invoke(*args).returncode, 0)
         self.assertFalse(forbidden.exists())
         self.assertEqual(self.controlled.read_bytes(), original)
+
+    def test_absent_register_is_a_measurement_failure_not_a_finding(self):
+        """`--check` compares nothing when the controlled record is not there, and says so.
+
+        Expected statuses come from the tool's documented three-code contract (0 agreement,
+        1 divergence, 2 nothing compared), the same convention
+        `.github/scripts/verify-studio-edition6-parity.py` implements -- not from a captured
+        run of this tool. Before the fix the open() raised FileNotFoundError and Python's
+        default status 1 answered, indistinguishable from a real divergence.
+        """
+        self.controlled.unlink()
+        result = self.invoke("--check")
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn("Cannot measure", result.stderr)
+        self.assertNotIn("differ from the controlled allocation register", result.stderr)
+
+    def test_unreadable_register_exits_two(self):
+        self.controlled.write_bytes(b"\xff\xfe\x00not utf-8 at all\x00\xff")
+        result = self.invoke("--check")
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn("Cannot measure", result.stderr)
+        self.assertNotIn("differ from the controlled allocation register", result.stderr)
+
+    def test_refusing_to_overwrite_exits_two_and_leaves_the_file(self):
+        candidate = self.root / "collision.csv"
+        self.assertEqual(self.invoke("--output", candidate).returncode, 0)
+        written = candidate.read_bytes()
+        result = self.invoke("--output", candidate)
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn("Cannot write", result.stderr)
+        self.assertNotIn("differ from", result.stderr)
+        self.assertEqual(candidate.read_bytes(), written)
 
 
 if __name__ == "__main__":
