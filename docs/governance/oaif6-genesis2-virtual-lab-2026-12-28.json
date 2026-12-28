@@ -11,6 +11,25 @@
     "mandate": "campaign file C:/workspace/zonal-lab/oaif6-complete-2026-12-28/SHARED.md (scope boundary: virtual and synthetic only; real actuation outside the mandate) and LEDGER.md residue item 3",
     "base_commit": "25f245e4cbcd70e2e08b55cc5ce97665622c3e48",
     "lane_branch": "feat/e6c-genesis2-2026-12-28",
+    "lane_commits": [
+      "3c44e506 adoption + consumer (surface_report.py) + fail-closed guard fixes",
+      "c77eb706 B03 distributed-composition.robot DEFERRED -> GATED on measured evidence",
+      "88584284 requirement citations checked against the controlled registers",
+      "55651f07 three dedicated suites: surface map, snapshot, B03 caller (108 tests)",
+      "bc48983a SURFACE_STATE coverage + physical inventory out of scope + dead regexes removed",
+      "3aacf84e this record",
+      "02bfd0a0 findings re-anchored to post-edit line numbers"
+    ],
+    "changed_files": [
+      "docs/governance/oaif6-genesis2-virtual-lab-2026-12-28.json",
+      "simulation/lab-suite-gating.json",
+      "simulation/virtual-lab/surface_report.py",
+      "src/engineering/simulation/scenario_snapshot.py",
+      "src/engineering/simulation/virtual_lab_surface.py",
+      "tests/test_b03_composition_gate_caller.py",
+      "tests/test_scenario_snapshot.py",
+      "tests/test_virtual_lab_surface.py"
+    ],
     "prior_lane_work_left_untouched": "commit c906e4ac (genesis_journey.py, genesis_topology_identity.py, three recorded fixtures, two suites) - adopted as-is; no test written here contradicted it, so it was not edited"
   },
   "method": {
@@ -206,7 +225,7 @@
       },
       {
         "asset": "review register",
-        "obligation": "re-derive: 5 commits on feat/e6c-genesis2-2026-12-28 need human review entries; review_status is NOT_RECORDED and an agent review cannot satisfy a human review requirement",
+        "obligation": "re-derive: the commits this lane lands on feat/e6c-genesis2-2026-12-28 (7 as of this record) need human review entries; review_status is NOT_RECORDED and an agent review cannot satisfy a human review requirement",
         "owner": "orchestrator",
         "status": "NOT RECORDED"
       },
