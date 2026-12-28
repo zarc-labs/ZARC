@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Native Eclipse S-CORE peer
+on:
+  pull_request:
+    paths:
+      - 'src/engineering/platform/native_score/**'
+      - '.github/workflows/verify-score-native.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  score-native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Fetch pinned independent upstream peer
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init "$RUNNER_TEMP/score-peer"
+          git -C "$RUNNER_TEMP/score-peer" remote add origin https://github.com/eclipse-score/scrample.git
+          git -C "$RUNNER_TEMP/score-peer" fetch --depth 1 origin 64a030cdceac120534d8ef3eed79109ca19aa27c
+          git -C "$RUNNER_TEMP/score-peer" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/score-peer" rev-parse HEAD)" = 64a030cdceac120534d8ef3eed79109ca19aa27c
+          cp src/engineering/platform/native_score/score_probe.cpp "$RUNNER_TEMP/score-peer/src/zarc_score_probe.cpp"
+          cat src/engineering/platform/native_score/BUILD.extension >> "$RUNNER_TEMP/score-peer/src/BUILD"
+      - name: Build native LoLa probe and independent peer
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/score-peer"
+          bazel build --config=host //src:zarc_score_probe //src:scrample
+      - name: Observe two directions across native processes
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/score-peer"
+          probe="$PWD/bazel-bin/src/zarc_score_probe"
+          peer="$PWD/bazel-bin/src/scrample"
+          config="$PWD/src/etc/mw_com_config.json"
+          sudo -n timeout 30s "$peer" --mode skeleton --cycle-time 200 --num-cycles 30 --service_instance_manifest "$config" > upstream-send.log 2>&1 &
+          sender=$!
+          trap 'kill "$sender" 2>/dev/null || true' EXIT
+          sudo -n timeout 25s "$probe" recv "$config" > zarc-recv.log 2>&1
+          wait "$sender"
+          sudo -n timeout 30s "$probe" send "$config" > zarc-send.log 2>&1 &
+          sender=$!
+          sleep 1
+          sudo -n timeout 25s "$peer" --mode proxy --cycle-time 50 --num-cycles 5 --service_instance_manifest "$config" > upstream-recv.log 2>&1
+          wait "$sender"
+          python "$GITHUB_WORKSPACE/src/engineering/platform/native_score/check_capture.py" upstream-send.log zarc-recv.log zarc-send.log upstream-recv.log
