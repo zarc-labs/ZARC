@@ -57,8 +57,8 @@
     },
     "tests/simulation": {
       "aggregate_only": 0,
-      "specialized": 182,
-      "suites": 182
+      "specialized": 184,
+      "suites": 184
     },
     "tests/test_acceptance_no_claim_ratchet.py": {
       "aggregate_only": 1,
@@ -585,6 +585,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_genesis_scenario.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_governance_review.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -731,6 +736,21 @@
       "suites": 1
     },
     "tests/test_oaif5_conformance_corpus.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_oaif6_data_projection.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_oaif6_health_stream.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_oaif6_peer_session.py": {
       "aggregate_only": 1,
       "specialized": 0,
       "suites": 1
@@ -2870,6 +2890,14 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
+    "tests/simulation/test_oaif6_can_binding.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
+    ],
+    "tests/simulation/test_oaif6_someip_diagnostics.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
+    ],
     "tests/simulation/test_oaif_collection_review.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
@@ -3630,6 +3658,9 @@
     "tests/test_generate_test_command_map.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_genesis_scenario.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_governance_review.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -3732,6 +3763,15 @@
       ".github/workflows/verify-architecture.yml (module)"
     ],
     "tests/test_oaif5_conformance_corpus.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_oaif6_data_projection.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_oaif6_health_stream.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_oaif6_peer_session.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_oaif_canonical_core.py": [
@@ -4053,13 +4093,13 @@
     ]
   },
   "totals": {
-    "ci_source_files": 131,
+    "ci_source_files": 132,
     "discovery_rules": 53,
-    "suites": 653,
-    "suites_only_in_aggregate_campaign": 265,
-    "suites_under_tests": 607,
+    "suites": 659,
+    "suites_only_in_aggregate_campaign": 269,
+    "suites_under_tests": 613,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 285
+    "suites_with_one_executor": 289
   },
   "uncovered_unexempt": []
 }
