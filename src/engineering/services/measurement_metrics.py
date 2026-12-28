@@ -26,6 +26,9 @@ METHOD = "unweighted valid retained observations; population variance and standa
 # The frontend's own method string, kept verbatim so a view can attribute the numbers correctly.
 STUDIO_METHOD = "unweighted valid retained observations; population standard deviation"
 _FLOATING = (float, Fraction)
+# A declared period and a long span can demand an arbitrarily large grid. The walk is bounded and
+# refuses past the bound rather than running uncounted, because a cadence report is read as evidence.
+MAX_GRID_POSITIONS = 100000
 
 
 def _rational(value):
@@ -188,19 +191,30 @@ def delta_series(left, right, *, require_evidence=None, conversions=None):
 
 
 def cadence(series, period_ms):
-    """Periodic-grid inspection that reports gaps instead of inventing samples."""
+    """Periodic-grid inspection that reports gaps instead of inventing samples.
+
+    The grid is walked from the first retained sample to the last, so a missing position is
+    reported whether or not samples survive around it. Bounding the walk by the number of
+    retained samples — as this function used to — stops it early precisely in the lossy case it
+    exists to describe: samples at 10 and 70 on a 10 ms grid hid five of the six missing positions
+    and reported one interval.
+    """
     require(type(period_ms) is int and period_ms > 0, "invalid nominal period")
     points = [point for point in series["points"]]
     require(bool(points), "cadence requires retained samples", constraint="aggregate-input")
     clock = points[0]["clock_domain"]
     require(all(point["clock_domain"] == clock for point in points), "mixed clock domains")
     start = points[0]["time_ms"]
+    end = points[-1]["time_ms"]
+    require(start <= end, "retained samples are not in clock order", constraint="timestamps")
+    positions = (end - start) // period_ms + 1
+    require(positions <= MAX_GRID_POSITIONS, "cadence grid needs " + str(positions)
+            + " positions against the bound of " + str(MAX_GRID_POSITIONS) + "; widen the declared "
+            "period or shorten the span instead of walking it", constraint="aggregate-input")
     present = {point["time_ms"]: point for point in points}
     missing, intervals, previous = [], [], None
-    for offset in range(len(points)):
+    for offset in range(positions):
         expected = start + offset * period_ms
-        if expected > points[-1]["time_ms"]:
-            break
         if expected not in present:
             missing.append(expected)
         if previous is not None:

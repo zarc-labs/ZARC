@@ -29,7 +29,7 @@ import unittest
 from engineering.local_exchange import studio_operations as operations
 from engineering.local_exchange import studio_project_exchange as exchange
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 COMMIT = "a" * 40
 
 
