@@ -8,6 +8,10 @@ jobs:
     runs-on: ubuntu-24.04
     # Bound from 40 to 20 min: 0.2-0.7 measured over the last 6 consolidated runs,
     # and no step in this job declares its own timeout, so nothing is truncated.
+    # Disclosed 2026-12-28: the Edition 6 parity steps added below were NOT inside that measured
+    # envelope. They add one depth-1 Studio checkout plus a read-only git-object audit with no
+    # execution, and the bound was deliberately left unmeasured rather than quietly raised; if a
+    # hosted run ever shows truncation, the owner has to re-measure, not extend this number.
     timeout-minutes: 20
     steps:
       - name: Checkout candidate ZARC revision
@@ -76,6 +80,49 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
+      - name: Resolve the Studio revision the Edition 6 parity record was measured at
+        id: edition6-basis
+        # docs/governance/oaif6-studio-blob-parity-2026-12-28.json is the single source for which
+        # Studio revision its rows describe, exactly as .github/zarc-studio-pin.json is the single
+        # source for the pin. Nothing here copies a revision into this file, because a second pin
+        # that can drift is the failure mode the shared-pin test exists to prevent.
+        run: |
+          set -euo pipefail
+          revision="$(python3 -c 'import json; print(json.load(open("zarc/docs/governance/oaif6-studio-blob-parity-2026-12-28.json"))["basis"]["studio_revision_measured"])')"
+          test -n "$revision"
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          echo "EDITION6_BASIS_REVISION=$revision" >> "$GITHUB_ENV"
+      - name: Checkout the Studio revision the Edition 6 parity record was measured at
+        # The live pin is checked out above and is the thing the release consumes; the parity record
+        # is measured at a different revision because the pin predates the Edition 6 workbench. Both
+        # trees are audited: the basis for the row digests, the pin for whether it carries Edition 6
+        # at all. The script refuses to run with either one missing.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: zarc-labs/ZARC-Studio
+          ref: ${{ steps.edition6-basis.outputs.revision }}
+          path: studio-edition6-basis
+          persist-credentials: false
+      - name: Assert Studio's Edition 6 contract bytes are the bytes ZARC vendored
+        # L3 F6's blocker: Studio's candidateAuthority() hashes the module's embedded text against the
+        # module's own embedded literal, so it proves self-consistency and never cross-repo identity.
+        # Read-only on both trees; exits 1 on a stale row or an unmapped Studio surface and 2 when the
+        # comparison could not be made, which is not the same as a pass.
+        run: |
+          set -euo pipefail
+          test "$(git -C studio-edition6-basis rev-parse HEAD)" = "$EDITION6_BASIS_REVISION"
+          test -z "$(git -C studio-edition6-basis status --porcelain)"
+          test "$(git -C studio rev-parse HEAD)" = "$STUDIO_COMMIT"
+          python3 -B "$GITHUB_WORKSPACE/zarc/.github/scripts/verify-studio-edition6-parity.py" \
+            --mode enforce --zarc-dir zarc \
+            --studio-dir studio --studio-basis-dir studio-edition6-basis \
+            | tee "$RUNNER_TEMP/oaif6-studio-parity.json"
+          {
+            echo "## Edition 6 cross-repo byte parity"
+            echo '```'
+            cat "$RUNNER_TEMP/oaif6-studio-parity.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Verify the exact candidate using Studio
         run: |
           set -euo pipefail
