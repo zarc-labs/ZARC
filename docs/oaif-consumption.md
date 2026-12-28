@@ -1,5 +1,17 @@
 # OAIF release consumption
 
+## Current authority boundaries
+
+ZARC has two distinct consumers. The edition 6 candidate uses
+`engineering.integration.oaif.edition6_candidate` and the exact specification and verifier
+revisions recorded in that module. Its Genesis campaign requires the separately provisioned
+pinned checkouts. The candidate is not an authorized product cutover or a published release.
+
+The historical offline consumer below retains its own `authority.json` and vendored
+corpus. Its release label, interface format and canonicalisation profile refer to that
+historical consumer's version axes. They do not describe the edition 6 bundle format
+`oaif/6.0.0`. Use the Genesis demonstration commands at the end for edition 6.
+
 Provenance: DELEGATED_AGENT_IMPLEMENTATION_2026-12-27. No independent reviewer, approval, product
 acceptance or qualification is recorded here.
 
@@ -9,7 +21,7 @@ is the only statement of what that edition is and which bytes belong to it;
 no fallback dialect and no compatibility shim: when the authority record and the tree disagree the
 consumer refuses instead of choosing one of them.
 
-## What is pinned
+## Historical consumer pin
 
 | Field | Value |
 | --- | --- |
@@ -37,7 +49,7 @@ consumer cutover `NOT_AUTHORIZED`, upstream status `CONTRACT_REVIEW_CANDIDATE`. 
 repository changes those values, and no command here prints a conformance claim — the crosscheck
 report's `conformance_claim` is `NONE`.
 
-## Commands
+## Historical consumer commands
 
 From a source checkout, with `PYTHONPATH=src` (or the installed `zarc` entry point):
 
@@ -79,7 +91,7 @@ trailing newline. Domain numbers are exact canonical strings: nothing is coerced
 default is inferred, and unsupported input is refused before it reaches a consumer. These are local
 representation and resource limits; they state no OAIF protocol, transport or hardware claim.
 
-## Authority boundary
+## Historical consumer authority boundary
 
 This package validates declarations, canonicalises documents, scores the published vector corpus and
 resolves declarative bindings. OAIF 5.0.0 places runtimes, SDKs and product qualification out of
