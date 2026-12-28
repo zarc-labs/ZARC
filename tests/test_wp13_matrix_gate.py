@@ -78,6 +78,7 @@ class PairedMatrixTests(unittest.TestCase):
         self.assertEqual(cited, {
             "tests/test_wp13_semantic_cases.py", "tests/test_wp13_evolution_cases.py",
             "tests/test_wp13_export_reimport.py", "tests/test_wp13_extensions.py",
+            "tests/test_wp13_gate_scoring.py", "tests/test_wp13_review_values.py",
             "tests/test_wp13_session_replay.py"}, "every new suite must appear in the matrix")
         for rel in sorted(cited):
             text = (REPO / rel).read_text(encoding="utf-8")

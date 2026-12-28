@@ -144,7 +144,7 @@ class CliFromForeignDirectoryTests(unittest.TestCase):
 
     def _run(self, args: list[str], cwd: str) -> subprocess.CompletedProcess:
         env = dict(os.environ)
-        env["PYTHONPATH"] = ";".join(
+        env["PYTHONPATH"] = os.pathsep.join(
             path for path in (str(REPO / "src"), str(REPO)) if path)
         env["PYTHONIOENCODING"] = "utf-8"
         return subprocess.run([sys.executable, "-B", "-m", "engineering", *args],
