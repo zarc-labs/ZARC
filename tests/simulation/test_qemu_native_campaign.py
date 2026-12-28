@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 from engineering.simulation import qemu_native_campaign as campaign
 from engineering.simulation.qemu_native_evidence import BOARDS
+from engineering.simulation.qemu_provider import ZEPHYR_COMMIT
 from engineering.simulation.cross_provider import qemu_observations
 
 
@@ -47,7 +48,7 @@ class CampaignTests(unittest.TestCase):
         image.write_bytes(elf)
         (folder / "uart.txt").write_bytes(raw)
         record = dict(schema="zarc.qemu-native-provider/1", source_commit=args["source_commit"],
-                      zephyr_commit="b" * 40, sdk_version="0.17.2", qemu_version="synthetic",
+                      zephyr_commit=ZEPHYR_COMMIT, sdk_version="0.17.2", qemu_version="synthetic",
                       qemu_sha256=digest(args["binary"].read_bytes()), elf_sha256=digest(elf),
                       uart_sha256=digest(raw), board=board, provider=provider,
                       observations=qemu_observations(raw), native_result="PASS", acceptance="NOT RUN",
@@ -115,7 +116,7 @@ class CampaignTests(unittest.TestCase):
                 record["zephyr_commit"] = "c" * 40
                 (args["output"] / "qemu-provider.json").write_text(json.dumps(record))
             return record
-        with self.assertRaisesRegex(ValueError, "Zephyr revision changed"):
+        with self.assertRaisesRegex(ValueError, "invalid record identity or status"):
             self.execute(drift)
         self.assertFalse((self.output / "campaign.json").exists())
 
