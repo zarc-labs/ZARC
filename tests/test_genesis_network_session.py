@@ -281,13 +281,13 @@ class StopTests(unittest.TestCase):
         self.assertEqual([], self.kill_calls(process))
         self.assertEqual([], process.wait_calls)
 
-    def test_a_live_process_is_sent_SIGTERM_once_with_a_bounded_wait(self):
+    def test_a_live_process_is_sent_sigterm_once_with_a_bounded_wait(self):
         process = AliveProcess()
         calls = self.kill_calls(process)
         self.assertEqual([(4242, signal.SIGTERM)], calls)
         self.assertEqual([5], process.wait_calls)
 
-    def test_a_process_that_ignores_SIGTERM_is_escalated_to_SIGKILL(self):
+    def test_a_process_that_ignores_sigterm_is_escalated_to_sigkill(self):
         if not hasattr(signal, "SIGKILL"):
             self.skipTest("this host has no SIGKILL; escalation path is Linux-only")
         process = AliveProcess(wait_raises=[subprocess.TimeoutExpired(cmd="x", timeout=5)])
