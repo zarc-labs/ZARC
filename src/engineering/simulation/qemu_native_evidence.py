@@ -55,6 +55,7 @@ def file_identity(path, limit, header_size=0):
 
 def verify(root, expected_commit, expected_record_digest, binary=None):
     from .cross_provider import qemu_observations, read_bounded
+    from .qemu_provider import ZEPHYR_COMMIT
 
     require(hex_value(expected_commit, 40) and hex_value(expected_record_digest, 64),
             "invalid external identity")
@@ -66,7 +67,7 @@ def verify(root, expected_commit, expected_record_digest, binary=None):
     record = json.loads(raw, object_pairs_hook=unique_object)
     require(type(record) is dict and set(record) == FIELDS, "invalid record fields")
     require(record["schema"] == "zarc.qemu-native-provider/1" and
-            record["source_commit"] == expected_commit and hex_value(record["zephyr_commit"], 40) and
+            record["source_commit"] == expected_commit and record["zephyr_commit"] == ZEPHYR_COMMIT and
             record["sdk_version"] == "0.17.2" and record["native_result"] == "PASS" and
             record["acceptance"] == "NOT RUN", "invalid record identity or status")
     board = record["board"]
