@@ -171,8 +171,15 @@ def append(transcript, step, evidence):
     require(step in STEPS, "unknown journey step: " + str(step))
     done = [row["step"] for row in transcript["steps"]]
     index = STEPS.index(step)
-    require(not done or index == STEPS.index(done[-1]) + 1,
-            "journey step out of order: " + step + " follows " + done[-1])
+    # Two defects in this one statement. The message argument was built eagerly, so `done[-1]`
+    # raised IndexError on an untouched transcript before `require` ever saw the condition --
+    # `append` could not accept its first step at all. And the guard admitted any first step, which
+    # lets a journey start at `inspect_emulator_outputs`; `validate_step_sequence` implements the
+    # same law as a leading prefix of STEPS from index 0, and this docstring says steps may not be
+    # skipped. Build the message only on the refusal path, and demand index 0 when nothing is stored.
+    if index != (STEPS.index(done[-1]) + 1 if done else 0):
+        raise JourneyRefusal("journey step out of order: " + step
+                             + (" follows " + done[-1] if done else " is not the journey start"))
     require(step not in done, "journey step repeated: " + step)
     require(type(evidence) is dict and evidence, "step evidence must be a non-empty object")
     claim = evidence.get("claim_class")
