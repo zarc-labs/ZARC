@@ -8,11 +8,11 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 639 |
-| of those, under `tests/` | 593 |
+| `test_*.py` files in the tree | 650 |
+| of those, under `tests/` | 604 |
 | discovery rules declared in CI sources | 53 |
-| suites reached by exactly one command | 271 |
-| suites whose only command is the aggregate Python campaign | 251 |
+| suites reached by exactly one command | 282 |
+| suites whose only command is the aggregate Python campaign | 262 |
 | suites with no CI command | 1 |
 | CI source files parsed | 131 |
 
@@ -101,6 +101,8 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_component_delegation_gate.py` | 1 | 1 | 0 |
 | `tests/test_component_ownership_registry_gate.py` | 1 | 0 | 1 |
 | `tests/test_configuration_snapshot.py` | 1 | 0 | 1 |
+| `tests/test_corpus_dispositions.py` | 1 | 0 | 1 |
+| `tests/test_corpus_recount.py` | 1 | 0 | 1 |
 | `tests/test_coverage_measurement_gate.py` | 1 | 1 | 0 |
 | `tests/test_data_subject_inventory.py` | 1 | 0 | 1 |
 | `tests/test_declaration_conformance_fixtures.py` | 1 | 0 | 1 |
@@ -252,6 +254,15 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_workflow_history_depth.py` | 1 | 0 | 1 |
 | `tests/test_workflow_test_refs.py` | 1 | 0 | 1 |
 | `tests/test_workflow_triggers.py` | 1 | 1 | 0 |
+| `tests/test_wp04_evolution.py` | 1 | 0 | 1 |
+| `tests/test_wp04_input_rigor.py` | 1 | 0 | 1 |
+| `tests/test_wp04_unit_range.py` | 1 | 0 | 1 |
+| `tests/test_wp13_evolution_cases.py` | 1 | 0 | 1 |
+| `tests/test_wp13_export_reimport.py` | 1 | 0 | 1 |
+| `tests/test_wp13_extensions.py` | 1 | 0 | 1 |
+| `tests/test_wp13_matrix_gate.py` | 1 | 0 | 1 |
+| `tests/test_wp13_semantic_cases.py` | 1 | 0 | 1 |
+| `tests/test_wp13_session_replay.py` | 1 | 0 | 1 |
 | `tests/test_wp_completion_register.py` | 1 | 0 | 1 |
 | `tests/test_zero_legacy_inventory_consistency.py` | 1 | 0 | 1 |
 | `tests/traceability` | 1 | 0 | 1 |

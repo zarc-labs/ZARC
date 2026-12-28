@@ -313,6 +313,7 @@ class Member:
     execution: str | None = _ABSENT
     feedback: str | None = _ABSENT
     errors: Mapping[str, str] | None = _ABSENT
+    outcomes: tuple[Any, ...] | None = _ABSENT
     declared: tuple[str, ...] = ()
 
     @classmethod
@@ -327,6 +328,8 @@ class Member:
         built = {name: document[name] for name in fields if name != "kind" and name in document}
         if isinstance(built.get("range"), list):
             built["range"] = tuple(built["range"])
+        if isinstance(built.get("outcomes"), list):
+            built["outcomes"] = tuple(built["outcomes"])
         if "errors" in built:
             built["errors"] = dict(built["errors"])
         return cls(kind=kind, declared=tuple(sorted(document)), **built)
