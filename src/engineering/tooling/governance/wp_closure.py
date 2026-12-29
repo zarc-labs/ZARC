@@ -14,6 +14,13 @@ outrun its own activities. And a package that carries a blocker can never be
 COMPLETE, because an external dependency is not something this repository can
 close by editing files.
 
+A third rule is about the header. The `assessed_against` revision is resolved
+with git before anything renders, so the report may not say "assessed against
+revision X" unless X is a commit in this checkout and an ancestor of its tip.
+`--check` refuses, rather than tracebacking, when that proof fails; the number
+of commits between the anchor and the tip is printed, never committed, because
+it changes on every merge.
+
 The human-readable table is generated from the JSON. `--check` fails when the
 committed Markdown no longer matches the register.
 
@@ -23,6 +30,7 @@ Run:  python -m engineering.tooling.governance.wp_closure [--check] [--root DIR]
 import argparse
 import json
 import re
+import subprocess
 from collections import Counter
 from pathlib import Path
 
@@ -63,11 +71,53 @@ def unique_object(pairs):
     return result
 
 
+def resolve_assessed_revision(root, revision):
+    """Prove the revision anchor this register publishes, or refuse.
+
+    Deep-review 2026-12-29, lane Z4 (row F-14): `assessed_against` was accepted on a 40-hex shape
+    regex and then written verbatim into the committed report as "Assessed against revision", so a
+    fabricated or garbage-collected commit produced a green register — while the same module already
+    proves every `evidence` path exists on disk. Resolution is done the way the estate's other
+    tools do it (`check_terminology.resolve_commit`, `configuration_snapshot.commit`).
+
+    Deliberately not published into the report: the commit count between the anchor and `HEAD`,
+    because that number moves on every merge and would make the committed report permanently stale
+    under `--check`. It is returned for the caller to print.
+    """
+    def run(*arguments):
+        try:
+            return subprocess.run(["git", "-C", str(root), *arguments], capture_output=True,
+                                  text=True, timeout=60)
+        except (OSError, subprocess.SubprocessError) as error:
+            require(False, f"cannot resolve the assessed-against anchor: git {arguments[0]} "
+                           f"failed in {root}: {error}")
+
+    resolved = run("rev-parse", "--verify", "--end-of-options", revision + "^{commit}")
+    require(resolved.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", resolved.stdout.strip())
+            is not None,
+            f"assessed_against does not resolve to a commit in this repository: {revision}")
+    commit = resolved.stdout.strip()
+    ancestor = run("merge-base", "--is-ancestor", commit, "HEAD")
+    require(ancestor.returncode == 0,
+            f"assessed_against {commit} is not an ancestor of the checked-out tip; the register "
+            "would describe a revision this checkout cannot reproduce")
+    date = run("show", "-s", "--format=%cI", commit)
+    require(date.returncode == 0, f"cannot read the commit date of {commit}")
+    behind = run("rev-list", "--count", f"{commit}..HEAD")
+    require(behind.returncode == 0, f"cannot measure the distance from {commit} to HEAD")
+    return {"resolved": commit, "committed_at": date.stdout.strip(),
+            "commits_between_anchor_and_tip": int(behind.stdout.strip())}
+
+
 def load(root):
     path = Path(root) / REGISTER
     require(path.is_file(), "missing closure register: " + REGISTER.as_posix())
     data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
     validate(root, data)
+    # The anchor claim is bound here, on the path that renders and checks the published report.
+    # `validate` alone stays shape-only so a synthetic register can be tested for its activity
+    # rules without a git object database; `render` below refuses anything that never probed.
+    data["revision_probe"] = resolve_assessed_revision(root, data["assessed_against"])
     return data
 
 
@@ -182,6 +232,10 @@ def cell(value):
 
 
 def render(data):
+    probe = data.get("revision_probe")
+    require(isinstance(probe, dict) and probe.get("resolved") == data["assessed_against"],
+            "refusing to render a closure register whose assessed-against anchor has not been "
+            "resolved with git (call load(), or resolve_assessed_revision first)")
     rows = summarise(data)
     lines = [
         "# Work-package closure register",
@@ -190,7 +244,8 @@ def render(data):
         "`--check` fails when the committed copy no longer matches the register.",
         "",
         f"- Baseline: **{data['baseline']}**",
-        f"- Assessed against revision: `{data['assessed_against']}`",
+        f"- Assessed against revision: `{data['assessed_against']}` "
+        f"(resolved against this checkout; commit date {probe['committed_at']})",
         f"- Work packages: **{len(rows)}**; recorded closure activities: **{sum(row['activities'] for row in rows)}**",
         "- Status vocabulary: `NOT STARTED`, `IN PROGRESS`, `PARTIALLY IMPLEMENTED`,",
         "  `IMPLEMENTED — NOT VERIFIED`, `VERIFIED — SCOPED`, `BLOCKED`, `COMPLETE`.",
@@ -254,7 +309,21 @@ def main(argv=None):
                         help="fail when the committed report no longer matches the register")
     parser.add_argument("--root", type=Path, default=REPO_ROOT)
     args = parser.parse_args(argv)
-    data = load(args.root)
+    try:
+        data = load(args.root)
+        text = render(data)
+    except ValueError as error:
+        # A stated refusal, not a traceback: the same rule as `master_rtm` -- an evidence tool that
+        # cannot prove its own claim exits non-zero and writes nothing.
+        print(f"REFUSED: {error}")
+        print("No report was generated or rewritten.")
+        return 1
+    probe = data["revision_probe"]
+    # Printed, not committed: the distance to the tip changes with every merge, so publishing it
+    # would make `--check` fail on a register that has not drifted.
+    print(f"ANCHOR: {probe['resolved'][:12]} resolves in this checkout; "
+          f"commit date {probe['committed_at']}; "
+          f"{probe['commits_between_anchor_and_tip']} commits between the anchor and HEAD")
     text = render(data)
     target = Path(args.root) / REPORT
     if args.check:
