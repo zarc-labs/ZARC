@@ -756,9 +756,17 @@ class StructuralNumberTests(unittest.TestCase):
                 self.assertEqual(parse_yaml(source), {"n": expected})
 
     def test_integers_are_accepted_and_distinguishable(self):
-        self.assertEqual(digest({"n": 0}), digest({"n": 0}))
+        # "Accepted" needs its own assertion. Comparing digest({"n": 0}) with a second call of the
+        # same pure function on the same literal is true for every possible implementation, so the
+        # claim was carried only by the two NotEqual lines below. The constant is the digest
+        # measured for that document, not a value re-derived inside this test.
+        self.assertEqual(digest({"n": 0}),
+                         "f3013f933b9fb80ab6d995e7ad9da36f683837ba1d81e950c943d40111eac2f0")
         self.assertNotEqual(digest({"n": -5}), digest({"n": 5}))
         self.assertNotEqual(digest({"n": 1}), digest({"n": True}))
+        # An integer and the string that spells it are different documents; collapsing them is the
+        # failure mode this method is named for.
+        self.assertNotEqual(digest({"n": 0}), digest({"n": "0"}))
 
 
 class UnicodeTests(unittest.TestCase):
