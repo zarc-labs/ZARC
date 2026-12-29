@@ -724,5 +724,100 @@ class TransportReviewNoteTests(unittest.TestCase):
                       source)
 
 
+class OrphanModuleRegressionPairTests(unittest.TestCase):
+    """Wire the two portable-module regression pairs that had no executor.
+
+    ``src/runtime/core/tests/test_broker_quota.c`` and
+    ``src/runtime/core/tests/test_model_deploy.c`` are self-contained suites with
+    their own ``main()`` (unlike the ``*.h`` files under that directory, which
+    ``test_core.c`` includes and therefore runs transitively). Nothing in
+    ``.github/workflows``, ``src/runtime/core/**/CMakeLists.txt`` or any
+    ``tests/*.py`` named either file, so their 216 assertions could not fail a
+    gate: the suites were decaying unobserved while the modules they cover kept
+    changing. This class makes this file the executor, which is the same vehicle
+    ``DelegationRegrantTests`` uses for ``test_host_services.c``.
+
+    The requirements each suite serves are credited in
+    ``docs/design/engineering-services/candidate-implementation-links.json``:
+    ``ZARC-HOST-003``/``ZARC-HOST-010`` for the broker quota and reviewed
+    delegation surface (``broker_quota.h`` names both at line 10; the map row
+    ZARC-HOST-010 cites ``test_broker_quota.c`` as covering the broker delegate
+    path), and ``ZARC-ADOPT-061``/``ZARC-ADOPT-062`` for staged admission and
+    rollback recovery (``model_deploy.h`` names both; the map row ZARC-ADOPT-062
+    carries three ``workflow_test_refs`` selectors into ``test_model_deploy.c``,
+    which are pinned below verbatim so the map's claim and the executed fixture
+    cannot drift apart).
+
+    Executing the suite is not an endorsement of what it proves. In particular
+    ``test_authenticity_marker`` pins that a *nonzero signature marker alone*
+    admits a candidate: no signature is verified anywhere in this module, and a
+    green ``ZARC-MODEL-DEPLOY PASS`` must not be read as authenticated deployment.
+    """
+
+    @unittest.skipUnless(CC, "no host C compiler available")
+    def test_broker_quota_module_regression_passes(self):
+        code, output = build_and_run(*module_test("broker_quota"),
+                                     name="test_broker_quota")
+        self.assertEqual(code, 0, output)
+        self.assertIn("ZARC-BROKER-QUOTA PASS", output)
+
+    @unittest.skipUnless(CC, "no host C compiler available")
+    def test_model_deploy_module_regression_passes(self):
+        code, output = build_and_run(*module_test("model_deploy"),
+                                     name="test_model_deploy")
+        self.assertEqual(code, 0, output)
+        self.assertIn("ZARC-MODEL-DEPLOY PASS", output)
+
+    def test_broker_quota_vectors_are_pinned_in_the_module_test(self):
+        """The delegation-authority vectors behind ZARC-HOST-010 stay in the fixture.
+
+        Each needle is a decision, not a value a refactor could move: a repeat
+        delegation of the same pair is a conflict, sealing is terminal, an
+        unsealed table admits nothing, and a principal's scope is exactly the set
+        of services delegated to it.
+        """
+        test = (MODULE_TESTS / "test_broker_quota.c").read_text(encoding="utf-8")
+        for needle in (
+            "static void test_quota_and_delegation(void)",
+            "test_quota_and_delegation();",
+            "CHECK(zarc_broker_delegate(&accounting, 100u, 1u, 2u) == ZARC_CONFLICT);",
+            "CHECK(zarc_broker_seal(&accounting) == ZARC_CONFLICT);",
+            "CHECK(zarc_broker_admit(&accounting, 300u, 1u, 1u) == ZARC_DENIED);",
+            "CHECK(zarc_broker_admit(&accounting, 100u, 1u, 1u) == ZARC_UNAVAILABLE);",
+            "CHECK(zarc_broker_scope(&accounting, 100u) == 0x5u);",
+            "CHECK(zarc_broker_scope(&accounting, 300u) == 0u);",
+            'printf("ZARC-BROKER-QUOTA PASS\\n");',
+        ):
+            self.assertIn(needle, test, f"missing broker quota vector {needle!r}")
+        header = (INCLUDE_DIR / "zarc" / "broker_quota.h").read_text(encoding="utf-8")
+        self.assertIn("ZARC-HOST-010", header)
+        self.assertIn("Delegation is a separate, reviewed act", header)
+
+    def test_model_deploy_vectors_are_pinned_in_the_module_test(self):
+        """The rollback-recovery vectors the traceability map cites stay in the fixture."""
+        test = (MODULE_TESTS / "test_model_deploy.c").read_text(encoding="utf-8")
+        for needle in (
+            "static void test_authenticity_marker(void)",
+            "test_authenticity_marker();",
+            # The three selectors ZARC-ADOPT-062 publishes as workflow_test_refs.
+            "CHECK(deploy.active == 0u && deploy.disabled && !deploy.staged);",
+            "CHECK(zarc_deploy_rollback(&deploy, &reason) == ZARC_INCOMPATIBLE);",
+            "CHECK(zarc_deploy_interrupt(&deploy) == ZARC_OK);",
+            # Authenticity is its own reason code with its own counter, and the
+            # marker is sufficient on its own -- see the class docstring.
+            "CHECK(reason == ZARC_DEPLOY_AUTHENTICITY);",
+            "CHECK(deploy.authenticity_failures == 1u);",
+            "CHECK(deploy.active == 10u);",
+            'printf("ZARC-MODEL-DEPLOY PASS\\n");',
+        ):
+            self.assertIn(needle, test, f"missing deploy vector {needle!r}")
+        header = (INCLUDE_DIR / "zarc" / "model_deploy.h").read_text(encoding="utf-8")
+        self.assertIn("ZARC-ADOPT-062", header)
+        self.assertIn("four checks are deliberately separate", header)
+        # The limit of what this suite can prove is stated at the surface it is
+        # read from, so a PASS token cannot be quoted as authenticated deployment.
+        self.assertIn("This module verifies no cryptographic signature", header)
+
+
 if __name__ == "__main__":
     unittest.main()
