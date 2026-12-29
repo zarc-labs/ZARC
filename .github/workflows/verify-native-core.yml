@@ -164,6 +164,8 @@ jobs:
             --topology-sha256 "$(sha256sum "$RUNNER_TEMP/target-topology.json" | cut -d' ' -f1)" \
             --zephyr-workspace "$RUNNER_TEMP/zephyr-workspace" \
             --output "$RUNNER_TEMP/target-topology-evidence"
+      - name: Verify behavioural vehicle lifecycle and supplier replacement
+        run: node --test simulation/virtual-communication/vehicle-lifecycle.test.mjs
       - name: Verify UART CAN Ethernet and SOMEIP between virtual ECUs
         run: |
           set -euo pipefail
