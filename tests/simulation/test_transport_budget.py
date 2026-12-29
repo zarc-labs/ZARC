@@ -147,7 +147,18 @@ class ProvisioningBudgetTests(unittest.TestCase):
         self.assertEqual(result["capture_status"], "WITHIN_BUDGET")
         self.assertEqual(result["shortfalls"], [])
         derived = result["derived"]
-        self.assertEqual(derived["minimum_line_bps"], 1)
+        # Re-derived, not pinned to a literal. The report's own permille identity is
+        # utilization_permille = wire_bits * 10**12 / (line_bps * window_ns) -- the same
+        # numerator test_exact_budget_and_refusal asserts in wire_utilization_permille_bounds
+        # -- so the minimum admissible rate at the uncertainty-shortened window is that
+        # expression solved for line_bps. This row used to read `== 1`, which is exactly what
+        # the wrong 10**3 factor produced; the corrected factor yields 1000 and the
+        # behavioural proof below shows the provisioning guard can now actually fire.
+        shortest = self.plan["window_ns"] - self.capture["window_uncertainty_ns"]
+        self.assertEqual(
+            derived["minimum_line_bps"],
+            -((-self.capture["wire_bits"] * 10**12)
+              // (self.plan["max_wire_permille"] * shortest)))
         self.assertEqual(derived["minimum_window_ns"], 1000000000)
         self.assertEqual(derived["per_slot_latency_bound_ns"], 10000000)
         self.assertEqual(derived["queue_worst_case_dwell_ns"], 40000000)
@@ -156,6 +167,33 @@ class ProvisioningBudgetTests(unittest.TestCase):
         self.assertEqual(result["scope"], "CALLER_SUPPLIED_MEASURED_CAPTURE")
         self.assertEqual(result["instrument_authentication"], "NOT RUN")
         self.assertEqual(result["acceptance"], "NOT RUN")
+
+    def retarget_line_rate(self, line_bps):
+        """Move the plan's line rate and re-pin the capture identity it implies."""
+        self.plan["line_bps"] = line_bps
+        self.capture["plan_sha256"] = _digest(self.plan)
+
+    def test_derived_minimum_line_rate_is_a_real_threshold(self):
+        """The provisioning guard fires below the derived minimum and holds at it.
+
+        Under the 10**3 factor this capture derived a minimum of 1 bps, so no admissible
+        plan rate was ever below it and the "line rate below the derived minimum"
+        shortfall could not be reached at all. Nothing here restates the number: the
+        threshold is read out of the provisioning record and then proved against the
+        utilisation evaluator's own verdict at that rate and one bps under it.
+        """
+        minimum = self.provision()["derived"]["minimum_line_bps"]
+        self.assertGreater(minimum, 1, "derived minimum collapsed to a placeholder")
+        self.retarget_line_rate(minimum)
+        self.assertEqual(evaluate_transport_budget(self.plan, self.capture)["wire_status"],
+                         "WITHIN_BUDGET")
+        self.assertEqual(self.provision()["status"], "PROVISIONED")
+        self.retarget_line_rate(minimum - 1)
+        self.assertEqual(evaluate_transport_budget(self.plan, self.capture)["wire_status"],
+                         "EXCEEDED")
+        result = self.provision()
+        self.assertEqual(result["status"], "SHORTFALL")
+        self.assertIn("line rate below the derived minimum", result["shortfalls"])
 
     def test_one_over_every_budget_is_a_shortfall(self):
         for field, value in (("queue_high_water", 5), ("processing_ns", 300000000),
@@ -188,10 +226,25 @@ class ProvisioningBudgetTests(unittest.TestCase):
         self.capture["processing_ns"] = 0
         self.assertEqual(self.provision()["derived"]["minimum_window_ns"], 1)
 
-    def test_uncertainty_and_unknown_dwell_stay_unavailable(self):
+    def test_uncertainty_at_the_wire_limit_is_a_shortfall_not_a_pass(self):
+        """A capture sitting exactly at the wire budget is a definite shortfall under
+        window uncertainty once the derived minimum uses the report's own permille units.
+
+        This fixture provisions 1000 bps for a capture that consumes exactly
+        `max_wire_permille` of it, so the derived minimum is 1000 bps at zero uncertainty
+        and 1001 bps at 1 ns. Before the factor correction the derived minimum was 1 bps,
+        the guard could not see the shortfall, and the record reported UNAVAILABLE. The
+        evaluator's own verdict is asserted too, so the straddling-bounds uncertainty
+        semantics of the report stay pinned rather than being quietly promoted.
+        """
         self.capture["window_uncertainty_ns"] = 1
-        self.assertEqual(self.provision()["status"], "UNAVAILABLE")
+        result = self.provision()
+        self.assertEqual(result["capture_status"], "UNAVAILABLE")
+        self.assertEqual(result["status"], "SHORTFALL")
+        self.assertIn("line rate below the derived minimum", result["shortfalls"])
         self.capture["window_uncertainty_ns"] = 0
+
+    def test_unknown_dwell_stays_unavailable(self):
         self.capture["queue_high_water"] = 2
         self.capture["requests"] = [dict(ordinal=1, outcome="UNKNOWN",
                                          latency_ns=None, uncertainty_ns=None),
