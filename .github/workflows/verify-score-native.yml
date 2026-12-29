@@ -33,7 +33,10 @@ jobs:
           set -euo pipefail
           git init "$RUNNER_TEMP/score-peer"
           git -C "$RUNNER_TEMP/score-peer" remote add origin https://github.com/eclipse-score/scrample.git
-          git -C "$RUNNER_TEMP/score-peer" fetch --depth 1 origin 09bad40e9337ce04bee7bcb5753cd6def6f03964
+          # The fetch goes through the shared retry wrapper, which caps each attempt at
+          # GIT_FETCH_ATTEMPT_TIMEOUT seconds; the pinned revision and the rev-parse identity check
+          # below are unchanged by it.
+          bash "$GITHUB_WORKSPACE/.github/scripts/git-fetch.sh" -C "$RUNNER_TEMP/score-peer" fetch --depth 1 origin 09bad40e9337ce04bee7bcb5753cd6def6f03964
           git -C "$RUNNER_TEMP/score-peer" checkout --detach FETCH_HEAD
           test "$(git -C "$RUNNER_TEMP/score-peer" rev-parse HEAD)" = 09bad40e9337ce04bee7bcb5753cd6def6f03964
           cp src/engineering/platform/native-score/score_probe.cpp "$RUNNER_TEMP/score-peer/src/zarc_score_probe.cpp"
