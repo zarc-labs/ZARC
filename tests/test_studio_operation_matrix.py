@@ -55,9 +55,13 @@ MATRIX_SCHEMA = "zarc.oaif6-studio-operation-matrix/1"
 # `pin_premise_2026-12-29`. Additive only, and proved so rather than asserted -- against HEAD the new
 # document's key set differed by exactly those two names with nothing removed, and `rows`, `basis` and every
 # other pre-existing value compared equal, while the previous constant was confirmed to still seal the
+# committed bytes exactly as pinned. Re-pinned a SECOND time the same evening for the appended
+# `pin_premise_2026-12-29b`: again exactly one added top-level name, every prior value equal, insertion
+# proven to preserve the file's own CRLF byte style rather than a reformat, and the old constant
+# confirmed against HEAD's bytes before the write. `canonical_seal` itself is still untouched.
 # committed bytes exactly as pinned. `canonical_seal` is untouched: it remains key-sorted, separator-minimal
 # UTF-8 over the whole document, which is what makes a content edit visible here.
-MATRIX_CANONICAL_SEAL = "6dcd4efa464453c28882ef88777efe44043cdbfefd09a51bc4b7471510349831"
+MATRIX_CANONICAL_SEAL = "6a734d5f58fd226b1dde76dd40633c35f54205405be9fad7cbb9a4f2c6f61381"
 
 
 def canonical_seal(document) -> str:
