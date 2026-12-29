@@ -66,7 +66,7 @@ class StaticSchedule:
 
     def review_cycle(self, cycle, frames):
         """Reconcile the selected scheduled channels against one cycle's records.
-        
+
         No missing or invalid observation is promoted to valid data.
         """
         integer(cycle, 0, 63)
