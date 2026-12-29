@@ -83,6 +83,49 @@ class BufferOwnershipTests(unittest.TestCase):
 
 
 class PCIEtests(unittest.TestCase):
+    def test_admission_minimum_must_be_a_real_link_shape(self):
+        # Generations are the trained speeds sysfs can report (1..6) and widths are the
+        # PCIe lane widths (1,2,4,8,12,16,32); a minimum outside those sets is an
+        # allocation the link can never satisfy, so it must be refused at construction.
+        for minimum in ((0, 4), (7, 4), (3, 0), (3, 3), (3, 5), (2.0, 4), (3, 4.0),
+                        (True, 4), (3, True), ('3', 4)):
+            with self.subTest(minimum=minimum), self.assertRaises(ValueError):
+                Admission(*minimum)
+        self.assertEqual(Admission(1, 1).minimum, Link(1, 1))
+        self.assertEqual(Admission(6, 32).minimum, Link(6, 32))
+
+    def test_observe_reports_admission_state_after_recovery(self):
+        # observe() answers "is this path admitted right now", so it must be able to
+        # report True, and eligibility must be distinguishable from admission.
+        a = Admission(3, 4)
+        self.assertFalse(a.observe(Link(3, 4)))
+        self.assertEqual(a.recover(approved=True), 1)
+        self.assertTrue(a.observe(Link(3, 4)))
+        self.assertTrue(a.observe(Link(4, 8)))
+        self.assertEqual(a.recover(approved=True), 1)
+        self.assertFalse(a.observe(Link(2, 16)))
+        self.assertFalse(a.available)
+        with self.assertRaises(ValueError):
+            a.recover(approved=True)
+        self.assertEqual(a.epoch, 1)
+        self.assertFalse(a.observe(Link(3, 4)))
+        self.assertEqual(a.recover(approved=True), 2)
+        self.assertTrue(a.observe(Link(3, 4)))
+
+    def test_sample_refuses_unallocated_identity_without_touching_a_filesystem(self):
+        # The identity rule is checked before any path is opened, so these refusals are
+        # platform independent even though the sysfs read itself is not.
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for device in ('0000:01:00.0', 'ffff:ff:1f.7', '0000:00:1f.0'):
+                with self.subTest(device=device):
+                    self.assertIsNone(sample(device, root=root))
+            for device in ('../0000:01:00.0', '0000:01:00.0/../../etc', '000:01:00.0',
+                           '0000:1:00.0', '0000:01:000.0', '0000:01:00.8', '0000:01:20.0',
+                           'FFFF:01:00.0', '0000:01:00', '0000:01:00.0 ', '', None, 0, 1.0):
+                with self.subTest(device=device), self.assertRaises(ValueError):
+                    sample(device, root=root)
+
     @unittest.skipIf(sys.platform == 'win32', 'Linux sysfs path contains colon')
     def test_read_only_and_loss(self):
         with TemporaryDirectory() as tmp:
