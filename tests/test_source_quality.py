@@ -7,8 +7,9 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from engineering.tooling.verification.source_quality import (analysis_commands, analyze, attestations, cleanup_findings,
-                                  coding_findings, coverage, identical_blob_groups, inventory, load_json, review_dispositions)
+from engineering.tooling.verification.source_quality import (analysis_commands, analyze, attestations, CATEGORY_SUFFIXES,
+                                  cleanup_findings, coding_findings, coverage, identical_blob_groups, inventory, load_json,
+                                  review_dispositions, screening_verdict)
 
 
 class SourceQualityTests(unittest.TestCase):
@@ -145,6 +146,37 @@ class SourceQualityTests(unittest.TestCase):
             report = analyze(self.root, out, self.files)
         self.assertEqual(report["native_c"]["status"], "ERROR")
         self.assertEqual(report["javascript"]["status"], "NOT APPLICABLE")
+
+    def test_screening_refuses_unverified_skips_and_partial_ledgers(self):
+        """NOT APPLICABLE must be corroborated by the inventory; a ledger must cover every category."""
+        def ledger(**overrides):
+            rows = {name: {"status": "NOT APPLICABLE", "paths": []} for name in CATEGORY_SUFFIXES}
+            for name, (status, paths) in overrides.items():
+                rows[name] = {"status": status, "paths": paths}
+            return rows
+
+        ran = dict(python=("PASS", ["./a.py"]), native_c=("PASS", ["./b.c"]),
+                   misra_c_screening=("PASS", ["./b.c"]))
+        clean = screening_verdict(ledger(**ran), self.files)
+        self.assertTrue(clean["screening_pass"], clean["problems"])
+        self.assertEqual(clean["categories_executed"], 3)
+
+        # The same ledger in a tree that also carries JavaScript cannot certify: javascript
+        # was skipped while the inventory has a file for it.
+        with_js = self.files + [{"path": "c.js"}]
+        refused = screening_verdict(ledger(**ran), with_js)
+        self.assertFalse(refused["screening_pass"])
+        self.assertIn("javascript", " ".join(refused["problems"]))
+
+        # A PASS with no file behind it, an omitted category, and a ledger where nothing ran.
+        self.assertFalse(screening_verdict(ledger(python=("PASS", [])), self.files)["screening_pass"])
+        partial = screening_verdict({"python": {"status": "PASS", "paths": ["./a.py"]}}, self.files)
+        self.assertFalse(partial["screening_pass"])
+        self.assertIn("no analyzer evidence recorded", " ".join(partial["problems"]))
+        empty_tree = [{"path": "notes.txt"}]
+        nothing = screening_verdict(ledger(), empty_tree)
+        self.assertFalse(nothing["screening_pass"])
+        self.assertIn("actually ran", " ".join(nothing["problems"]))
 
     def test_exact_line_count_type(self):
         row = dict(path="a.py", blob=self.files[0]["blob"], lines=True,
