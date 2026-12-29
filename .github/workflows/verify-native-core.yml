@@ -165,7 +165,9 @@ jobs:
             --zephyr-workspace "$RUNNER_TEMP/zephyr-workspace" \
             --output "$RUNNER_TEMP/target-topology-evidence"
       - name: Verify behavioural vehicle lifecycle and supplier replacement
-        run: node --test simulation/virtual-communication/vehicle-lifecycle.test.mjs
+        run: |
+          node --test simulation/virtual-communication/vehicle-lifecycle.test.mjs simulation/virtual-communication/vehicle-composer.test.mjs
+          node simulation/virtual-communication/vehicle-assembly-cli.mjs > /dev/null
       - name: Verify UART CAN Ethernet and SOMEIP between virtual ECUs
         run: |
           set -euo pipefail
