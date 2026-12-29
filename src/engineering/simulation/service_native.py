@@ -175,7 +175,8 @@ class ZenohAdapter(IncarnationClient):
 
     def _exchange(self, request):
         if self.session is None:
-            raise RuntimeError('Zenoh session closed')
+            raise RuntimeError('self.session: Zenoh session closed; expected an open session, and '
+                               'close() never reopens one, so build a new ZenohAdapter')
         replies = self.session.get(self.key, payload=encode(request)[4:], timeout=3.0)
         result = None
         for reply in replies:

@@ -131,6 +131,14 @@ class DependencySharedProvisioningTests(unittest.TestCase):
                 ('.github/scripts/git-fetch.sh" clone --depth 1 --branch v1.17.1 '
                  'https://github.com/renode/renode.git "$RUNNER_TEMP/renode-src"'),
             ],
+            # 2026-12-29: added when the dispatch-only S-CORE peer gate landed an unguarded fetch
+            # at this revision. It fetches the pinned commit rather than a branch, so the wrapper is
+            # the only place its transport can be retried; the literal and the rev-parse check below
+            # are unchanged.
+            "verify-score-native.yml": [
+                ('.github/scripts/git-fetch.sh" -C "$RUNNER_TEMP/score-peer" fetch --depth 1 '
+                 'origin 09bad40e9337ce04bee7bcb5753cd6def6f03964'),
+            ],
         }
         for name, wrapped in sites.items():
             with self.subTest(workflow=name):
@@ -186,6 +194,11 @@ class DependencySharedProvisioningTests(unittest.TestCase):
                       (root / ".github" / "workflows" / "verify-renode.yml")
                       .read_text(encoding="utf-8"),
                       "the pinned buildroot source check must survive the wrapper")
+        self.assertIn('test "$(git -C "$RUNNER_TEMP/score-peer" rev-parse HEAD)" = '
+                      '09bad40e9337ce04bee7bcb5753cd6def6f03964',
+                      (root / ".github" / "workflows" / "verify-score-native.yml")
+                      .read_text(encoding="utf-8"),
+                      "the pinned peer identity assertion must survive the wrapper")
 
 
 if __name__ == "__main__":

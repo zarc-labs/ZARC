@@ -96,13 +96,36 @@ the packaging test asserts they never appear in the installed surface:
 | --- | --- |
 | `src/runtime/` | Native runtime sources (C and C++, CMake and Zephyr module inputs) plus a small number of host-side verification scripts. Built and run from a checkout, not from an installed distribution. Listed in `exclude` so its absence is a recorded decision, not a side effect of a missing `__init__.py`. |
 | `tests/` | Regression tests. Not installed by the wheel. A source distribution carries the top-level `tests/test_*.py` files because that is the setuptools default for source archives; those files are never installed. |
-| `simulation/`, `interfaces/`, `docs/`, `docker/` | Simulation models, schemas, controlled documents and container inputs. Consumed from the checkout path, not as importable packages. |
+| `simulation/`, `interfaces/`, `docs/`, `docker/` | Simulation models, schemas, controlled documents and container inputs, plus the two native interoperability probe trees `simulation/native-score/` and `simulation/native-adaptive/` recorded above. Consumed from the checkout path, not as importable packages. |
 | `website/` (repository root) | Static portal assets and scripts with no Python modules. The packaged `website` package comes from `src/website/`. |
 | Documents inside package directories | `src/engineering/services/README.md` and `src/engineering/services/signed-evidence.md` are engineering guidance read from the checkout. They are not declared as package data, so they stay out of the wheel, and the gate asserts it. The declared package data is the two PEP 561 markers, `src/engineering/py.typed` and `src/website/py.typed`, and the vendored OAIF subtree in `engineering.integration.oaif`: `authority.json` plus every file under `contract/` that the record names as executed. The patterns are scoped to `contract/` so none can reach outside it, and the gate holds their expansion equal to that recorded path list and byte-checks each one in the wheel; no other checkout schemas, fixtures or documents are installed. |
 
 Namespace discovery is disabled (`namespaces = false`). An unmarked directory is
 never installed by surprise, and the gate fails when an unmarked directory
 appears inside a declared root.
+
+Dated note 2026-12-29 (measured on this tree, not narrated): the interoperability
+wave had placed two native probe trees inside a declared root, as
+`src/engineering/platform/native-score/` and `src/engineering/platform/native-adaptive/` — a Bazel
+target fragment plus C++ probe with `check_capture.py`, and a CMake tree plus C++ probe with
+`verify_capture.py`. That is exactly the shape the sentence above refuses:
+`PackagingBoundaryTests.test_no_surface_package_is_undiscoverable` failed with
+`['engineering/platform/native-adaptive', 'engineering/platform/native-score']` on
+`python -m unittest tests.test_distribution_packaging`. Neither can be repaired by adding the
+package marker the gate would accept. Measured in this checkout with setuptools 78.1.0:
+`find_packages(where="src", include=["engineering*"])` returns
+`engineering.platform.native-score` once such a marker exists, so the wheel would ship a package no
+interpreter can import — that name is not a valid dotted identifier — and
+`test_discovery_matches_the_recorded_public_surface`, which holds the package set as an exact
+census, would reject the widening of the published surface that nobody imports from.
+The two trees now live at `simulation/native-score/` and `simulation/native-adaptive/`, the row of
+the exclusion table that already covers native sources with a co-located checkout-only verifier —
+the same shape as `simulation/providers/lockstep/` (CMake inputs plus `reference_host_benchmark.py`)
+and `simulation/typed-observation-native/`. Nothing imported them before the move and nothing does
+after; the two dispatch-only workflows name the scripts by path, and those paths, their
+`ZARC-DISPATCH-ONLY` paragraphs, `docs/verification/configuration-control.md` and the
+`BUILD.extension` row of `docs/standards/naming-exceptions.json` were updated in the same commit.
+After the move the same test measures zero unmarked directories under the declared roots.
 
 ## The two published trees and the root-derivation rule
 
@@ -239,6 +262,23 @@ the exclusion table above.
 `DeclaredDependencyAgreementTests.test_the_recorded_absences_are_measured_absences`
 re-runs that pin-line search over `.github/dependencies/` for every name in the list, so
 this paragraph cannot rot into an unmeasured claim again.
+
+Two vendor-installed assemblies are a different absence again, recorded apart from that
+eleven-name set in `VENDOR_ASSEMBLY_IMPORTS`: `clr`, the Python.NET interop host a licensed
+Typhoon HIL installation ships, and `TyphoonHIL`, that vendor's ASAM XIL 2.1 C# assembly
+namespace. Neither can be pinned by a manifest, because no package index distribution
+provides them: measured at this revision with `python -c "from tests.test_distribution_packaging
+import manifest_pin_sites as s; print(s('clr'), s('TyphoonHIL'), s('pythonnet'))"` -> three
+empty lists, and `git grep -in -e pythonnet -e typhoon -e ironpython -- .github/` -> exit 1,
+no match. Both names are reached from exactly one installed module,
+`src/engineering/platform/xil_native.py`, inside `_load_testbench` and behind the refusal
+`expected installed Typhoon XILVersion_2.1.0/C# SDK` that fires when the vendor directory
+holds neither assembly, and that module's body-level imports are standard library only. So
+importing `engineering.platform.xil_native` from a clean wheel needs neither name; only
+running the native XIL probe on the `xil-vhil` host does.
+`DeclaredDependencyAgreementTests.test_the_vendor_assembly_imports_are_measured_absences`
+re-runs the pin-line search, the importer census and the module-scope check, so this
+adjudication is measured at every run rather than remembered.
 
 
 ## Enforcement

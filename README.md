@@ -4,7 +4,7 @@
 
 *Concept artwork illustrating the project vision; not a product screenshot or acceptance claim.*
 
-[![Default license: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE) [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/) [![Main verification](https://github.com/zarc-labs/ZARC/actions/workflows/main-verification.yml/badge.svg)](https://github.com/zarc-labs/ZARC/actions/workflows/main-verification.yml) [![Software 4.0.0](https://img.shields.io/badge/version-4.0.0-blue.svg)](pyproject.toml) [![Requirements 3.0.0](https://img.shields.io/badge/requirements-3.0.0-blue.svg)](docs/requirements/README.md)
+[![Default license: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE) [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/) [![Main verification](https://github.com/zarc-labs/ZARC/actions/workflows/main-verification.yml/badge.svg)](https://github.com/zarc-labs/ZARC/actions/workflows/main-verification.yml) [![Software 6.0.0](https://img.shields.io/badge/version-6.0.0-blue.svg)](pyproject.toml) [![Requirements 3.0.0](https://img.shields.io/badge/requirements-3.0.0-blue.svg)](docs/requirements/README.md)
 
 ## Quickstart
 

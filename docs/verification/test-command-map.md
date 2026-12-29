@@ -8,13 +8,13 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 695 |
-| of those, under `tests/` | 649 |
+| `test_*.py` files in the tree | 698 |
+| of those, under `tests/` | 652 |
 | discovery rules declared in CI sources | 53 |
-| suites reached by exactly one command | 310 |
-| suites whose only command is the aggregate Python campaign | 290 |
+| suites reached by exactly one command | 312 |
+| suites whose only command is the aggregate Python campaign | 292 |
 | suites with no CI command | 1 |
-| CI source files parsed | 133 |
+| CI source files parsed | 137 |
 
 ## How discovery is rooted
 
@@ -37,7 +37,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `src/runtime` | 3 | 1 | 0 |
 | `tests/engineering_services` | 54 | 54 | 0 |
 | `tests/local_exchange` | 48 | 48 | 0 |
-| `tests/platform` | 101 | 7 | 94 |
+| `tests/platform` | 102 | 8 | 94 |
 | `tests/simulation` | 184 | 184 | 0 |
 | `tests/test_acceptance_no_claim_ratchet.py` | 1 | 0 | 1 |
 | `tests/test_acceptance_verdict.py` | 1 | 0 | 1 |
@@ -203,6 +203,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_oaif_model_field_tables.py` | 1 | 0 | 1 |
 | `tests/test_oaif_validate_keywords.py` | 1 | 0 | 1 |
 | `tests/test_oaif_vendor_subset.py` | 1 | 0 | 1 |
+| `tests/test_oaif_yaml_subset_dialect.py` | 1 | 0 | 1 |
 | `tests/test_offline_gate_selection_parity.py` | 1 | 0 | 1 |
 | `tests/test_output_policy.py` | 1 | 0 | 1 |
 | `tests/test_outreach_gate.py` | 1 | 1 | 0 |
@@ -261,6 +262,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_timing_dependency.py` | 1 | 0 | 1 |
 | `tests/test_tooling_catalog_reachability.py` | 1 | 0 | 1 |
 | `tests/test_tooling_layout.py` | 1 | 1 | 0 |
+| `tests/test_typed_cbor_profile.py` | 1 | 0 | 1 |
 | `tests/test_unit_execution_record.py` | 1 | 1 | 0 |
 | `tests/test_update_authorization_binding.py` | 1 | 0 | 1 |
 | `tests/test_validation_plan.py` | 1 | 0 | 1 |

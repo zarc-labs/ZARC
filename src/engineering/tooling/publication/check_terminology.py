@@ -839,8 +839,8 @@ def vendored_bytes(source):
             record = json.loads(raw)
         except (OSError, ValueError):
             record = None
-        if isinstance(record, dict) and record.get("source_repository") == "zarc-labs/OAIF" \
-                and record.get("release") == "6.0.0" and record.get("format") == "oaif/3.0.0":
+        if (isinstance(record, dict) and record.get("release") == "6.0.0"  # version-axis: edition6_release
+                and record.get("source_repository") == "zarc-labs/OAIF" and record.get("format") == "oaif/3.0.0"):
             rows = record.get("files")
             if isinstance(rows, dict):
                 for rel, row in rows.items():

@@ -45,11 +45,15 @@ def run(source_root, source_commit, zephyr_workspace, sdk, binaries, output, rep
             digest = hashlib.sha256(raw).hexdigest()
             record = json.loads(raw)
             require(record == returned, "provider report differs from persisted record")
-            verified = verify(folder, source_commit, digest, paths[board])
-            require(verified["board"] == board, "unexpected executed target")
+            # Compare the Zephyr revision across runs before the independent verifier: verify()
+            # pins the revision to the provider constant, so checking after it would leave the
+            # drift refusal below unreachable. Nothing is counted or published until verify()
+            # has accepted this record.
             if zephyr is None:
                 zephyr = record["zephyr_commit"]
             require(zephyr == record["zephyr_commit"], "Zephyr revision changed between runs")
+            verified = verify(folder, source_commit, digest, paths[board])
+            require(verified["board"] == board, "unexpected executed target")
             tool = (record["qemu_version"], record["qemu_sha256"], record["sdk_version"])
             require(tools.setdefault(board, tool) == tool, "target tool identity changed between runs")
             if reference is None:

@@ -75,10 +75,12 @@ class PdoSample:
 def observe_tpdo1(monitor, identifier, payload, tick):
     """Selected predefined TPDO1 mapping of an unsigned little-endian 16-bit value."""
     if type(monitor) is not Monitor:
-        raise ValueError('heartbeat monitor required')
+        raise ValueError('monitor: heartbeat monitor required; expected a Monitor instance, because '
+                         'its node heartbeat state is what admits this TPDO1 sample')
     integer(identifier, 0x181, 0x1ff)
     if type(payload) is not bytes or len(payload) != 2:
-        raise ValueError('unsupported TPDO1 mapping')
+        raise ValueError('payload: unsupported TPDO1 mapping; expected the 2 bytes of the selected '
+                         'predefined unsigned 16-bit little-endian object')
     node = identifier - 0x180
     state = monitor.status(node, tick)
     if state.state != 'OPERATIONAL':

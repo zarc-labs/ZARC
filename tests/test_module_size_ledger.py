@@ -40,9 +40,20 @@ LEDGER = {
         "The extraction this ceiling now owes is that mode-recognition predicate into claim data beside the "
         "provider catalogue, not a split of the surface itself"),
     "src/engineering/tooling/verification/aggregate_verification.py": (
-        1269, "generation", "aggregates the verification record set into the committed aggregate; "
+        1258, "generation", "aggregates the verification record set into the committed aggregate; "
         "the count rose by two when the retired-suite floor and its probe control were re-measured "
-        "after the 5.0.0 consolidation took eight 200-era suites out of the tree"),
+        "after the 5.0.0 consolidation took eight 200-era suites out of the tree. It reached 1,272 "
+        "with 6da2d1cf, which declared the three dispatch-only native gates that had landed "
+        "undeclared, and came back under this ceiling in the same change that records it by taking "
+        "the claim data out instead of moving the number: MANUAL_ONLY_WORKFLOWS and "
+        "OFFLINE_GATE_WRAPPERS moved verbatim to "
+        "src/engineering/tooling/verification/verify_workflow_actions.py (60 -> 96 lines, same "
+        "package, so no edge in docs/architecture/package-layering.json moves) and are re-exported "
+        "here, which is the extraction this row's own sentence asks for. Measured with "
+        "`python -m unittest tests.test_module_size_ledger`; the two sets are identical objects to "
+        "the pre-extraction values, checked by exec'ing the old assignments from "
+        "`git show HEAD:...aggregate_verification.py` and comparing."),
+
     "src/engineering/tooling/publication/check_terminology.py": (
         1230, "generation", "publishes the terminology register and the PDF extraction surface; "
         "the count rose by one when a lost newline that fused WORD_NS and GLB_CHUNKS into a "

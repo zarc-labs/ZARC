@@ -234,7 +234,7 @@ class A2lMeasurementTests(unittest.TestCase):
         import hashlib
         from engineering.services.calibration_datasets import import_a2l_measurements
         raw = b'''ASAP2_VERSION 1 71
-/begin PROJECT Bench "Bench" 
+/begin PROJECT Bench "Bench"
 /begin MODULE ECU "Synthetic ECU"
 /begin MEASUREMENT Speed "Speed" UWORD NO_COMPU_METHOD 0 0 0 400
  ECU_ADDRESS 0x1234

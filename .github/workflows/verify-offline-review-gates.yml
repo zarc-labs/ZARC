@@ -90,7 +90,7 @@ jobs:
     needs: admit-selection
     if: inputs.selection == 'all' || inputs.selection == 'verify-coverage-ratchet'
     runs-on: ubuntu-24.04
-    # The bounded selection is seventeen modules; the slowest member measures 35.8s at
+    # The bounded selection is nineteen modules; the slowest member measures 35.8s at
     # the base revision and coverage.py tracing multiplies that. See SELECTED_TESTS.
     timeout-minutes: 20
     env:
@@ -232,6 +232,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          # docs/traceability/evidence/ci-artifact-manifest.json pins the revision whose
+          # run produced each binding, and master_rtm resolves that revision before it
+          # trusts the manifest. The default checkout is depth 1, where the pinned object
+          # is unreachable, so the gate refused and all of test_master_rtm.py errored on
+          # a clone limitation rather than on any drift. Reproduced locally: a
+          # `git clone --depth 1` of main cannot see the pinned commit; a full clone can.
+          fetch-depth: 0
       # The committed master traceability matrix must match the registers at
       # this revision, and its self-tests must hold.
       - run: python3 -B -m unittest discover -s tests -t . -p test_master_rtm.py -v

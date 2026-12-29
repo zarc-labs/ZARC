@@ -28,6 +28,12 @@ from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+# The dispatch-only workflow surface is claim data and lives beside the workflow checker; these
+# names stay bound here because this module is the gate that enforces the classification.
+from engineering.tooling.verification.verify_workflow_actions import (
+    MANUAL_ONLY_WORKFLOWS, OFFLINE_GATE_WRAPPERS)
+
+
 # The admitted consolidated gate inventory, in the order the gates appear in
 # `.github/workflows/main-verification.yml`. Each name is the workflow's own top-level
 # `name:` (asserted by tests/test_aggregate_verification.py), so a gate whose display
@@ -242,26 +248,6 @@ CONSOLIDATED_NAME = "Consolidated main verification"
 CONSOLIDATED_FILE = "main-verification.yml"
 VERDICT_JOB_NAME = "Required consolidated verification verdict"
 VERDICT_JOB_ID = "required-verdict"
-MANUAL_ONLY_WORKFLOWS = {
-    "publish-engineering-portal.yml", "shared-free-quality-review.yml", "verify-free-quota-gate.yml",
-    "verify-hosting-capacity.yml", "verify-outreach-review.yml",
-    "verify-physical-readiness-inventory.yml", "verify-profiling-capture-integration.yml",
-    "verify-adaptive-native.yml", "verify-score-native.yml", "verify-xil-native.yml",
-}
-
-# Installed native campaigns are separate explicit manual operations, not consolidated gates.
-# Five of the manual-only files above are single-selection wrappers of
-# `verify-offline-review-gates.yml`, so their shape is constrained below. Two are not
-# wrappers and are excluded by name: `publish-engineering-portal.yml` publishes, and
-# `shared-free-quality-review.yml` delegates to an organisation-owned reusable workflow
-# that `_calls` cannot resolve as a local gate and that reports advisory findings and can
-# gate nothing. Neither may be called from the consolidated graph; admitting either would
-# let an external page publish or an upstream edit decide this repository's verdict.
-OFFLINE_GATE_WRAPPERS = MANUAL_ONLY_WORKFLOWS - {
-    "publish-engineering-portal.yml", "shared-free-quality-review.yml",
-    "verify-adaptive-native.yml", "verify-score-native.yml", "verify-xil-native.yml",
-}
-
 # Pre-merge verification subset (audit H-03).
 #
 # The protected `main` branch only ever receives post-merge pushes, so the consolidated

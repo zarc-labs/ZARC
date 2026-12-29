@@ -151,6 +151,45 @@ These counts were re-derived from the definitions the gate documents in
 `git show` blobs read per revision. No gate was executed in this lane, so the numbers above are
 this lane's own measurement, not the gate's printed census.
 
+Re-measured by the inventory lane on 2026-12-29 at `74d2eac1`, with the gate itself rather
+than by hand: `python -m engineering.tooling.quality.check_tooling_surface --scaffold --report
+src/engineering/tooling/quality/uncatalogued-modules.json`, then the same module without
+`--scaffold` for the census below. The catalog holds 146 entries of which 124 are executable;
+`src/engineering/` holds 196 modules with a real top-level `__main__` guard, 124 of them
+catalogued and 72 excluded by the register (124 + 72 = 196); all 144 modules under
+`src/engineering/tooling/` are registered or reachable, so `tooling_modules_unregistered` is
+zero. The three guarded modules the census counted and the register did not carry were
+`engineering.platform.native-adaptive.verify_capture`,
+`engineering.platform.native-score.check_capture` and `engineering.platform.xil_native`. The
+first two are spelling rather than new code: `aef07ffc` renamed
+`src/engineering/platform/native_adaptive/` to `src/engineering/platform/native-adaptive/`
+and `native_score/` to `native-score/` to satisfy the naming gate, register keys are dotted
+module names derived from those paths, and the rename therefore has to be carried through by
+re-running the generator instead of being patched into the file. The third is genuinely new:
+`src/engineering/platform/xil_native.py` landed guarded in `8c842d16` and reached neither a
+catalog row nor an exclusion until this regeneration. Grouped by the package holding the
+script, the 72 exclusions sit in `src/engineering/simulation/` (44),
+`src/engineering/local_exchange/` (10), `src/engineering/platform/` (10),
+`src/engineering/integration/` (2), `src/engineering/integration/oaif/` (2),
+`src/engineering/services/` (1), one each in the renamed script trees
+`src/engineering/platform/native-adaptive/` and `src/engineering/platform/native-score/`,
+plus the `src/engineering/__main__.py` launcher; those nine groups sum to 72.
+
+One limit of that generator has to be named here because two of the rows above depend on it.
+The evidence scan indexes identifier tokens (`[A-Za-z_][A-Za-z0-9_]*`) and requires a file to
+name both the module segment and its parent package segment, so a directory whose name
+contains a hyphen can never appear as a token.
+`.github/workflows/verify-adaptive-native.yml:65` runs
+`src/engineering/platform/native-adaptive/verify_capture.py` verbatim, and
+`.github/workflows/verify-score-native.yml:65` runs
+`src/engineering/platform/native-score/check_capture.py`, yet both register rows carry
+`"invoked_by": []` and the scaffold reason "no catalog entry, no test reference and no
+.github reference found by this gate's scan". That sentence reports what this scan can see;
+it is not a claim that nothing invokes the module. Widening the token matcher is the gate
+owner's decision and was not taken in this lane, so no evidence was invented here and no
+scaffold row was hand-written either: every entry in the register is the generator's output
+at this revision.
+
 ## Developer interface
 
 From the checkout root, set `PYTHONPATH` to include `src` and the root

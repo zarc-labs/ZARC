@@ -385,16 +385,19 @@ def import_aaos_speed(value):
     """Selected AIDL VHAL VehiclePropValue for global PERF_VEHICLE_SPEED (m/s)."""
     fields = {"prop", "areaId", "timestamp", "status", "value"}
     if type(value) is not dict or set(value) != fields:
-        raise ValueError("invalid VehiclePropValue fields")
+        raise ValueError("VehiclePropValue: invalid VehiclePropValue fields; expected exactly the "
+                         "AIDL members prop, areaId, timestamp, status and value")
     if type(value["prop"]) is not int or value["prop"] != AAOS_PERF_VEHICLE_SPEED:
-        raise ValueError("unsupported vehicle property")
+        raise ValueError("VehiclePropValue.prop: unsupported vehicle property; expected "
+                         "0x11600207, the selected global PERF_VEHICLE_SPEED")
     if type(value["areaId"]) is not int or value["areaId"] != 0:
         raise ValueError("global property requires areaId zero")
     if type(value["timestamp"]) is not int or not 0 <= value["timestamp"] <= (1 << 63) - 1:
         raise ValueError("invalid VHAL elapsed-realtime nanoseconds")
     status = value["status"]
     if type(status) is not int or status not in (0, 1, 2):
-        raise ValueError("unsupported VHAL status")
+        raise ValueError("VehiclePropValue.status: unsupported VHAL status; expected an int of 0 "
+                         "(AVAILABLE), 1 (UNAVAILABLE) or 2 (ERROR)")
     raw = value["value"]
     if type(raw) is not dict or set(raw) != {"floatValues"} or type(raw["floatValues"]) is not list:
         raise ValueError("unsupported VHAL raw value")

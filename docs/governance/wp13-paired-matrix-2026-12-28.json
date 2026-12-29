@@ -704,5 +704,27 @@
     "row_b_remains": "PARTIAL. No hosted leg yet runs Studio author -> admission_envelope -> Studio reader over one pair in a single run. The retained-evidence gap is carried by tools/paired_native.py in the pinned Studio revision, which emits requirement_acceptance \"NOT RUN\" at :96 and :145 of its own output. A dated correction elsewhere in this campaign withdraws an earlier claim that verify-studio-paired-native.yml asserts those literals at :51: that workflow contains zero NOT RUN literals, and the file's own citation in this register is at :82.",
     "provenance": "DELEGATED_AGENT_GENESIS_2026-12-28",
     "review_status": "NOT_RECORDED"
+  },
+  "studio_pair_re_measured_2026-12-29": {
+    "predicate": "measured in a ZARC-Studio clone plus gh api, 2026-12-29",
+    "superseded_studio_record_revision": "f1ff007bb",
+    "current_zarc_studio_pin": "7df5df3ff32f1af3686f7fb5072967a674da0cf2",
+    "studio_main": "7df5df3ff32f1af3686f7fb5072967a674da0cf2",
+    "studio_main_tree": "be3d897d5d8050785017441fa0d38b7939188d96",
+    "studio_consolidated_run": "52426083922",
+    "studio_run_status": "completed/success",
+    "studio_job_census": {
+      "total": 30,
+      "success": 29,
+      "skipped": 1,
+      "non_green": 0
+    },
+    "skipped_leg": "public-information-site / publish, the correct state for a push event; not counted as a pass",
+    "pin_lag_measured": "0 commits (`git rev-list --count` in a complete Studio clone against the fetched main tip), inside the unchanged budget of 50. The previous pin f1ff007bb measured 56 behind and made `.github/scripts/verify-studio-pin.sh` exit 1; the refresh was the gate's own named remedy and no threshold moved.",
+    "edition6_parity_at_the_new_pin": "7/7 rows reproduce exactly as recorded, measured with `python .github/scripts/verify-studio-edition6-parity.py --mode enforce --zarc-dir . --studio-dir <7df5df3ff> --studio-basis-dir <b60e3241d>`, exit 0. Row digests still describe Studio b60e3241d; the auditor reads rows from the basis tree and consults the pin only for the Edition 6 presence flag, which is why moving the pin re-keys no row.",
+    "significance_for_row_b": "Unchanged by this refresh and stated rather than inferred: the pin now sits on a Studio revision that carries the Edition 6 workbench (55 `edition6/` occurrences in a 226,637-byte `studio/oaif5-zonal-lab.mjs`, against 0 in 25,801 bytes at the previous pin), so the argument that the pin was silent about Edition 6 no longer distinguishes it. Row b still needs an executed hosted leg.",
+    "row_b_remains": "PARTIAL. Advancing the pin runs no new Studio author -> admission_envelope -> Studio reader leg; the requirement is an executed paired run, not a newer revision. The retained-evidence gap is still carried by tools/paired_native.py in the pinned Studio revision, which emits requirement_acceptance \"NOT RUN\".",
+    "provenance": "DELEGATED_AGENT_REL6_2026-12-29",
+    "review_status": "NOT_RECORDED"
   }
 }

@@ -125,6 +125,28 @@ LEDGER = {
     "src/engineering/simulation/p01_interactive_cli.py": 1,                      # B
     "src/engineering/tooling/verification/source_quality.py": 1,               # shared body
     "src/engineering/tooling/verification/oaif_governed_history.py": 1,        # B
+    # Measured 2026-12-29 in lane rel6-l2-ledger with this module's own `census()` -- `python -m
+    # unittest tests.test_duplicate_key_rejector_ledger` reproduces the set -- after the interop
+    # wave landed two hand-written hooks this ledger had never seen:
+    # `src/engineering/local_exchange/studio_mdf_peer.py` `_unique_pairs(pairs)` (added by fb8fca02
+    # "WP10: validate scoped MDF export with separately pinned independent reader") and
+    # `src/engineering/simulation/tsn_linux.py` `unique(pairs)` (added by 67811bbf "Verify selected
+    # native Linux TAPRIO configuration in an isolated namespace"). The first was CONVERTED rather
+    # than recorded: the helper lives in `engineering.local_exchange`, so routing the body through
+    # `duplicate_key_rejector("Duplicate MDF manifest key", guard=rec.require)` costs a same-package
+    # import statement, moves no count in `docs/architecture/package-layering.json`, and is the
+    # remedy this test names. Its wording is unchanged, which is why `LITERAL_BASELINE` below does
+    # not move for it. The second was recorded as a class-B survivor on the same day for one named
+    # reason: `simulation -> local_exchange` measured 40 statements in this tree against the 40 that
+    # `docs/architecture/package-layering.json` admitted, so converting it would be count drift only a
+    # layering re-publication may record. That precondition is now satisfied rather than waived --
+    # the row was removed HERE, in the same commit as the conversion of
+    # `src/engineering/simulation/tsn_linux.py` to
+    # `duplicate_key_rejector('duplicate TAPRIO JSON field')` and the
+    # `python -m engineering architecture package-layering --update` that moved the admitted
+    # `simulation -> local_exchange` count from 40 to 41. Nothing else in the class-B queue above was
+    # touched, and the conversion kept the refusal wording as the helper's `message`, so
+    # `LITERAL_BASELINE` below does not move for it either.
 }
 
 # Modules that route a duplicate-key refusal through the canonical helper. Floor, not a ceiling.
@@ -134,9 +156,31 @@ LEDGER = {
 # through the already-helper-backed `tooling.verification.source_quality.strict_object`, same-package,
 # which is why the hand-body ledger fell 41 -> 38 while this figure held at 15 on both sides of that
 # lane. Raising a floor is the direction this constant only travels.
-SHARED_USERS = 15
+# Re-measured 2026-12-29 in lane rel6-l2-ledger with `census()` rather than typed: the floor had gone
+# stale by two on its own side (15 recorded, 17 measured at e0ddc3b2) because the interop wave added
+# helper-routing modules without a re-record, and the conversion of
+# `src/engineering/local_exchange/studio_mdf_peer.py` above makes it 18. The floor is now the measured
+# population, so reverting any of those eighteen conversions fails here.
+# Re-measured again the same day after the conversion recorded in the ledger comment above: routing
+# `src/engineering/simulation/tsn_linux.py` through `duplicate_key_rejector` makes the measured
+# population nineteen, so the floor rises with it and reverting that conversion also fails here.
+SHARED_USERS = 19
 
 # Distinct duplicate-key refusal wordings left in `src/`. Exact, in both directions.
+# 45 -> 47 on 2026-12-29, measured with `census()` rather than typed in lane rel6-l2-ledger
+# (`python -m unittest tests.test_duplicate_key_rejector_ledger` reproduces the set). Diffing the
+# wording set between this file's previous measurement revision 1d5d6c768 (44 wordings there) and this
+# tree adds exactly three, and one of them -- "duplicate register key" in
+# `src/engineering/tooling/evidence/wp14_register_binding.py:90` -- is already recorded in the
+# paragraph below, so the number held at 45 and the two remaining additions are the whole rise:
+# "Duplicate MDF manifest key", carried only by `src/engineering/local_exchange/studio_mdf_peer.py`,
+# and "duplicate TAPRIO JSON field", carried only by `src/engineering/simulation/tsn_linux.py`. Both
+# entered the tree with the hooks the interop wave added (fb8fca02 and 67811bbf) and no pass
+# re-measured this number -- the same drift the paragraph above describes, read from the other side.
+# Converting `studio_mdf_peer` to the canonical helper kept its wording as the helper's `message`, so
+# the conversion moved this number by nothing; nothing was reworded or absorbed. Note the direction:
+# this constant travels with the tree in both directions, and the 41 -> 36 fall below is kept as the
+# measurement of its own revision.
 # 44 -> 45 on 2026-12-28, measured with `census()` rather than typed (this module's own command:
 # `python -m unittest tests.test_duplicate_key_rejector_ledger` reproduces the set and names the
 # one wording the record was missing). The addition is "duplicate register key", carried only by
@@ -172,7 +216,7 @@ SHARED_USERS = 15
 # tooling/verification/oaif_candidate_authority.py and tooling/verification/oaif_read_dialect_readers.py.
 # No wording was reworded or absorbed into the helper, and none was added, so the number falls for
 # the one reason the comment above allows: the refusal text left with the module that stated it.
-LITERAL_BASELINE = 45
+LITERAL_BASELINE = 47
 
 
 def tracked_sources():

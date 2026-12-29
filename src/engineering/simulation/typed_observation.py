@@ -312,24 +312,30 @@ def import_protobuf(data):
         tag = data[pos]
         pos += 1
         if tag not in by_tag or tag in fields:
-            raise ObservationError("PROTO_FIELD")
+            raise ObservationError("data[%d].tag: PROTO_FIELD; expected a tag of one of the eight "
+                                   "declared fields, and no tag twice in one payload" % start)
         if by_tag[tag] == "string":
             if pos >= len(data) or not 1 <= data[pos] <= 32:
-                raise ObservationError("PROTO_LENGTH")
+                raise ObservationError("data[%d].length: PROTO_LENGTH; expected a string field "
+                                       "whose declared byte length is 1 to 32" % pos)
             pos += 1 + data[pos]
         else:
             for _ in range(5):
                 if pos >= len(data):
-                    raise ObservationError("PROTO_TRUNCATED")
+                    raise ObservationError("data[%d].varint: PROTO_TRUNCATED; expected the varint "
+                                           "to finish inside the payload" % start)
                 byte = data[pos]
                 pos += 1
                 if byte < 128:
                     break
             else:
-                raise ObservationError("PROTO_WIDTH")
+                raise ObservationError("data[%d].varint: PROTO_WIDTH; expected at most five bytes "
+                                       "for a 32-bit varint" % start)
         if pos > len(data):
-            raise ObservationError("PROTO_TRUNCATED")
+            raise ObservationError("data[%d]: PROTO_TRUNCATED; expected the whole field the tag at "
+                                   "this offset declares, and the payload ends first" % start)
         fields[tag] = data[start:pos]
     if set(fields) != set(by_tag):
-        raise ObservationError("PROTO_REQUIRED")
+        raise ObservationError("fields: PROTO_REQUIRED; expected all eight declared field tags, "
+                               "missing at least one of them")
     return decode(b"".join(fields[tag] for tag in sorted(fields)), "protobuf")

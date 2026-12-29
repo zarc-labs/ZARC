@@ -608,8 +608,9 @@ class MutationControlTests(unittest.TestCase):
         row = self.row_for("artifact.list")
         substituted = dict(row, studio_revision="f1ff007bb31354c398714768579092df163f0e46")
         self.assertNotEqual(substituted["studio_revision"], STUDIO_REVISION,
-                            "a row re-anchored onto the live pin would silently compare against a "
-                            "tree with no Edition 6 workbench")
+                            "a row re-anchored onto f1ff007bb, the ZARC pin until 2026-12-29, would "
+                            "silently compare against a tree with no Edition 6 workbench (measured: "
+                            "0 occurrences of `edition6/` in its oaif5-zonal-lab.mjs)")
 
     def test_axis_vocabularies_are_distinct_objects(self):
         self.assertNotEqual(ops.AXIS_DISPLAY, ops.AXIS_TERMINAL)

@@ -57,12 +57,31 @@ AUTHORITY_FILES = {"pyproject.toml"}
 # them, which `VersionAuthority.test_the_axis_markers_are_verified_by_the_documents`
 # measures. The marker buys nothing on its own.
 AXIS_MARKER = re.compile(r"#\s*version-axis:\s*([A-Za-z_][A-Za-z0-9_]*)")
-AXIS_UPSTREAM = "src/engineering/integration/oaif/contract/conformance/manifest.json"
 AXIS_RECORD = "src/engineering/integration/oaif/authority.json"
-# Every src/ site permitted to carry the marker, and the axis field it mirrors.
+# Each registered axis names the two documents that have to state it with the same value before
+# its marker buys anything: the vendored upstream bytes the value came from, and the record this
+# repository writes from them. The keys differ where the two spell one axis differently, which is
+# why the mapping is stated here instead of assumed from the field name.
+AXIS_DOCUMENTS = {
+    "profile_version": {
+        "upstream": "src/engineering/integration/oaif/contract/conformance/manifest.json",
+        "upstream_key": "profile_version",
+        "record_key": "profile_version",
+    },
+    "edition6_release": {
+        "upstream": "src/engineering/integration/oaif/contract/edition6/release.json",
+        "upstream_key": "version",
+        "record_key": "release",
+    },
+}
+# Every src/ site permitted to carry the marker, and the axis fields each one mirrors. A module can
+# mirror more than one axis, so this is a set per file. The product's own release axis is absent by
+# design and stays absent: `release` is what a stale product literal would be excused as.
 AXIS_SITES = {
-    "src/engineering/integration/oaif/authority.py": "profile_version",
-    "src/engineering/tooling/verification/oaif6_vendor.py": "profile_version",
+    "src/engineering/integration/oaif/authority.py": {"profile_version", "edition6_release"},
+    "src/engineering/tooling/verification/oaif6_corpus_census.py": {"edition6_release"},
+    "src/engineering/tooling/verification/oaif6_vendor.py": {"profile_version", "edition6_release"},
+    "src/engineering/tooling/publication/check_terminology.py": {"edition6_release"},
 }
 
 
@@ -96,6 +115,16 @@ def tracked() -> list[str]:
 
 def is_source(rel: str) -> bool:
     return rel.startswith("src/") and rel.endswith(".py")
+
+
+def unaccounted(rel: str, text: str, version: str) -> list[str]:
+    """`rel:lineno` for each literal repeating the product version without a registered axis.
+
+    The predicate lives here rather than inline in the test so the negative control exercises the
+    same comparison the tree is judged by, instead of a paraphrase of it.
+    """
+    return [f"{rel}:{lineno}" for lineno, value, field in version_literals(text)
+            if value == version and field not in AXIS_SITES.get(rel, ())]
 
 
 def version_literals(text: str) -> list[tuple[int, str, str | None]]:
@@ -140,12 +169,9 @@ class VersionAuthority(unittest.TestCase):
             path = ROOT / rel
             if not is_source(rel) or not path.is_file():
                 continue
-            for lineno, value, field in version_literals(
-                    path.read_text(encoding="utf-8", errors="replace")):
-                if value != self.version:
-                    continue
-                if field != AXIS_SITES.get(rel):
-                    offenders.append(f"{rel}:{lineno}")
+            offenders += unaccounted(rel,
+                                     path.read_text(encoding="utf-8", errors="replace"),
+                                     self.version)
         self.assertEqual(offenders, [],
                          "product version literals in live source; derive from pyproject.toml, "
                          "or mark the line `# version-axis: <field>` for a literal that mirrors "
@@ -161,11 +187,19 @@ class VersionAuthority(unittest.TestCase):
         wire-format and schema tokens must stay verbatim. Reading both documents here is what
         keeps that from becoming a place to hide a real product version.
         """
-        upstream = json.loads((ROOT / AXIS_UPSTREAM).read_text(encoding="utf-8"))
         record = json.loads((ROOT / AXIS_RECORD).read_text(encoding="utf-8"))
-        self.assertEqual(str(upstream.get("profile_version")), str(record.get("profile_version")),
-                         f"{AXIS_UPSTREAM} and {AXIS_RECORD} disagree on the profile axis, so no "
-                         "marked literal can be trusted to mirror either")
+        stated = {}
+        for field, spec in sorted(AXIS_DOCUMENTS.items()):
+            doc = json.loads((ROOT / spec["upstream"]).read_text(encoding="utf-8"))
+            self.assertIn(spec["upstream_key"], doc,
+                          f"{spec['upstream']} states no {spec['upstream_key']!r}, so the "
+                          f"{field!r} exemption has no upstream byte to be checked against")
+            self.assertIn(spec["record_key"], record,
+                          f"{AXIS_RECORD} states no {spec['record_key']!r} for the {field!r} axis")
+            self.assertEqual(str(doc[spec["upstream_key"]]), str(record[spec["record_key"]]),
+                             f"{spec['upstream']} and {AXIS_RECORD} disagree on the {field} axis, "
+                             "so no marked literal can be trusted to mirror either")
+            stated[field] = str(doc[spec["upstream_key"]])
         marked = {}
         for rel in self.files:
             path = ROOT / rel
@@ -180,14 +214,13 @@ class VersionAuthority(unittest.TestCase):
                          + ", ".join(sorted(set(marked) - set(AXIS_SITES))))
         for rel, sites in sorted(marked.items()):
             for lineno, field in sites:
-                self.assertEqual(field, AXIS_SITES[rel],
-                                 f"{rel}:{lineno} mirrors {field!r}, but the register records "
-                                 f"{AXIS_SITES[rel]!r} for that file")
-                self.assertIn(field, upstream, f"the vendored contract states no {field!r}")
-                self.assertEqual(str(upstream[field]), self.version,
-                                 f"the marker on {rel}:{lineno} is stale: upstream {field!r} is "
-                                 f"{upstream[field]!r}, no longer our release, so the literal is "
-                                 "now a second declaration and must be derived")
+                self.assertIn(field, AXIS_SITES[rel],
+                              f"{rel}:{lineno} mirrors {field!r}, but the register records "
+                              f"{sorted(AXIS_SITES[rel])} for that file")
+                self.assertEqual(stated[field], self.version,
+                                 f"the marker on {rel}:{lineno} is stale: upstream states "
+                                 f"{stated[field]!r} for the {field!r} axis, no longer our release, "
+                                 "so the literal is now a second declaration and must be derived")
 
     def test_the_detector_still_notices_an_unaccounted_literal(self):
         """Negative control: the exemption has to be able to fail, on text rather than the tree.
@@ -204,12 +237,34 @@ class VersionAuthority(unittest.TestCase):
                          "the marker is not read from the line it annotates")
         self.assertEqual(version_literals('TAG = "oaif/3.0.0"  # version-axis: profile_version'),
                          [], "a path-shaped token was read as a version literal")
-        record = json.loads((ROOT / AXIS_RECORD).read_text(encoding="utf-8"))
-        self.assertNotEqual(str(record.get("release")), self.version,
-                            "the control lost its teeth: `release` in the authority record now "
-                            "equals the product version, so a marker naming it would pass")
-        self.assertNotIn("release", set(AXIS_SITES.values()),
+        # Teeth are measured on the predicate, not on a digit that happens to differ. The product
+        # release now shares its digits with the OAIF Edition 6 release it realises, so an earlier
+        # control that compared the record's `release` value with the product version had stopped
+        # testing the guard and had started testing the calendar. These probes refuse an exemption
+        # that the register must never grant, and each of them goes red if the predicate is loosened.
+        registered = {field for fields in AXIS_SITES.values() for field in fields}
+        self.assertNotIn("release", registered,
                          "the register exempts the release axis, which is the one it must not")
+        self.assertNotIn("release", AXIS_DOCUMENTS,
+                         "an axis named for our own release was registered with no upstream owner")
+        self.assertEqual(AXIS_SITES, {rel: fields for rel, fields in AXIS_SITES.items()
+                                      if fields <= set(AXIS_DOCUMENTS)},
+                         "a site registers an axis no document owns, so nothing can verify it")
+        self.assertEqual(unaccounted("src/other.py", 'TAG = "%s"' % self.version, self.version),
+                         ["src/other.py:1"],
+                         "an unmarked product-version literal is no longer refused in a live module")
+        self.assertEqual(unaccounted("src/other.py",
+                                     'TAG = "%s"  # version-axis: release' % self.version,
+                                     self.version), ["src/other.py:1"],
+                         "a marker naming the release axis exempts a product-version literal")
+        self.assertEqual(unaccounted("src/other.py",
+                                     'TAG = "%s"  # version-axis: edition6_release' % self.version,
+                                     self.version), ["src/other.py:1"],
+                         "an axis marker exempts a literal in a file the register does not name")
+        self.assertEqual(unaccounted("src/engineering/integration/oaif/authority.py",
+                                     'TAG = "%s"  # version-axis: edition6_release' % self.version,
+                                     self.version), [],
+                         "a registered axis stopped exempting the site it owns")
 
     def test_controlled_paths_carry_no_version_component(self):
         """Controlled requirement/architecture/signer paths must be version-agnostic."""

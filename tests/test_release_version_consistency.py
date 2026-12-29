@@ -517,28 +517,60 @@ class PublishedReleaseIdentityTests(unittest.TestCase):
         ])
         self.assertEqual(self.identity.release_tag_names(listing), ["v1.0.0", "v4.0.0"])
 
+    GAP = "declared_version_ahead_of_tag_namespace"
+
+    def open_gap_row(self):
+        """The exception as it reads while the disagreement is live, built here rather than read
+        from the record so the scenarios below state the same refusal whichever way `origin` moves."""
+        return {"id": "SYNTH-version-tag-gap", "kind": self.GAP, "status": "OPEN_OWNER_DECISION",
+                "detail": "synthetic fixture: the declared version has no tag on the remote",
+                "recorded_at": self.today.isoformat(),
+                "recheck_by": (self.today + dt.timedelta(days=30)).isoformat()}
+
+    def without_gap(self):
+        record = copy.deepcopy(self.record)
+        record["deviations"] = [d for d in record["deviations"] if d.get("kind") != self.GAP]
+        return record
+
     def test_tagging_the_declared_version_makes_the_exception_stale(self):
-        # The exception exists because no v4.0.0 tag was published. Should the owner tag
-        # it, keeping the exception is a defect the gate must report rather than tolerate.
-        self.assertNotIn(f"v{self.declared}", self.live_tags())
-        findings = self.identity.check(copy.deepcopy(self.record),
-                                       ["v1.0.0", f"v{self.declared}"], self.today)
+        # Ref-independent on purpose. The owner directive of 2026-12-27 authorises a tag naming the
+        # declared version, so a premise of the form "no such tag exists on origin" is a fact with an
+        # expiry date, and a refusal that depends on it silently stops being tested the day the owner
+        # acts. Both legs below pass their own tag namespace to `check`, so the rule survives the
+        # tagging: keeping the OPEN exception beside a live tag is a defect the gate reports.
+        carrying = self.without_gap()
+        carrying["deviations"] = carrying["deviations"] + [self.open_gap_row()]
+        tagged = ["v1.0.0", f"v{self.declared}"]
+        findings = self.identity.check(carrying, tagged, self.today)
         self.assertTrue(any("stale" in f for f in findings), findings)
+        # The refusal is about the surviving exception, not about the tag existing: the same
+        # namespace reconciles once the record lists both tags and carries no live exception.
+        reconciled = self.without_gap()
+        reconciled["tag_namespace"]["release_tags"] = list(tagged)
+        findings = self.identity.check(reconciled, tagged, self.today)
+        self.assertEqual([f for f in findings if "stale" in f or self.GAP in f
+                          or "tag namespace on origin" in f], [], findings)
 
     def test_dropping_the_exception_without_a_tag_is_a_finding(self):
-        stripped = copy.deepcopy(self.record)
-        stripped["deviations"] = [d for d in stripped["deviations"]
-                                  if d["kind"] != "declared_version_ahead_of_tag_namespace"]
-        findings = self.identity.check(stripped, self.live_tags(), self.today)
-        self.assertTrue(any("declared_version_ahead_of_tag_namespace" in f for f in findings),
-                        findings)
-        resolved = copy.deepcopy(self.record)
-        for row in resolved["deviations"]:
-            if row["kind"] == "declared_version_ahead_of_tag_namespace":
-                row["status"] = "CLOSED_BY_OWNER"
-        findings = self.identity.check(resolved, self.live_tags(), self.today)
+        # The other half of the same rule, also on a supplied namespace: while no tag names the
+        # declared version, exactly one OPEN/OWNER-pending exception must carry the disagreement.
+        untagged = ["v1.0.0"]
+        self.assertNotIn(f"v{self.declared}", untagged)
+        findings = self.identity.check(self.without_gap(), untagged, self.today)
+        self.assertTrue(any(self.GAP in f for f in findings), findings)
+        closed = self.without_gap()
+        closed["deviations"] = closed["deviations"] + [
+            dict(self.open_gap_row(), status="CLOSED_BY_OWNER")]
+        findings = self.identity.check(closed, untagged, self.today)
         self.assertTrue(any("only an OPEN/OWNER-pending exception" in f for f in findings),
                         findings)
+        # And a closed exception is not enough even when the tag does exist; the stale finding is
+        # raised from the namespace match alone, so no status wording can smuggle it through.
+        closed_tagged = self.without_gap()
+        closed_tagged["deviations"] = closed_tagged["deviations"] + [
+            dict(self.open_gap_row(), status="CLOSED_BY_OWNER")]
+        findings = self.identity.check(closed_tagged, ["v1.0.0", f"v{self.declared}"], self.today)
+        self.assertTrue(any("stale" in f for f in findings), findings)
 
     def test_expired_exception_is_a_finding_not_a_waiver(self):
         stale = copy.deepcopy(self.record)
