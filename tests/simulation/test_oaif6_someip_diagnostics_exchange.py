@@ -203,6 +203,13 @@ class ObservedWireTests(unittest.TestCase):
         self.assertEqual(result["response_hex"], response_bytes.hex(),
                          "response_hex is not the captured response datagram")
         self.assertNotEqual(request_bytes, response_bytes, "an identical request and reply proves nothing")
+        # Byte 12 of a SOME/IP header is the major version: the captured wire bytes must carry the
+        # module's own MAJOR, not a value this file assumes.
+        self.assertEqual(request_bytes[12], MAJOR,
+                         f"the request on the wire carries major {request_bytes[12]}, not MAJOR={MAJOR}")
+        self.assertEqual(request_bytes[:2] + request_bytes[2:4],
+                         SERVICE.to_bytes(2, "big") + METHOD.to_bytes(2, "big"),
+                         "the captured datagram is not addressed to the pinned service and method")
         # The tee wraps genuine kernel sockets, so the round-trip really crossed loopback.
         self.assertTrue(all(item[3] == len(item[1]) for item in sent),
                         "sendto did not accept the whole datagram, so this was not a real socket")
