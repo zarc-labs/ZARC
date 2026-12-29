@@ -587,6 +587,28 @@ class PublishedReleaseIdentityTests(unittest.TestCase):
         findings = self.identity.check(copy.deepcopy(self.record), moved, self.today)
         self.assertTrue(any("tag namespace on origin" in f for f in findings), findings)
 
+    def test_moving_a_live_exception_into_a_retired_block_does_not_silence_it(self):
+        """H5: `deviations_retired_<date>` rows are read, and must survive the live measurement."""
+        untagged = ["v1.0.0"]
+        self.assertNotIn(f"v{self.declared}", untagged)
+        smuggled = self.without_gap()
+        smuggled["deviations_retired_2026-12-31"] = [dict(
+            self.open_gap_row(), retired_at="2026-12-31", retired_by="fixture",
+            resolution="asserted resolved")]
+        findings = self.identity.check(smuggled, untagged, self.today)
+        self.assertTrue(any("retired as a resolved version/tag gap" in f for f in findings), findings)
+        self.assertTrue(any(self.GAP in f for f in findings), findings)
+        # A retirement with no date and no resolution is a finding even when the gap is closed.
+        bare = copy.deepcopy(self.record)
+        bare["deviations_retired_2026-12-31"] = [dict(self.open_gap_row())]
+        findings = self.identity.check(bare, self.live_tags(), self.today)
+        self.assertTrue(any("retired without a dated retirement" in f for f in findings), findings)
+        # The committed record's own retirement states both, so the gate stays reconciled.
+        self.assertTrue(all(row.get("retired_at") and row.get("resolution")
+                            for row in self.record["deviations_retired_2026-12-29"]))
+        self.assertEqual(self.identity.check(copy.deepcopy(self.record), self.live_tags(),
+                                             self.today), [])
+
     def test_manifest_must_cover_every_asset_or_record_the_omission(self):
         names = [a["name"] for a in self.record["published_release"]["assets"]]
         self.assertEqual(len(names), len(set(names)))
