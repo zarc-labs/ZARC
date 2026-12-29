@@ -1,12 +1,19 @@
+import contextlib
+import io
+import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
+from engineering.tooling.governance import reconcile_master_task_register as reconcile
 from engineering.tooling.governance.bootstrap_master_task_register import ADDED_COLUMNS, SOURCE_COLUMNS
 from engineering.tooling.governance.update_master_task_register import candidate, digest, read_register, serialize, update_local
 
 COLUMNS = SOURCE_COLUMNS + ADDED_COLUMNS
 NOW = "2026-12-16T01:00:00+00:00"
+STUDIO_SHA = "592af34e0f4d3b0f6f1e3f0e6f0a9d4c2b8e5a11"
 
 
 def fixture(*overrides):
@@ -101,6 +108,110 @@ class UpdateTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "stale"):
                 update_local(path, **args)
             self.assertFalse(lock.exists())
+
+
+def task_row(**overrides):
+    row = dict.fromkeys(COLUMNS, "")
+    row.update({"Issue ID": "1", "Register Key": "TASK-1", "Issue Type": "Task", "Status": "TO DO",
+                "Priority": "P0", "Repository": "ZARC-Studio", "Summary": "Link the recorded run",
+                "Source Reference": "requirements/tasks.json", "Source ID": "STU-T-1"})
+    row.update(overrides)
+    return row
+
+
+class FakeRepo:
+    """RepoCtx stand-in: a revision anchor plus the blob map of one synthetic main."""
+
+    def __init__(self, name, path, blobs):
+        self.name, self.path, self.sha = name, path, STUDIO_SHA
+        self.blobs = {blob: "0" * 40 for blob in blobs}
+
+    def exists(self, path):
+        return path in self.blobs
+
+    def blob(self, path):
+        return self.blobs.get(path)
+
+
+class EvidencePromotionTests(unittest.TestCase):
+    """Programme A reconciliation: a TESTED task is REALIZED only while its evidence resolves.
+
+    The generator classifies rows into the five published classes (REALIZED, STALE-SOURCE, OPEN,
+    BLOCKED-CONFIRMED, BLOCKED-UNCONFIRMED, see docs/governance/master-task-register-reconciliation-2026-12-16.json
+    method.classification_rule). Both limbs of the expected-evidence check used to record REALIZED, so a
+    row whose recorded evidence files were absent at Studio main was reported as realized work and the
+    refusal survived only as prose. These cases pin the refusal: missing evidence classifies, and the
+    present-evidence case still promotes so the assertion cannot be satisfied by a dead classifier.
+    """
+
+    def reconcile(self, expected_evidence, main_blobs):
+        """Reconcile one Studio tasks.json row against a synthetic main; return (rows, analysis)."""
+        task = {"id": "STU-T-1", "status": "TESTED", "tests": ["tests/test_recorded_run.py"]}
+        if expected_evidence is not None:
+            task["expected_evidence"] = expected_evidence
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            checkout = {name: root / name for name in ("ZARC", "ZARC-Studio", "OAIF")}
+            for path in checkout.values():
+                (path / "requirements").mkdir(parents=True)
+            (checkout["ZARC-Studio"] / "requirements" / "tasks.json").write_text(
+                json.dumps({"tasks": [task]}), encoding="utf-8")
+            register = root / "master-task-register.csv"
+            register.write_bytes(serialize(COLUMNS, [task_row()]))
+            build = root / "build"
+            output = root / "candidate.csv"
+            paths = {name: str(path) for name, path in checkout.items()}
+            fakes = {"ZARC": FakeRepo("ZARC", paths["ZARC"], []),
+                     "ZARC-Studio": FakeRepo("ZARC-Studio", paths["ZARC-Studio"], main_blobs),
+                     "OAIF": FakeRepo("OAIF", paths["OAIF"], [])}
+            arguments = (("REPOS", paths), ("REGISTER", str(register)), ("BUILD", str(build)),
+                         ("GH_CACHE", str(build / "gh-cache.json")), ("ANALYSIS", str(build / "recon-analysis.json")),
+                         ("RepoCtx", lambda name: fakes[name]),
+                         ("build_gh_cache", lambda issues, runs: {"issues": {}, "runs": {}}))
+            with contextlib.ExitStack() as stack:
+                for attribute, value in arguments:
+                    stack.enter_context(mock.patch.object(reconcile, attribute, value))
+                stack.enter_context(mock.patch.object(sys, "argv", ["reconcile", "--output", str(output)]))
+                stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+                stack.enter_context(contextlib.redirect_stderr(io.StringIO()))
+                self.assertEqual(reconcile.main(), 0)
+            rows = read_register(output.read_bytes())[1]
+            analysis = json.loads((build / "recon-analysis.json").read_text(encoding="utf-8"))
+        return rows, analysis
+
+    def test_absent_evidence_is_stale_source_not_realized(self):
+        rows, analysis = self.reconcile("['evidence/runs/campaign.log']", [])
+        self.assertEqual(analysis["class_counts"], {"STALE-SOURCE": 1})
+        self.assertNotIn("REALIZED", analysis["class_counts"])
+        self.assertEqual(analysis["per_repo_class_counts"]["ZARC-Studio"], {"STALE-SOURCE": 1})
+        self.assertEqual(rows[0]["Status"], "TO DO")
+        self.assertIn("evidence/runs/campaign.log", rows[0]["Next Action"])
+        self.assertIn("expected evidence missing at current main", rows[0]["Remaining Limitations"])
+        self.assertEqual(analysis["unresolved"][0]["issue_id"], "1")
+        self.assertIn("evidence/runs/campaign.log", analysis["unresolved"][0]["reason"])
+        self.assertNotIn("REALIZED", analysis["spot_samples"])
+
+    def test_partially_absent_evidence_is_stale_source_not_realized(self):
+        rows, analysis = self.reconcile("['evidence/runs/a.log', 'evidence/runs/b.log']", ["evidence/runs/a.log"])
+        self.assertEqual(analysis["class_counts"], {"STALE-SOURCE": 1})
+        self.assertNotIn("REALIZED", analysis["class_counts"])
+        self.assertIn("evidence/runs/b.log", rows[0]["Next Action"])
+
+    def test_no_recorded_evidence_path_is_open_not_realized(self):
+        rows, analysis = self.reconcile(None, [])
+        self.assertEqual(analysis["class_counts"], {"OPEN": 1})
+        self.assertNotIn("REALIZED", analysis["class_counts"])
+        self.assertEqual(rows[0]["Status"], "TO DO")
+        self.assertIn("(none recorded)", rows[0]["Next Action"])
+        self.assertIn("(none recorded)", analysis["unresolved"][0]["reason"])
+
+    def test_present_evidence_still_promotes(self):
+        present = ["evidence/runs/campaign.log"]
+        rows, analysis = self.reconcile("['evidence/runs/campaign.log']", present)
+        self.assertEqual(analysis["class_counts"], {"REALIZED": 1})
+        self.assertEqual(analysis["per_repo_class_counts"]["ZARC-Studio"], {"REALIZED": 1})
+        self.assertIn("expected evidence present: evidence/runs/campaign.log", rows[0]["Evidence"])
+        self.assertEqual(analysis["unresolved"], [])
 
 
 if __name__ == "__main__":
