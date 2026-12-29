@@ -31,6 +31,13 @@ jobs:
         run: python3 -m engineering publication check-terminology --enforce --out build/terminology-audit.json
       - name: Reconcile the inventory against this exact revision
         run: python3 -m engineering publication verify-review-inventory build/terminology-audit.json
+      - name: Require the audit report on the success path
+        if: success()
+        # check-terminology writes build/terminology-audit.json before it enforces, so a run that
+        # reached this point green must have produced it. Asserting presence here keeps that a
+        # failure while stopping the collection step below from becoming the reported cause of an
+        # unrelated earlier red.
+        run: test -f build/terminology-audit.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
@@ -42,4 +49,8 @@ jobs:
           # Shortened from the 90-day default, which is what lets the total grow bound.
           retention-days: 14
           path: build/terminology-audit.json
-          if-no-files-found: error
+          # `error` here made every earlier failure report as "No files were found with the
+          # provided path: build/terminology-audit.json", so the job's visible cause was the
+          # collection step rather than the check that failed. Presence is enforced by the step
+          # above, which runs only when the job is still green.
+          if-no-files-found: ignore
