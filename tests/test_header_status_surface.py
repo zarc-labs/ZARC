@@ -58,17 +58,24 @@ def _commit_fixture(root, env=None):
 
 
 def _host_identity_free_env():
-    """An environment in which no ambient Git identity can be reached.
+    """An environment in which no ambient Git identity can be reached *and* none can be
+    guessed.
 
-    Global and system configuration point at a file that does not exist, ``HOME`` and
-    ``USERPROFILE`` at an empty directory, and the variables Git consults when nothing is
-    configured are dropped. This reproduces the runner condition on any machine, which is
-    what makes the two tests below portable instead of host-dependent.
+    ``HOME`` and ``USERPROFILE`` point at an empty directory and ``GIT_CONFIG_SYSTEM`` at a
+    file that does not exist, so neither a user nor a machine configuration is consulted,
+    and the variables Git reads when nothing is configured are dropped. That alone is not
+    enough: when no identity is configured Git falls back to the account name and the host,
+    which succeeds on some machines and fails on a runner, so the isolated global file also
+    sets ``user.useConfigOnly``, making a missing configured identity a refusal instead of a
+    guess. This reproduces the hosted condition on any machine, which is what makes the two
+    tests below portable instead of host-dependent.
     """
     empty = Path(tempfile.mkdtemp())
+    (empty / "isolated-gitconfig").write_text("[user]\n\tuseConfigOnly = true\n",
+                                              encoding="utf-8")
     env = dict(os.environ)
     env.update(HOME=str(empty), USERPROFILE=str(empty),
-               GIT_CONFIG_GLOBAL=str(empty / "absent-gitconfig"),
+               GIT_CONFIG_GLOBAL=str(empty / "isolated-gitconfig"),
                GIT_CONFIG_SYSTEM=str(empty / "absent-gitconfig"))
     for name in ("EMAIL", "GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME",
                  "GIT_COMMITTER_EMAIL"):
@@ -283,6 +290,14 @@ class HeaderStatusSurfaceTests(unittest.TestCase):
                            cwd=root, env=env, stdout=subprocess.PIPE,
                            stderr=subprocess.STDOUT, check=True)
         self.assertNotEqual(0, caught.exception.returncode)
+        # The refusal has to be about identity. A non-zero exit for any other reason (no Git
+        # on PATH, an unwritable directory) would leave this control passing vacuously.
+        self.assertIn("identity unknown",
+                      (caught.exception.output or b"").decode("utf-8", "replace").lower())
+        head = subprocess.run(["git", "rev-parse", "--verify", "--quiet", "HEAD"], cwd=root,
+                              env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        self.assertEqual("", head.stdout.decode("utf-8", "replace").strip())
+        self.assertNotEqual(0, head.returncode)
 
     def test_untracked_includer_does_not_discharge_the_surface(self):
         """H4: `consumed` is a claim about tracked sources, so a scratch file must not satisfy it."""
