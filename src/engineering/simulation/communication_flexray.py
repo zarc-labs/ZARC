@@ -77,10 +77,12 @@ class StaticSchedule:
         seen = {}
         for frame in frames:
             if type(frame) is not tuple or len(frame) != 4:
-                raise ValueError('invalid cycle frame')
+                raise ValueError('frames[]: invalid cycle frame; expected a 4-tuple of '
+                                 '(channel, frame_id, payload, valid)')
             channel, frame_id, payload, valid = frame
             if type(channel) is not str or type(frame_id) is not int or type(valid) is not bool:
-                raise ValueError('invalid observation identity')
+                raise ValueError('frames[].channel/frame_id/valid: invalid observation identity; '
+                                 'expected a str channel, an int frame_id and a bool valid flag')
             key = channel, frame_id
             if key not in expected or key in seen:
                 raise ValueError('unallocated or duplicate cycle frame')

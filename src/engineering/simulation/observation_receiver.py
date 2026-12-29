@@ -491,29 +491,36 @@ def receive_datagram(sock, receiver, link, session, timeout=1.0):
 
     state = receiver._session(link, session)
     if state.route.delivery != "unordered":
-        raise ReceiverError("UDP_REQUIRES_UNORDERED_ROUTE")
+        raise ReceiverError("route.delivery: UDP_REQUIRES_UNORDERED_ROUTE; expected the delivery "
+                            "of the route this link was opened with to be unordered")
     if type(timeout) not in (int, float) or not 0 < timeout <= 5:
-        raise ReceiverError("TIMEOUT_CONFIG")
+        raise ReceiverError("timeout: TIMEOUT_CONFIG; expected an int or float number of seconds "
+                            "in (0, 5]")
     try:
         if (sock.family != socket.AF_INET or sock.type & 15 != socket.SOCK_DGRAM
                 or sock.getsockname()[0] != "127.0.0.1"
                 or sock.getpeername()[0] != "127.0.0.1"):
-            raise ReceiverError("UDP_LOOPBACK_PEER_REQUIRED")
+            raise ReceiverError("sock: UDP_LOOPBACK_PEER_REQUIRED; expected an AF_INET SOCK_DGRAM "
+                                "socket whose local and peer address are both 127.0.0.1")
     except OSError as exc:
-        raise ReceiverError("UDP_CONNECTED_PEER_REQUIRED") from exc
+        raise ReceiverError("sock.getpeername: UDP_CONNECTED_PEER_REQUIRED; expected a connected "
+                            "datagram socket, the only way this binding learns its peer") from exc
     previous_timeout = sock.gettimeout()
     try:
         sock.settimeout(timeout)
         packet = sock.recv(wire.MAX_WIRE + 4)
     except socket.timeout as exc:
-        raise ReceiverError("UDP_TIMEOUT") from exc
+        raise ReceiverError("sock.recv: UDP_TIMEOUT; expected a datagram before the deadline the "
+                            "timeout argument sets") from exc
     except OSError as exc:
-        raise ReceiverError("UDP_RECEIVE_FAILURE") from exc
+        raise ReceiverError("sock.recv: UDP_RECEIVE_FAILURE; expected the loopback socket to stay "
+                            "readable for the whole call") from exc
     finally:
         sock.settimeout(previous_timeout)
     if (len(packet) < 4 or packet[0] not in (1, 2)
             or not 1 <= int.from_bytes(packet[1:3], "big") <= wire.MAX_WIRE
             or int.from_bytes(packet[1:3], "big") != len(packet) - 3):
-        raise ReceiverError("UDP_FRAME")
+        raise ReceiverError("packet: UDP_FRAME; expected a type byte of 1 or 2, then a 2-byte "
+                            "big-endian length in [1, MAX_WIRE] equal to the datagram size minus 3")
     return receiver.receive(link, session, "snapshot" if packet[0] == 1 else "event",
                             packet[3:])

@@ -339,13 +339,15 @@ def import_a2l_measurements(raw, *, expected_sha256):
     try:
         text = raw.decode('ascii')
     except UnicodeError as exc:
-        raise ValueError('unsupported A2L encoding') from exc
+        raise ValueError('raw: unsupported A2L encoding; expected every byte of the admitted A2L '
+                         'source to be ASCII') from exc
     pattern = re.compile(r'\s+|/\*[\s\S]*?\*/|"[^"\\\r\n]*"|/begin|/end|0[xX][0-9a-fA-F]+|[A-Za-z_][A-Za-z0-9_.]*|[+-]?[0-9]+(?:\.[0-9]+)?')
     tokens, pos = [], 0
     while pos < len(text):
         match = pattern.match(text, pos)
         if not match:
-            raise ValueError('unsupported A2L token')
+            raise ValueError('A2L text: unsupported A2L token; expected whitespace, a C comment, '
+                             'a quoted string, /begin or /end, a number or an identifier')
         token = match.group()
         pos = match.end()
         if not token.isspace() and not token.startswith('/*'):
@@ -357,7 +359,8 @@ def import_a2l_measurements(raw, *, expected_sha256):
     def take(expected=None):
         nonlocal cursor
         if cursor >= len(tokens) or (expected is not None and tokens[cursor] != expected):
-            raise ValueError('unsupported A2L structure')
+            raise ValueError('A2L token cursor: unsupported A2L structure; expected the token the '
+                             'ASAP2 grammar asks for at this position')
         result = tokens[cursor]
         cursor += 1
         return result
@@ -365,19 +368,22 @@ def import_a2l_measurements(raw, *, expected_sha256):
     def name():
         value = take()
         if not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.]{0,127}', value):
-            raise ValueError('invalid A2L identifier')
+            raise ValueError('A2L name: invalid A2L identifier; expected [A-Za-z_][A-Za-z0-9_.] '
+                             'of at most 128 characters')
         return value
 
     def description():
         value = take()
         if not value.startswith('"'):
-            raise ValueError('A2L description required')
+            raise ValueError('A2L description: A2L description required; expected a token that '
+                             'opens with a double quote')
         return value[1:-1]
 
     def integer_value(maximum):
         value = take()
         if not re.fullmatch(r'(?:0[xX][0-9a-fA-F]{1,8}|[0-9]{1,10})', value):
-            raise ValueError('invalid A2L integer')
+            raise ValueError('A2L integer: invalid A2L integer; expected 0x hex of 1 to 8 digits '
+                             'or at most 10 decimal digits')
         result = int(value, 16 if value.lower().startswith('0x') else 10)
         if result > maximum:
             raise ValueError('A2L integer outside selected profile')
@@ -386,7 +392,8 @@ def import_a2l_measurements(raw, *, expected_sha256):
     def decimal_value():
         value = take()
         if not re.fullmatch(r'[+-]?[0-9]{1,12}(?:\.[0-9]{1,9})?', value):
-            raise ValueError('invalid A2L decimal')
+            raise ValueError('A2L decimal: invalid A2L decimal; expected a signed value of at '
+                             'most 12 integer digits and 9 fraction digits')
         return Decimal(value)
 
     types = {'UBYTE': (0, 255), 'SBYTE': (-128, 127),

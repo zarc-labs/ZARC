@@ -32,7 +32,9 @@ def correlate_response(request, response):
     """Match one selected four-byte echo reply to its exact SOME/IP request."""
     svc, method, client, session, major, kind, code, payload = parse(request)
     if (svc, method, kind, code) != (SERVICE, METHOD, 0, 0):
-        raise ValueError('not selected request')
+        raise ValueError('request header service_id/member_id/message_type/return_code: not '
+                         'selected request; expected the module SERVICE and METHOD with a REQUEST '
+                         'message type and E_OK return code')
     rsvc, rmethod, rclient, rsession, rmajor, rkind, rcode, rpayload = parse(response)
     if (rsvc, rmethod, rclient, rsession) != (svc, method, client, session) or rmajor != MAJOR:
         raise ValueError('SOME/IP response correlation mismatch')

@@ -710,7 +710,8 @@ def import_reqif_strings(raw, *, expected_sha256):
             raise ValueError('ReqIF external declarations refused')
         root = ET.fromstring(text)
     except (UnicodeError, ET.ParseError) as exc:
-        raise ValueError('invalid ReqIF XML') from exc
+        raise ValueError('raw: invalid ReqIF XML; expected UTF-8 holding one well-formed '
+                         'REQ-IF document') from exc
     if root.tag != ns + 'REQ-IF' or sum(1 for _ in root.iter()) > 8192:
         raise ValueError('unsupported ReqIF namespace or element budget')
 
@@ -722,19 +723,22 @@ def import_reqif_strings(raw, *, expected_sha256):
 
     def identity(value):
         if type(value) is not str or not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.:-]{0,127}', value):
-            raise ValueError('invalid ReqIF identifier')
+            raise ValueError('IDENTIFIER: invalid ReqIF identifier; expected [A-Za-z0-9_] '
+                             'followed by up to 127 of [A-Za-z0-9_.:-]')
         return value
 
     def children(parent, allowed):
         if any(node.tag not in {ns + tag for tag in allowed} for node in parent):
-            raise ValueError('unsupported ReqIF feature')
+            raise ValueError('element children: unsupported ReqIF feature; expected only the '
+                             'element types this importer admits for the parent')
 
     def reference(parent, container, tag):
         node = one(parent, container)
         children(node, (tag,))
         ref = one(node, tag)
         if len(ref):
-            raise ValueError('invalid ReqIF reference')
+            raise ValueError('REF element: invalid ReqIF reference; expected an attribute-free and '
+                             'child-free reference whose text is the target identifier')
         return identity(ref.text)
 
     children(root, ('THE-HEADER', 'CORE-CONTENT'))
@@ -750,7 +754,8 @@ def import_reqif_strings(raw, *, expected_sha256):
     def register(node):
         ident = identity(node.get('IDENTIFIER'))
         if ident in seen:
-            raise ValueError('duplicate ReqIF identity')
+            raise ValueError('IDENTIFIER: duplicate ReqIF identity; expected each identifier to '
+                             'appear once in the document')
         seen.add(ident)
         return ident
 
@@ -778,7 +783,9 @@ def import_reqif_strings(raw, *, expected_sha256):
             children(attr, ('TYPE',))
             datatype = reference(attr, 'TYPE', 'DATATYPE-DEFINITION-STRING-REF')
             if datatype not in dtypes:
-                raise ValueError('unresolved ReqIF datatype')
+                raise ValueError('ATTRIBUTE-DEFINITION-STRING/TYPE/DATATYPE-DEFINITION-STRING-REF: '
+                                 'unresolved ReqIF datatype; expected a datatype identifier that '
+                                 'the DATATYPES section declares')
             definitions[aid] = dtypes[datatype]
         types[ident] = definitions
 
