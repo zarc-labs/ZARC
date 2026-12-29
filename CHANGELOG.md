@@ -517,6 +517,20 @@ and `4.0.0` was a packaging-metadata declaration only (see `docs/governance/rele
 deviation `PRD-059-version-tag-gap`). A release identity that invents a continuous 1-2-3-4-5-5-6
 line would be a fabricated audit trail, so the gap is stated instead.
 
+**Dated correction, 2026-12-29 (after the tag was cut).** The paragraph above was written before
+`v6.0.0` existed and is no longer a live reading: `git ls-remote --tags origin 'refs/tags/v*'` now
+returns `v1.0.0` **and** `v6.0.0`. The annotated tag object is `d165d12efc136c7d10ab4215bbea48a1639d3cbd`,
+peeling to `53480e6b13`, the `main` commit whose `Consolidated main verification` run `52446263422`
+completed with conclusion `success` across 97 jobs (96 successful, 1 skipped and named in the tag
+message, none failed). Deviation `PRD-059-version-tag-gap` is therefore retired in
+`docs/governance/release-identity-2026-12-25.json` as of this date, with its resolution recorded in
+`deviations_retired_2026-12-29` rather than deleted. The historical `v1.0.0`-only census is kept
+above as the reading it was when taken. The skip is disclosed because an unexecuted leg is not a
+pass: `verify-distribution-packaging / Build the local lab image and smoke-run its entrypoint` did
+not run at this revision. The tag is signed by nobody: `git verify-tag v6.0.0` reports no signature,
+and no GitHub Release object exists for 6.0.0 — the paragraph below about unexecuted states is
+unchanged by the tag and stays true.
+
 What this release carries is the Edition 6 realization work of the 2026-12-28 and 2026-12-29 waves:
 the OAIF Edition 6 candidate contract surface vendored under
 `src/engineering/integration/oaif/contract/edition6/`, the interoperability families added on

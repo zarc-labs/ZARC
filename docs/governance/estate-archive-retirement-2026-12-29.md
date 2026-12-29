@@ -256,3 +256,37 @@ removed from this machine.
 Pre-existing dead path citations, unchanged by this act and left as authored, are at
 `docs/governance/branch-consolidation-2026-12-16.md:90` and
 `docs/governance/delegated-decisions-2026-12-18.md:301-318`.
+
+## 8. The local campaign directory, measured at the tag act (2026-12-29)
+
+`du -sh C:/workspace/zonal-lab` answers **11M** total. Contents, measured with `ls -1 | wc -l` and
+`du -sh` in the same pass: `rel6` 4.7M / 23 entries, `src-review-2026-12-29` 3.4M / 9 entries,
+`prune-2026-12-29` 2.2M / 42 entries, plus `PLAN.md` 8,180 B, `SHARED.md` 9,046 B and
+`PRUNE-2026-12-28.md` 6,556 B. `find . -maxdepth 3 -name .git` returns nothing, so no repository,
+linked worktree or stash lives under this tree any more — the clones were retired in §4 and the
+2,067,446,903-byte terminology artifact and 176 MB of bundles in §2 and §4a. `find . -type f -size
++2M` also returns nothing, which is the positive control on that claim: the largest remaining file is
+a script, not an object dump.
+
+Nothing was deleted by this act, and that is a measured decision rather than an omission. Two of the
+three directories are live at the moment of writing: `src-review-2026-12-29` holds the findings of
+lanes still running, and `rel6` holds the waiter, the identity-flip script and the register cascade
+whose last commit has not yet landed. The lesson recorded in §2 is that the scripts outlive the
+objects they produced, so removing a campaign directory before its consumers are gone destroys the
+reproducibility of the numbers its records publish.
+
+The citation coupling that any later deletion must satisfy is small and named: 12 tracked ZARC files
+and 15 tracked ZARC-Studio files mention `zonal-lab`, and exactly one of them cites these
+sub-paths — `docs/governance/estate-archive-retirement-2026-12-29.md`, this record. The remaining
+citations name the *retired* paths (`zonal-lab/estate-tips-2026-12-28/…` in §4 and §5) and are
+historical prose about objects that are already gone, so they are correct as written and must not be
+edited to chase a deletion. `commit_basis` was re-read for this act rather than assumed:
+`git grep -ln commit_basis HEAD` returns exactly two tracked files,
+`.github/zarc-studio-pin.json` (where it appears as the comment key `//studio_commit_basis`, last
+refreshed 2026-12-29 from `f1ff007bb3` to `7df5df3ff3`) and
+`tests/fixtures/genesis/studio-create-genesis-project-b60e3241d.json`, and
+`git grep -n commit_basis HEAD -- src .github tools` returns **only that JSON comment line** — no
+Python or JavaScript reader stats such a path. A deletion of `zonal-lab` therefore needs three
+proofs, none of which this act claims: no live agent or waiter references a path inside it,
+`git worktree list --porcelain` in each of the six clones names nothing under it, and every citing
+tracked file is either historical prose or updated in the same commit.
