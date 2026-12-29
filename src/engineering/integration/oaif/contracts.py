@@ -65,6 +65,31 @@ def schema(kind: str) -> dict[str, Any]:
     return auth.schemas()[kind]
 
 
+def schema_registry(*, kinds: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """Alias-to-document map for the cross-file `$ref`s the vendored corpus actually uses.
+
+    `review-payload.schema.json` references `value.schema.json` whole; that reference is only
+    honest if it resolves to the digest-pinned bytes the authority record holds, so every alias
+    here comes from a carrier read through `authority.schema_carrier`. Nothing is fetched and no
+    path outside the pinned set is offered, which is what keeps a document-level reference from
+    becoming a way to validate against unverified bytes.
+    """
+    registry: dict[str, Any] = {}
+    record = auth.authority()
+    for relative in (kinds or SCHEMAS).values():
+        if relative not in record.files:
+            # The same filter `load_surface` applies: a kind the pinned record does not carry
+            # has no bytes to reference. A path that IS carried still runs the digest check, so
+            # a corrupt carrier stays loud instead of being dropped from the registry here.
+            continue
+        document = auth.schema_carrier(relative, auth=record)
+        if not isinstance(document, dict):
+            continue
+        for alias in filter(None, (relative, relative.rsplit("/", 1)[-1], document.get("$id"))):
+            registry.setdefault(str(alias), document)
+    return registry
+
+
 def example(relative: str) -> dict[str, Any]:
     """One vendored example document, parsed through the package's own read dialect."""
     if not relative.startswith("examples/"):
@@ -155,7 +180,8 @@ def validate_declaration(document: Any, *, kind: str | None = None,
         return {"status": "REFUSED", "reason": str(exc), "errors": [str(exc)], "findings": [],
                 "kind": None, "conformance_claim": "NONE", "partial_conformance": False}
     try:
-        errors = list(validate(document, schema(resolved), location="$"))
+        errors = list(validate(document, schema(resolved), location="$",
+                               registry=schema_registry()))
     except ValidationError as exc:
         errors = list(exc.errors)
     except Exception as exc:
@@ -428,4 +454,4 @@ def pin_authority() -> dict[str, Any]:
 
 __all__ = ["FORMAT_KINDS", "SCHEMAS", "SURFACE_SCHEMA", "SurfaceError", "admission_envelope",
            "candidate_comparison", "example", "kind_of", "load_surface", "pin_authority", "schema",
-           "surface_findings", "supported_members", "validate_declaration"]
+           "schema_registry", "surface_findings", "supported_members", "validate_declaration"]

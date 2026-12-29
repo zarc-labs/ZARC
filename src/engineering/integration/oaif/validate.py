@@ -19,8 +19,17 @@ Explicitly unsupported, because no schema this repository verifies against needs
 them and an unimplemented assertion must stay a loud error rather than a silent
 pass: dependentSchemas, dependentRequired, contains, format, multipleOf,
 exclusiveMinimum, exclusiveMaximum, unevaluated*, patternProperties, draft-07
-array-form `items`, type `number`, and remote `$ref` resolution (only
-same-document `#/$defs/...` pointers are honoured).
+array-form `items` and type `number`.
+
+Cross-document `$ref` is supported only through the pinned corpus: a caller that
+wants it passes `registry`, an alias-to-document mapping built from the digest
+verified vendored schemas (`contracts.schema_registry`). With no registry the
+resolver still refuses any reference that leaves the document, exactly as it
+always did, so a caller that has not pinned a corpus cannot silently validate
+against bytes it did not hash. The vendored `review-payload.schema.json`
+references `value.schema.json` whole rather than restating it, which is why a
+bare sibling reference has to resolve rather than become a refusal of the
+document that carries it.
 
 `allOf`, `anyOf`, `not` and `if`/`then`/`else` are implemented because OAIF does
 publish record grammars that use them: the vendored `oaif200-candidate/schemas/`
@@ -39,7 +48,8 @@ cannot be expressed in this subset, so `model.py` enforces them separately.
 from __future__ import annotations
 
 import re
-from typing import Any
+from typing import Any, Mapping
+from urllib.parse import urljoin
 
 from engineering.integration.oaif.canonical import canonical
 
@@ -207,19 +217,87 @@ def check_schema(schema: Any, location: str = "$") -> None:
             raise SchemaError(f"{location}.pattern: {exc}") from None
 
 
-def resolve_ref(root: dict, ref: str, location: str) -> dict:
-    """Follow a same-document pointer; remote references are out of scope."""
-    if not ref.startswith("#/"):
-        raise SchemaError(f"{location}: only local $ref is supported, got {ref!r}")
-    node: Any = root
-    for token in ref[2:].split("/"):
+def _pointer(document: dict, target: str, ref: str, location: str) -> dict:
+    """Follow a JSON Pointer, given without its leading slash, inside `document`."""
+    node: Any = document
+    for token in target.split("/"):
         key = token.replace("~1", "/").replace("~0", "~")
-        if not isinstance(node, dict) or key not in node:
+        if not token or not isinstance(node, dict) or key not in node:
             raise SchemaError(f"{location}: unresolved $ref {ref!r}")
         node = node[key]
     if not isinstance(node, dict):
         raise SchemaError(f"{location}: $ref {ref!r} does not select a schema object")
     return node
+
+
+def _anchored(fragment: str) -> str:
+    """The pointer part of a `$ref`, stripped of the leading slash draft 2020-12 writes."""
+    if not fragment:
+        return ""
+    return fragment[1:] if fragment.startswith("/") else fragment
+
+
+def _lookup_document(root: dict, base: str, ref: str, location: str,
+                     registry: Mapping[str, Any]) -> tuple[dict, str]:
+    """The pinned document a relative `$ref` names, and the alias it was found under.
+
+    The reference is resolved against the referencing document's own `$id`, which is what
+    draft 2020-12 makes a base URI mean, and the bare leaf name is tried first so a corpus
+    that ships `schemas/a.json` and `schemas/b.json` still resolves `b.json` when a vendored
+    copy carries an `$id` host that differs from the one the reference was written against.
+    Nothing is fetched: an alias that is not in the registry is a refusal, so a reference can
+    only ever land on bytes the caller hashed.
+    """
+    identifier = root.get("$id") if isinstance(root, dict) else None
+    for alias in filter(None, (base, urljoin(identifier, base) if isinstance(identifier, str) else None)):
+        document = registry.get(alias)
+        if document is not None:
+            if not isinstance(document, dict):
+                raise SchemaError(f"{location}: $ref {ref!r} resolves to {alias!r}, which is not a schema object")
+            return document, alias
+    raise SchemaError(f"{location}: $ref {ref!r} resolves to {base!r}, which is not a document in the "
+                      f"pinned corpus registry ({len(registry)} aliases offered)")
+
+
+def resolve_target(root: dict, ref: str, location: str, *, registry: Mapping[str, Any] | None = None,
+                   stack: tuple[str, ...] = ()) -> tuple[dict, dict, tuple[str, ...]]:
+    """The referenced schema, the document that declares it, and the stack that reached it.
+
+    The document travels with the target because a pointer inside a referenced schema is
+    relative to *that* schema's root: carrying the original root across the hop would read a
+    `#/...` in the referenced file against the wrong document and answer from whatever
+    coincidentally shares a name.
+    """
+    if not isinstance(ref, str) or not ref:
+        raise SchemaError(f"{location}: $ref must be a non-empty string")
+    base, _, fragment = ref.partition("#")
+    if not base:
+        if not fragment.startswith("/"):
+            # A bare `#` re-selects the schema that declares it, which recurses forever on a
+            # `$ref`-only subschema. It has never been honoured here and still is not.
+            raise SchemaError(f"{location}: only a local $ref pointer is supported, got {ref!r}")
+        return _pointer(root, fragment[1:], ref, location), root, stack
+    if registry is None:
+        raise SchemaError(f"{location}: $ref {ref!r} leaves the document and no pinned corpus "
+                          f"registry was supplied")
+    document, alias = _lookup_document(root, base, ref, location, registry)
+    if alias in stack:
+        # Re-entry would recurse per instance node rather than per schema node, so it is a
+        # refusal here, not a shared-subschema optimisation to be worked around.
+        raise SchemaError(f"{location}: $ref {ref!r} revisits {alias!r}; a reference cycle in the "
+                          f"pinned corpus is refused rather than followed")
+    check_schema(document, f"{location}<{alias}>")
+    node = document if not fragment else _pointer(document, _anchored(fragment), ref, location)
+    return node, document, (*stack, alias)
+
+
+def resolve_ref(root: dict, ref: str, location: str, *, registry: Mapping[str, Any] | None = None) -> dict:
+    """Follow one reference to the schema it selects; `resolve_target` carries the full answer.
+
+    With no `registry` this keeps the historical posture: a same-document `#/` pointer
+    resolves and anything else is a loud `SchemaError`, never a silent pass.
+    """
+    return resolve_target(root, ref, location, registry=registry)[0]
 
 
 def _kind(instance: Any) -> str:
@@ -263,7 +341,8 @@ def _fail(errors: list[str], location: str, keyword: str, message: str) -> None:
     errors.append(f"{location}: {keyword}: {message}")
 
 
-def _satisfies(instance: Any, schema: Any, root: dict, location: str) -> bool:
+def _satisfies(instance: Any, schema: Any, root: dict, location: str, *,
+               registry: Mapping[str, Any] | None = None, stack: tuple[str, ...] = ()) -> bool:
     """Whether `instance` validates against `schema`, discarding the findings.
 
     The applicator keywords need a boolean judgement, and draft 2020-12 defines it
@@ -271,11 +350,12 @@ def _satisfies(instance: Any, schema: Any, root: dict, location: str) -> bool:
     branch still reaches `check_schema` and refuses loudly rather than reading false.
     """
     probe: list[str] = []
-    _validate(instance, schema, root, location, probe)
+    _validate(instance, schema, root, location, probe, registry=registry, stack=stack)
     return not probe
 
 
-def _validate(instance: Any, schema: Any, root: dict, location: str, errors: list[str]) -> None:
+def _validate(instance: Any, schema: Any, root: dict, location: str, errors: list[str], *,
+              registry: Mapping[str, Any] | None = None, stack: tuple[str, ...] = ()) -> None:
     # A boolean schema is legal in draft 2020-12 (`true` accepts anything, `false`
     # accepts nothing) and OAIF uses it for `additionalProperties`, so the in-place
     # applicators below have to carry the same meaning rather than crash on it.
@@ -285,7 +365,10 @@ def _validate(instance: Any, schema: Any, root: dict, location: str, errors: lis
         _fail(errors, location, "schema", "the subschema is `false`, which refuses every instance")
         return
     if "$ref" in schema:
-        _validate(instance, resolve_ref(root, schema["$ref"], location), root, location, errors)
+        target, target_root, target_stack = resolve_target(
+            root, schema["$ref"], location, registry=registry, stack=stack)
+        _validate(instance, target, target_root, location, errors,
+                  registry=registry, stack=target_stack)
     label = schema.get("type")
     if label is not None:
         labels = [label] if isinstance(label, str) else label
@@ -320,14 +403,17 @@ def _validate(instance: Any, schema: Any, root: dict, location: str, errors: lis
             _fail(errors, location, "additionalProperties", "undeclared " + ", ".join(extras))
         elif isinstance(allowance, dict):
             for key in extras:
-                _validate(instance[key], allowance, root, f"{location}.{key}", errors)
+                _validate(instance[key], allowance, root, f"{location}.{key}", errors,
+                          registry=registry, stack=stack)
         for key, child in instance.items():
             if key in declared:
-                _validate(child, declared[key], root, f"{location}.{key}", errors)
+                _validate(child, declared[key], root, f"{location}.{key}", errors,
+                          registry=registry, stack=stack)
         names = schema.get("propertyNames")
         if isinstance(names, dict):
             for key in instance:
-                _validate(key, names, root, f"{location}.<name {key}>", errors)
+                _validate(key, names, root, f"{location}.<name {key}>", errors,
+                          registry=registry, stack=stack)
         if "minProperties" in schema and len(instance) < schema["minProperties"]:
             _fail(errors, location, "minProperties", f"{len(instance)} < {schema['minProperties']}")
         if "maxProperties" in schema and len(instance) > schema["maxProperties"]:
@@ -336,7 +422,8 @@ def _validate(instance: Any, schema: Any, root: dict, location: str, errors: lis
         items = schema.get("items")
         if isinstance(items, dict):
             for position, child in enumerate(instance):
-                _validate(child, items, root, f"{location}[{position}]", errors)
+                _validate(child, items, root, f"{location}[{position}]", errors,
+                          registry=registry, stack=stack)
         elif items is False and instance:
             # `additionalProperties: false` is the form the pinned grammars use and is
             # handled above; `items: false` means the same thing for an array, and
@@ -355,25 +442,27 @@ def _validate(instance: Any, schema: Any, root: dict, location: str, errors: lis
                     break
                 seen.add(token)
     for position, branch in enumerate(schema.get("allOf", [])):
-        _validate(instance, branch, root, location, errors)
+        _validate(instance, branch, root, location, errors, registry=registry, stack=stack)
     any_branches = schema.get("anyOf")
     if any_branches is not None:
         matched = [position for position, branch in enumerate(any_branches)
-                   if _satisfies(instance, branch, root, location)]
+                   if _satisfies(instance, branch, root, location, registry=registry, stack=stack)]
         if not matched:
             _fail(errors, location, "anyOf", f"no branch of {len(any_branches)} matches")
-    if "not" in schema and _satisfies(instance, schema["not"], root, location):
+    if "not" in schema and _satisfies(instance, schema["not"], root, location,
+                                      registry=registry, stack=stack):
         _fail(errors, location, "not", "the instance satisfies the schema it must not satisfy")
     if "if" in schema:
-        arm = "then" if _satisfies(instance, schema["if"], root, location) else "else"
+        arm = "then" if _satisfies(instance, schema["if"], root, location,
+                                   registry=registry, stack=stack) else "else"
         if arm in schema:
-            _validate(instance, schema[arm], root, location, errors)
+            _validate(instance, schema[arm], root, location, errors, registry=registry, stack=stack)
     branches = schema.get("oneOf")
     if branches is not None:
         passed = []
         for position, branch in enumerate(branches):
             probe: list[str] = []
-            _validate(instance, branch, root, location, probe)
+            _validate(instance, branch, root, location, probe, registry=registry, stack=stack)
             if not probe:
                 passed.append(position)
         if len(passed) != 1:
@@ -381,21 +470,27 @@ def _validate(instance: Any, schema: Any, root: dict, location: str, errors: lis
                   f"branches {passed} match, expected exactly one of {len(branches)}")
 
 
-def validate(instance: Any, schema: dict, *, location: str = "$") -> list[str]:
-    """Return every structural finding; an empty list means the document is valid."""
+def validate(instance: Any, schema: dict, *, location: str = "$",
+             registry: Mapping[str, Any] | None = None) -> list[str]:
+    """Return every structural finding; an empty list means the document is valid.
+
+    `registry` is the pinned alias-to-document mapping that a cross-document `$ref` may land
+    on; omitted, a reference that leaves `schema` is a `SchemaError` rather than a verdict.
+    """
     check_schema(schema)
     errors: list[str] = []
-    _validate(instance, schema, schema, location, errors)
+    _validate(instance, schema, schema, location, errors, registry=registry)
     return errors
 
 
-def validate_document(document: Any, schema: dict, path: str) -> None:
+def validate_document(document: Any, schema: dict, path: str, *,
+                      registry: Mapping[str, Any] | None = None) -> None:
     """Raise `ValidationError` unless `document` satisfies `schema`."""
-    errors = validate(document, schema)
+    errors = validate(document, schema, registry=registry)
     if errors:
         raise ValidationError(path, errors)
 
 
 __all__ = ["ANNOTATION_KEYWORDS", "LIST_CONTAINERS", "MAP_CONTAINERS", "SUB_CONTAINERS",
            "SUPPORTED_KEYWORDS", "TYPE_NAMES", "SchemaError", "ValidationError", "check_schema",
-           "resolve_ref", "schema_keywords", "validate", "validate_document"]
+           "resolve_ref", "resolve_target", "schema_keywords", "validate", "validate_document"]
