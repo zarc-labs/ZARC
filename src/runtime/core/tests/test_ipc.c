@@ -1,9 +1,13 @@
 /* SPDX-License-Identifier: Apache-2.0 */
+#define _GNU_SOURCE
 #include "zarc/ipc.h"
 #include <assert.h>
 #include <pthread.h>
 #include <sched.h>
 #include <stdio.h>
+#include <sys/mman.h>
+#include <sys/wait.h>
+#include <unistd.h>
 #define MESSAGES 100000u
 static struct zarc_ipc channel;
 static struct zarc_request request(unsigned id)
@@ -49,6 +53,29 @@ int main(void)
     assert(pthread_create(&a,NULL,produce,NULL)==0);
     assert(pthread_create(&b,NULL,consume,NULL)==0);
     assert(pthread_join(a,NULL)==0 && pthread_join(b,NULL)==0);
-    puts("IPC SPSC: 100000 ordered messages admitted");
+    struct zarc_ipc *shared=mmap(NULL,sizeof *shared,PROT_READ|PROT_WRITE,
+                                  MAP_SHARED|MAP_ANONYMOUS,-1,0);
+    assert(shared!=MAP_FAILED && zarc_ipc_init(shared));
+    pid_t child=fork();
+    assert(child>=0);
+    if (child==0) {
+        for (unsigned i=1;i<=MESSAGES;i++) {
+            enum zarc_result result;
+            while ((result=zarc_ipc_send(shared,&(struct zarc_request){
+                .major=1,.method=1,.value=i%101u,.session=1,.id=i,
+                .valid_until_ms=1000,.principal=1}))==ZARC_FULL) sched_yield();
+            if (result!=ZARC_OK) _exit(1);
+        }
+        _exit(0);
+    }
+    for (unsigned i=1;i<=MESSAGES;i++) {
+        enum zarc_result result;
+        while ((result=zarc_ipc_receive(shared,&out))==ZARC_UNAVAILABLE) sched_yield();
+        assert(result==ZARC_OK && out.id==i);
+    }
+    int status;
+    assert(waitpid(child,&status,0)==child && WIFEXITED(status) && WEXITSTATUS(status)==0);
+    assert(munmap(shared,sizeof *shared)==0);
+    puts("IPC SPSC: threaded admission and shared-memory process delivery passed");
     return 0;
 }
