@@ -56,7 +56,13 @@ class ReleaseEvidenceTests(unittest.TestCase):
 
     def test_empty_file_not_evidence(self):
         self.add("scope", b"")
-        self.assertEqual(self.report()["artifacts"][0]["state"], "MISMATCH")
+        result = self.report()
+        # The bytes do match the recorded digest, so saying MISMATCH reported a difference that
+        # was not there. EMPTY is its own state and still does not satisfy the inventory.
+        self.assertEqual(result["artifacts"][0]["state"], "EMPTY")
+        self.assertEqual(result["artifacts"][0]["bytes"], 0)
+        self.assertEqual(result["inventory"], "HOLD")
+        self.assertIn("INVENTORY_INCOMPLETE", result["hold_reasons"])
 
     def test_revision_and_unknown_role(self):
         with self.assertRaises(ValueError):

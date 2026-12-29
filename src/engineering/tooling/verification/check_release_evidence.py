@@ -78,7 +78,15 @@ def inspect_evidence(root, manifest, revision):
                 "invalid artifact digest")
         try:
             digest, size = artifact_digest(root, entry["path"])
-            state = "MATCH" if digest == entry["sha256"] and size else "MISMATCH"
+            if digest != entry["sha256"]:
+                state = "MISMATCH"
+            elif not size:
+                # A zero-byte artifact hashes to a recorded digest legitimately, and `and size`
+                # was reporting that as a byte difference. It is still not evidence: "EMPTY" sits
+                # outside the all-MATCH test below, so the inventory holds.
+                state = "EMPTY"
+            else:
+                state = "MATCH"
             rows.append(dict(role=role, path=entry["path"], state=state, actual_sha256=digest,
                              bytes=size, role_suitability="NOT ASSESSED"))
         except (OSError, ValueError) as error:

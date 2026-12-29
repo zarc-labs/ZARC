@@ -26,6 +26,7 @@ from engineering.tooling.verification.check_verification_commit_pins import (
     sense_conflicts,
     senses_of,
     stale_exemptions,
+    undetermined_last_edits,
     unpinned,
 )
 
@@ -230,6 +231,25 @@ class VerificationCommitPinTests(unittest.TestCase):
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             self.assertEqual(main(["--root", str(root)]), 1)
         self.assertIn("pinned revision postdates the report itself: docs/verification/a.md",
+                      err.getvalue())
+
+    def test_a_pin_whose_last_edit_cannot_be_derived_is_a_finding_not_a_skip(self):
+        """The ancestor rule's blind spot is reported instead of being read as clean."""
+        directory, root, base, _tip = committed({"a.md": "# A\n\n" + PIN_MARKER + "{base}\n"})
+        self.addCleanup(directory.cleanup)
+        self.assertEqual(pins_that_postdate_the_report(root), [])
+        self.assertEqual(undetermined_last_edits(root), [])
+        # A report on disk in no commit: git answers nothing for its last edit, so the
+        # ancestry question is unaskable. That is undetermined, never satisfied.
+        (root / "docs" / "verification" / "b.md").write_text(
+            "# B\n\n" + PIN_MARKER + base + "\n", encoding="utf-8")
+        self.assertEqual(undetermined_last_edits(root), ["docs/verification/b.md"])
+        self.assertEqual(pins_that_postdate_the_report(root), [],
+                         "the ancestor rule itself stays silent; the new limb carries it")
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            self.assertEqual(main(["--root", str(root)]), 1)
+        self.assertIn("pinned report whose last edit git cannot name: docs/verification/b.md",
                       err.getvalue())
 
     def test_a_republished_report_re_pinned_by_the_documented_recipe_is_caught(self):
