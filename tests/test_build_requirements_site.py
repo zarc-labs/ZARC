@@ -3,6 +3,7 @@
 import csv
 import hashlib
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -97,6 +98,43 @@ class BuildRequirementsSiteTests(unittest.TestCase):
         with mock.patch.object(build_requirements_site, "verify_baseline"):
             with self.assertRaisesRegex(SystemExit, "output directory is not empty"):
                 build_requirements_site.build(self.first)
+
+    def test_the_approved_baseline_drift_gate_hands_git_a_pathspec(self):
+        """The drift gate is only a gate if git is asked about the baseline directory.
+
+        `str(Path("docs/requirements"))` yields `docs\\requirements` on Windows. Git for Windows
+        folds that today, but a git that does not matches no file, `git diff --quiet` exits 0, and
+        an APPROVED baseline that moved is published as though it had not. The pathspec is
+        therefore asserted as the exact token handed to git, not re-derived with the same call the
+        tool uses.
+        """
+        from website import build
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            baseline = root / "docs" / "requirements"
+            baseline.mkdir(parents=True)
+            (baseline / "approval.json").write_text(
+                json.dumps({"decision": {"status": "APPROVED", "baseline": "v6.0.0"}}),
+                encoding="utf-8")
+            calls = []
+
+            def fake_run(argv, **kwargs):
+                calls.append([str(part) for part in argv])
+                return subprocess.CompletedProcess(argv, 0)
+
+            with mock.patch.object(build, "ROOT", root), \
+                    mock.patch.object(build, "BASELINE", baseline), \
+                    mock.patch.object(build.subprocess, "run", side_effect=fake_run), \
+                    mock.patch.object(build.subprocess, "check_output", return_value="deadbeef\n"):
+                build.verify_baseline()
+            diffs = [argv for argv in calls if argv[:3] == ["git", "diff", "--quiet"]]
+            self.assertEqual(len(diffs), 1, f"expected one drift call, got {diffs}")
+            self.assertIn("--", diffs[-1])
+            pathspec = diffs[-1][diffs[-1].index("--") + 1:]
+            self.assertEqual(pathspec, ["docs/requirements"])
+            self.assertNotIn("\\", pathspec[0],
+                             "the drift gate handed git a Windows filesystem path; a git that "
+                             "does not fold backslashes matches nothing and reports no drift")
 
 
 if __name__ == "__main__":
