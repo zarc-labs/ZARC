@@ -103,7 +103,7 @@ def inspect_layout(root):
         configured_variant, declared_variant = config.get("variant"), platform.get("variant")
         for value in (configured_variant, declared_variant):
             if value is not None and (not isinstance(value, str)
-                                      or not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", value)):
+                                      or not re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", value)):
                 raise ValueError("invalid platform variant")
         if configured_variant is not None and declared_variant is not None and configured_variant != declared_variant:
             raise ValueError("platform variant mismatch")
@@ -123,10 +123,10 @@ def inspect_layout(root):
 def select_image(root, *, architecture, os_name, expected_index_sha256, variant=None):
     """Select exactly one verified OCI descriptor; no runtime or trust claim."""
     for token in (architecture, os_name):
-        if not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", token):
+        if not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", token):
             raise ValueError("invalid requested platform")
     if variant is not None and (not isinstance(variant, str)
-                                or not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", variant)):
+                                or not re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", variant)):
         raise ValueError("invalid requested variant")
     if not isinstance(expected_index_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_index_sha256):
         raise ValueError("invalid expected index digest")
