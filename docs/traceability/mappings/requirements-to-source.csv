@@ -254,6 +254,7 @@ ZARC-ASR-012,src/engineering/platform/physical_records.py,CANDIDATE_SOURCE
 ZARC-ASR-012,src/engineering/services/lifecycle_supervision.py,CANDIDATE_SOURCE
 ZARC-ASR-012,src/runtime/core/include/zarc/safety_monitor.h,CANDIDATE_SOURCE
 ZARC-ASR-012,src/runtime/core/src/safety_monitor.c,CANDIDATE_SOURCE
+ZARC-ASR-013,src/engineering/platform/external_monitor_status.py,CANDIDATE_SOURCE
 ZARC-ASR-013,src/engineering/platform/physical_approval.py,CANDIDATE_SOURCE
 ZARC-ASR-013,src/engineering/platform/physical_records.py,CANDIDATE_SOURCE
 ZARC-ASR-013,src/engineering/services/lifecycle_supervision.py,CANDIDATE_SOURCE
