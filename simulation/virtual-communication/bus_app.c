@@ -6,12 +6,12 @@
 #include <zephyr/drivers/uart.h>
 #include <zephyr/net/socket.h>
 #include <zephyr/sys/printk.h>
+#include "target_config.h"
 #include "zarc/core.h"
 #include "zarc/someip_service.h"
 #include <string.h>
 
 static const struct device *const uart = DEVICE_DT_GET(DT_CHOSEN(zephyr_console));
-static const struct device *const can = DEVICE_DT_GET(DT_CHOSEN(zephyr_canbus));
 CAN_MSGQ_DEFINE(rx, 32);
 static struct zarc_runtime runtime;
 static struct zarc_link links[4];
