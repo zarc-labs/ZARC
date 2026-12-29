@@ -47,8 +47,8 @@
     },
     "tests/engineering_services": {
       "aggregate_only": 0,
-      "specialized": 59,
-      "suites": 59
+      "specialized": 60,
+      "suites": 60
     },
     "tests/local_exchange": {
       "aggregate_only": 0,
@@ -2124,6 +2124,10 @@
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
     "tests/engineering_services/test_diagnostic_identity.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
+    "tests/engineering_services/test_edition6_inverse_leg_coverage.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
@@ -4468,9 +4472,9 @@
   "totals": {
     "ci_source_files": 138,
     "discovery_rules": 56,
-    "suites": 711,
+    "suites": 712,
     "suites_only_in_aggregate_campaign": 294,
-    "suites_under_tests": 661,
+    "suites_under_tests": 662,
     "suites_with_no_executor": 1,
     "suites_with_one_executor": 314
   },
