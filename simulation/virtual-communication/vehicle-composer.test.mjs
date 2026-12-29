@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {composeArchitecture,validateAssembly,replaceAssemblyEcu,evaluateAssembly,validateDeviceInput} from './vehicle-composer.mjs';
+import {composeArchitecture,validateAssembly,replaceAssemblyEcu,evaluateAssembly,validateDeviceInput,exportPortableTopology} from './vehicle-composer.mjs';
 import {VehicleLab} from './vehicle-lifecycle.mjs';
 test('use cases synthesize required ECUs, ports and peripheral wiring',()=>{
   const p=composeArchitecture({useCases:['driving','lighting','climate','media','supply']});
@@ -28,6 +28,14 @@ test('peripheral reassignment creates a validated bridge to the functional ECU',
   assert.ok(p.peripherals.some(l=>l.source==='speed'&&l.destination==='body'));
   assert.ok(p.links.some(l=>l.source==='body'&&l.destination==='powertrain'&&l.signal==='vehicle.speed'));
   assert.throws(()=>composeArchitecture({devices:['speed'],deviceRoles:{speed:'unknown'}}),/Unknown device ECU/);
+});
+test('native projection requires an exact revision and connected multi-ECU plan',()=>{
+  const p=composeArchitecture({devices:['speed','lamp']});
+  const t=exportPortableTopology(p,'a'.repeat(40));
+  assert.equal(t.nodes.length,3);assert.equal(t.links.length,2);
+  assert.equal(t.services.length,3);assert.equal(t.source_commit,'a'.repeat(40));
+  assert.throws(()=>exportPortableTopology(p,'main'),/40-character/);
+  assert.throws(()=>exportPortableTopology(composeArchitecture(),'a'.repeat(40)),/two ECUs/);
 });
 test('installed architecture executes, responds to sensors and respects bus faults',()=>{
   const lab=new VehicleLab(),p=composeArchitecture({useCases:['lighting','climate']});
