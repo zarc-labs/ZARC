@@ -16,6 +16,24 @@ from .generate_implementation_register import make, make_test_trace
 # Controlled inventory constant (docs/requirements).
 _TOTAL_TRACE_ROWS = REGISTER_ROWS + CLAUSE_ROWS
 
+# Selectors whose carrier is not a Python unittest case. `unittest` cannot import them and
+# this run cannot execute them, so they are recorded as not joined here rather than dropped:
+# a native selector is joined by a build (`evidence native-evidence`, `check_ctest_scope`) or
+# by the Robot runner, never by this tool.
+NATIVE_SELECTOR_PREFIXES = ("ctest:", "robot:")
+NATIVE_STATE = "NATIVE SELECTOR NOT JOINED HERE"
+MIXED_STATE = "LINKED UNIT TESTS PASSED; NATIVE SELECTOR NOT JOINED HERE"
+
+
+def native_selectors(cases):
+    """Selectors naming a non-Python carrier."""
+    return [case for case in cases if case.startswith(NATIVE_SELECTOR_PREFIXES)]
+
+
+def python_selectors(cases):
+    """Selectors this tool can load and run."""
+    return [case for case in cases if not case.startswith(NATIVE_SELECTOR_PREFIXES)]
+
 STATES = {"PASS", "FAIL", "ERROR", "SKIPPED", "PARTIAL", "EXPECTED_FAILURE",
           "UNEXPECTED_SUCCESS", "INCOMPLETE"}
 PRIORITY = {"PASS": 0, "SKIPPED": 1, "EXPECTED_FAILURE": 1, "PARTIAL": 2,
@@ -122,14 +140,20 @@ def join_outcomes(trace, outcomes, revision):
                 or any(not isinstance(case, str) or not case.strip() for case in cases)
                 or len(set(cases)) != len(cases)):
             raise ValueError("invalid or duplicate explicit unit test selector")
-        results = [{"test_id": case, "execution": outcomes.get(case, "NOT RUN")}
+        results = [{"test_id": case,
+                    "execution": NATIVE_STATE
+                    if case.startswith(NATIVE_SELECTOR_PREFIXES)
+                    else outcomes.get(case, "NOT RUN")}
                    for case in cases]
+        joined = [item for item in results if item["execution"] != NATIVE_STATE]
         if not cases:
             state = "NO EXPLICIT UNIT SELECTOR"
-        elif any(item["execution"] == "NOT RUN" for item in results):
+        elif not joined:
+            state = NATIVE_STATE
+        elif any(item["execution"] == "NOT RUN" for item in joined):
             state = "MISSING EXECUTION"
-        elif all(item["execution"] == "PASS" for item in results):
-            state = "LINKED UNIT TESTS PASSED"
+        elif all(item["execution"] == "PASS" for item in joined):
+            state = MIXED_STATE if len(joined) != len(results) else "LINKED UNIT TESTS PASSED"
         else:
             state = "LINKED UNIT TESTS NOT ALL PASSED"
         rows.append({"requirement_id": row["requirement_id"], "kind": row["kind"],
@@ -141,12 +165,14 @@ def join_outcomes(trace, outcomes, revision):
             "summary": dict(Counter(r["execution_state"] for r in rows)),
             "rows": rows, "acceptance": "NOT RUN",
             "limitations": ["Only explicit unit selectors are joined; no parent-to-clause inference.",
+                            "A ctest: or robot: selector names a native carrier this run cannot "
+                            "execute; it is recorded as not joined here, never as passed.",
                             "Unit test pass is not requirement acceptance, independent review or native execution."]}
 
 
 def linked_suite(trace):
     """Load every explicitly linked unit selector exactly once."""
-    names = sorted({case for row in trace["rows"] for case in row["unit_test_ids"]})
+    names = sorted({case for row in trace["rows"] for case in python_selectors(row["unit_test_ids"])})
     if not names:
         raise ValueError("no explicit unit selectors")
     loader = unittest.TestLoader()

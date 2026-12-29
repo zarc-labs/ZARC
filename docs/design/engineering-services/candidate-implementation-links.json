@@ -15,7 +15,8 @@
         "src/runtime/core/tests/test_core.c",
         "src/runtime/core/tests/test_cbor_schema.h",
         "src/runtime/core/tests/test_native_observation.c",
-        "src/runtime/core/zephyr-tests/con-023/src/main.c"
+        "src/runtime/core/zephyr-tests/con-023/src/main.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Fixed 20-byte decoder and selected definite-length bounded CBOR schema validation, including nested arrays/maps, malformed and oversized inputs, missing fields and recovery; host and Zephyr native simulation fixtures. Actual execution, selected application admission integration, approved maximum-size coverage and independent peer verification remain open.",
@@ -61,6 +62,10 @@
           "selector": "ZTEST(con023,test_selected_cbor_schema_boundaries)",
           "scope": "Zephyr native_sim target invokes shared selected CBOR boundary fixture."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core",
+        "ctest:native_observation"
       ]
     },
     {
@@ -71,7 +76,8 @@
         "src/runtime/core/include/zarc/core.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Link close rejects subsequent requests and preserves another link; remote-observation invalidation and recovery policy remain open.",
@@ -97,6 +103,9 @@
           "selector": "CHECK(zarc_admit(&a,&r,11,true,101,&repeat)==ZARC_UNAVAILABLE)",
           "scope": "Closed link refuses typed intent; independent observation recovery remains open (SIL)"
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core"
       ]
     },
     {
@@ -107,7 +116,8 @@
         "src/runtime/core/include/zarc/core.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Reconciliation rejects wrong epoch and generation gaps; complete snapshot/event recovery remains open.",
@@ -133,6 +143,9 @@
           "selector": "CHECK(zarc_reconcile(&obs,3,0)==ZARC_UNKNOWN)",
           "scope": "Generation gap returns unknown; no complete snapshot recovery (SIL)"
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core"
       ]
     },
     {
@@ -143,7 +156,8 @@
         "src/runtime/core/include/zarc/core.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Single retained request, repeated identity and conflict handling; declared general capacity, eviction and stress verification remain open.",
@@ -169,6 +183,9 @@
           "selector": "CHECK(zarc_admit(&a,&r,11,true,101,&repeat)==ZARC_OK && repeat)",
           "scope": "Repeated retained request recognized; no general eviction stress (SIL)"
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core"
       ]
     },
     {
@@ -225,7 +242,8 @@
         "simulation/renode/peripherals/gpio/src/main.c"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Logical readiness depends on declared hardware readiness and service dependencies; actual initialization and timing evidence remain open. Selected GPIO acquisition now requires fresh measured inactive state on startup and reacquisition; scoped host tests passed, full native and Renode evidence pending.",
@@ -269,6 +287,9 @@
           "selector": "CHECK(verified_initial_state_test()==0)",
           "scope": "Expected initialization feedback refusal and successful reacquisition (native)"
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core"
       ]
     },
     {
@@ -279,7 +300,8 @@
         "src/runtime/core/include/zarc/core.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Logical rollback clears readiness and ownership on failure; resource-release side effects are not demonstrated.",
@@ -305,6 +327,9 @@
           "selector": "CHECK(zarc_start(&rt)==ZARC_UNAVAILABLE && !zarc_ready(&rt) && !zarc_owns(&rt,2,2))",
           "scope": "Failed logical startup clears resource ownership; no actual resource-release callbacks (SIL)"
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core"
       ]
     },
     {
@@ -318,7 +343,8 @@
         "simulation/renode/peripherals/gpio/src/main.c"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Quiescence and resume check dependency readiness; feedback and hardware reinitialization remain open. Selected GPIO acquisition now requires fresh measured inactive state on startup and reacquisition; scoped host tests passed, full native and Renode evidence pending.",
@@ -362,6 +388,9 @@
           "selector": "CHECK(verified_initial_state_test()==0)",
           "scope": "Expected initialization feedback refusal and successful reacquisition (native)"
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core"
       ]
     },
     {
@@ -589,7 +618,8 @@
         "src/runtime/core/include/zarc/core.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Typed admission rejects mismatched principal and absent authorization; local physical authority and raw-device negative test remain open.",
@@ -615,6 +645,9 @@
           "selector": "CHECK(zarc_admit(&a,&r,12,true,100,&repeat)==ZARC_DENIED)",
           "scope": "Typed principal mismatch denied; no raw hardware access test (SIL)"
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core"
       ]
     },
     {
@@ -1290,6 +1323,9 @@
           "selector": "Native Contract Request And Response Over Isolated CAN FD",
           "scope": "Actual bounded isolated two-node native request/response; not full provider conformance"
         }
+      ],
+      "unit_test_ids": [
+        "robot:Native Contract Request And Response Over Isolated CAN FD"
       ]
     },
     {
@@ -2978,7 +3014,8 @@
       ],
       "test_paths": [
         "src/runtime/core/tests/test_periodic_supervision.h",
-        "src/runtime/core/zephyr-tests/rt-008/src/main.c"
+        "src/runtime/core/zephyr-tests/rt-008/src/main.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Wrap-aware monotonic tick, nominal release and late-cycle checks; target timing allocation and wall-clock independence evidence remain open. Selected native full-width monotonic clock guard; target timing and drift campaign remain open.",
@@ -3073,6 +3110,9 @@
           "anchor": "static inline enum zarc_result zarc_zephyr_periodic_complete(",
           "scope": "Selected native full-width monotonic clock guard; target timing and drift campaign remain open."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core_periodic_supervision_test"
       ]
     },
     {
@@ -3084,7 +3124,8 @@
       ],
       "test_paths": [
         "src/runtime/core/tests/test_periodic_supervision.h",
-        "src/runtime/core/zephyr-tests/rt-015/src/main.c"
+        "src/runtime/core/zephyr-tests/rt-015/src/main.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Separate logical, liveness and deadline fault flags in a serialized periodic owner; full runtime health reporting integration remains open. Selected native health classification fixture; allocated target supervision evidence remains open.",
@@ -3161,6 +3202,9 @@
           "anchor": "static inline enum zarc_result zarc_zephyr_health_report(",
           "scope": "Selected native health classification fixture; allocated target supervision evidence remains open."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core_periodic_supervision_test"
       ]
     },
     {
@@ -3171,7 +3215,8 @@
         "src/runtime/core/include/zarc/zephyr_progress_watchdog.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_periodic_supervision.h"
+        "src/runtime/core/tests/test_periodic_supervision.h",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Fresh-progress gate for two required contexts; actual watchdog service, allocation and independent reaction evidence remain open. Selected native progress-gated watchdog adapter; actual driver binding and approved independent response remain open.",
@@ -3247,6 +3292,9 @@
           "anchor": "static inline enum zarc_result zarc_progress_watchdog_service(struct zarc_progress_watchdog *w)",
           "scope": "Selected native progress-gated watchdog adapter; actual driver binding and approved independent response remain open."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core_periodic_supervision_test"
       ]
     },
     {
@@ -3258,7 +3306,8 @@
       ],
       "test_paths": [
         "src/runtime/core/tests/test_periodic_supervision.h",
-        "src/runtime/core/zephyr-tests/rt-015/src/main.c"
+        "src/runtime/core/zephyr-tests/rt-015/src/main.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Logical independent polling and one reaction notification per epoch for missed activation and overrun; native scheduling independence and approved reaction bounds remain open. Selected independent native supervisor observes missed activation; actual approved physical response bound remains open.",
@@ -3323,6 +3372,9 @@
           "anchor": "static inline enum zarc_result zarc_health_supervisor_poll(struct zarc_health_supervisor *s)",
           "scope": "Selected independent native supervisor observes missed activation; actual approved physical response bound remains open."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core_periodic_supervision_test"
       ]
     },
     {
@@ -3332,7 +3384,8 @@
         "src/runtime/core/include/zarc/event_count.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_event_count.h"
+        "src/runtime/core/tests/test_event_count.h",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Bounded single-owner occurrence accounting with explicit overflow; integration with work submission, native synchronization and inventory remain open.",
@@ -3394,6 +3447,9 @@
           "selector": "CHECK(zarc_event_count_take(&c, 1, &n) == ZARC_UNKNOWN && n == 75)",
           "scope": "Candidate regression assertion (native); not an acceptance claim."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core_event_count_test"
       ]
     },
     {
@@ -3403,7 +3459,8 @@
         "src/runtime/core/include/zarc/grouped_signals.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_grouped_signals.h"
+        "src/runtime/core/tests/test_grouped_signals.h",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Serialized bounded group staging, explicit incomplete publication and rejection of old generation; concurrent native producer synchronization remains open.",
@@ -3465,6 +3522,9 @@
           "selector": "CHECK(out.complete && out.generation == 3 && out.received == 0x8003u)",
           "scope": "Candidate regression assertion (native); not an acceptance claim."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core_grouped_signals_test"
       ]
     },
     {
@@ -3474,7 +3534,8 @@
         "src/runtime/core/include/zarc/numeric.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_numeric.h"
+        "src/runtime/core/tests/test_numeric.h",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Integer scaling with defined rounding, invalid denominator and overflow refusal; full selected numeric and floating-point context evidence remains open.",
@@ -3536,6 +3597,9 @@
           "selector": "CHECK(zarc_scale_i32(7, 1, 0, &out) == ZARC_INVALID && out == INT32_MIN)",
           "scope": "Candidate regression assertion (native); not an acceptance claim."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core_numeric_test"
       ]
     },
     {
@@ -3718,7 +3782,8 @@
         "src/runtime/core/src/native_app.c"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_native_queue.c"
+        "src/runtime/core/tests/test_native_queue.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Native fixture rejects new snapshot, ordinary queue and request work during selected endpoint quiescence, preserves unrelated admitted work and resumes explicitly; approved maintenance exceptions and physical runtime acceptance remain open.",
@@ -3750,6 +3815,9 @@
           "selector": "assert(f.q.invalid_routes==invalid && f.q.count==1 && !f.q.clock_fault && f.n==n);",
           "scope": "Host native_app CTest fixture; unrelated route and queued work preserved."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:native_app"
       ]
     },
     {
@@ -3761,7 +3829,8 @@
       ],
       "test_paths": [
         "src/runtime/core/tests/test_work_buffer.h",
-        "src/runtime/core/zephyr-tests/rt-020/src/main.c"
+        "src/runtime/core/zephyr-tests/rt-020/src/main.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Fixed four-slot work buffer preserves submitted/cancel-pending storage until acknowledged and uses generation tickets to reject stale completion; native asynchronous executor, synchronized cancellation and allocated workload integration remain open. Selected native cancellation retains ownership until callback exits; target driver cancellation and timing remain open.",
@@ -3832,6 +3901,9 @@
           "anchor": "static inline enum zarc_result zarc_zephyr_buffer_finish(",
           "scope": "Selected native cancellation retains ownership until callback exits; target driver cancellation and timing remain open."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core_work_buffer_test"
       ]
     },
     {
@@ -3842,7 +3914,8 @@
         "src/runtime/core/include/zarc/zephyr_dma_boundary.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_dma_ownership.h"
+        "src/runtime/core/tests/test_dma_ownership.h",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Serialized DMA ownership checks alignment, generation and cancellation lifetime, latches boundary failure; callbacks are synthetic, so physical cache maintenance, barriers, concurrent synchronization and independent transfer integrity remain open. Optional native cache and barrier adapter; actual DMA device and coherency evidence remain open.",
@@ -3924,6 +3997,9 @@
           "anchor": "static inline enum zarc_result zarc_zephyr_dma_bind(struct zarc_dma_owner *owner,",
           "scope": "Optional native cache and barrier adapter; actual DMA device and coherency evidence remain open."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core_dma_ownership_test"
       ]
     },
     {
@@ -3934,7 +4010,8 @@
         "src/runtime/core/include/zarc/zephyr_trigger_capture.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_trigger_observation.h"
+        "src/runtime/core/tests/test_trigger_observation.h",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Serialized trigger observation queue computes age, timing error with supplied uncertainty, sequence loss and overrun; native capture/output scheduling, independently measured timing accuracy, jitter and clock transitions remain open. Selected native synchronized trigger capture; actual hardware timestamp provider and calibrated timing remain open.",
@@ -4016,6 +4093,9 @@
           "anchor": "static inline enum zarc_result zarc_zephyr_trigger_read(struct zarc_zephyr_trigger *t,",
           "scope": "Selected native synchronized trigger capture; actual hardware timestamp provider and calibrated timing remain open."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core_trigger_observation_test"
       ]
     },
     {
@@ -5106,7 +5186,8 @@
       ],
       "test_paths": [
         "src/runtime/core/tests/test_native_queue.c",
-        "src/runtime/core/zephyr-tests/rt-014/src/main.c"
+        "src/runtime/core/zephyr-tests/rt-014/src/main.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Selected native queue core reservations and bounded bulk grant order; actual scheduling and physical timing remain open. Selected native separated queue and bulk-backpressure fixture; allocated target interference remains open.",
@@ -5165,6 +5246,9 @@
           "anchor": "static inline enum zarc_result zarc_reserved_receive(",
           "scope": "Selected native separated queue and bulk-backpressure fixture; allocated target interference remains open."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:native_app"
       ]
     },
     {
@@ -5221,7 +5305,8 @@
         "src/runtime/core/include/zarc/work_buffer.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_work_buffer.h"
+        "src/runtime/core/tests/test_work_buffer.h",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Serialized executor terminal outcome distinguished from cancellation request and physical effect; native executor authority and independent effect observation remain open.",
@@ -5265,6 +5350,9 @@
           "selector": "CHECK(result.outcome == ZARC_WORK_CANCELLED && result.cancellation_requested);",
           "scope": "Explicit executor cancellation outcome."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core_work_buffer_test"
       ]
     },
     {
@@ -7103,7 +7191,8 @@
       "test_paths": [
         "src/runtime/core/zephyr-tests/rt-005/src/main.c",
         "src/runtime/core/tests/test_rt_native_gaps.h",
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Selected native static slab and message-queue boundary checks plus allocation audit; whole critical-path allocation inventory and approved target evidence remain open. Owner-side finite resource accounting exercises exact limit and one over; native allocation-site enforcement remains open. Selected native slab and queue exhaustion and recovery fixture; full critical allocation-site inventory remains open.",
@@ -7163,6 +7252,9 @@
           "anchor": "static inline enum zarc_result zarc_zephyr_ingress_take(",
           "scope": "Selected native slab and queue exhaustion and recovery fixture; full critical allocation-site inventory remains open."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core_rt_native_gaps_test"
       ]
     },
     {
@@ -7229,7 +7321,8 @@
         "src/runtime/core/include/zarc/core.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Selected portable C core exercised by host and native Zephyr build; complete domain portability audit and independent reference boundaries remain open.",
@@ -7255,6 +7348,9 @@
           "selector": "CHECK(zarc_encode(&r,b,sizeof b)==ZARC_OK && !memcmp(b,golden,sizeof b));",
           "scope": "Shared C golden-vector regression."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core"
       ]
     },
     {
@@ -7264,7 +7360,8 @@
         "src/runtime/core/include/zarc/link_session.hpp"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_link_session.cpp"
+        "src/runtime/core/tests/test_link_session.cpp",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Selected independently scoped logical links and stale epoch rejection; actual selected physical links and independent transport evidence remain open.",
@@ -7296,6 +7393,9 @@
           "selector": "assert(s.event(e,{2,2})==R::unavailable && !s.observe(v));",
           "scope": "Old session event refused."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:host_link_session"
       ]
     },
     {
@@ -7305,7 +7405,8 @@
         "src/runtime/core/include/zarc/request_link.hpp"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_request_link.cpp"
+        "src/runtime/core/tests/test_request_link.cpp",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Selected native request link rejects incompatible major versions before admission; complete transport and independent peer verification remain open.",
@@ -7325,6 +7426,9 @@
           "selector": "assert(link.connect(peer,{2,0,0},7)==ZARC_INCOMPATIBLE);",
           "scope": "Incompatible major contract refused."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:test_request_link"
       ]
     },
     {
@@ -7335,7 +7439,8 @@
         "src/runtime/core/include/zarc/core.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Selected native request admission validity window refusal without handler invocation; approved product time allocation and physical timing remain open.",
@@ -7361,6 +7466,9 @@
           "selector": "r.id=3; f.now=201; CHECK(zarc_invoke(&v,&r,&out)==ZARC_EXPIRED && f.calls==2);",
           "scope": "Expired request refused without handler effect."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core"
       ]
     },
     {
@@ -7371,7 +7479,8 @@
         "src/runtime/core/include/zarc/core.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Selected native request retention and repeated desired-state outcome with conflicting identity refusal; complete retention scope and actual peer evidence remain open.",
@@ -7415,6 +7524,9 @@
           "selector": "r.value=51; CHECK(zarc_invoke(&v,&r,&out)==ZARC_CONFLICT && f.calls==1);",
           "scope": "Changed intent refused."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core"
       ]
     },
     {
@@ -7424,7 +7536,8 @@
         "src/runtime/core/include/zarc/request_link.hpp"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_request_link.cpp"
+        "src/runtime/core/tests/test_request_link.cpp",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Selected native receipt separates admission, completion-known and independent observation snapshot; actual measured physical effect and peer verification remain open.",
@@ -7456,6 +7569,9 @@
           "selector": "assert(link.observe(observed) && observed.value==50);",
           "scope": "Independent snapshot value."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:test_request_link"
       ]
     },
     {
@@ -7467,7 +7583,8 @@
       ],
       "test_paths": [
         "src/runtime/core/tests/test_request_link.cpp",
-        "src/runtime/core/tests/test_link_session.cpp"
+        "src/runtime/core/tests/test_link_session.cpp",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Selected timeout leaves unknown completion and requires independent snapshot reconciliation; approved end-to-end timing and actual peer recovery remain open.",
@@ -7499,6 +7616,10 @@
           "selector": "assert(link.tick()==ZARC_UNAVAILABLE && !link.observe(observed));",
           "scope": "Link loss withdraws observation."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:host_link_session",
+        "ctest:test_request_link"
       ]
     },
     {
@@ -7509,7 +7630,8 @@
         "src/runtime/core/include/zarc/core.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Selected logical measured observation validity and epoch reconciliation separate from request state; actual instrumented physical feedback and approved tolerance remain open.",
@@ -7535,6 +7657,9 @@
           "selector": "CHECK(zarc_reconcile(&obs,3,1)==ZARC_OK && obs.measured_value==10);",
           "scope": "Retained measured value and validity."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core"
       ]
     },
     {
@@ -8093,7 +8218,8 @@
       ],
       "test_paths": [
         "src/runtime/core/tests/test_power_loss_response.h",
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Selected benign native one-shot notification response, copied action, hold-up admission and observed completion checks; physical hold-up, target operation and storage recovery remain unverified.",
@@ -8119,6 +8245,9 @@
           "selector": "CHECK(power_loss_response_test()==0)",
           "scope": "Invokes bounded notification fixture; no physical power-loss acceptance."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core_power_loss_response_test"
       ]
     },
     {
@@ -13651,7 +13780,8 @@
       ],
       "test_paths": [
         "src/runtime/core/tests/test_portfolio_outcomes.h",
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Bounded first-build measurement, failed-attempt accounting and proposed 30-minute threshold exercised by portable host fixture. Actual independent supplier pilot and exact measurement remain open. Portable pilot accounting and threshold calculation; independent supplier measurement remains open.",
@@ -13682,6 +13812,9 @@
           "anchor": "static inline enum zarc_portfolio_verdict zarc_pilot_first_build(const struct zarc_pilot *p)",
           "scope": "Portable pilot accounting and threshold calculation; independent supplier measurement remains open."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core_portfolio_outcomes_test"
       ]
     },
     {
@@ -14811,7 +14944,8 @@
       ],
       "test_paths": [
         "src/runtime/core/tests/test_portfolio_outcomes.h",
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Bounded person-time and manual-step accounting with approved-equivalence gating. Actual matched supplier pilot and baseline remain open. Portable matched port-effort comparison; independently approved equivalence and actual supplier evidence remain open.",
@@ -14836,6 +14970,9 @@
           "anchor": "static inline struct zarc_pilot_comparison zarc_pilot_compare_port(",
           "scope": "Portable matched port-effort comparison; independently approved equivalence and actual supplier evidence remain open."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core_portfolio_outcomes_test"
       ]
     },
     {
@@ -15198,7 +15335,8 @@
       ],
       "test_paths": [
         "src/runtime/core/tests/test_portfolio_outcomes.h",
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Candidate independent-review evidence reconciliation refuses owned-gap recommendation when a suitable upstream alternative exists. Actual independent ownership review and admitted evidence remain open. Portable owned-capability evidence reconciliation; independent review remains open.",
@@ -15223,6 +15361,9 @@
           "anchor": "static inline enum zarc_portfolio_verdict zarc_ownership_justified(",
           "scope": "Portable owned-capability evidence reconciliation; independent review remains open."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core_portfolio_outcomes_test"
       ]
     },
     {
@@ -15233,7 +15374,8 @@
       ],
       "test_paths": [
         "src/runtime/core/tests/test_portfolio_outcomes.h",
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Per-mode observation and budget reconciliation; virtual-only observations cannot close physical evidence. Actual calibrated target measurements and autonomy evidence remain open. Portable mode evidence reconciliation only; actual physical measurements and allocated autonomy remain open.",
@@ -15264,6 +15406,9 @@
           "anchor": "static inline enum zarc_portfolio_verdict zarc_mode_result(const struct zarc_mode_campaign *c)",
           "scope": "Portable mode evidence reconciliation only; actual physical measurements and allocated autonomy remain open."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core_portfolio_outcomes_test"
       ]
     },
     {
@@ -15274,7 +15419,8 @@
       ],
       "test_paths": [
         "src/runtime/core/tests/test_portfolio_outcomes.h",
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Bounded deployment-unit identity and interrupted-activation/recovery evidence ledger. Actual deployment, authority and lifecycle acceptance remain open. Portable exact identity and lifecycle evidence ledger, not deployment authority.",
@@ -15311,6 +15457,9 @@
           "anchor": "static inline enum zarc_result zarc_port_record(struct zarc_port_ledger *l,",
           "scope": "Portable exact identity and lifecycle evidence ledger, not deployment authority."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core_portfolio_outcomes_test"
       ]
     },
     {
@@ -15357,7 +15506,8 @@
       ],
       "test_paths": [
         "src/runtime/core/tests/test_portfolio_outcomes.h",
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "src/runtime/core/tests/CMakeLists.txt"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Selected provisioning/replacement evidence ledger with scope checks and audit retention. Independent factory/service pilot and physical workflow remain open. Portable provisioning and replacement ledger, not factory pilot or physical action.",
@@ -15388,6 +15538,9 @@
           "anchor": "static inline enum zarc_result zarc_port_record(struct zarc_port_ledger *l,",
           "scope": "Portable provisioning and replacement ledger, not factory pilot or physical action."
         }
+      ],
+      "unit_test_ids": [
+        "ctest:portable_core_portfolio_outcomes_test"
       ]
     },
     {

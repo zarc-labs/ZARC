@@ -1,10 +1,12 @@
 """Keep the generated master traceability matrix honest and in step with the registers."""
 # SPDX-License-Identifier: Apache-2.0
 from collections import Counter
+import posixpath
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import hashlib
 import json
+import re
 import shutil
 import unittest
 
@@ -15,6 +17,7 @@ from engineering.tooling.evidence.master_rtm import (
     expected_artifacts, validate)
 
 BASELINE_CLASSES = {"BASELINE_REQUIREMENT", "BASELINE_CLAUSE"}
+NATIVE_SELECTOR_PREFIXES = ("ctest:", "robot:")
 
 
 def rows_of(data):
@@ -179,6 +182,7 @@ class MasterRtmDanglingReferenceTests(unittest.TestCase):
         requirement_ids = {row["ID"] for row in self.data["requirements"]}
         clause_ids = {row["Clause_ID"] for row in self.data["clauses"]}
         obligations = requirement_ids | clause_ids
+        linked = {link["requirement_id"]: link for link in self.data["links"]}
         for row in mappings["needs-to-requirements.csv"]:
             self.assertIn(row["Requirement_ID"], requirement_ids)
         for row in mappings["requirements-to-source.csv"]:
@@ -188,10 +192,129 @@ class MasterRtmDanglingReferenceTests(unittest.TestCase):
             self.assertIn(row["Obligation_ID"], obligations)
             if row["Kind"] in {"CANDIDATE_TEST_PATH", "WORKFLOW_TEST_REF"}:
                 self.assertTrue((ROOT / row["Value"]).exists(), row["Value"])
+            elif row["Value"].startswith(NATIVE_SELECTOR_PREFIXES):
+                self._native_selector_resolves(row["Obligation_ID"], row["Value"], linked)
             else:
                 self._selector_exists(row["Value"])
         for row in mappings["requirements-to-architecture.csv"]:
             self.assertIn(row["Obligation_ID"], obligations)
+
+    @staticmethod
+    def _expanded_carrier_text(text):
+        """CMake text with one level of literal `foreach` bodies re-emitted per item.
+
+        Deliberately cruder than the generator's block walker: it appends substituted copies
+        instead of evaluating the script, so the two paths only agree when the declaration is
+        really there. A `${var}` that survives is unresolved and is skipped by the caller.
+        """
+        expanded = [text]
+        for block in re.finditer(r"foreach\(([^)]*)\)(.*?)endforeach", text, re.S):
+            tokens = block.group(1).split()
+            if len(tokens) < 2 or "RANGE" in tokens or "ZIP_LISTS" in tokens:
+                continue
+            for item in tokens[1:]:
+                expanded.append(block.group(2).replace("${" + tokens[0] + "}", item))
+        return "\n".join(expanded)
+
+    @staticmethod
+    def _carrier_sources(text, cmake_dir, target, paths):
+        """Repo-relative native sources a CMake target compiles, from raw command text."""
+        declared = re.findall(r"(?:add_executable|target_sources)\(\s*" + re.escape(target)
+                              + r"\b([^)]*)\)", MasterRtmDanglingReferenceTests
+                              ._expanded_carrier_text(text))
+        tokens = re.findall(r"[\w./$\{}-]+\.(?:cpp|cc|cxx|c|hpp|h)\b", " ".join(declared))
+        resolved = set()
+        for token in tokens:
+            token = token.replace("${ZARC_NATIVE_BASE}", "src/runtime/core")
+            token = token.replace("${CMAKE_CURRENT_SOURCE_DIR}", cmake_dir)
+            if "$" in token:
+                continue
+            resolved.add(posixpath.normpath(posixpath.join(cmake_dir, token))
+                         if "/" not in token else posixpath.normpath(token))
+        # A credited `.h` is compiled into the target by an `#include`, not by CMake, so the
+        # textual include line is followed once here as well.
+        for depth in range(2):
+            included = set()
+            for source in resolved:
+                if not source.endswith((".c", ".cc", ".cpp", ".cxx")):
+                    continue
+                try:
+                    body = (ROOT / source).read_text(encoding="utf-8", errors="replace")
+                except OSError:
+                    continue
+                for match in re.finditer(r'#\s*include\s+"([^"]+)"', body):
+                    included.add(posixpath.normpath(
+                        posixpath.join(posixpath.dirname(source), match.group(1))))
+            if not included - resolved:
+                break
+            resolved |= included
+        return resolved & set(paths)
+
+    @staticmethod
+    def _native_selector_resolves(obligation, selector, linked):
+        """Resolve a ctest:/robot: selector from the carrier text, without the generator's parser.
+
+        This is the independent half of the check: a plain textual scan of the file the row
+        credits, requiring the named case to be declared there and the target that runs it to
+        compile a test file the same row lists. The generator uses a block-structured CMake
+        walker; agreement between the two is what makes the published selector meaningful.
+        """
+        kind, _, value = selector.partition(":")
+        paths = (linked.get(obligation) or {}).get("test_paths") or []
+        if kind == "robot":
+            for carrier in (path for path in paths if path.endswith(".robot")):
+                text = (ROOT / carrier).read_text(encoding="utf-8")
+                for section in re.split(r"^[ 	]*\*\*\*", text, flags=re.MULTILINE):
+                    if not section.strip().lower().startswith("test cases"):
+                        continue
+                    body = section.split("\n", 1)[1] if "\n" in section else ""
+                    titles = [line.strip() for line in body.splitlines()
+                              if line.strip() and not line[:1] in (" ", "	", "#", "|")]
+                    if value in titles:
+                        return
+            raise AssertionError("robot selector is not a declared case title: " + selector)
+        if kind != "ctest":
+            raise AssertionError("unknown native selector vocabulary: " + selector)
+        for carrier in (path for path in paths if path.endswith("CMakeLists.txt")):
+            text = (ROOT / carrier).read_text(encoding="utf-8")
+            cmake_dir = posixpath.dirname(carrier)
+            search_text = MasterRtmDanglingReferenceTests._expanded_carrier_text(text)
+            candidates = []
+            direct = re.search(r"add_test\(\s*NAME\s+" + re.escape(value)
+                               + r"\s+COMMAND\s+([^)\s]+)([^)]*)\)", search_text)
+            if direct:
+                candidates.append((direct.group(1), direct.group(2)))
+            for block in re.finditer(r"foreach\(([^)]*)\)(.*?)endforeach", search_text, re.S):
+                tokens = block.group(1).split()
+                if len(tokens) < 2 or "RANGE" in tokens or "ZIP_LISTS" in tokens:
+                    continue
+                for template in re.finditer(
+                        r"add_test\(\s*NAME\s+(\S+)\s+COMMAND\s+([^)\s]+)([^)]*)\)",
+                        block.group(2)):
+                    for item in tokens[1:]:
+                        rendered = template.group(1).replace("${" + tokens[0] + "}", item)
+                        if rendered == value:
+                            candidates.append((template.group(2).replace(
+                                "${" + tokens[0] + "}", item), template.group(3).replace(
+                                "${" + tokens[0] + "}", item)))
+            for target, arguments in candidates:
+                if not MasterRtmDanglingReferenceTests._carrier_sources(
+                        text, cmake_dir, target, paths):
+                    continue
+                for argument in arguments.split():
+                    if argument.startswith("$<") or "." in argument or "$" in argument:
+                        continue
+                    defined = any(
+                        re.search(r"^[A-Za-z_][A-Za-z0-9_ 	*]*\b" + re.escape(argument)
+                                  + r"\s*\(", (ROOT / path).read_text(
+                                      encoding="utf-8", errors="replace"), re.M)
+                        for path in paths if path.endswith((".c", ".h", ".cpp", ".cc")))
+                    if not defined:
+                        break
+                else:
+                    return
+        raise AssertionError("ctest selector is not declared by a linked CMake carrier: "
+                             + selector)
 
     @staticmethod
     def _selector_exists(selector):
@@ -365,7 +488,9 @@ class MasterRtmMetricTests(unittest.TestCase):
     def test_census_metrics_match_the_independent_tr_censuses(self):
         # Re-measured 2026-12-21 under D-14/D-16; see the governance addendum.
         # The ZARC-HOST-010 binding moves test_path_traceability 421 -> 422.
-        self.assertEqual(self.by_name["unit_selector_traceability"]["numerator"], 324)
+        # Re-measured 2026-12-29 under #1857: `ctest:`/`robot:` selectors are now valid, so 51
+        # more obligations carry an explicit selector. Exact equality is retained, not relaxed.
+        self.assertEqual(self.by_name["unit_selector_traceability"]["numerator"], 375)
         self.assertEqual(self.by_name["unit_selector_traceability"]["denominator"], 382)
         self.assertEqual(self.by_name["test_path_traceability"]["numerator"], 422)
         self.assertEqual(self.by_name["test_path_traceability"]["denominator"], 428)
@@ -383,7 +508,10 @@ class MasterRtmMetricTests(unittest.TestCase):
         gap = self.metrics["reconciliation"]["unlinked_requirement_denominators"]
         # Re-measured 2026-12-21 under D-16: the ZARC-HOST-010 binding removes
         # one requirement from the test-path gap (5 -> 4).
-        self.assertEqual(gap["unit_selector_gap"]["count"], 58)
+        # Re-measured 2026-12-29 under #1857: 58 -> 7. The gap fell because 38 candidate links
+        # gained a selector parsed from a tracked native carrier, not because tests were written.
+        # Still an exact equality, and `test_path_gap` below is unchanged at 4.
+        self.assertEqual(gap["unit_selector_gap"]["count"], 7)
         self.assertEqual(gap["test_path_gap"]["count"], 4)
         self.assertTrue(gap["test_path_gap_subset_of_selector_gap"])
         self.assertIn("strict subset", gap["resolution"])
