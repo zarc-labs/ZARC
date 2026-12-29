@@ -47,6 +47,17 @@ from engineering.tooling.evidence.verdict_surface import surface
 
 LEDGER_SCHEMA = "zarc.execution-ledger/1"
 ENTRY_SCHEMA = "zarc.execution-ledger-entry/1"
+#: The exact key set `entry()` plus the append path's `record_sha256` produce. Declared here because
+#: `load_ledger` used to check every property of an entry except which keys it had: a row with a field
+#: deleted, or with an invented one, validated clean. An appended entry that silently loses
+#: `record_sha256` is the case that matters -- it is the only link back to the artifact the row
+#: summarises, and the CLI never recomputes it from the ledger alone.
+ENTRY_KEYS = frozenset({
+    "schema", "gate", "commit", "outcome", "declared_verdict", "recomputed_verdict",
+    "requirements_manifest_sha256", "record_sha256", "selectors_not_passing",
+    "selectors_with_failing_outcome", "test_count_discovered", "test_count_run", "test_summary",
+    "obligation_evidence_states", "host", "provenance", "acceptance",
+})
 DEFAULT_LEDGER = Path("docs/verification/execution-ledger.json")
 GATE = "record-requirement-execution"
 
@@ -105,8 +116,29 @@ def load_ledger(path):
     require(len(set(keys)) == len(keys), "duplicate (commit, gate) ledger entry")
     require(entries == sorted(entries, key=lambda row: (row["commit"], row["gate"])),
             "ledger entries are not in canonical order")
-    require(entries == [json.loads(canonical(row)) for row in entries],
-            "ledger entry is not canonically serialised")
+    # The previous line here was `entries == [json.loads(canonical(row)) for row in entries]`, which is
+    # identity by construction: canonical() is a JSON dump and json.loads parses it straight back, so the
+    # comparison holds for every input and could never report anything. Serialisation is still checked --
+    # by the byte comparison against render_ledger() below, which is the one that can fail. What was
+    # missing entirely was the shape of an entry, so that is what this loop now requires.
+    for row in entries:
+        short = str(row.get("commit", "<no commit>"))[:12]
+        require(row.get("schema") == ENTRY_SCHEMA, f"ledger entry {short} is not {ENTRY_SCHEMA}")
+        missing = sorted(ENTRY_KEYS - set(row))
+        extra = sorted(set(row) - ENTRY_KEYS)
+        require(not missing, f"ledger entry {short} is missing derived fields: {missing}")
+        require(not extra, f"ledger entry {short} carries fields the derivation does not produce: {extra}")
+        digest = row["record_sha256"]
+        require(isinstance(digest, str) and len(digest) == 64
+                and all(character in "0123456789abcdef" for character in digest),
+                f"ledger entry {short} does not bind a full sha256 record digest")
+        require(isinstance(row["gate"], str) and row["gate"].strip(),
+                f"ledger entry {short} has no gate name")
+        require(isinstance(row["provenance"], str) and row["provenance"].strip(),
+                f"ledger entry {short} does not say where it came from")
+        require(isinstance(row["obligation_evidence_states"], dict)
+                and isinstance(row["test_summary"], dict),
+                f"ledger entry {short} lost the counters a verdict is derived from")
     require(path.read_text(encoding="utf-8") == render_ledger(entries),
             "ledger file is not the canonical serialisation of its entries")
     require(all(row.get("acceptance") == "NOT RUN" for row in entries),
