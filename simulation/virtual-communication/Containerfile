@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+# Pin the base image by digest in your deployment environment.
+FROM python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev git \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /demo
+COPY demo_bridge.c virtual_communication.py /demo/
+ENV PYTHONDONTWRITEBYTECODE=1
+ENTRYPOINT ["python3", "/demo/virtual_communication.py"]
