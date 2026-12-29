@@ -40,7 +40,7 @@ LEDGER = {
         "The extraction this ceiling now owes is that mode-recognition predicate into claim data beside the "
         "provider catalogue, not a split of the surface itself"),
     "src/engineering/tooling/verification/aggregate_verification.py": (
-        1258, "generation", "aggregates the verification record set into the committed aggregate; "
+        1270, "generation", "aggregates the verification record set into the committed aggregate; "
         "the count rose by two when the retired-suite floor and its probe control were re-measured "
         "after the 5.0.0 consolidation took eight 200-era suites out of the tree. It reached 1,272 "
         "with 6da2d1cf, which declared the three dispatch-only native gates that had landed "
@@ -52,7 +52,13 @@ LEDGER = {
         "here, which is the extraction this row's own sentence asks for. Measured with "
         "`python -m unittest tests.test_module_size_ledger`; the two sets are identical objects to "
         "the pre-extraction values, checked by exec'ing the old assignments from "
-        "`git show HEAD:...aggregate_verification.py` and comparing."),
+        "`git show HEAD:...aggregate_verification.py` and comparing. "
+        "Re-measured 2026-12-29: 1,258 -> 1,270 with ae2c90fa, which floors the verdict that the three "
+        "loops above cannot state -- a suite that is neither wired nor admissible produces no finding of "
+        "its own, so a tree where probing is impossible and nothing is wired returned the empty list a "
+        "caller reads as clean. The +13/-1 is one `guarded` set, that refusal and the docstring sentences "
+        "that bound it: it removes a silence and adds a rejection, so the module got harder to pass rather "
+        "than taking a new responsibility. The extraction this row owes is unchanged."),
 
     "src/engineering/tooling/publication/check_terminology.py": (
         1230, "generation", "publishes the terminology register and the PDF extraction surface; "
@@ -72,7 +78,7 @@ LEDGER = {
         "and projecting one raised AttributeError from to_document(). The seam it owes is the "
         "per-kind variant tables, not the classes."),
     "src/engineering/tooling/evidence/master_rtm.py": (
-        1064, "generation", "publishes the committed master RTM, so its row-building is the artifact's "
+        1208, "generation", "publishes the committed master RTM, so its row-building is the artifact's "
         "shape and moving it out would split a generator from the register it writes. It crossed the "
         "boundary on 2026-12-28 with 34714de6, which added the in-tree CI-artifact digest binding the "
         "register had no producer for: 970 -> 1040 lines, the `CI_ARTIFACTS` input, the "
@@ -88,7 +94,17 @@ LEDGER = {
         "comment, the honesty-rule bullet and the two docstring corrections that state the change; the "
         "diff is +34/-7 and every added branch refuses a promotion rather than granting one, so the "
         "module grew by being made more fail-closed, not by taking a new responsibility. Same owed "
-        "extraction as above."),
+        "extraction as above. "
+        "Re-measured 2026-12-29: 1,064 -> 1,208 with 5bfeb929, which made the RTM measure the mirror, "
+        "the baseline and the executed-evidence state instead of asserting them -- every literal it "
+        "added back was the defect: the baseline string, the Studio denominator and the unmirrored set "
+        "were assembled from module constants while the run already held the live values. The +181/-37 "
+        "is two new fail-closed seams (`studio_external_reference()`, `mirror_reconciliation()`), a "
+        "refusal that names which rows moved rather than aborting with an unhandled ValueError far from "
+        "the cause, and the deletion of the tautological mirror-coverage numerator's source list. No new "
+        "output surface: the module still writes only the committed RTM, so it grew by losing assertions "
+        "it could not support, not by taking a new responsibility. The extraction this row owes is "
+        "unchanged by either re-measurement."),
     "src/engineering/tooling/verification/oaif6_vendor.py": (
         1013, "generation", "the only writer of the pinned OAIF 6.0.0 bytes and of the `authority.json` "
         "record its `--check` re-derives from the pinned commit, so its row-building is the artifact's "

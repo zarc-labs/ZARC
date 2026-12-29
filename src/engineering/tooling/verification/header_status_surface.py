@@ -44,6 +44,10 @@ INCLUDE_DIR = PurePosixPath("src/runtime/core/include/zarc")
 CANDIDATE_PATH = PurePosixPath(
     "docs/design/engineering-services/candidate-implementation-links.json")
 NATIVE_SUFFIXES = frozenset((".c", ".cc", ".cpp", ".cxx", ".h", ".hpp", ".hh", ".hxx"))
+# The tracked-tree listing is a local git read, so a hang here is a broken repository or a
+# pathological tree, not slow work. Bounding it keeps the surface reporting a measurement failure
+# instead of holding the gate open indefinitely.
+GIT_LISTING_TIMEOUT_SECONDS = 120
 CONSUMED, CANDIDATE, RETIRED = "consumed", "candidate", "retired"
 STATUSES = (CONSUMED, CANDIDATE, RETIRED)
 
@@ -75,8 +79,12 @@ def _relative_files(root):
     is then checked against the blob HEAD records (the `source_quality.inventory` pattern), so a
     locally modified consumer cannot be counted as evidence about the revision under review.
     """
-    listing = subprocess.run(["git", "-C", str(root), "ls-tree", "-r", "-z", "HEAD"],
-                             capture_output=True)
+    try:
+        listing = subprocess.run(["git", "-C", str(root), "ls-tree", "-r", "-z", "HEAD"],
+                                 capture_output=True, timeout=GIT_LISTING_TIMEOUT_SECONDS)
+    except subprocess.TimeoutExpired:
+        raise ValueError("the tracked-tree listing at %s did not finish within %ds"
+                         % (root, GIT_LISTING_TIMEOUT_SECONDS)) from None
     if listing.returncode != 0:
         raise ValueError("cannot read the tracked tree at %s: %s"
                          % (root, listing.stderr.decode("utf-8", "replace").strip()[:200]))

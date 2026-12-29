@@ -52,7 +52,7 @@
       "reproducible_in_tree": false,
       "artifact_digests": [],
       "status": "RETAINED EXTERNALLY - NOT REPRODUCIBLE IN-TREE",
-      "notes": "Manually dispatched run, not a push on main. In its native job the step named \"Verify UART CAN Ethernet and SOMEIP between virtual ECUs\" ran test_bus_campaign.py discovery and then bus_campaign.py; that step and the job both concluded success. In the tree at the bound revision bus_campaign.py writes report.json only after its own checks pass, and the workflow uploads the campaign output directory into the core-native-evidence artifact. That artifact is a 14-day debug capture expiring 2027-01-12T12:50:02Z, so this entry is the durable tie and the download is not."
+      "notes": "Manually dispatched run, not a push on main. In its native job the step named \"Verify UART CAN Ethernet and SOMEIP between virtual ECUs\" ran test_bus_campaign.py discovery and then bus_campaign.py; that step and the job both concluded success. In the tree at the bound revision bus_campaign.py writes report.json only after its own checks pass, and the workflow uploads the campaign output directory into the run artifact named core-native-evidence. That artifact is a 14-day debug capture expiring 2027-01-12T12:50:02Z, so this entry is the durable tie and the download is not."
     }
   ],
   "claims": [

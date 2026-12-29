@@ -231,7 +231,13 @@ class RecordTests(unittest.TestCase):
         self.assertEqual(register["in_tree_artifact_bindings"],
                          source["retention_summary"]["in_tree_artifact_bindings"])
         self.assertEqual(register["in_tree_artifact_bindings"], 0)
-        self.assertEqual(register["external_ci_run_bindings"], 2)
+        self.assertEqual(register["external_ci_run_bindings"],
+                         source["retention_summary"]["external_ci_run_bindings"])
+        # 2 -> 3: the third is the verify-native-core binding on run 52522792804, merged with the
+        # bus-campaign claim. Measured from the register's own `bindings` list, all three with
+        # retention "external" and a run URL. The zero limbs below stay pinned, and this equality
+        # is added rather than substituted so a register that disagrees with its source still fails.
+        self.assertEqual(register["external_ci_run_bindings"], 3)
         self.assertEqual(register["reproducible_in_tree_bindings"], 0)
         self.assertEqual(register["bindings_with_artifact_digests"], 0)
         self.assertEqual(register["claim_count"], len(source["claims"]))

@@ -308,7 +308,7 @@
       "hosted_job": "verify-distribution-packaging plus python -m unittest -v tests.test_wp13_export_reimport",
       "implementing": [
         "src/engineering/cli.py:236",
-        "src/engineering/integration/oaif/authority.py:398"
+        "src/engineering/integration/oaif/authority.py:396"
       ],
       "limitations": "The foreign-cwd leg proves the command family resolves from the package without assuming the invocation directory, and the disconnected limb is decided structurally by test_no_sibling_checkout_is_read (tests/test_oaif6_conformance_corpus.py:141) rather than by a network-disabled runner. The installed-distribution limb is now hosted: the venv's top-level packages are symlinked over src/, so the step compares resolved real paths against site-packages and refuses otherwise -- module.__file__ alone would name the link and pass a broken swap. The smoke-test / smoke does_not_prove cite below is revision-scoped to 6c18769b2 and is superseded by the cd61884f4 citations, not by this file's prose.",
       "missing_evidence": [],
@@ -595,6 +595,20 @@
       "prior": {
         "missing_evidence": [
           "A hosted paired run of a Studio-authored edited declaration through ZARC admission and back (Studio-wp13 + integration)."
+        ]
+      }
+    },
+    {
+      "row": "l",
+      "date": "2026-12-29",
+      "from": "implementing cited src/engineering/integration/oaif/authority.py:398",
+      "to": "the same function, retargeted to its definition line :396 (def artifact_bytes)",
+      "reason": "Mechanical pointer retarget, not a change of conclusion: authority.py shifted by two lines after this matrix was measured, so :398 fell on the blank line inside artifact_bytes' docstring. tests/test_wp13_matrix_gate.py test_no_other_citation_lands_on_a_blank_line reports exactly this and instructs \"the cited file shifted, retarget it\". The citation now names the definition rather than a line inside the body, so it survives the next edit above it. The disposition stays DONE and no evidence claim in this row moves: limitations, hosted_job, test and missing_evidence are untouched, and the other three existing citations were re-read in the same pass and still resolve to non-blank lines.",
+      "evidence": "line 396 of src/engineering/integration/oaif/authority.py is \"def artifact_bytes(relative: str, *, auth: Authority | None = None) -> bytes:\" and line 398 is empty, read by the gate's own predicate at tests/test_wp13_matrix_gate.py:81; reproduce with \"python -m unittest -v tests.test_wp13_matrix_gate\"",
+      "prior": {
+        "implementing": [
+          "src/engineering/cli.py:236",
+          "src/engineering/integration/oaif/authority.py:398"
         ]
       }
     }
