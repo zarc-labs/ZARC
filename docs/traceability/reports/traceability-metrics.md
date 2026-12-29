@@ -3,7 +3,7 @@
 **Generated file.** `python -m engineering evidence master-rtm` rewrites it;
 `--check` fails when the committed copy no longer matches the registers.
 
-- Input digest: `sha256:f36cd6618458fa55cdd612888bc645c876b9b130a0244763f71bc003889e49f3`
+- Input digest: `sha256:27625c5211bcaaa53e7dcd2b1fa5829ec10e289532caefc966bccca5ee1ff4b5`
 - Matrix rows: BASELINE_CLAUSE 46, BASELINE_REQUIREMENT 382, CROSS_REPO_CANDIDATE 161
 - Every metric publishes numerator, denominator, formula and exclusions.
 - No metric is an acceptance, approval or certification claim.

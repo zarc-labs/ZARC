@@ -1,7 +1,7 @@
 {
   "schema": "zarc.master-rtm/1",
   "generated_by": "engineering.tooling.evidence.master_rtm",
-  "input_digest": "sha256:f36cd6618458fa55cdd612888bc645c876b9b130a0244763f71bc003889e49f3",
+  "input_digest": "sha256:27625c5211bcaaa53e7dcd2b1fa5829ec10e289532caefc966bccca5ee1ff4b5",
   "inputs": {
     "docs/requirements/requirements.csv": "1cfa7a08803f2bdbfa603fa3a533c6c9bc4d91ab8dd07770b9fe2bde2dcf8b88",
     "docs/requirements/clauses.csv": "3119a25a5f72ec787c6830fe756b884237a94856c8a5b26be6f38e17a81bf2d3",
@@ -16,7 +16,6 @@
     "docs/architecture/review/allocation-review.csv": "0fb21afd2601ae25844090416d33b143bc0bee4520865970611fa11734d18da1",
     "docs/governance/master-task-register.csv": "ef89d7cef8b329a96962b2b8c19d168608bf3c515adebe92d6f34a86569acb1d",
     "simulation/evidence-claims.json": "79ff35636e5d82a5f2a492e887fd4d2ce604d2c26f272914e639682184ca6d31",
-    "docs/traceability/mappings/requirements-to-tests.csv": "72c41f74b225482d29c6942f12a8563a601c82199c9097abbc4eaab10600d10d",
     "docs/traceability/evidence/ci-artifact-manifest.json": "7fad993350f2c7dd4eb63571129327d5e929df95bd67b5449a065fa5ea8be76a"
   },
   "baseline": "requirements",
