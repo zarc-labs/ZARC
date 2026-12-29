@@ -50,8 +50,12 @@ DOCS_MIRROR = checkout_root(__file__) / "docs" / "upstream" / "oaif-6.0.0"
 #: `specification/core.md` still declares the interface format literally as `oaif/3.0.0` at
 #: release 6.0.0; the 5.0.0..6.0.0 diff touches no file under `specification/` at all.
 INTERFACE_FORMAT = "oaif/3.0.0"
-#: `authority.json` `release` -- the contract-release axis.
-RELEASE = "6.0.0"
+#: `authority.json` `release` -- the contract-release axis. It carries the axis marker for
+#: `tests/test_version_authority.py` because upstream's Edition 6 release and this product's
+#: 6.0.0 declaration are the same digits by identity, not by derivation: the value is read from
+#: the vendored `contract/edition6/release.json` `version` field, so the exemption is verified
+#: against upstream bytes rather than claimed by the marker.
+RELEASE = "6.0.0"  # version-axis: edition6_release
 #: The Edition 6 *bundle* format token, from `edition6/release.json` `format`. A fourth axis:
 #: `INTERFACE_FORMAT` above is what an interface declaration must carry (upstream still spells that
 #: `oaif/3.0.0` at release 6.0.0), and this is what the Edition 6 bundle document carries. Reading

@@ -839,8 +839,13 @@ def vendored_bytes(source):
             record = json.loads(raw)
         except (OSError, ValueError):
             record = None
+        # The upstream release this reader serves. Marked as an axis for
+        # `tests/test_version_authority.py`, which verifies the value against the vendored
+        # `contract/edition6/release.json` bytes rather than accepting the marker's claim.
+        oaif_release = "6.0.0"  # version-axis: edition6_release
         if isinstance(record, dict) and record.get("source_repository") == "zarc-labs/OAIF" \
-                and record.get("release") == "6.0.0" and record.get("format") == "oaif/3.0.0":
+                and record.get("release") == oaif_release \
+                and record.get("format") == "oaif/3.0.0":
             rows = record.get("files")
             if isinstance(rows, dict):
                 for rel, row in rows.items():

@@ -370,6 +370,33 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   dicts in the same editable tree — so what ZARC carries is an observation a re-measurement can
   refute, not an authority. Nothing was pinned and `consumer_cutover` remains `NOT_AUTHORIZED`.
 
+## [6.0.0] - 2026-12-29
+
+The owner directive of 2026-12-27 names this release: "put a final 6.0.0 version of zarc and
+zarc-studio repo main branches ... and finall put a tag 6.0.0". `pyproject.toml` is the single
+authority and was moved from `4.0.0` to `6.0.0`; README badge, SECURITY.md supported-versions row
+and this heading are the human restatements that `tests/test_release_version_consistency.py`
+requires to agree with it. Measured with
+`PYTHONPATH=src python -m unittest tests.test_version_authority tests.test_release_version_consistency`.
+
+The number skips `5.x`. That is the repository's own history, not an omission here: `git ls-remote
+--tags origin 'refs/tags/v*'` returns exactly `v1.0.0`, the tag namespace never carried 2.x or 3.x,
+and `4.0.0` was a packaging-metadata declaration only (see `docs/governance/release-identity-2026-12-25.json`,
+deviation `PRD-059-version-tag-gap`). A release identity that invents a continuous 1-2-3-4-5-5-6
+line would be a fabricated audit trail, so the gap is stated instead.
+
+What this release carries is the Edition 6 realization work of the 2026-12-28 and 2026-12-29 waves:
+the OAIF Edition 6 candidate contract surface vendored under
+`src/engineering/integration/oaif/contract/edition6/`, the interoperability families added on
+2026-12-28, the workflow-declaration and configuration-control closure of the 2026-12-29 lanes, and
+the source-quality repairs measured on the branch.
+
+What it does **not** claim, because none of it was executed: no requirements baseline is signed
+(`approval.json` remains `PENDING` with a null signer), no independent review is recorded and the
+independent approver count remains zero, product acceptance is `NOT RUN`, conformance remains `C0`,
+and the OAIF Edition 6 bundle this release consumes still states `publication: blocked` in the
+vendored bytes. Tagging `v6.0.0` changes none of those states.
+
 ## [4.0.0] - 2026-12-23
 
 Owner-directed product version declaration for `zarc-engineering`, aligned with the

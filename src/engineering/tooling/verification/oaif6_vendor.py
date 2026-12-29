@@ -80,7 +80,11 @@ REPO = Path(__file__).resolve().parents[4]
 GIT_TIMEOUT_SECONDS = 120
 
 SOURCE_REPOSITORY = "zarc-labs/OAIF"
-RELEASE = "6.0.0"
+#: Upstream's Edition 6 release, mirrored from the vendored `edition6/release.json` `version`
+#: field. Marked as an axis because the product's own 6.0.0 declaration repeats these digits by
+#: identity with upstream's release, and `tests/test_version_authority.py` verifies the marker
+#: against those bytes rather than accepting the claim.
+RELEASE = "6.0.0"  # version-axis: edition6_release
 SOURCE_COMMIT = "154a7585881b06a0e45547a9b7536eec277e62d3"
 SOURCE_TREE = "6b3383249af01d112cf28739d8de2ceb5b4786de"
 
@@ -828,7 +832,7 @@ def declarations(record: dict[str, Any], derived: dict[str, Any] | None = None) 
         f"#   python -m engineering.tooling.verification.oaif6_vendor --revision {commit} --write",
         f'SOURCE_COMMIT = "{commit}"',
         f'SOURCE_TREE = "{tree}"',
-        f'RELEASE = "{record["release"]}"',
+        f'RELEASE = "{record["release"]}"  # version-axis: edition6_release',
         f'INTERFACE_FORMAT = "{record["format"]}"',
         f'PROFILE = "{record["profile"]}"',
         f'PROFILE_VERSION = "{record["profile_version"]}"  # version-axis: profile_version',

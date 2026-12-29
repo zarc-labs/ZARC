@@ -6,7 +6,9 @@
   "measured_at_base": "5bb8aab0c5f5f17c10d768faec03ca9a0db5c258",
   "recheck_by": "2027-03-25",
   "authority": {
-    "declared_version": "4.0.0",
+    "declared_version": "6.0.0",
+    "declared_version_re_measured": {"date": "2026-12-29", "value": "6.0.0", "command": "grep -n '^version' pyproject.toml", "authority": "owner release directive of 2026-12-27: put a final 6.0.0 version of zarc and zarc-studio and tag 6.0.0"},
+    "declared_version_superseded": {"date": "2026-12-25", "value": "4.0.0"},
     "source": "pyproject.toml [project] version",
     "command": "grep -n '^version' pyproject.toml"
   },
@@ -112,7 +114,7 @@
       "id": "PRD-059-version-tag-gap",
       "kind": "declared_version_ahead_of_tag_namespace",
       "status": "OPEN_OWNER_DECISION",
-      "detail": "Authority declares 4.0.0; the release-shaped tag namespace contains only v1.0.0 and no v4.0.0 tag exists; the published Release and its wheel are 1.0.0 at revision 30db685b. The version/tag policy is reserved to a human, so this is recorded, not resolved.",
+      "detail": "Re-measured 2026-12-29: `pyproject.toml` declares 6.0.0 and the release-shaped tag namespace still contains only v1.0.0 (`git ls-remote --tags origin 'refs/tags/v*'`), so no tag matches the declared version. As first recorded 2026-12-25 the same gap held at declared 4.0.0, and the published Release and its wheel are 1.0.0 at revision 30db685b. The owner directive of 2026-12-27 authorises a v6.0.0 tag; until that tag exists and this record is re-measured against it, the gap is recorded, not resolved.",
       "recorded_at": "2026-12-25",
       "recheck_by": "2027-03-25"
     },
