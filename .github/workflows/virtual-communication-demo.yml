@@ -1,9 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 name: Virtual communication demonstration
 on:
-  push:
-    branches: [main, 'demo/virtual-communication-evidence']
-    paths: ['simulation/virtual-communication/**', 'src/runtime/core/**']
+  # Estate CI model (2026-12-17 pivot, enforced by consolidated_gate_inventory): exactly one
+  # automatically-triggered workflow besides the consolidated caller, and that slot is
+  # premerge-verification.yml. An event-driven trigger here made the gate raise
+  # `additional automatic workflow: virtual-communication-demo.yml`. The container evidence this job
+  # produces stays a manual act; the two test modules it alone covered moved into the admitted gate
+  # verify-native-core.yml in the same commit, so no coverage was dropped to satisfy the law.
   workflow_dispatch:
 permissions:
   contents: read

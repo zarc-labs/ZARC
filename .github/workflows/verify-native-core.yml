@@ -150,7 +150,11 @@ jobs:
       - name: Verify actual selected Zephyr firmware communication
         run: |
           set -euo pipefail
-          python3 -B -m unittest discover -s simulation/virtual-communication -p 'test_target_communication.py' -v
+          python3 -B -m unittest discover -s simulation/virtual-communication -p 'test_*.py' -v
+          # All three modules, not one selector: virtual-communication-demo.yml became manual-only
+          # in this commit under the one-automatic-workflow law, and it was the only place that
+          # ran test_topology_communication.py and test_virtual_communication.py in CI. Coverage
+          # moves into this admitted gate instead of being dropped.
           python3 - <<'PY'
           import json, os, sys
           from pathlib import Path
