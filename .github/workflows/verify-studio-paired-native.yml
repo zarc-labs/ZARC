@@ -12,7 +12,7 @@ jobs:
     # envelope. They add one depth-1 Studio checkout plus a read-only git-object audit with no
     # execution, and the bound was deliberately left unmeasured rather than quietly raised; if a
     # hosted run ever shows truncation, the owner has to re-measure, not extend this number.
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - name: Checkout candidate ZARC revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1

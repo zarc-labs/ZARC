@@ -44,7 +44,7 @@ env:
 jobs:
   peripheral:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 20  # tightened from 45 on 2026-12-29: measured worst 567s over 24 observations
     strategy:
       fail-fast: false
       matrix:

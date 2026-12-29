@@ -45,7 +45,7 @@ jobs:
     # limit was raised rather than left as-is because it was not reachable on a cold cache:
     # the restore key includes this file, so any edit here — including the retry wrapper
     # added for the upstream-fetch class — drops the cache for the next run.
-    timeout-minutes: 30
+    timeout-minutes: 30  # measured worst 768s across 12 observations; retained at 2x the observed tail
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

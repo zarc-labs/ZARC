@@ -79,7 +79,7 @@ jobs:
     runs-on: ubuntu-24.04
     # Bound from 50 to 25 min: 1.2-7.6 measured over the last 12 consolidated runs,
     # and no step in this job declares its own timeout, so nothing is truncated.
-    timeout-minutes: 25
+    timeout-minutes: 20  # tightened from 25 on 2026-12-29: measured worst 577s over 11 observations
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

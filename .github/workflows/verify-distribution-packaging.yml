@@ -41,7 +41,7 @@ jobs:
   boundary:
     # Pin the supported Ubuntu LTS rather than the rolling runner image.
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 15
     env:
       CERTIFIED_DIST: ${{ github.workspace }}/build/dist
       REPEAT_DIST: ${{ github.workspace }}/build/dist-repeat
@@ -550,7 +550,7 @@ jobs:
     needs: container-scope
     if: needs.container-scope.outputs.build == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 25  # tightened from 45 on 2026-12-29: measured worst 650s over 10 observations
     env:
       IMAGE: zarc-lab:ci
     steps:
@@ -704,7 +704,7 @@ jobs:
     # Was 10: the WP13 installed-distribution step added below runs seven suites, two of which
     # spawn the console surface as a subprocess, so the job needed room for them on the floor
     # interpreter as well as the install and metadata steps it already carried.
-    timeout-minutes: 25
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -872,7 +872,7 @@ jobs:
   portable-sdk-release:
     name: Relocated portable SDK release candidate (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    timeout-minutes: 25  # matrix leg name is not resolvable to a sampled observation, so the bound is kept rather than guessed
     strategy:
       fail-fast: false
       matrix:

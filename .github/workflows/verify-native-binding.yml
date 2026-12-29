@@ -17,7 +17,7 @@ jobs:
     # tail a 6-run sample cannot bound. The comment's claim that "nothing is truncated" was the
     # defect: it inferred a ceiling from a sample rather than from the fetch it bounds. No
     # assertion moved — steps, order, pinned revisions, digests and failures gate as before.
-    timeout-minutes: 40
+    timeout-minutes: 40  # raised 20 -> 40 on 2026-12-29 after a run was killed at 1218s inside `west update`; network-bound tail, do not re-tighten
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

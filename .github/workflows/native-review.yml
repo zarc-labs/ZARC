@@ -135,7 +135,7 @@ jobs:
   candidate-units:
     name: Exact candidate unit selectors
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     env:
       PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
     steps:
@@ -214,7 +214,7 @@ jobs:
   native-sim:
     name: Zephyr native simulator runtime fixtures
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20  # tightened from 45 on 2026-12-29: measured worst 535s over 11 observations
     env:
       ZEPHYR_TOOLCHAIN_VARIANT: host
       PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
@@ -274,7 +274,7 @@ jobs:
   full-python-campaign:
     name: Full Python discovery on provisioned host
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 35  # tightened from 60 on 2026-12-29: measured worst 1033s over 11 observations
     env:
       PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
       ZARC_REQUIRE_PROTOBUF: '1'
