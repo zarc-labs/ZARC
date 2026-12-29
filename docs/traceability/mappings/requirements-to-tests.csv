@@ -514,6 +514,9 @@ ZARC-ADOPT-061,UNIT_SELECTOR,tests.platform.test_model_admission.ModelAdmissionT
 ZARC-ADOPT-061,UNIT_SELECTOR,tests.platform.test_model_admission.ModelAdmissionTests.test_schema_aliases_and_unimplemented_preprocessing,.github/workflows/native-review.yml
 ZARC-ADOPT-061,UNIT_SELECTOR,tests.platform.test_model_admission.ModelAdmissionTests.test_independent_pin_and_artifact,.github/workflows/native-review.yml
 ZARC-ADOPT-062,CANDIDATE_TEST_PATH,src/runtime/core/tests/test_model_deploy.c,.github/workflows/native-review.yml
+ZARC-ADOPT-062,CANDIDATE_TEST_PATH,tests/test_md_d1_runtime_hardening.py,.github/workflows/native-review.yml
+ZARC-ADOPT-062,UNIT_SELECTOR,tests.test_md_d1_runtime_hardening.OrphanModuleRegressionPairTests.test_model_deploy_module_regression_passes,.github/workflows/native-review.yml
+ZARC-ADOPT-062,UNIT_SELECTOR,tests.test_md_d1_runtime_hardening.OrphanModuleRegressionPairTests.test_model_deploy_vectors_are_pinned_in_the_module_test,.github/workflows/native-review.yml
 ZARC-ADOPT-062,WORKFLOW_TEST_REF,src/runtime/core/tests/test_model_deploy.c,.github/workflows/native-review.yml
 ZARC-ADOPT-062,WORKFLOW_TEST_REF,src/runtime/core/tests/test_model_deploy.c,.github/workflows/native-review.yml
 ZARC-ADOPT-062,WORKFLOW_TEST_REF,src/runtime/core/tests/test_model_deploy.c,.github/workflows/native-review.yml
@@ -1382,6 +1385,9 @@ ZARC-HOST-009,UNIT_SELECTOR,tests.platform.test_vhal_release.VhalReleaseTests.te
 ZARC-HOST-009,UNIT_SELECTOR,tests.platform.test_vhal_release.VhalReleaseTests.test_reject_missing_source,.github/workflows/native-review.yml
 ZARC-HOST-010,CANDIDATE_TEST_PATH,src/runtime/core/tests/test_broker_quota.c,-
 ZARC-HOST-010,CANDIDATE_TEST_PATH,src/runtime/core/tests/test_host_services.c,-
+ZARC-HOST-010,CANDIDATE_TEST_PATH,tests/test_md_d1_runtime_hardening.py,-
+ZARC-HOST-010,UNIT_SELECTOR,tests.test_md_d1_runtime_hardening.OrphanModuleRegressionPairTests.test_broker_quota_module_regression_passes,-
+ZARC-HOST-010,UNIT_SELECTOR,tests.test_md_d1_runtime_hardening.OrphanModuleRegressionPairTests.test_broker_quota_vectors_are_pinned_in_the_module_test,-
 ZARC-HOST-011,CANDIDATE_TEST_PATH,tests/platform/test_isolation_budget.py,.github/workflows/native-review.yml
 ZARC-HOST-011,CANDIDATE_TEST_PATH,tests/platform/test_processor_domains.py,.github/workflows/native-review.yml
 ZARC-HOST-011,UNIT_SELECTOR,tests.platform.test_isolation_budget.IsolationBudgetTests.test_exact_and_one_over_each_dimension,.github/workflows/native-review.yml
