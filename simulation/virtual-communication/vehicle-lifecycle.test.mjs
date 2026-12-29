@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {VehicleLab,ECU_IDS,TRANSPORTS,compatible} from './vehicle-lifecycle.mjs';
+import {VehicleLab,ECU_IDS,TRANSPORTS,compatible,NETWORK_POLICIES} from './vehicle-lifecycle.mjs';
 test('ignition, boot, drive, park, wake and shutdown',()=>{
   const lab=new VehicleLab();assert.equal(lab.mode,'OFF');
   lab.start();assert.ok(lab.snapshot().ecus.every(e=>e.state==='BOOTING'));
@@ -39,4 +39,38 @@ test('bounded logs, deterministic replay and invalid commands',()=>{
   const a=run(),b=run();assert.deepEqual(a.exportLog(),b.exportLog());
   assert.equal(a.log.length,100);assert.ok(a.dropped>0);
   assert.throws(()=>a.drive(2));assert.throws(()=>a.wake('missing'));assert.throws(()=>a.setFault('BAD',true));
+});
+test('selective wake, power gating, group coupling and energy baseline',()=>{
+  const domain=new VehicleLab(),zone=new VehicleLab({policy:'zonal'}),base=new VehicleLab({policy:'baseline'});
+  for(const lab of [domain,zone,base]){
+    lab.start();lab.tick();lab.park();for(let i=0;i<30;i++)lab.tick();
+  }
+  assert.equal(domain.ecus.body.state,'POWERED_OFF');
+  assert.equal(domain.ecus.body.voltage,0);assert.ok(domain.ecus.body.power>0);
+  assert.equal(base.ecus.body.state,'ACTIVE');assert.equal(base.snapshot().savedWh,0);
+  assert.ok(domain.snapshot().savedWh>0);
+  domain.wake('infotainment');zone.wake('infotainment');
+  domain.tick();zone.tick();
+  assert.equal(domain.ecus.body.state,'POWERED_OFF');assert.equal(zone.ecus.body.state,'ACTIVE');
+  assert.equal(domain.ecus.infotainment.state,'ACTIVE');
+  domain.release('infotainment');for(let i=0;i<26;i++)domain.tick();
+  assert.equal(domain.ecus.infotainment.state,'POWERED_OFF');
+  assert.ok(domain.log.some(r=>r.kind==='network'&&r.accepted===true));
+});
+test('unmatched and blocked wake frames do not activate sleeping ECUs',()=>{
+  const lab=new VehicleLab();lab.start();lab.tick();lab.park();
+  assert.equal(lab.wakeFrame(0x80),false);lab.setFault('CAN',true);
+  assert.equal(lab.wakeFrame(0x04),false);
+  assert.throws(()=>lab.wake('infotainment'),/blocked/);
+  assert.equal(lab.ecus.infotainment.state,'SUSPENDED');
+  lab.setFault('CAN',false);assert.equal(lab.wakeFrame(0x04),true);
+  lab.tick();assert.equal(lab.ecus.infotainment.state,'ACTIVE');
+  assert.throws(()=>lab.setPolicy('zonal'),/ignition/);
+  lab.stop();lab.setPolicy('zonal');assert.equal(lab.policy,'zonal');
+  assert.equal(Object.keys(NETWORK_POLICIES).length,3);
+});
+test('driving demands cannot be released',()=>{
+  const lab=new VehicleLab();lab.start();lab.tick();
+  assert.throws(()=>lab.release('powertrain'),/Driving/);
+  assert.throws(()=>lab.release('gateway'),/Invalid/);
 });
