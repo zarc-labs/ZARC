@@ -13581,7 +13581,8 @@
       "test_paths": [
         "src/runtime/core/tests/test_diagnostic_event.h",
         "src/runtime/core/tests/test_portfolio_outcomes.h",
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "tests/engineering_services/test_eol_unit_traceability.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Candidate mapping for ZARC-ADOPT-009 allocated to CMP-018; interfaces INT-014; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated. Selected portable unit provisioning ledger refuses missing tests and duplicate serials; actual factory record retention, product discrepancy and independent acceptance remain open.",
@@ -13620,6 +13621,16 @@
           "anchor": "static inline enum zarc_result zarc_port_provision(struct zarc_port_ledger *l,",
           "scope": "Selected portable unit provisioning ledger refuses missing tests and duplicate serials; actual factory record retention, product discrepancy and independent acceptance remain open."
         }
+      ],
+      "unit_test_ids": [
+        "tests.engineering_services.test_eol_unit_traceability.IdentityCatalogTests.test_descriptor_binds_each_identity_to_the_recorded_bytes",
+        "tests.engineering_services.test_eol_unit_traceability.IdentityCatalogTests.test_identity_read_without_authority_is_refused_with_security_denial",
+        "tests.engineering_services.test_eol_unit_traceability.IdentityCatalogTests.test_neutralising_the_authority_guard_turns_denial_red",
+        "tests.engineering_services.test_eol_unit_traceability.RetentionRecordIdentityTests.test_history_record_is_reusable_only_under_its_own_configuration",
+        "tests.engineering_services.test_eol_unit_traceability.RetentionRecordIdentityTests.test_incomplete_or_confirmed_mandatory_tests_never_report_available",
+        "tests.engineering_services.test_eol_unit_traceability.RetentionRecordIdentityTests.test_neutralising_the_completion_guard_turns_inhibition_red",
+        "tests.engineering_services.test_eol_unit_traceability.RetentionRecordIdentityTests.test_neutralising_the_configuration_identity_guard_turns_refusal_red",
+        "tests.engineering_services.test_eol_unit_traceability.RouteActivationTests.test_eol_route_requires_authority_and_refuses_a_replayed_activation"
       ]
     },
     {
@@ -13826,7 +13837,8 @@
       "test_paths": [
         "src/runtime/core/tests/test_dma_ownership.h",
         "src/runtime/core/tests/test_rt_native_gaps.h",
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "tests/engineering_services/test_platform_authority_contracts.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Candidate mapping for ZARC-SYS-009 allocated to CMP-006; interfaces INT-027; gate G2; scope P; candidate source exists; integrated execution not demonstrated. Selected owner-side bounded accelerator admission and unavailable-state handling; actual provider authority, isolation and local independence remain open.",
@@ -13868,6 +13880,12 @@
           "anchor": "static inline enum zarc_result zarc_accel_reset(struct zarc_accel *a,",
           "scope": "Selected owner-side bounded accelerator admission and unavailable-state handling; actual provider authority, isolation and local independence remain open."
         }
+      ],
+      "unit_test_ids": [
+        "tests.engineering_services.test_platform_authority_contracts.AcceleratorBudgetAuthorityTests.test_allocated_budget_boundary_is_inclusive_and_normalised",
+        "tests.engineering_services.test_platform_authority_contracts.AcceleratorBudgetAuthorityTests.test_budget_axes_are_computed_per_axis",
+        "tests.engineering_services.test_platform_authority_contracts.AcceleratorBudgetAuthorityTests.test_budget_quantity_and_inventory_guards_are_load_bearing",
+        "tests.engineering_services.test_platform_authority_contracts.AcceleratorBudgetAuthorityTests.test_unavailable_state_semantics_are_per_accelerator"
       ]
     },
     {
@@ -13881,7 +13899,8 @@
       ],
       "test_paths": [
         "src/runtime/core/tests/test_rt_native_gaps.h",
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "tests/engineering_services/test_provider_contract_selection.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Versioned fixed-storage provider admission validates operation and precision, relative buffer alignment, maximum request bytes and timeouts, retains admitted metadata and reuses bounded noncritical lifecycle. Actual native buffer mapping, vendor execution, CPU/accelerator numerical comparison, approved tolerances and independent acceptance remain open. Historical review pins are retained; this additional candidate mapping is not a new formal review.",
@@ -13905,7 +13924,16 @@
         "src/engineering/services/component_contract.py": "c466170a483b0491d405055b1682346e51453100f5caaae690590f77a39fdb98",
         "src/engineering/services/composition.py": "25d9821d25e86ad42507c4e15ea003d896ac2fa338913af6e19b7fa1675a26cb"
       },
-      "retired_workflow": ".github/workflows/verify-architecture.yml"
+      "retired_workflow": ".github/workflows/verify-architecture.yml",
+      "unit_test_ids": [
+        "tests.engineering_services.test_provider_contract_selection.ProviderContractAdmissionTests.test_contract_version_pin_and_implementation_rebinding",
+        "tests.engineering_services.test_provider_contract_selection.ProviderContractAdmissionTests.test_memory_and_timeout_capability_bounds",
+        "tests.engineering_services.test_provider_contract_selection.ProviderContractAdmissionTests.test_provider_contract_guards_are_load_bearing",
+        "tests.engineering_services.test_provider_contract_selection.ProviderContractAdmissionTests.test_unsupported_operations_and_routes_are_refused_clearly",
+        "tests.engineering_services.test_provider_contract_selection.ProviderVersionResolutionTests.test_capability_and_budget_predicates_are_load_bearing",
+        "tests.engineering_services.test_provider_contract_selection.ProviderVersionResolutionTests.test_declared_provider_versions_are_resolved_and_unselected_ones_excluded",
+        "tests.engineering_services.test_provider_contract_selection.ProviderVersionResolutionTests.test_refusals_carry_the_constraint_that_rejected_the_provider"
+      ]
     },
     {
       "requirement_id": "ZARC-RT-018",
@@ -13918,7 +13946,8 @@
       ],
       "test_paths": [
         "src/runtime/core/tests/test_periodic_supervision.h",
-        "src/runtime/core/zephyr-tests/rt-010/src/main.c"
+        "src/runtime/core/zephyr-tests/rt-010/src/main.c",
+        "tests/engineering_services/test_platform_authority_contracts.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Selected native zbus binding and observer probes; native simulator fixture enables zbus and exercises synchronous listener and subscriber notification, configured wait and execution budgets, and measured fixture observations. Target-specific observer allocation, independent timing and product acceptance remain open.",
@@ -13964,6 +13993,12 @@
           "anchor": "static inline enum zarc_result zarc_zbus_observer_end(struct zarc_zbus_observer_probe *p)",
           "scope": "Selected native zbus binding and observer probes; linked native simulator fixture, target measurement remains open."
         }
+      ],
+      "unit_test_ids": [
+        "tests.engineering_services.test_platform_authority_contracts.ObserverContextLimitTests.test_context_and_wait_guards_are_load_bearing",
+        "tests.engineering_services.test_platform_authority_contracts.ObserverContextLimitTests.test_notification_budgets_must_be_declared_and_are_enforced",
+        "tests.engineering_services.test_platform_authority_contracts.ObserverContextLimitTests.test_observer_execution_kinds_have_distinct_stack_rules",
+        "tests.engineering_services.test_platform_authority_contracts.ObserverContextLimitTests.test_wait_limits_are_bounded_only_by_a_declared_deadline"
       ]
     },
     {
@@ -14077,7 +14112,8 @@
       ],
       "test_paths": [
         "src/runtime/core/tests/test_redundant_replica.c",
-        "src/runtime/core/tests/test_redundant_loopback.c"
+        "src/runtime/core/tests/test_redundant_loopback.c",
+        "tests/engineering_services/test_redundant_path_delivery.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Candidate mapping for ZARC-NET-010 allocated to CMP-009; interfaces INT-003; gate G4; scope P; candidate source exists; integrated execution not demonstrated. Selected portable C receiver and Linux UDP loopback cover duplicate suppression, stale refusal and local path loss/restoration. Physical independent paths and approved delivery contract remain open.",
@@ -14123,6 +14159,20 @@
           "anchor": "enum zarc_result zarc_redundant_read(struct zarc_redundant_receiver *r,",
           "scope": "Portable observation receiver; not physical path acceptance."
         }
+      ],
+      "unit_test_ids": [
+        "tests.engineering_services.test_redundant_path_delivery.DeliveryDeclarationTests.test_neutralising_the_delivery_vocabulary_guard_turns_refusal_red",
+        "tests.engineering_services.test_redundant_path_delivery.DeliveryDeclarationTests.test_redundant_path_claims_are_bounded_by_declaration",
+        "tests.engineering_services.test_redundant_path_delivery.DuplicateAccountingTests.test_duplicate_delivery_entries_are_refused_in_a_complete_capture",
+        "tests.engineering_services.test_redundant_path_delivery.DuplicateAccountingTests.test_duplicate_field_in_the_retained_export_is_refused",
+        "tests.engineering_services.test_redundant_path_delivery.DuplicateAccountingTests.test_neutralising_the_duplicate_key_hook_turns_refusal_red",
+        "tests.engineering_services.test_redundant_path_delivery.DuplicateAccountingTests.test_neutralising_the_duplicate_ordinal_guard_turns_refusal_red",
+        "tests.engineering_services.test_redundant_path_delivery.GenerationRecoveryTests.test_neutralising_the_generation_guard_turns_refusal_red",
+        "tests.engineering_services.test_redundant_path_delivery.GenerationRecoveryTests.test_replayed_generation_cannot_enter_the_current_queue",
+        "tests.engineering_services.test_redundant_path_delivery.PathLossRecoveryTests.test_each_path_fails_and_recovers_without_affecting_the_other",
+        "tests.engineering_services.test_redundant_path_delivery.PathLossRecoveryTests.test_neutralising_the_freshness_guard_turns_expiry_red",
+        "tests.engineering_services.test_redundant_path_delivery.PathLossRecoveryTests.test_neutralising_the_path_availability_guard_turns_refusal_red",
+        "tests.engineering_services.test_redundant_path_delivery.PathLossRecoveryTests.test_stale_data_expires_instead_of_being_exported"
       ]
     },
     {
@@ -14364,7 +14414,8 @@
         "src/runtime/core/include/zarc/safety_monitor.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_safety_monitor.c"
+        "src/runtime/core/tests/test_safety_monitor.c",
+        "tests/engineering_services/test_asr_silicon_record_boundary.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Candidate mapping for ZARC-ASR-010 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated. Portable host fixture records a caller-supplied fault-model mask, residual value and assumption reference, refusing empty assumptions or model; does not calculate residual error or establish independent safety analysis. The native-review host job builds and invokes the CTest safety_monitor fixture; execution and acceptance remain separate.",
@@ -14391,6 +14442,10 @@
           "anchor": "enum zarc_result zarc_safety_comm_model(struct zarc_safety *safety,",
           "scope": "Portable host fixture records a caller-supplied fault-model mask, residual value and assumption reference, refusing empty assumptions or model; does not calculate residual error or establish independent safety analysis."
         }
+      ],
+      "unit_test_ids": [
+        "tests.engineering_services.test_asr_silicon_record_boundary.PhysicalRecordIntegrityTests.test_allocation_record_field_set_is_exact",
+        "tests.engineering_services.test_asr_silicon_record_boundary.PhysicalRecordIntegrityTests.test_nonfinite_residual_breaks_canonical_emission"
       ]
     },
     {
@@ -14443,7 +14498,8 @@
         "src/runtime/core/include/zarc/safety_monitor.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_safety_monitor.c"
+        "src/runtime/core/tests/test_safety_monitor.c",
+        "tests/engineering_services/test_asr_silicon_record_boundary.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Candidate mapping for ZARC-ASR-012 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated. Portable host fixture checks allocated mechanism reports, validity, readiness and escalation, not actual vendor facilities or hardware diagnosis. The native-review host job builds and invokes the CTest safety_monitor fixture; execution and acceptance remain separate.",
@@ -14488,6 +14544,10 @@
           "anchor": "enum zarc_result zarc_safety_escalate(struct zarc_safety *safety,",
           "scope": "Portable host fixture checks allocated mechanism reports, validity, readiness and escalation, not actual vendor facilities or hardware diagnosis."
         }
+      ],
+      "unit_test_ids": [
+        "tests.engineering_services.test_asr_silicon_record_boundary.SiliconFaultReportValidityTests.test_unknown_or_untrusted_fault_report_is_refused_not_defaulted",
+        "tests.engineering_services.test_asr_silicon_record_boundary.SiliconFaultReportValidityTests.test_valid_failure_report_escalates_with_cleanup_gate"
       ]
     },
     {
@@ -14498,10 +14558,12 @@
         "src/engineering/services/lifecycle_supervision.py",
         "src/engineering/platform/physical_approval.py",
         "src/runtime/core/src/safety_monitor.c",
-        "src/runtime/core/include/zarc/safety_monitor.h"
+        "src/runtime/core/include/zarc/safety_monitor.h",
+        "src/engineering/platform/external_monitor_status.py"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_safety_monitor.c"
+        "src/runtime/core/tests/test_safety_monitor.c",
+        "tests/engineering_services/test_asr_silicon_record_boundary.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Candidate mapping for ZARC-ASR-013 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated. Portable host fixture checks declared external-monitor ownership and independent-protection preservation, not actual PMIC, clock, voltage or thermal bench evidence. The native-review host job builds and invokes the CTest safety_monitor fixture; execution and acceptance remain separate.",
@@ -14534,6 +14596,10 @@
           "anchor": "bool zarc_monitor_valid(const struct zarc_safety *safety, enum zarc_monitor monitor)",
           "scope": "Portable host fixture checks declared external-monitor ownership and independent-protection preservation, not actual PMIC, clock, voltage or thermal bench evidence."
         }
+      ],
+      "unit_test_ids": [
+        "tests.engineering_services.test_asr_silicon_record_boundary.ExternalMonitorStatusTests.test_status_reporting_never_replaces_hardware_protection",
+        "tests.engineering_services.test_asr_silicon_record_boundary.ExternalMonitorStatusTests.test_unallocated_and_unknown_status_refused_not_defaulted"
       ]
     },
     {
@@ -14549,7 +14615,8 @@
         "src/runtime/core/src/native_trust_openssl.c"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_native_trust.c"
+        "src/runtime/core/tests/test_native_trust.c",
+        "tests/engineering_services/test_provider_contract_selection.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Candidate mapping for ZARC-ASR-014 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate source exists; integrated execution not demonstrated. Selected host-only verification provider supports a fixed Ed25519 raw key format and rejects unsupported algorithms. No migration between two providers or approved long-lived target profile is demonstrated. Selected optional host verification implementation; approved migration and key-provider lifecycle remain open.",
@@ -14579,6 +14646,11 @@
           "anchor": "enum zarc_trust_result zarc_openssl_verify(const struct zarc_trust_policy *policy,",
           "scope": "Selected optional host verification implementation; approved migration and key-provider lifecycle remain open."
         }
+      ],
+      "unit_test_ids": [
+        "tests.engineering_services.test_provider_contract_selection.CryptoProviderAlgorithmTests.test_algorithm_gate_is_load_bearing",
+        "tests.engineering_services.test_provider_contract_selection.CryptoProviderAlgorithmTests.test_key_format_and_anchor_binding_are_enforced_before_the_provider_runs",
+        "tests.engineering_services.test_provider_contract_selection.CryptoProviderAlgorithmTests.test_unadmitted_algorithm_and_key_format_are_refused_with_a_valid_trust_anchor"
       ]
     },
     {
@@ -14592,7 +14664,8 @@
         "src/runtime/core/include/zarc/safety_monitor.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_safety_monitor.c"
+        "src/runtime/core/tests/test_safety_monitor.c",
+        "tests/engineering_services/test_asr_silicon_record_boundary.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Candidate mapping for ZARC-ASR-028 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated. Portable host fixture compares supplied detection and reaction intervals to configured normal, degraded and reset budgets, including exact boundary and overflow; does not measure physical reaction time or establish approved FTTI. The native-review host job builds and invokes the CTest safety_monitor fixture; execution and acceptance remain separate.",
@@ -14619,6 +14692,10 @@
           "anchor": "enum zarc_result zarc_fault_reaction(struct zarc_safety *safety,",
           "scope": "Portable host fixture compares supplied detection and reaction intervals to configured normal, degraded and reset budgets, including exact boundary and overflow; does not measure physical reaction time or establish approved FTTI."
         }
+      ],
+      "unit_test_ids": [
+        "tests.engineering_services.test_asr_silicon_record_boundary.FaultReactionBudgetTests.test_allocated_window_faults_closed_at_exact_boundary",
+        "tests.engineering_services.test_asr_silicon_record_boundary.FaultReactionBudgetTests.test_untrusted_or_regressed_clock_cannot_advance_budget"
       ]
     },
     {
