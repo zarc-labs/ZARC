@@ -49,7 +49,7 @@
     ".github/workflows/verify-local-engineering.yml": "8cf343e9d1380ece67544d05c75e983dcdbb26bcf4091acbc41e3418421d86e4",
     ".github/workflows/verify-mdf-source-boundary.yml": "3366f37390be99181d2bb75fec407e36b36b1f843dd3a8a0c24a01621639a25b",
     ".github/workflows/verify-native-binding.yml": "39eb038252249ce21ba5f093ebbe21f094c5f5568922e507130041065450d2ef",
-    ".github/workflows/verify-native-core.yml": "b7f60e234a9a9697f35152049ffd1ba0ef4e814dfe1bd07357648c285b21a962",
+    ".github/workflows/verify-native-core.yml": "8c890ea5f05b5d81d1d75b0481f324bcd43e6ed756c648798aa4beb76895c40a",
     ".github/workflows/verify-offline-review-gates.yml": "33161221668836bc5a0410b30f065554d3aa61aef942e8f899e7ee9b17d5c859",
     ".github/workflows/verify-package-layering.yml": "5200c6292b92ca186e7ede5931767b9dae22a610441558f7c2130a078efb4248",
     ".github/workflows/verify-priority-batch.yml": "7f21d980aa0aed1a23becc95f3bd67abed36d75f858b56c062b08d2059098c4e",
