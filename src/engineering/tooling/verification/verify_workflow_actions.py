@@ -23,7 +23,7 @@ USES = re.compile(r"^\s*(?:-\s+)?(?:\{\s*)?uses\s*:\s*(?P<value>[^#}]+)")
 # `verify-offline-review-gates.yml`, so their shape is constrained by the aggregate gate:
 # `verify-free-quota-gate.yml`, `verify-hosting-capacity.yml`, `verify-outreach-review.yml`,
 # `verify-physical-readiness-inventory.yml` and `verify-profiling-capture-integration.yml`.
-# Five are not wrappers and are excluded by name. `publish-engineering-portal.yml` publishes, and
+# Six are not wrappers and are excluded by name. `publish-engineering-portal.yml` publishes, and
 # `shared-free-quality-review.yml` delegates to an organisation-owned reusable workflow that
 # `_calls` cannot resolve as a local gate and that reports advisory findings and can gate nothing;
 # neither may be called from the consolidated graph, because admitting either would let an external
@@ -33,18 +33,24 @@ USES = re.compile(r"^\s*(?:-\s+)?(?:\{\s*)?uses\s*:\s*(?P<value>[^#}]+)")
 # this lane rather than assumed: each of the three declares `on: workflow_dispatch` and nothing
 # else and contains no `uses: ./.github/workflows/verify-offline-review-gates.yml` line, while
 # `verify-free-quota-gate.yml` and `verify-hosting-capacity.yml` each carry that call with a
-# `selection:` input. The paragraph this replaced said "two are not wrappers", which the three
-# native declarations made stale; the sets themselves are unchanged.
+# `selection:` input.
+# `virtual-communication-demo.yml` joins the excluded six for the same reason: measured at this
+# revision it declares no `uses:` call to the offline gate wrapper, so classifying it as a
+# wrapper would assert a delegation that its own file does not make. An earlier sentence here
+# said "two are not wrappers", which the three native declarations made stale, and then said
+# the sets themselves were unchanged; adding this workflow to both sets above supersedes that.
 MANUAL_ONLY_WORKFLOWS = {
     "publish-engineering-portal.yml", "shared-free-quality-review.yml", "verify-free-quota-gate.yml",
     "verify-hosting-capacity.yml", "verify-outreach-review.yml",
     "verify-physical-readiness-inventory.yml", "verify-profiling-capture-integration.yml",
     "verify-adaptive-native.yml", "verify-score-native.yml", "verify-xil-native.yml",
+    "virtual-communication-demo.yml",
 }
 
 OFFLINE_GATE_WRAPPERS = MANUAL_ONLY_WORKFLOWS - {
     "publish-engineering-portal.yml", "shared-free-quality-review.yml",
     "verify-adaptive-native.yml", "verify-score-native.yml", "verify-xil-native.yml",
+    "virtual-communication-demo.yml",
 }
 
 COMMIT = re.compile(r"[0-9a-f]{40}")

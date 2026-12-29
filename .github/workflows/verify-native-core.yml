@@ -77,9 +77,7 @@ jobs:
           path: build/core-evidence/
   native:
     runs-on: ubuntu-24.04
-    # Bound from 50 to 25 min: 1.2-7.6 measured over the last 12 consolidated runs,
-    # and no step in this job declares its own timeout, so nothing is truncated.
-    timeout-minutes: 20  # tightened from 25 on 2026-12-29: measured worst 577s over 11 observations
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -149,6 +147,35 @@ jobs:
           execute(Path.cwd(), os.environ["GITHUB_SHA"], project, hashlib.sha256(raw).hexdigest(),
                   out / "distributed-topology-build", zephyr_workspace=out / "zephyr-workspace", renode=True)
           PY
+      - name: Verify actual selected Zephyr firmware communication
+        run: |
+          set -euo pipefail
+          python3 -B -m unittest discover -s simulation/virtual-communication -p 'test_*.py' -v
+          # All three modules, not one selector: virtual-communication-demo.yml became manual-only
+          # in this commit under the one-automatic-workflow law, and it was the only place that
+          # ran test_topology_communication.py and test_virtual_communication.py in CI. Coverage
+          # moves into this admitted gate instead of being dropped.
+          python3 - <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          sys.path.insert(0, "simulation/virtual-communication")
+          from test_topology_communication import fixture
+          path = Path(os.environ["RUNNER_TEMP"]) / "target-topology.json"
+          path.write_text(json.dumps(fixture(os.environ["GITHUB_SHA"])), encoding="utf-8")
+          PY
+          python3 -B simulation/virtual-communication/target_communication.py \
+            --source "$GITHUB_WORKSPACE" --topology "$RUNNER_TEMP/target-topology.json" \
+            --topology-sha256 "$(sha256sum "$RUNNER_TEMP/target-topology.json" | cut -d' ' -f1)" \
+            --zephyr-workspace "$RUNNER_TEMP/zephyr-workspace" \
+            --output "$RUNNER_TEMP/target-topology-evidence"
+      - name: Verify UART CAN Ethernet and SOMEIP between virtual ECUs
+        run: |
+          set -euo pipefail
+          python3 -B -m unittest discover -s simulation/virtual-communication -p 'test_bus_campaign.py' -v
+          trap 'find "$RUNNER_TEMP/virtual-bus-campaign" -name "*.log" -type f -print -exec tail -n 100 {} \; || true' ERR
+          python3 -B simulation/virtual-communication/bus_campaign.py \
+            --source "$GITHUB_WORKSPACE" --workspace "$RUNNER_TEMP/zephyr-workspace" \
+            --output "$RUNNER_TEMP/virtual-bus-campaign"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
@@ -166,3 +193,5 @@ jobs:
             build/native-core/zephyr/zephyr.elf
             build/native-core/zephyr/zephyr.map
             ${{ runner.temp }}/distributed-topology-build/
+            ${{ runner.temp }}/target-topology-evidence/
+            ${{ runner.temp }}/virtual-bus-campaign/
