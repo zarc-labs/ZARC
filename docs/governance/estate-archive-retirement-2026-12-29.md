@@ -117,11 +117,13 @@ ancestor of the acting shell. An earlier WMI filter self-matched the querying sh
 those rows were recognised and not acted on.
 
 Two residue rows remain on disk and are recorded rather than forced. `impl100/wt/Studio-geo` is an
-**empty** directory (0 files) whose handle is held by a live process created at 2026-12-29 04:24; killing
-that process risks another session's work, so the empty directory stays until its holder exits.
-`zonal-lab/rel6/ZARC` is likewise empty: its `git worktree remove --force` succeeded in dropping the
-metadata entry but failed to unlink the directory, and `cmd /c rmdir /s /q` reports it in use. Neither
-holds content.
+**empty** directory (0 files, 3 directories in the shell) whose handle is held by a live process created at
+2026-12-29 04:24; killing that process risks another session's work, so the empty shell stays until its
+holder exits. `zonal-lab/rel6/ZARC` was the second: its `git worktree remove --force` had dropped the
+metadata entry but failed to unlink the directory, and `cmd /c rmdir /s /q` reported it in use earlier in
+the act. It removed cleanly on retry once the process that held it had exited, which is the expected
+outcome for a handle lock and the reason the response was to retry rather than to kill the holder.
+Neither held content: both were empty, and `find … -type f | wc -l` returned 0 for each.
 
 ## 5. The rescue patches, and a probe that was wrong
 
