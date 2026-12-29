@@ -20,11 +20,12 @@ the count assertion reported an empty list instead of a missing directory -- so 
 taken inside the digested payload and compared to the record's own rows.
 """
 from pathlib import Path
+from unittest import mock
 import unittest
 
 from engineering.integration.oaif import authority
 from engineering.integration.oaif import contracts
-from engineering.integration.oaif.crosscheck import crosscheck
+from engineering.integration.oaif.crosscheck import authority_report, crosscheck
 from engineering.integration.oaif.validate import (ANNOTATION_KEYWORDS, SUPPORTED_KEYWORDS, SchemaError,
                                         UPSTREAM_EXTENSION_KEYWORDS, check_schema, resolve_ref,
                                         schema_keywords, validate)
@@ -250,6 +251,41 @@ class CrossDocumentRefTests(unittest.TestCase):
             disposition = contracts.validate_declaration(payload(document), kind="review_payload")
             self.assertEqual(disposition["status"], "INVALID", document)
             self.assertIn(reason, " ".join(disposition["errors"]), document)
+
+
+class AuthorityReportStatusTests(unittest.TestCase):
+    """One corpus measurement cannot read PASS here and DIVERGENT in `crosscheck`.
+
+    `verify_corpus` gates its status on the executed leg only and lists every unresolved path,
+    prose included. `crosscheck` turns that list into a divergence. The pinning step must agree
+    with the recomputation step, or the same tree is a pass in one published report and a drift
+    claim in the other.
+    """
+
+    def corpus_view(self, **overrides):
+        record = authority.authority()
+        corpus = {**authority.verify_corpus(auth=record), **overrides}
+        return record, corpus
+
+    def test_the_measured_corpus_is_clean_at_this_revision(self):
+        record = authority.authority()
+        self.assertEqual(authority.verify_corpus(auth=record)["unresolved"], [])
+        self.assertEqual(authority_report(record=record)["status"], "PASS")
+
+    def test_a_drifted_documented_path_diverges_rather_than_passing(self):
+        record, corpus = self.corpus_view(unresolved=["schemas/README.md"])
+        self.assertEqual(corpus["status"], "PASS", "the executed leg still gates the corpus status")
+        with mock.patch.object(authority, "verify_corpus", return_value=corpus):
+            report = authority_report(record=record)
+        self.assertEqual(report["status"], "DIVERGENT", report["unresolved"])
+
+    def test_an_unverified_executed_leg_stays_unresolved(self):
+        # The short-circuit in `crosscheck` depends on this one staying UNRESOLVED rather than
+        # becoming a divergence claim recomputed over bytes the record does not pin.
+        record, corpus = self.corpus_view(status="UNRESOLVED",
+                                          unresolved=["schemas/value.schema.json"])
+        with mock.patch.object(authority, "verify_corpus", return_value=corpus):
+            self.assertEqual(authority_report(record=record)["status"], "UNRESOLVED")
 
 
 class PinnedSchemaGateTests(unittest.TestCase):

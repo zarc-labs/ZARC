@@ -65,6 +65,33 @@ class AdmissionEnvelopeTest(unittest.TestCase):
             self.assertIn("conformance_claim", disposition)
             self.assertEqual(disposition["conformance_claim"], "NONE")
 
+    def test_every_disposition_states_the_paired_key_set(self) -> None:
+        """The paired Studio reader reports an adverse verdict against the same keys.
+
+        `studio/oaif5-admission-pair.mjs` validates a disposition against `DISPOSITION_KEYS`,
+        which includes `semantic_rules`. A ZARC disposition that stopped early used to omit it, so
+        the reader had to infer a meaning for an absent key on exactly the rows where the meaning
+        matters. Each stop point now states the layer it stopped at.
+        """
+        keys = {"status", "kind", "errors", "findings", "semantic_rules", "conformance_claim",
+                "partial_conformance"}
+        cases = (
+            # Deliberately not shaped like an OAIF `name/x.y.z` format token: the RI-13 census
+            # (`tooling/verification/oaif200_token_census.py`) requires every token-shaped string
+            # in a tracked file to hold a row in the legacy-token register.
+            ("unmapped format value", {"format": "zarc-test-unmapped-value"}, None, {}),
+            ("kind with no pinned schema", {"format": "oaif/3.0.0"}, "no_such_kind", {}),
+            ("structurally invalid", {"format": "oaif.value/4.0.0"}, None, {}),
+            ("semantic layer refused", self.base, "interface", {"profiles": {"bogus": 1}}),
+        )
+        for label, document, kind, kwargs in cases:
+            with self.subTest(case=label):
+                disposition = contracts.validate_declaration(document, kind=kind, **kwargs)
+                self.assertNotEqual(disposition["status"], "VALID_CANDIDATE", disposition)
+                self.assertFalse(keys - set(disposition), sorted(keys - set(disposition)))
+                self.assertEqual(disposition["semantic_rules"], "NOT_REACHED", disposition)
+                self.assertEqual(disposition["conformance_claim"], "NONE")
+
     def test_digests_are_64_char_lowercase_hex(self) -> None:
         env = contracts.admission_envelope(self.base, self._single_member_edit("x"), intended=[])
         for key in ("base_digest", "edited_digest"):
