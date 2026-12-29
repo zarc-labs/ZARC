@@ -658,5 +658,118 @@ class MasterRtmRegisterValidationTests(unittest.TestCase):
         self.assertIn(orphan, str(caught.exception))
 
 
+class MasterRtmMeasuredNotAssertedTests(unittest.TestCase):
+    """Deep-review 2026-12-29, lane Z4: the artifact must measure, or refuse, not restate.
+
+    Three published values used to be constants wearing the clothes of a measurement: the Studio
+    mirror denominator (a module literal divided by the same literal's row count), the
+    "unmirrored" gap set (a hardcoded empty list nothing computed), and the definition-of-done
+    implementation/verification counts (literal zeros beside rows the function held). Each is now
+    derived, and the derivation is what these tests pin — including the case the old count guard
+    could not see.
+    """
+
+    def setUp(self):
+        self.data = collect(ROOT)
+        self.rows = rows_of(self.data)
+        self.metrics = compute_metrics(self.data, self.rows)
+        self.by_name = {m["name"]: m for m in self.metrics["metrics"]}
+        self.reference = json.loads(
+            (ROOT / master_rtm.STUDIO_EXTERNAL_REFERENCE_PATH).read_text(encoding="utf-8"))
+        self.gap = self.metrics["reconciliation"]["studio_mirror_gap"]
+
+    def test_studio_denominator_is_the_pinned_inventory_not_the_module_literal(self):
+        metric = self.by_name["cross_repo_mirror_coverage_studio"]
+        self.assertEqual(metric["denominator"], len(self.reference["requirement_ids"]))
+        self.assertEqual(metric["numerator"],
+                         len(set(self.data["studio_mirror_ids"])
+                             & set(self.reference["requirement_ids"])))
+        self.assertIn(str(master_rtm.STUDIO_EXTERNAL_REFERENCE_PATH.as_posix()),
+                      metric["exclusion_justification"])
+        self.assertEqual(self.gap["measured_against"]["source_revision"],
+                         self.reference["source_revision"])
+        self.assertEqual(self.gap["unmirrored_ids"],
+                         sorted(set(self.reference["requirement_ids"])
+                                - set(self.data["studio_mirror_ids"])))
+
+    def test_mirror_set_drift_without_count_drift_is_caught(self):
+        # The old guard compared a row count with a recorded constant, so a mirror that loses one
+        # Studio identifier and gains a different one stayed at 71/71 = 100%. Build exactly that
+        # case in memory and require both directions to report it.
+        missing = self.reference["requirement_ids"][0]
+        invented = "STU-XX-999"
+        self.assertNotIn(invented, self.reference["requirement_ids"])
+        drifted = [sid for sid in self.data["studio_mirror_ids"] if sid != missing] + [invented]
+        self.assertEqual(len(drifted), STUDIO_EXTERNAL_TOTAL)
+        data = dict(self.data, studio_mirror_ids=drifted)
+        gap = master_rtm.mirror_reconciliation(data)
+        self.assertEqual(gap["unmirrored_ids"], [missing])
+        self.assertEqual(gap["mirror_ids_absent_from_studio_reference"], [invented])
+        moved = compute_metrics(data, self.rows)
+        metric = {m["name"]: m for m in moved["metrics"]}["cross_repo_mirror_coverage_studio"]
+        self.assertLess(metric["numerator"], metric["denominator"])
+        self.assertLess(metric["value"], 100.0)
+
+    def test_unmirrored_gap_is_reported_as_measured_even_when_empty(self):
+        # An empty list is only honest if the reader can see what it was measured against.
+        self.assertIsInstance(self.gap["unmirrored_ids"], list)
+        for key in ("inventory", "source_revision", "recorded_at", "external_total"):
+            self.assertIn(key, self.gap["measured_against"])
+        self.assertTrue(self.gap["unmirrored_ids_direction"])
+
+    def test_studio_reference_is_required_not_defaulted(self):
+        # Removing the inventory must stop the run, not restore the old literal behaviour.
+        from unittest import mock
+        with mock.patch.object(master_rtm, "STUDIO_EXTERNAL_REFERENCE_PATH",
+                               Path("nowhere/studio-ids.json")):
+            with self.assertRaises(ValueError) as caught:
+                master_rtm.studio_external_reference(ROOT)
+        self.assertIn("Refusing to publish a mirror-coverage figure", str(caught.exception))
+
+    def test_executed_verification_metric_states_its_own_constraint(self):
+        metric = self.by_name["executed_verification_coverage"]
+        self.assertEqual(metric["numerator"], 0)
+        self.assertTrue(metric["constraint"],
+                        "a numerator pinned by validate() must say so in the artifact")
+        self.assertIn("validate()", metric["constraint"])
+
+    def test_baseline_text_follows_the_live_approval_record(self):
+        flipped = json.loads(json.dumps(self.data))
+        flipped["approval"]["decision"]["status"] = "APPROVED_BY_SYNTHETIC_TEST"
+        flipped_rows = rows_of(flipped)
+        metrics = compute_metrics(flipped, flipped_rows)
+        for entry in metrics["metrics"]:
+            self.assertIn("APPROVED_BY_SYNTHETIC_TEST", entry["baseline"], entry["name"])
+            self.assertNotIn("approval PENDING", entry["baseline"])
+        self.assertIn("APPROVED_BY_SYNTHETIC_TEST",
+                      metrics["definition_of_done"]["statement"])
+
+    def test_definition_of_done_counts_the_rows_it_holds(self):
+        dod = self.metrics["definition_of_done"]
+        self.assertEqual(dod["requirements_fully_implemented"],
+                         sum(1 for r in self.rows if r["implementation_status"] == "IMPLEMENTED"))
+        self.assertEqual(dod["requirements_fully_verified"],
+                         sum(1 for r in self.rows if r["verification_status"] == "SOFTWARE_VERIFIED"))
+        moved = [dict(r, implementation_status="IMPLEMENTED", verification_status="SOFTWARE_VERIFIED")
+                 for r in self.rows[:3]] + self.rows[3:]
+        counted = compute_metrics(self.data, moved)["definition_of_done"]
+        self.assertEqual(counted["requirements_fully_implemented"], 3)
+        self.assertEqual(counted["requirements_fully_verified"], 3)
+
+    def test_refusal_exits_one_without_a_traceback_or_a_write(self):
+        # The generator used to abort from expected_artifacts() with an unhandled ValueError, which
+        # read as a crash. A refusal must now be a stated result and must touch nothing.
+        from unittest import mock
+        with mock.patch.object(master_rtm, "expected_artifacts",
+                               side_effect=ValueError("trace evidence drifted from NOT RUN")):
+            with mock.patch("sys.stdout", new_callable=__import__("io").StringIO) as out:
+                code = master_rtm.main(["--check"])
+        self.assertEqual(code, 1)
+        self.assertIn("REFUSED:", out.getvalue())
+        self.assertIn("trace evidence drifted", out.getvalue())
+        self.assertIn("No artifact was read back", out.getvalue())
+        self.assertNotIn("Traceback", out.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

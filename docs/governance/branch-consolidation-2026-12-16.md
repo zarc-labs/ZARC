@@ -157,3 +157,60 @@ and its owning session still holds uncommitted edits to the same two files, so i
 untouched rather than adjudicated twice.
 
 This section asserts no release, hardware, runtime or licensing acceptance.
+
+## Ref-liveness correction to the task-register instruction and the branch table — 2026-12-29
+
+Measured 2026-12-29 at `main` tip `181f1891c918485b06a3ddaf92513fefdccf97a0` by the deep-review fix
+lane `Z4-govdocs`. Nothing above is rewritten: the 2026-12-16 bullets and the 2026-12-18 passes remain
+the record of what was observed on those dates. This section records only that the *present tense* of
+one bullet, and the liveness of every ref this document names, are no longer true.
+
+1. The third bullet instructs writers that "The live task-register branch remains the authoritative
+   coordination branch and must remain live", linking
+   `https://github.com/zarc-labs/ZARC/blob/task-register/docs/governance/master-task-register.md`.
+   That instruction is inert. `git ls-remote --heads origin task-register` returns 0 lines, and
+   `git ls-remote --heads origin` returns exactly two heads for this repository: `main` and
+   `pre-main`. The linked blob URL returns HTTP 404, as does the raw URL
+   `https://raw.githubusercontent.com/zarc-labs/ZARC/task-register/docs/governance/master-task-register.md`.
+   The path it points at does not exist on `main` either — `docs/governance/master-task-register.md`
+   is absent from the tree; the register content lives on `main` as
+   `docs/governance/master-task-register.csv` plus the reconciliation records
+   (`master-task-register-reconciliation-2026-12-16.json`/`.md`,
+   `master-task-register-priority-map.json`) and the audit snapshots under `docs/governance/audit-snapshots/`.
+   The same instruction is repeated in the present tense at
+   `docs/governance/audit-snapshots/2026-12-16-qualification-gate-reconciliation.md`, which is an
+   immutable dated snapshot and is therefore left untouched; this section is its correction.
+   The retirement that removed the branch is recorded, in aggregate, by
+   [`estate-archive-retirement-2026-12-29.md`](estate-archive-retirement-2026-12-29.md), which does not
+   name `task-register` individually — so a writer following the 2026-12-16 instruction today has no
+   redirect, which is the reason this section exists.
+   **Replacement instruction, effective 2026-12-29:** treat `main`'s
+   `docs/governance/master-task-register.csv` and the tooling that republishes it as the coordination
+   authority. No branch name in this document may be treated as live without re-measuring it.
+
+2. Anchor liveness was re-measured, and the review's own claim about it needs refining. This document
+   publishes 27 distinct 40-hex tokens in 23 table rows (19 of those rows name a branch and its tip;
+   4 name a repository and its tip). Resolving each token:
+   - In the clones available to this lane (`git cat-file -t` against the ZARC worktree, the
+     `ZARC-Studio` snapshot and the `OAIF` snapshot): **18 of 27 resolve, 9 are absent**.
+   - On the host (`gh api repos/zarc-labs/<repo>/git/commits/<sha>`): **8 of those 9 return 200**, so
+     the misses above are objects that the local clones never fetched or have garbage-collected, not
+     objects GitHub has lost.
+   - Exactly **one token resolves nowhere**: `aa7e0beb456b57919ea6975124e7da9f3b962b49`, the recorded
+     head of `zarc-labs/ZARC feat/1269-migration-inventory` at line 61 above (HTTP 404 from the host,
+     absent from every local clone, and absent from `git ls-remote origin 'refs/pull/*/head'`). The
+     paragraph following the 2026-12-18 table already notes that branch moved and was left
+     unadjudicated; as of today its recorded tip is unrecoverable, so that row's "exact head" is no
+     longer a preserved identity.
+3. Ref-level state, which is what a reader can act on: `git ls-remote --heads origin` gives 2 heads
+   (`main`, `pre-main`) in `ZARC`, `ZARC-Studio` and `OAIF`, and 1 head (`main`) in `zarc-master-srs`
+   and `OAIF-verification`. **None of the 19 branches named by this document is live**, including the
+   row whose disposition reads "Active, pending scoped licensing reconciliation"
+   (`licensing/first-party-apache-headers`, line 15) and the recovery carrier
+   `archive/pr-1329-before-rebase-65d5c6f` (line 13), which the same table calls "Already contained in
+   main history" and whose branch is gone regardless. The document's stated purpose
+   — "preserves the exact branch tips" — is therefore now a statement about commit objects, not about
+   refs a writer can check out, and the SHA-pinned readings above are the only surviving handle.
+
+This section asserts no release, hardware, runtime or licensing acceptance, records no reviewer or
+approval, and was authored by an agent without independent review.
