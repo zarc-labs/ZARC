@@ -15,7 +15,8 @@
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 100.0,
-      "baseline": "3.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (register rows DRAFT as asserted by validate(), approval PENDING)",
+      "constraint": null
     },
     {
       "name": "stakeholder_need_traceability",
@@ -25,7 +26,8 @@
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 100.0,
-      "baseline": "3.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (register rows DRAFT as asserted by validate(), approval PENDING)",
+      "constraint": null
     },
     {
       "name": "obligation_candidate_link_coverage",
@@ -35,7 +37,8 @@
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 100.0,
-      "baseline": "3.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (register rows DRAFT as asserted by validate(), approval PENDING)",
+      "constraint": null
     },
     {
       "name": "architecture_allocation_coverage",
@@ -45,7 +48,8 @@
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 100.0,
-      "baseline": "3.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (register rows DRAFT as asserted by validate(), approval PENDING)",
+      "constraint": null
     },
     {
       "name": "source_realization_traceability",
@@ -55,7 +59,8 @@
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 98.1,
-      "baseline": "3.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (register rows DRAFT as asserted by validate(), approval PENDING)",
+      "constraint": null
     },
     {
       "name": "unit_selector_traceability",
@@ -65,7 +70,8 @@
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 84.8,
-      "baseline": "3.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (register rows DRAFT as asserted by validate(), approval PENDING)",
+      "constraint": null
     },
     {
       "name": "test_path_traceability",
@@ -75,7 +81,8 @@
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 98.6,
-      "baseline": "3.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (register rows DRAFT as asserted by validate(), approval PENDING)",
+      "constraint": null
     },
     {
       "name": "executed_verification_coverage",
@@ -85,7 +92,8 @@
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 0.0,
-      "baseline": "3.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (register rows DRAFT as asserted by validate(), approval PENDING)",
+      "constraint": "MEASURED BUT CONSTRAINED: validate() refuses any trace.csv row whose Evidence column is not NOT RUN, so this numerator can only ever be 0 for an artifact this generator writes. It is not an observation that no verification executed; it is the register state this control admits. When executed evidence lands, this generator refuses the run and states the offending rows; the figure below is not the place that evidence appears first."
     },
     {
       "name": "evidence_integrity",
@@ -95,7 +103,8 @@
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 0.0,
-      "baseline": "3.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (register rows DRAFT as asserted by validate(), approval PENDING)",
+      "constraint": null
     },
     {
       "name": "in_tree_evidence_binding_coverage",
@@ -105,7 +114,8 @@
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 0.0,
-      "baseline": "3.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (register rows DRAFT as asserted by validate(), approval PENDING)",
+      "constraint": null
     },
     {
       "name": "integration_verification_coverage",
@@ -115,7 +125,8 @@
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 0.0,
-      "baseline": "3.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (register rows DRAFT as asserted by validate(), approval PENDING)",
+      "constraint": null
     },
     {
       "name": "physical_verification_planning",
@@ -125,7 +136,8 @@
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 100.0,
-      "baseline": "3.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (register rows DRAFT as asserted by validate(), approval PENDING)",
+      "constraint": null
     },
     {
       "name": "unreviewed_blanket_allocations",
@@ -135,17 +147,19 @@
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
       "value": 0.0,
-      "baseline": "3.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (register rows DRAFT as asserted by validate(), approval PENDING)",
+      "constraint": null
     },
     {
       "name": "cross_repo_mirror_coverage_studio",
       "numerator": 71,
       "denominator": 71,
-      "formula": "Studio requirements mirrored in the ZARC master task register / Studio register total",
+      "formula": "Studio identifiers present in BOTH the ZARC master task register mirror and the pinned external inventory / identifiers in that pinned inventory",
       "exclusions": "ZARC-Studio register is an external repository",
-      "exclusion_justification": "only in-repo mirror rows resolve inside this repository; the external total is a recorded reference (Studio main c9865d9, read 2026-12-16)",
+      "exclusion_justification": "the denominator is the checked-in inventory docs/traceability/inputs/studio-requirement-ids-2026-12-29.json, read from zarc-labs/ZARC-Studio requirements/register.json at 0977a2383800a47db7b4b5ffebf26591d42b8512 (recorded 2026-12-29); the mirror's own row count is no longer divided by itself",
       "value": 100.0,
-      "baseline": "3.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (register rows DRAFT as asserted by validate(), approval PENDING)",
+      "constraint": "A mirror that drops an identifier and invents another keeps the row count at 71 and is caught here, not by the count guard in cross_repo_rows; see mirror_ids_absent_from_studio_reference in reconciliation."
     },
     {
       "name": "cross_repo_mirror_coverage_oaif",
@@ -155,7 +169,8 @@
       "exclusions": "OAIF authoritative inventory not independently pinned",
       "exclusion_justification": "mirror count only; coverage unavailable",
       "value": null,
-      "baseline": "3.0.0 (DRAFT, approval PENDING)"
+      "baseline": "3.0.0 (register rows DRAFT as asserted by validate(), approval PENDING)",
+      "constraint": null
     }
   ],
   "reconciliation": {
@@ -178,7 +193,16 @@
     },
     "studio_mirror_gap": {
       "unmirrored_ids": [],
-      "resolution": "Earlier revisions of the ZARC master task register mirrored only 64 of the 71 Studio requirements (STU-3D-001..007 were absent, verified 2026-12-16 against Studio main c9865d9). At this revision the register history merge (main 057cd992) brought all seven into the mirror, so coverage is now 71/71. The engine asserts the mirror still carries all 71 recorded identifiers and fails when coverage drifts."
+      "unmirrored_ids_direction": "identifiers the pinned Studio inventory carries that the ZARC mirror does not",
+      "mirror_ids_absent_from_studio_reference": [],
+      "measured_against": {
+        "inventory": "docs/traceability/inputs/studio-requirement-ids-2026-12-29.json",
+        "source_revision": "0977a2383800a47db7b4b5ffebf26591d42b8512",
+        "source_file_sha256": "sha256:1cc76ea7320946332eea04aa1658079fe997dbf96e26c7256a53f71736231274",
+        "recorded_at": "2026-12-29",
+        "external_total": 71
+      },
+      "resolution": "Earlier revisions of the ZARC master task register mirrored only 64 of the 71 Studio requirements (STU-3D-001..007 were absent, verified 2026-12-16 against Studio main c9865d9). At this revision the register history merge (main 057cd992) brought all seven into the mirror. As of 2026-12-29 the equality is re-derived rather than asserted: the pinned inventory above is diffed against the mirror's identifiers in both directions, and the engine fails the run when either direction is non-empty or when the mirror's row count moves away from 71. Measured at the recorded revision: unmirrored 0, mirror-only 0."
     },
     "rtm_pointer_columns": {
       "resolution": "G4-02 closure: baseline rows now carry verbatim row-level pointers. stakeholder_need_id lists every Stakeholder_needs entry of the requirement (semicolon-joined, from requirements.csv, so the RTM column alone reproduces stakeholder_need_traceability); source_file lists the candidate source paths from candidate-implementation-links.json; test_file lists the candidate test paths from mappings/requirements-to-tests.csv (CANDIDATE_TEST_PATH and WORKFLOW_TEST_REF rows). '-' records that the controlled inputs carry no such value; the normalized mappings/ tables remain authoritative for individual edges and no pointer column is promoted to executed evidence.",
@@ -205,12 +229,13 @@
   },
   "definition_of_done": {
     "baseline_approval_status": "PENDING",
+    "baseline_approval_approved_at": "null",
     "baseline_change_request": "NONE: no active change request authorizes this approval; issue #345 is closed as completed (2026-12-08T18:41:38Z); approval is blocked on owner action",
     "requirements_fully_implemented": 0,
     "requirements_fully_verified": 0,
     "executed_evidence_rows": 0,
     "program_completion_claim_supported": false,
-    "statement": "The SRS 3.0.0 baseline is DRAFT with approval PENDING (change request #345, closed 2026-12-08 as the historical terminology CR; formal signing outstanding); no requirement carries executed verification evidence; no requirement is recorded as fully implemented. The program therefore cannot claim completion; physical and independent-review layers remain deferred."
+    "statement": "The SRS 3.0.0 baseline is DRAFT with approval PENDING (approved_at null; change request NONE: no active change request authorizes this approval; issue #345 is closed as completed (2026-12-08T18:41:38Z); approval is blocked on owner action); 0 of 382 trace rows carry an executed verdict, 0 register rows record implementation_status IMPLEMENTED and 0 record verification_status SOFTWARE_VERIFIED. The generator's own validate() control refuses executed verdicts in trace.csv, so a non-zero count here comes from a caller that bypassed that control and must not be read as acceptance. The program therefore cannot claim completion; physical and independent-review layers remain deferred."
   },
   "limitations": [
     "Candidate links identify partial design and implementation, not verified coverage.",
