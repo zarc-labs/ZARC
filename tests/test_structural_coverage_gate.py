@@ -13,7 +13,9 @@ class StructuralCoverageGateTests(unittest.TestCase):
         self.plan = dict(schema='zarc.statement-coverage-plan/1', source_commit=self.revision,
                          requirements_manifest_sha256='b' * 64, configuration_sha256='c' * 64,
                          build_sha256='d' * 64, assurance_level='fixture', files={'src/example.py': {
-                             'minimum_basis_points': 10000, 'exclusions': [
+                             # Two of the four measured lines are executed, so a 5000-bp floor is
+                             # met on the measured scope while both deficits are individually reviewed.
+                             'minimum_basis_points': 5000, 'exclusions': [
                                  dict(line=3, kind='UNREACHABLE', rationale='fixture guard', reviewer='reviewer', review_sha256='e' * 64),
                                  dict(line=4, kind='EXCLUDED', rationale='fixture exclusion', reviewer='reviewer', review_sha256='f' * 64)]}})
 
@@ -44,12 +46,34 @@ class StructuralCoverageGateTests(unittest.TestCase):
 
     def test_unreviewed_deficit_and_threshold_hold(self):
         self.plan['files']['src/example.py']['exclusions'].pop()
+        self.plan['files']['src/example.py']['minimum_basis_points'] = 10000
         result = self.check()
         self.assertEqual(result['development_verdict'], 'BLOCKED')
         self.assertEqual(result['rows'][0]['unreviewed_lines'], [4])
         self.assertIn('COVERAGE_BELOW_THRESHOLD', result['rows'][0]['reasons'])
+        self.assertIn('UNREVIEWED_DEFICITS', result['rows'][0]['reasons'])
         self.plan['files']['src/example.py']['minimum_basis_points'] = 0
-        self.assertEqual(self.check()['development_verdict'], 'BLOCKED')
+        zero = self.check()
+        self.assertEqual(zero['development_verdict'], 'BLOCKED')
+        self.assertEqual(zero['rows'][0]['reasons'], ['UNREVIEWED_DEFICITS'])
+
+    def test_reviewed_deficits_do_not_satisfy_the_floor(self):
+        """Every deficit reviewed is not coverage: the floor is judged on the measured scope."""
+        self.plan['files']['src/example.py']['minimum_basis_points'] = 10000
+        result = self.check()
+        row = result['rows'][0]
+        self.assertEqual(row['unreviewed_lines'], [])
+        self.assertEqual(row['reasons'], ['COVERAGE_BELOW_THRESHOLD'])
+        self.assertEqual(row['measured_lines'], 4)
+        self.assertEqual(row['measurable_lines'], 2)
+        self.assertEqual(row['coverage_verdict'], 'BLOCKED')
+        self.assertEqual(result['holds'], ['src/example.py:COVERAGE_BELOW_THRESHOLD'])
+
+    def test_floor_holds_when_measured_scope_meets_it(self):
+        """The same fixture at a floor the measured 2-of-4 scope genuinely meets still passes."""
+        self.assertEqual(self.check()['development_verdict'], 'PASS')
+        self.plan['files']['src/example.py']['minimum_basis_points'] = 5001
+        self.assertIn('src/example.py:COVERAGE_BELOW_THRESHOLD', self.check()['holds'])
 
     def test_missing_coverage_and_failed_execution(self):
         self.coverage['files'].clear()

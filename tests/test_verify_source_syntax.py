@@ -81,8 +81,28 @@ class SourceSyntaxTests(unittest.TestCase):
     def test_repeated_inspection_records_identical_evidence(self):
         # Two runs of the same revision must agree, otherwise the documented audit
         # command cannot be re-run and the report cannot be compared over time.
-        self.commit({"ok.py": "value = 1\n", "ok.sh": "printf '%s' hello\n"})
-        self.assertEqual(inspect(self.root), inspect(self.root))
+        sources = {"ok.py": "value = 1\n", "ok.sh": "printf '%s' hello\n"}
+        self.commit(sources)
+        first = inspect(self.root)
+        # Agreement alone is satisfiable by two runs that record nothing, so the report's content is
+        # checked against the fixture and against object ids the test reads from Git directly.
+        self.assertEqual(first["schema"], "zarc.source-syntax/2")
+        self.assertEqual(first["acceptance"], "NOT RUN")
+        self.assertEqual(first["source_commit"],
+                         self.git("rev-parse", "HEAD").decode("ascii").strip())
+        self.assertEqual(first["checked"], len(sources))
+        self.assertEqual([row["path"] for row in first["files"]], sorted(sources))
+        self.assertEqual(first["development_verdict"], "PASS")
+        self.assertEqual({row["language"] for row in first["files"]}, {"python", "shell"})
+        for row in first["files"]:
+            with self.subTest(path=row["path"]):
+                self.assertEqual(row["status"], "PASS")
+                self.assertIsNone(row["error"])
+                self.assertEqual(
+                    row["git_object"],
+                    self.git("hash-object", "-t", "blob", "--", row["path"]).decode("ascii").strip())
+        self.assertEqual(sum(first["statuses"].values()), len(sources))
+        self.assertEqual(inspect(self.root), first)
 
     def test_environment_diagnostics_record_no_host_narration(self):
         # A relay reports a different failure and a different per-process handle on

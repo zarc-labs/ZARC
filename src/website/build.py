@@ -90,7 +90,10 @@ def verify_baseline() -> None:
     if decision["status"] == "APPROVED":
         tag = subprocess.check_output(["git", "rev-parse", f"{decision['baseline']}^{{commit}}"],
                                       cwd=ROOT, text=True).strip()
-        subprocess.run(["git", "diff", "--quiet", tag, "--", str(BASELINE.relative_to(ROOT))],
+        # A git pathspec, not a filesystem path: `str(Path)` yields `docs\requirements` on
+        # Windows, and a host whose git does not fold backslashes would report "no drift" for a
+        # baseline that moved, making this gate a silent pass.
+        subprocess.run(["git", "diff", "--quiet", tag, "--", BASELINE.relative_to(ROOT).as_posix()],
                        cwd=ROOT, check=True)
 
 

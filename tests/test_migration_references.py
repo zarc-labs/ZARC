@@ -120,6 +120,23 @@ class MigrationReferenceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.report(document)
 
+    def test_malformed_records_are_named_rather_than_raising_key_or_type_errors(self):
+        """H3: a bad exception row or leg must name itself, not surface a bare missing-key repr."""
+        for entries in ([{"leg": "ZL-LEG-01", "kind": "prose", "reason": "no endpoint key"}],
+                        [{"leg": "ZL-LEG-01", "endpoint": "from", "kind": "prose", "reason": "no index"}],
+                        ["not a record"], {"leg": "ZL-LEG-01", "endpoint": "from", "index": 0}):
+            document = self.changed()
+            document["reference_exceptions"] = entries
+            with self.subTest(entries=entries), self.assertRaisesRegex(
+                    ValueError, "invalid reference exception record|must be a list"):
+                self.report(document)
+        for leg in (["not a leg"], {"id": "ZL-LEG-02"}, {"id": "ZL-LEG-02", "to": {}}):
+            document = self.changed()
+            document["legs"] = [leg]
+            with self.subTest(leg=leg), self.assertRaisesRegex(
+                    ValueError, "invalid migration leg|has no from endpoint"):
+                self.report(document)
+
     def test_subtree_patterns_require_committed_matches(self):
         document = self.changed()
         document["legs"][0]["from"] = {"repository": REPOSITORIES[0], "revision": self.old,

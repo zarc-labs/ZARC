@@ -40,6 +40,10 @@ def evaluate(plan, execution, coverage, *, expected_plan_sha256, expected_source
     """Check a pinned plan and coverage/execution pair for the selected scope.
 
     This is statement coverage only. Review references are not authenticated.
+    The `minimum_basis_points` floor is evaluated against the full measured scope
+    (`executed | missing | excluded`), so a reviewed exclusion never lowers the
+    denominator the floor is judged on; `measurable_lines` and `actual_basis_points`
+    report the waiver-adjusted figures, and an unreviewed deficit is a separate hold.
     Per-file rows carry 'coverage_verdict', which describes the measured coverage
     scope for that file only; it is never a requirement verdict and does not clear
     a 'development_verdict' hold recorded for the report as a whole.
@@ -94,18 +98,19 @@ def evaluate(plan, execution, coverage, *, expected_plan_sha256, expected_source
         for item in policy['exclusions']:
             require(item['line'] in (excluded if item['kind'] == 'EXCLUDED' else missing), 'exclusion kind mismatch')
         unresolved = (missing | excluded) - reviewed
-        denominator = len(executed | missing | excluded) - len(reviewed)
+        scope = len(executed | missing | excluded)
+        denominator = scope - len(reviewed)
         covered = len(executed)
         reasons = []
         if not denominator:
             reasons.append('EMPTY_MEASURABLE_SCOPE')
-        elif covered * 10000 < denominator * threshold:
+        elif covered * 10000 < scope * threshold:
             reasons.append('COVERAGE_BELOW_THRESHOLD')
         if unresolved:
             reasons.append('UNREVIEWED_DEFICITS')
         holds.extend(path + ':' + reason for reason in reasons)
-        rows.append({'path': path, 'covered_lines': covered, 'measurable_lines': denominator,
-                     'minimum_basis_points': threshold, 'actual_basis_points': covered * 10000 // denominator if denominator else None,
+        rows.append({'path': path, 'covered_lines': covered, 'measured_lines': scope,
+                     'measurable_lines': denominator, 'minimum_basis_points': threshold, 'actual_basis_points': covered * 10000 // denominator if denominator else None,
                      'unreviewed_lines': sorted(unresolved), 'reviewed_exclusions': policy['exclusions'],
                      # Coverage-scope observation only: it is not a requirement verdict and
                      # does not clear holds recorded elsewhere in this report.

@@ -36,8 +36,16 @@ def verify(document, roots):
     legs = document.get("legs")
     if not isinstance(legs, list) or not legs:
         raise ValueError("migration inventory must contain legs")
+    declared = document.get("reference_exceptions", [])
+    if not isinstance(declared, list):
+        raise ValueError("reference_exceptions must be a list")
     exceptions = {}
-    for entry in document.get("reference_exceptions", []):
+    for entry in declared:
+        # Name the offending record before anything else reads it: `entry["leg"]` and friends
+        # raised a bare KeyError whose only trace in the report was the missing key's repr, which
+        # told the operator nothing about which of the declared exceptions was malformed.
+        if not isinstance(entry, dict) or not all(field in entry for field in ("leg", "endpoint", "index")):
+            raise ValueError("invalid reference exception record: " + repr(entry))
         key = (entry["leg"], entry["endpoint"], entry["index"])
         if key in exceptions or entry.get("kind") not in {"prose", "unbound"} or not entry.get("reason"):
             raise ValueError("invalid or duplicate reference exception: " + repr(key))
@@ -48,11 +56,16 @@ def verify(document, roots):
               "independent_review": "NOT RUN", "acceptance": "NOT RUN"}
     seen_legs, used_exceptions, commits = set(), set(), set()
     for leg in legs:
+        if not isinstance(leg, dict) or not isinstance(leg.get("id"), str) or not leg["id"]:
+            raise ValueError("invalid migration leg (an object with a text id is required): "
+                             + repr(leg)[:120])
         identity = leg["id"]
         if identity in seen_legs:
             raise ValueError("duplicate migration leg: " + identity)
         seen_legs.add(identity)
         for side in ("from", "to"):
+            if not isinstance(leg.get(side), dict):
+                raise ValueError("migration leg %s has no %s endpoint object" % (identity, side))
             endpoint = leg[side]
             repository, revision = endpoint.get("repository"), endpoint.get("revision")
             if repository not in REPOSITORIES or repository not in roots:

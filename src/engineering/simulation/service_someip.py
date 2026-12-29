@@ -11,6 +11,12 @@ MAX_PACKET, MAX_SUBS, TTL = 256, 8, 1
 HEADER = struct.Struct('!HHIHHBBBB')
 SD_ID = (0xffff, 0x8100)
 
+#: SOME/IP ReturnCode values this fixture emits and correlates. The numbers are the table's, not
+#: a private ordering: E_OK is 0x00, E_WRONG_INTERFACE_VERSION is 0x06 and E_MALFORMED_MESSAGE is
+#: 0x07. 0x08 is E_WRONG_MESSAGE_TYPE and 0x09 is unassigned, so pairing either with the labels
+#: below would put a byte on the wire that means something else to any real peer.
+E_OK, E_WRONG_INTERFACE_VERSION, E_MALFORMED_MESSAGE = 0x00, 0x06, 0x07
+
 
 def packet(service, member, client, session, major, kind, payload=b'', code=0):
     if len(payload) > MAX_PACKET - HEADER.size:
@@ -40,9 +46,9 @@ def correlate_response(request, response):
         raise ValueError('SOME/IP response correlation mismatch')
     if rkind == 0x80 and rcode == 0 and major == MAJOR and len(payload) == 4 and rpayload == payload:
         return {'ok': True, 'payload': rpayload}
-    if rkind == 0x81 and (rcode, rpayload) == (8, b'') and major != MAJOR:
+    if rkind == 0x81 and (rcode, rpayload) == (E_WRONG_INTERFACE_VERSION, b'') and major != MAJOR:
         return {'ok': False, 'error': 'WRONG_INTERFACE_VERSION'}
-    if rkind == 0x81 and (rcode, rpayload) == (9, b'') and major == MAJOR and len(payload) != 4:
+    if rkind == 0x81 and (rcode, rpayload) == (E_MALFORMED_MESSAGE, b'') and major == MAJOR and len(payload) != 4:
         return {'ok': False, 'error': 'MALFORMED_MESSAGE'}
     raise ValueError('reply outside selected SOME/IP echo profile')
 
@@ -127,9 +133,11 @@ def endpoint(ready, stop):
                         if (svc, member, kind, code) != (SERVICE, METHOD, 0, 0):
                             continue
                         if major != MAJOR:
-                            rpc.sendto(packet(svc, member, client, session, MAJOR, 0x81, code=8), peer)
+                            rpc.sendto(packet(svc, member, client, session, MAJOR, 0x81,
+                                              code=E_WRONG_INTERFACE_VERSION), peer)
                         elif len(payload) != 4:
-                            rpc.sendto(packet(svc, member, client, session, MAJOR, 0x81, code=9), peer)
+                            rpc.sendto(packet(svc, member, client, session, MAJOR, 0x81,
+                                              code=E_MALFORMED_MESSAGE), peer)
                         else:
                             rpc.sendto(packet(svc, member, client, session, MAJOR, 0x80, payload), peer)
                             for target, expiry in list(subscriptions.items()):

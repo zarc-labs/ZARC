@@ -55,23 +55,40 @@ class QualityGateCliTests(unittest.TestCase):
         self.assertFalse(report["coding_pass"])
         self.assertEqual(report["files"][0]["coding_findings"], ["1: trailing whitespace"])
 
+    def ledger(self, python_status):
+        """A full analyzer ledger: a real `analyze` returns one row per declared category."""
+        categories = source_quality.CATEGORY_SUFFIXES
+        rows = {name: {"status": "NOT APPLICABLE", "paths": []} for name in categories}
+        paths = ["./example.py"] if python_status == "PASS" else []
+        rows["python"] = {"status": python_status, "paths": paths}
+        return rows
+
     def test_quality_completion_requires_evidence_and_passed_screening(self):
         revision, files = source_quality.inventory(self.root)
         row = dict(path=files[0]["path"], blob=files[0]["blob"], lines=files[0]["lines"],
                    reviewer="fixture", evidence="synthetic", decision="CLOSED")
         evidence = self.root / "attestations.json"
         evidence.write_text(json.dumps({"source_commit": revision, "manual": [row]}), encoding="utf-8")
-        with patch.object(source_quality, "analyze", return_value={"python": {"status": "PASS"}}):
+        with patch.object(source_quality, "analyze", return_value=self.ledger("PASS")):
             self.assertEqual(self.quality("missing", "--analyze", "--require-attestations")[0], 1)
             code, report = self.quality("complete", "--analyze", "--require-attestations",
                                         "--attestations", evidence)
             self.assertEqual(code, 0)
             self.assertTrue(report["screening_pass"])
             self.assertEqual(report["acceptance"], "NOT RUN")
-        with patch.object(source_quality, "analyze", return_value={"python": {"status": "ERROR"}}):
+        with patch.object(source_quality, "analyze", return_value=self.ledger("ERROR")):
             code, report = self.quality("failed", "--analyze")
             self.assertEqual(code, 1)
             self.assertFalse(report["screening_pass"])
+
+    def test_partial_analyzer_ledger_is_refused(self):
+        """H1: one PASSing category with the rest unrecorded must not read as a clean screen."""
+        with patch.object(source_quality, "analyze",
+                          return_value={"python": {"status": "PASS", "paths": ["./example.py"]}}):
+            code, report = self.quality("partial", "--analyze")
+            self.assertEqual(code, 1)
+            self.assertFalse(report["screening_pass"])
+            self.assertIn("no analyzer evidence recorded", " ".join(report["screening"]["problems"]))
 
     def test_no_applicable_analyzer_does_not_pass_screening(self):
         (self.root / "example.py").unlink()

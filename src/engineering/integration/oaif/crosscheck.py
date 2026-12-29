@@ -61,8 +61,23 @@ def authority_report(*, record: auth.Authority | None = None) -> dict[str, Any]:
                 "unresolved": [str(auth.AUTHORITY_PATH)], "authorization": {}, "gates": {}}
     corpus = auth.verify_corpus(auth=loaded)
     gates = auth.gate_comparison(auth=loaded)
-    status = PASS if corpus["status"] == "PASS" and not gates["divergent"] and not loaded.findings \
-        else DIVERGENT if gates["divergent"] or loaded.findings else UNRESOLVED
+    unresolved = sorted(corpus["unresolved"])
+    # The precedence is the report's, not a cosmetic ordering. An executed path that did not
+    # verify leaves `corpus["status"]` unresolved, and `crosscheck` short-circuits on that: the
+    # bytes downstream legs would re-validate are not the bytes the record pins, so the honest
+    # answer is UNRESOLVED rather than a divergence claim computed over them. What must not read
+    # as PASS is an unresolved path on the *other* leg -- a documented prose path whose bytes
+    # disagree with the record -- because `crosscheck` reports that same measurement as DIVERGENT
+    # from `base["unresolved"]`, and one corpus cannot be a pass in one published report and a
+    # divergence in another.
+    if gates["divergent"] or loaded.findings:
+        status = DIVERGENT
+    elif corpus["status"] != PASS:
+        status = UNRESOLVED
+    elif unresolved:
+        status = DIVERGENT
+    else:
+        status = PASS
     return {
         "schema": REPORT_SCHEMA,
         "status": status,

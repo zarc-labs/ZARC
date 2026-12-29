@@ -61,12 +61,27 @@ class BranchCoverageTests(unittest.TestCase):
     def test_reviewed_deficit_and_failed_execution(self):
         self.policy['exclusions'].append(dict(arc=[1, -1], rationale='fixture', reviewer='reviewer',
                                               review_sha256='e' * 64))
+        # One of the two measured branches is executed, so the floor is met only at 5000 bp or below.
+        self.policy['minimum_basis_points'] = 5000
         self.assertEqual(self.check()['development_verdict'], 'PASS')
         self.execution['development_verdict'] = 'FAIL'
         self.assertIn('UNIT_EXECUTION_NOT_PASSED', self.check()['holds'])
         self.policy['exclusions'][0]['arc'] = [1, 2]
         with self.assertRaisesRegex(ValueError, 'non-deficit'):
             self.check()
+
+    def test_reviewed_arcs_do_not_satisfy_the_floor(self):
+        """A reviewed arc deficit is not branch coverage: the floor is judged on measured branches."""
+        self.policy['exclusions'].append(dict(arc=[1, -1], rationale='fixture', reviewer='reviewer',
+                                              review_sha256='e' * 64))
+        result = self.check()
+        row = result['branch_rows'][0]
+        self.assertEqual(row['unreviewed_branches'], [])
+        self.assertEqual(row['reasons'], ['BRANCH_COVERAGE_BELOW_THRESHOLD'])
+        self.assertEqual(row['measured_branches'], 2)
+        self.assertEqual(row['measurable_branches'], 1)
+        self.assertEqual(row['coverage_verdict'], 'BLOCKED')
+        self.assertIn(self.path + ':BRANCH_COVERAGE_BELOW_THRESHOLD', result['holds'])
 
     def test_branch_mode_and_missing_inventory(self):
         self.coverage['meta']['branch_coverage'] = False

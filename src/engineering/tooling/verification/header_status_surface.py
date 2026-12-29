@@ -35,7 +35,10 @@ import argparse
 from collections import Counter, defaultdict
 import json
 import re
+import subprocess
 from pathlib import Path, PurePosixPath
+
+from engineering.local_exchange.serialization import git_blob_sha1
 
 INCLUDE_DIR = PurePosixPath("src/runtime/core/include/zarc")
 CANDIDATE_PATH = PurePosixPath(
@@ -64,13 +67,30 @@ SAFETY_ADJACENT = frozenset((
 
 
 def _relative_files(root):
-    """Tracked-shaped native sources as (posix relative path, absolute path)."""
-    for path in sorted(root.rglob("*")):
-        if not path.is_file() or path.suffix.lower() not in NATIVE_SUFFIXES:
+    """Tracked native sources as (posix relative path, absolute path).
+
+    The set is `git ls-tree -r HEAD` filtered to native suffixes, not a walk of the working
+    tree: an untracked scratch file that includes a header must not discharge the condition this
+    module exists to assert, and the docstring's word for the population is *tracked*. Each file
+    is then checked against the blob HEAD records (the `source_quality.inventory` pattern), so a
+    locally modified consumer cannot be counted as evidence about the revision under review.
+    """
+    listing = subprocess.run(["git", "-C", str(root), "ls-tree", "-r", "-z", "HEAD"],
+                             capture_output=True)
+    if listing.returncode != 0:
+        raise ValueError("cannot read the tracked tree at %s: %s"
+                         % (root, listing.stderr.decode("utf-8", "replace").strip()[:200]))
+    for record in listing.stdout.split(b"\0"):
+        if not record:
             continue
-        relative = path.relative_to(root).as_posix()
-        if {".git", "build", "__pycache__", "node_modules"}.intersection(relative.split("/")):
+        metadata, raw_path = record.split(b"\t", 1)
+        mode, kind, blob = metadata.decode("ascii").split()
+        relative = raw_path.decode("utf-8")
+        if kind != "blob" or PurePosixPath(relative).suffix.lower() not in NATIVE_SUFFIXES:
             continue
+        path = Path(root, *PurePosixPath(relative).parts)
+        if git_blob_sha1(path.read_bytes()) != blob:
+            raise ValueError("tracked native source differs from HEAD: " + relative)
         yield relative, path
 
 
@@ -193,18 +213,23 @@ def inspect(root, safety_adjacent=SAFETY_ADJACENT):
     findings, rows = [], []
     for header in headers:
         text = (surface / header).read_text(encoding="utf-8")
-        try:
-            declared, ids = _status_marker(text)
-        except ValueError as exc:
-            findings.append(f"{header}: {exc}")
-            continue
         linked = candidates.get(header, {})
-        row = {"header": header, "declared": declared, "requirements": list(ids),
+        row = {"header": header, "declared": None, "requirements": [],
                "consumers": sorted(includers.get(header, ())),
                "candidate_source_requirements": sorted(linked.get("source", ())),
                "candidate_anchor_requirements": sorted(linked.get("anchor", ()))}
-        rows.append(row)
+        try:
+            declared, ids = _status_marker(text)
+        except ValueError as exc:
+            # The header stays on the published surface: dropping it from `rows` while
+            # `headers` still counts it made the report and its own breakdown irreconcilable.
+            findings.append(f"{header}: {exc}")
+            row["status"] = "invalid"
+            rows.append(row)
+            continue
+        row["declared"], row["requirements"] = declared, list(ids)
         _classify(row, header, candidates, findings, safety_adjacent)
+        rows.append(row)
     return {"schema": "zarc.header-status-surface/1",
             "verdict": "PASS" if not findings else "FAIL",
             "acceptance": "NOT RUN", "headers": len(headers),

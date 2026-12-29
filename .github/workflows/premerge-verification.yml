@@ -56,10 +56,18 @@
 #     fail the gate rather than quietly narrowing it, and the concurrency block must state
 #     that a superseded run still reports its result.
 #   - Nothing is verified about product behaviour here; NOT RUN is the standing value.
+#
+# TRIGGER SCOPE (2026-12-29)
+#   The branch list below carries both integration targets. It named only pre-main, which
+#   stopped matching after main diverged and pull requests began targeting main: a change
+#   then reached a branch that required a verdict without ever producing one, because this
+#   workflow simply did not run. `pre-main` stays listed because
+#   aggregate_verification.PREMERGE_TARGET_BRANCH still requires it, and the job set is
+#   unchanged, so the subset certified for either target is the same subset.
 name: Pre-merge verification subset
 on:
   pull_request:
-    branches: [pre-main]
+    branches: [pre-main, main]
   workflow_dispatch:
 permissions:
   contents: read

@@ -79,13 +79,21 @@ OUTPUT = Path("docs/traceability")
 MAPPING_TESTS = OUTPUT / "mappings" / "requirements-to-tests.csv"
 SCHEMA = "zarc.master-rtm/1"
 
-# Recorded external reference (not re-derivable inside this repository): the
-# ZARC-Studio requirements register at main c9865d9 (read 2026-12-16) carries
-# 71 STU-* requirements. The ZARC master task register mirrors all 71 at this
-# revision (earlier revisions mirrored only 64; STU-3D-001..007 arrived with
-# the task-register history commit on main, 057cd992). TR-24 must re-verify
-# against the current Studio main.
+# Recorded external reference: the ZARC-Studio requirements register carries 71 STU-*
+# requirements (historically read at Studio main c9865d9 on 2026-12-16). The ZARC master
+# task register mirrors all 71 at this revision (earlier revisions mirrored only 64;
+# STU-3D-001..007 arrived with the task-register history commit on main, 057cd992).
+#
+# Corrected 2026-12-29 (deep-review lane Z4, rows F-09/F-10): the claim that this reference is
+# "not re-derivable inside this repository" is what let the generator divide by this literal and
+# publish 71/71 = 100% as a measurement. It is re-derivable — the Studio register is readable at a
+# named revision over the host contents API, which is how
+# `docs/traceability/inputs/studio-requirement-ids-2026-12-29.json` was written. The total below is
+# therefore kept only as an expectation the pinned inventory must agree with; the denominator and
+# the gap set are computed from that inventory. A bare count cannot see a mirror that drops one
+# Studio identifier and invents another; the set comparison can.
 STUDIO_EXTERNAL_TOTAL = 71
+STUDIO_EXTERNAL_REFERENCE_PATH = OUTPUT / "inputs" / "studio-requirement-ids-2026-12-29.json"
 
 # The master directive keeps implementation, verification, integration and
 # evidence as separate status dimensions. Entry criteria are documented in
@@ -274,6 +282,10 @@ def validate(data):
     # halfway through rendering (MD-D2A-03).
     unlinked = sorted(obligations - {link["requirement_id"] for link in data["links"]})
     unassessed = sorted(obligations - {row["requirement_id"] for row in data["assessments"]})
+    # Named in the refusal so a run that trips this control says which rows moved instead of
+    # aborting with an unhandled ValueError far from the cause (deep-review 2026-12-29, lane Z4).
+    executed = sorted(row["Requirement_ID"] for row in data["trace"]
+                      if row["Evidence"] != "NOT RUN")
     checks = [
         (len(data["requirements"]) == declared["requirements"], "requirement count"),
         (len(data["clauses"]) == declared["clauses"], "clause count"),
@@ -283,8 +295,11 @@ def validate(data):
         (set(traced) == requirement_ids, "trace and requirement identities differ"),
         (all(row["Verification_ID"] == "V-" + row["Requirement_ID"]
              for row in data["trace"]), "verification identity convention drift"),
-        (all(row["Evidence"] == "NOT RUN" for row in data["trace"]),
-         "trace evidence drifted from NOT RUN; regenerate under review"),
+        (not executed,
+         "trace evidence drifted from NOT RUN; regenerate under review — rows carrying a verdict: "
+         + ", ".join(executed[:8]) + ("; ..." if len(executed) > 8 else "")
+         + "; this generator publishes linkage, not executed verification, and the authoritative "
+           "executed-verdict record is docs/requirements/trace.csv"),
         (all(row["Status"] == "DRAFT" for row in data["requirements"]),
          "requirement status drifted from DRAFT; regenerate under review"),
         (all(row["Parent_ID"] in requirement_ids for row in data["clauses"]),
@@ -491,6 +506,60 @@ STUDIO_MIRROR_ID = re.compile(r"STU-[A-Z0-9]+-\d{3}")
 OAIF_MIRROR_ID = re.compile(r"OAIF-REQ-C\d{3}")
 
 
+def studio_external_reference(root):
+    """Load the pinned Studio identifier inventory the mirror is measured against.
+
+    Refuses rather than guessing: the coverage metric and the gap set are meaningless without it,
+    and a silent fallback to a literal count is the defect this replaces (deep-review 2026-12-29,
+    lane Z4). Returns the parsed document with an extra ``ids`` frozenset.
+    """
+    path = Path(root) / STUDIO_EXTERNAL_REFERENCE_PATH
+    if not path.is_file():
+        raise ValueError(
+            f"Studio external reference is missing: {STUDIO_EXTERNAL_REFERENCE_PATH.as_posix()}; "
+            "re-read the Studio requirements register at a named revision and commit the "
+            "inventory. Refusing to publish a mirror-coverage figure without it.")
+    document = read_json(path)
+    ids = document.get("requirement_ids")
+    if not isinstance(ids, list) or not ids:
+        raise ValueError("Studio external reference carries no requirement_ids list")
+    malformed = sorted(i for i in ids if not STUDIO_MIRROR_ID.fullmatch(str(i)))
+    if malformed:
+        raise ValueError("Studio external reference carries malformed identifiers: "
+                         + ", ".join(map(str, malformed[:5])))
+    if len(set(ids)) != len(ids):
+        raise ValueError("Studio external reference lists an identifier twice")
+    if document.get("count") != len(ids):
+        raise ValueError(f"Studio external reference states count {document.get('count')!r} "
+                         f"but lists {len(ids)} identifiers")
+    if not document.get("source_revision"):
+        raise ValueError("Studio external reference names no source_revision")
+    return {**document, "ids": frozenset(ids)}
+
+
+def mirror_reconciliation(data, root=ROOT):
+    """Diff the ZARC mirror's Studio rows against the pinned external inventory."""
+    reference = studio_external_reference(root)
+    if "studio_mirror_ids" not in data:
+        raise ValueError("mirror reconciliation ran before the cross-repository rows were built; "
+                         "call build_rows first")
+    mirrored = set(data["studio_mirror_ids"])
+    unmirrored = sorted(reference["ids"] - mirrored)
+    invented = sorted(mirrored - reference["ids"])
+    return {
+        "unmirrored_ids": unmirrored,
+        "mirror_ids_absent_from_studio_reference": invented,
+        "measured_against": {
+            "inventory": STUDIO_EXTERNAL_REFERENCE_PATH.as_posix(),
+            "source_revision": reference["source_revision"],
+            "source_file_sha256": reference.get("source_file_sha256"),
+            "recorded_at": reference.get("recorded_at"),
+            "external_total": len(reference["ids"]),
+        },
+        "mirrored_matching_reference": len(mirrored & reference["ids"]),
+    }
+
+
 def cross_repo_rows(data):
     tasks = data["tasks"]
     mirrored_studio = select_mirror_rows(
@@ -498,6 +567,9 @@ def cross_repo_rows(data):
     mirrored_oaif = select_mirror_rows(
         tasks, lambda sid, status: bool(OAIF_MIRROR_ID.fullmatch(sid))
         and status == "CANDIDATE")
+    # Published for mirror_reconciliation so the gap set is measured from the same selection the
+    # rows are built from, rather than re-derived a second way.
+    data["studio_mirror_ids"] = sorted(mirrored_studio)  # a list: `data` is JSON-dumped elsewhere
     # The recorded external reference must stay consistent with the mirror.
     if len(mirrored_studio) != STUDIO_EXTERNAL_TOTAL:
         raise ValueError(f"Studio mirror carries {len(mirrored_studio)} rows but the "
@@ -661,7 +733,8 @@ def build_mappings(data):
 
 
 def metric(name, numerator, denominator, formula, exclusions="none",
-           exclusion_justification="no exclusions applied", value=None):
+           exclusion_justification="no exclusions applied", value=None,
+           baseline=None, constraint=None):
     return {
         "name": name,
         "numerator": numerator,
@@ -670,7 +743,14 @@ def metric(name, numerator, denominator, formula, exclusions="none",
         "exclusions": exclusions,
         "exclusion_justification": exclusion_justification,
         "value": round(100.0 * numerator / denominator, 1) if denominator else None,
-        "baseline": f"{SRS_EDITION} (DRAFT, approval PENDING)",
+        # `baseline` is filled from the approval record by compute_metrics. A caller that forgets
+        # to say so gets NOT RECORDED rather than a sentence assembled from module literals —
+        # the literal form is what let a DRAFT/PENDING claim persist beside a live approval read
+        # (deep-review 2026-12-29, lane Z4, TR-baseline row).
+        "baseline": baseline or "NOT RECORDED",
+        # Set by a caller whose numerator is pinned by a control elsewhere in this module, so the
+        # artifact states the constraint instead of presenting a constant as an observation.
+        "constraint": constraint,
     }
 
 
@@ -708,10 +788,10 @@ def compute_metrics(data, rows):
             for row_class in pointer_classes}
     rtm_needs = {token for row in rows for token in
                  row["stakeholder_need_id"].split(";") if token != NONE}
-    studio_rows = [row for row in rows if row["row_class"] == "CROSS_REPO_CANDIDATE"
-                   and row["responsible_repository"] == "ZARC-Studio"]
     oaif_rows = [row for row in rows if row["row_class"] == "CROSS_REPO_CANDIDATE"
                  and row["responsible_repository"] == "OAIF"]
+    # studio_rows was the numerator source of the tautological mirror-coverage metric; the Studio
+    # side is now measured through mirror_reconciliation(), so the local list is gone.
     unreviewed = sum(1 for row in requirement_rows
                      if row["review_status"] == "ALLOCATION_REVIEW_PENDING")
     in_tree_bindings = sum(1 for binding in data["claims"].get("bindings", [])
@@ -721,6 +801,17 @@ def compute_metrics(data, rows):
     # when a hosted run retains a real artifact and still reports 0 while none exists.
     bindings = data.get("evidence_bindings") or {}
     bound_requirements = sorted(set(requirements) & set(bindings))
+    # Every literal below was the defect: the baseline string, the Studio denominator and the
+    # "unmirrored" set were assembled from module constants while the run already held the live
+    # values (deep-review 2026-12-29, lane Z4). These three lines read what the run measured.
+    decision = data["approval"]["decision"]
+    approval_state = decision.get("status") or "NOT RECORDED"
+    approved_at = decision.get("approved_at") or "null"
+    change_request = data["manifest"].get("change_request") or "none recorded"
+    baseline_label = (f"{SRS_EDITION} (register rows DRAFT as asserted by validate(), "
+                      f"approval {approval_state})")
+    studio_gap = mirror_reconciliation(data)
+    executed_rows = sum(1 for row in data["trace"] if row["Evidence"] != "NOT RUN")
     metrics = [
         metric("requirements_analysis_coverage", len(obligations & assessed),
                len(obligations),
@@ -744,10 +835,15 @@ def compute_metrics(data, rows):
         metric("test_path_traceability", with_test_paths, len(obligations),
                "obligations with at least one candidate test path / controlled obligations "
                "(TR-05 census definition)"),
-        metric("executed_verification_coverage",
-               sum(1 for row in data["trace"] if row["Evidence"] != "NOT RUN"),
-               len(data["trace"]),
-               "trace rows recording a verdict other than NOT RUN / trace rows"),
+        metric("executed_verification_coverage", executed_rows, len(data["trace"]),
+               "trace rows recording a verdict other than NOT RUN / trace rows",
+               constraint=(
+                   "MEASURED BUT CONSTRAINED: validate() refuses any trace.csv row whose Evidence "
+                   "column is not NOT RUN, so this numerator can only ever be 0 for an artifact "
+                   "this generator writes. It is not an observation that no verification executed; "
+                   "it is the register state this control admits. When executed evidence lands, "
+                   "this generator refuses the run and states the offending rows; the figure below "
+                   "is not the place that evidence appears first.")),
         metric("evidence_integrity", len(bound_requirements), len(requirements),
                "requirements with a formally linked in-tree evidence binding / requirements; the "
                "binding source is docs/traceability/evidence/ci-artifact-manifest.json, whose rows "
@@ -768,14 +864,23 @@ def compute_metrics(data, rows):
         metric("unreviewed_blanket_allocations", unreviewed, len(requirements),
                "requirements whose blanket allocation review is UNREVIEWED / requirements; "
                "this is a gap metric, a lower value is better"),
-        metric("cross_repo_mirror_coverage_studio", len(studio_rows),
-               STUDIO_EXTERNAL_TOTAL,
-               "Studio requirements mirrored in the ZARC master task register / Studio "
-               "register total",
+        metric("cross_repo_mirror_coverage_studio",
+               studio_gap["mirrored_matching_reference"],
+               studio_gap["measured_against"]["external_total"],
+               "Studio identifiers present in BOTH the ZARC master task register mirror and the "
+               "pinned external inventory / identifiers in that pinned inventory",
                exclusions="ZARC-Studio register is an external repository",
-               exclusion_justification="only in-repo mirror rows resolve inside this "
-               "repository; the external total is a recorded reference (Studio main "
-               "c9865d9, read 2026-12-16)"),
+               exclusion_justification=(
+                   "the denominator is the checked-in inventory "
+                   f"{STUDIO_EXTERNAL_REFERENCE_PATH.as_posix()}, read from "
+                   f"zarc-labs/ZARC-Studio requirements/register.json at "
+                   f"{studio_gap['measured_against']['source_revision']} "
+                   f"(recorded {studio_gap['measured_against']['recorded_at']}); the mirror's own "
+                   "row count is no longer divided by itself"),
+               constraint=(
+                   "A mirror that drops an identifier and invents another keeps the row count at "
+                   f"{STUDIO_EXTERNAL_TOTAL} and is caught here, not by the count guard in "
+                   "cross_repo_rows; see mirror_ids_absent_from_studio_reference in reconciliation.")),
         metric("cross_repo_mirror_coverage_oaif", len(oaif_rows), None,
                "OAIF candidate requirements mirrored as CANDIDATE rows; authoritative total unknown",
                exclusions="OAIF authoritative inventory not independently pinned",
@@ -817,14 +922,27 @@ def compute_metrics(data, rows):
                 "test-exercised but not production-integrated."),
         },
         "studio_mirror_gap": {
-            "unmirrored_ids": [],
+            # Was a hardcoded `[]` published as the measured gap (deep-review 2026-12-29, lane Z4).
+            # It is now the set difference against the pinned external inventory, so an empty list
+            # means "measured empty" and can be re-checked by the reader.
+            "unmirrored_ids": studio_gap["unmirrored_ids"],
+            "unmirrored_ids_direction": (
+                "identifiers the pinned Studio inventory carries that the ZARC mirror does not"),
+            "mirror_ids_absent_from_studio_reference":
+                studio_gap["mirror_ids_absent_from_studio_reference"],
+            "measured_against": studio_gap["measured_against"],
             "resolution": (
                 "Earlier revisions of the ZARC master task register mirrored only 64 of "
                 "the 71 Studio requirements (STU-3D-001..007 were absent, verified "
                 "2026-12-16 against Studio main c9865d9). At this revision the register "
-                "history merge (main 057cd992) brought all seven into the mirror, so "
-                "coverage is now 71/71. The engine asserts the mirror still carries all "
-                "71 recorded identifiers and fails when coverage drifts."),
+                "history merge (main 057cd992) brought all seven into the mirror. As of "
+                "2026-12-29 the equality is re-derived rather than asserted: the pinned "
+                "inventory above is diffed against the mirror's identifiers in both "
+                "directions, and the engine fails the run when either direction is "
+                "non-empty or when the mirror's row count moves away from "
+                f"{STUDIO_EXTERNAL_TOTAL}. Measured at the recorded revision: "
+                f"unmirrored {len(studio_gap['unmirrored_ids'])}, "
+                f"mirror-only {len(studio_gap['mirror_ids_absent_from_studio_reference'])}."),
         },
         "rtm_pointer_columns": {
             "resolution": (
@@ -843,20 +961,36 @@ def compute_metrics(data, rows):
             "distinct_needs_declared": len(declared_needs),
         },
     }
+    for entry in metrics:
+        # Nothing in the list above may publish a baseline assembled from a module literal; the
+        # label is derived from the approval record this run read (deep-review 2026-12-29, lane Z4).
+        if entry["baseline"] == "NOT RECORDED":
+            entry["baseline"] = baseline_label
+        entry.setdefault("constraint", None)
+    implemented_rows = sum(1 for row in rows
+                           if row.get("implementation_status") == "IMPLEMENTED")
+    verified_rows = sum(1 for row in rows
+                        if row.get("verification_status") == "SOFTWARE_VERIFIED")
     definition_of_done = {
         "baseline_approval_status": data["approval"]["decision"]["status"],
+        "baseline_approval_approved_at": approved_at,
         "baseline_change_request": data["manifest"]["change_request"],
-        "requirements_fully_implemented": 0,
-        "requirements_fully_verified": 0,
-        "executed_evidence_rows": sum(1 for row in data["trace"]
-                                      if row["Evidence"] != "NOT RUN"),
+        # Counted from the rows this function already holds; both were literal `0`s
+        # (deep-review 2026-12-29, lane Z4).
+        "requirements_fully_implemented": implemented_rows,
+        "requirements_fully_verified": verified_rows,
+        "executed_evidence_rows": executed_rows,
         "program_completion_claim_supported": False,
         "statement": (
-            "The SRS 3.0.0 baseline is DRAFT with approval PENDING (change request #345, "
-            "closed 2026-12-08 as the historical terminology CR; formal signing outstanding); no "
-            "requirement carries executed verification evidence; no requirement is "
-            "recorded as fully implemented. The program therefore cannot claim "
-            "completion; physical and independent-review layers remain deferred."),
+            f"The SRS {SRS_EDITION} baseline is DRAFT with approval {approval_state} "
+            f"(approved_at {approved_at}; change request {change_request}); "
+            f"{executed_rows} of {len(data['trace'])} trace rows carry an executed verdict, "
+            f"{implemented_rows} register rows record implementation_status IMPLEMENTED and "
+            f"{verified_rows} record verification_status SOFTWARE_VERIFIED. The generator's own "
+            "validate() control refuses executed verdicts in trace.csv, so a non-zero count here "
+            "comes from a caller that bypassed that control and must not be read as acceptance. "
+            "The program therefore cannot claim completion; physical and independent-review layers "
+            "remain deferred."),
     }
     return {"schema": SCHEMA, "input_digest": "sha256:" + data["digest"],
             "row_counts": dict(Counter(row["row_class"] for row in rows)),
@@ -1035,7 +1169,17 @@ def main(argv=None):
                         help="fail when a committed artifact is stale")
     parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args(argv)
-    artifacts = expected_artifacts(args.root)
+    try:
+        artifacts = expected_artifacts(args.root)
+    except ValueError as error:
+        # A refusal is a gate result, not a traceback. Before this handler the run died inside
+        # expected_artifacts() with an unhandled ValueError, which read as a tool crash and — in
+        # write mode, where the caller re-runs to "fix" it — invited a regeneration that discards
+        # the committed artifacts. Nothing is written on this path. (deep-review 2026-12-29, Z4)
+        print("REFUSED: master traceability cannot be rendered from the current register state")
+        print(f"  {error}")
+        print("  No artifact was read back, rewritten or removed.")
+        return 1
     stale = []
     for rel, text in sorted(artifacts.items()):
         target = args.root / rel

@@ -47,6 +47,27 @@ PIN_REL = ".github/zarc-studio-pin.json"
 STUDIO_REVISION = "b60e3241dac3231c570d2de249052ef7a1b79b6f"
 MODULE = "engineering.local_exchange.studio_operations"
 
+# The matrix schema token and the canonical content seal, both measured once against the committed
+# document. They are constants here on purpose: a pin the test re-derives from the same document it
+# is checking cannot contradict it.
+MATRIX_SCHEMA = "zarc.oaif6-studio-operation-matrix/1"
+MATRIX_CANONICAL_SEAL = "ab67c5f791de8662b953ad486b186542953a3f8d87f3f1521496456d926dcb26"
+
+
+def canonical_seal(document) -> str:
+    """Content seal: key-sorted, separator-minimal, UTF-8."""
+    return hashlib.sha256(json.dumps(document, sort_keys=True,
+                                     separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def rekeyed(value):
+    """Same content with every mapping's key order reversed; lists keep their order."""
+    if isinstance(value, dict):
+        return {key: rekeyed(value[key]) for key in reversed(list(value))}
+    if isinstance(value, list):
+        return [rekeyed(item) for item in value]
+    return value
+
 
 def matrix_document(path: Path = ROOT / MATRIX_REL) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
@@ -623,10 +644,16 @@ class MutationControlTests(unittest.TestCase):
         """A reformat is not a content change; this makes the two distinguishable in review."""
         raw = (ROOT / MATRIX_REL).read_bytes()
         document = json.loads(raw.decode("utf-8"))
-        self.assertEqual(json.loads(json.dumps(document))["schema"], document["schema"])
+        self.assertEqual(document["schema"], MATRIX_SCHEMA)
         self.assertTrue(len(raw) > 4096, "the matrix is implausibly small for a cross-repo ledger")
-        sealed = json.dumps(document, sort_keys=True, separators=(",", ":"))
-        self.assertEqual(len(hashlib.sha256(sealed.encode("utf-8")).hexdigest()), 64)
+        # The content seal is pinned, so any row, anchor or status edited in the committed document
+        # goes red here.
+        self.assertEqual(canonical_seal(document), MATRIX_CANONICAL_SEAL)
+        # A pure reformat — same content, every key re-inserted in the opposite order — must not
+        # move that seal. Removing the canonical key sort from the seal makes this disagree.
+        reformatted = json.loads(json.dumps(rekeyed(document)))
+        self.assertEqual(canonical_seal(reformatted), MATRIX_CANONICAL_SEAL)
+        self.assertEqual(reformatted, document)
 
     def test_matrix_is_committed_and_parses_from_git_too(self):
         """Following the parity instrument's discipline: a working-tree edit must not flatter the

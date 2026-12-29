@@ -460,6 +460,63 @@ class BuildAndResultRecordTests(unittest.TestCase):
             exchange.artifact_descriptor("build/out.bin", "b" * 64, {"no": "identity"}, source="x")
 
 
+class ExchangeClaimTests(unittest.TestCase):
+    """`implemented_here`, the project-record shortcut and the citation fields state what they hold."""
+
+    def setUp(self):
+        self.record = exchange.validate_project(project())
+        self.build = exchange.build_record(project(), "native-core", COMMIT, {"gcc": "13.2"},
+                                          artifacts={"build/out.bin": "c" * 64})
+
+    def test_resolve_names_only_the_types_with_a_validator(self):
+        # Four of the six registry types are declared for the exchange and have no reader here.
+        # `implemented_here` used to be `record_type in tuple(sorted(REGISTRY))`, i.e. true for all
+        # six, which is the constant the key exists to avoid.
+        for record_type in ("build-record", "result-record", "artifact-descriptor", "change-impact"):
+            decision = exchange.resolve(record_type, "1.0.0")
+            self.assertTrue(decision["admitted"], decision)
+            self.assertFalse(decision["implemented_here"], record_type)
+        for record_type in ("project", "configuration"):
+            self.assertTrue(exchange.resolve(record_type, "2.0.0")["implemented_here"], record_type)
+        self.assertEqual(sorted(exchange.IMPLEMENTED_TYPES), sorted(exchange.VALIDATORS))
+
+    def test_the_claim_and_the_dispatch_cannot_drift(self):
+        for record_type in exchange.VALIDATORS:
+            document = project() if record_type == "project" else configuration()
+            with self.subTest(record_type=record_type):
+                exchange._validate_at(record_type, document)
+        with self.assertRaises(exchange.ExchangeRefusal):
+            exchange._validate_at("build-record", {})
+
+    def test_a_digest_shaped_key_does_not_bypass_project_validation(self):
+        forged = {"document_sha256": "b" * 64, "project_id": "PROJ-FORGED-1",
+                  "provider_profile": "no-such-profile", "provenance_class": "observed-deployed"}
+        with self.assertRaises(exchange.ExchangeRefusal):
+            exchange.build_record(forged, "no-such-profile", COMMIT, {"gcc": "13.2"})
+        # A record `validate_project` really emitted still takes the shortcut it names.
+        built = exchange.build_record(self.record, "native-core", COMMIT, {"gcc": "13.2"})
+        self.assertEqual(built["project_sha256"], self.record["document_sha256"])
+
+    def test_a_citation_may_not_drop_the_artifact_identity(self):
+        unbound = {key: value for key, value in self.build.items() if key != "artifact_identity"}
+        for caller in (lambda build: exchange.result_record(build, "COMPLETED"),
+                       lambda build: exchange.artifact_descriptor("build/out.bin", "c" * 64, build,
+                                                                  source="build host")):
+            with self.assertRaises(exchange.ExchangeRefusal):
+                caller(unbound)
+        self.assertEqual(exchange.result_record(self.build, "COMPLETED")["artifact_identity"],
+                         self.build["artifact_identity"])
+
+    def test_a_health_axis_outside_the_vocabulary_is_refused_not_defaulted(self):
+        with self.assertRaises(exchange.ExchangeRefusal):
+            exchange.result_record({**self.build, "axis_health": "green"}, "COMPLETED")
+        # Stating none is the ordinary case, and it is reported as the vocabulary's not-stated
+        # value rather than being invented as a reading.
+        self.assertEqual(exchange.result_record(self.build, "COMPLETED")["axis_health"], "unknown")
+        self.assertEqual(exchange.result_record({**self.build, "axis_health": "degraded"},
+                                                "COMPLETED")["axis_health"], "degraded")
+
+
 class ProvenanceClassTests(unittest.TestCase):
     def test_the_three_classes_are_declared_and_differ(self):
         self.assertEqual(len(exchange.PROVENANCE_CLASSES), 3)

@@ -653,14 +653,25 @@ class AggregateVerificationTests(unittest.TestCase):
         gapped = {suite: (1, "PROBE tests=1 errors=1", "SourceToolUnavailable: pyyaml is not installed")
                   for suite in suites}
         findings = premerge_admissibility_findings(ROOT, probes=gapped)
-        self.assertEqual(len(findings), len(wired), findings)
+        # One row per wired suite, plus the zero-guard floor: nothing on the fast path is guarded.
+        self.assertEqual(len(findings), len(wired) + 1, findings)
         for suite in sorted(wired):
             self.assertTrue(any(f.startswith(suite + " ") for f in findings),
                             "a wired suite that cannot run is missing from the findings: " + suite)
         # An empty measurement is not a pass: every suite must be probed or the finding says so.
         findings = premerge_admissibility_findings(ROOT, probes={})
-        self.assertEqual(len(findings), len(suites), findings)
-        self.assertTrue(all("was not probed" in f for f in findings), findings)
+        self.assertEqual(len(findings), len(suites) + 1, findings)
+        unprobed = [f for f in findings if "was not probed" in f]
+        self.assertEqual(len(unprobed), len(suites), findings)
+        self.assertTrue(any("zero OAIF 2.0.0 contract guards" in f for f in findings), findings)
+        # H2's class: a suite that is neither wired nor admissible raises no finding of its own, so
+        # the tree where probing is impossible and nothing is wired used to return the empty list.
+        # The floor must refuse that state rather than certify it.
+        with patch.object(module, "premerge_oaif200_steps", return_value=set()):
+            degenerate = premerge_admissibility_findings(
+                ROOT, probes={suite: (1, "PROBE invalid: cannot launch", "") for suite in suites})
+            self.assertTrue(degenerate, "an unwired, wholly inadmissible tree reported no findings")
+            self.assertTrue(any("zero OAIF 2.0.0 contract guards" in f for f in degenerate), degenerate)
 
     def test_a_comment_cannot_put_a_suite_on_the_pre_merge_fast_path(self):
         # M35's class, applied to the wiring scan itself: this workflow carries prose naming

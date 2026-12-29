@@ -9,6 +9,7 @@ from pathlib import Path, PurePosixPath
 import json
 import re
 import shutil
+import subprocess
 import tempfile
 import unittest
 
@@ -37,12 +38,14 @@ def _candidate_record(header, requirement=REQUIREMENT):
              "anchor": "static inline int zarc_widget_f(void)", "scope": "held design"}]}]}
 
 
-def _tree(test, header_text, consumers=(), safety_adjacent=(), extras=None, record=None):
-    """Build a minimal repository-shaped tree, classify it, and schedule removal.
+def _build(test, header_text, consumers=(), extras=None, record=None):
+    """Write a committed, repository-shaped tree and return its root.
 
     A baseline translation unit keeps the support header genuinely consumed,
     so a test only reports the condition it is about to mutate. ``extras``
-    adds further headers under test without disturbing that baseline.
+    adds further headers under test without disturbing that baseline. The tree
+    is committed because the gate reads its consumer population from Git: an
+    uncommitted file is not a tracked includer (audit H4).
     """
     root = Path(tempfile.mkdtemp())
     test.addCleanup(shutil.rmtree, root, True)
@@ -56,8 +59,20 @@ def _tree(test, header_text, consumers=(), safety_adjacent=(), extras=None, reco
            json.dumps(record if record is not None else _candidate_record(HEADER),
                       indent=2) + "\n")
     for consumer in consumers:
-        _write(root, consumer,
-               '#include "zarc/%s"\n' % HEADER)
+        _write(root, consumer, '#include "zarc/%s"\n' % HEADER)
+    for command in (("init", "-q"), ("config", "user.name", "Header fixture"),
+                    ("config", "user.email", "fixture@example.invalid"),
+                    ("add", "-A"), ("-c", "commit.gpgsign=false", "commit", "-qm", "fixture")):
+        subprocess.check_output(["git", *command], cwd=root)
+    return root
+
+
+def _tree(test, header_text, consumers=(), safety_adjacent=(), extras=None, record=None,
+          untracked=None):
+    """Classify a built tree, optionally after adding files Git has never seen."""
+    root = _build(test, header_text, consumers=consumers, extras=extras, record=record)
+    for relative, text in (untracked or {}).items():
+        _write(root, relative, text)
     return inspect(root, safety_adjacent=frozenset(safety_adjacent))
 
 
@@ -195,8 +210,39 @@ class HeaderStatusSurfaceTests(unittest.TestCase):
         root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, root, True)
         _write(root, INCLUDE_DIR.as_posix() + "/core.h", "#ifndef ZARC_CORE_H\n#endif\n")
+        for command in (("init", "-q"), ("add", "-A"),
+                        ("-c", "commit.gpgsign=false", "commit", "-qm", "fixture")):
+            subprocess.check_output(["git", *command], cwd=root)
         with self.assertRaisesRegex(ValueError, "candidate implementation links"):
             inspect(root)
+
+    def test_untracked_includer_does_not_discharge_the_surface(self):
+        """H4: `consumed` is a claim about tracked sources, so a scratch file must not satisfy it."""
+        report = _tree(self, _header(self.CANDIDATE), untracked={
+            CONSUMER: '#include "zarc/%s"\n' % HEADER})
+        self.assertEqual(_row(report, HEADER)["consumers"], [])
+        self.assertEqual(_findings(report), [])
+        baseline = _tree(self, _header(self.CANDIDATE), consumers=(CONSUMER,))
+        self.assertEqual(_row(baseline, HEADER)["consumers"], [CONSUMER])
+        self.assertIn("declared candidate but now included by", _findings(baseline)[0])
+
+    def test_a_consumer_modified_after_commit_is_a_measurement_failure(self):
+        """The population is HEAD's, so a locally edited tracked file must refuse the run."""
+        root = _build(self, _header(self.CANDIDATE), consumers=(CONSUMER,))
+        (root / CONSUMER).write_text('#include "zarc/other.h"\n', encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "differs from HEAD"):
+            inspect(root)
+
+    def test_a_header_with_two_markers_still_appears_in_rows(self):
+        """M5: `headers`, `rows` and `counts` must add up even when a marker scan raises."""
+        marker = ("/* ZARC-SURFACE: candidate (%s) */\n"
+                  "/* ZARC-SURFACE: retired (%s) */\n" % (REQUIREMENT, REQUIREMENT))
+        report = _tree(self, _header(marker), extras={"plain.h": "#ifndef PLAIN_H\n#endif\n"})
+        self.assertEqual(report["headers"], len(report["rows"]))
+        self.assertEqual(sum(report["counts"].values()), report["headers"])
+        self.assertEqual(_row(report, HEADER)["status"], "invalid")
+        self.assertEqual(_row(report, "plain.h")["status"], "unrecorded")
+        self.assertEqual(len(report["findings"]), 2, report["findings"])
 
 
 class DeliveredSurfaceTests(unittest.TestCase):

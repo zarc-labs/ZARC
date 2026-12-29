@@ -52,9 +52,31 @@ class CoAPFixtureTests(unittest.TestCase):
             self.assertEqual(read_response(response_bytes(raw), 7, b'12345678'),
                              json.loads(fixture_payload()))
 
+    def test_observation_subscription_is_refused_not_served(self):
+        # `no observation subscription` is a claim about Observe (option 6), and 6 is even, so
+        # the safe-option tolerance carries it: without a named denial the fixture answers a
+        # subscription request with 2.05 Content. Option numbers accumulate, so a client puts
+        # Observe ahead of Uri-Path (`0xbb` becomes `0x5b`, the delta 11 -> 5).
+        request = request_bytes(3, b'')
+        self.assertEqual(response_bytes(request)[1], 69)
+        subscribe = request[:4] + b'\x60' + b'\x5b' + request[5:]
+        self.assertEqual(response_bytes(subscribe), bytes([0x60, 130, 0, 3]))
+        with self.assertRaises(ValueError):
+            read_response(response_bytes(subscribe), 3, b'')
+
     def test_duplicate_read_is_idempotent(self):
         request = request_bytes(42, b'd')
-        self.assertEqual(response_bytes(request), response_bytes(request))
+        first = response_bytes(request)
+        # The datagram owed to this request, transcribed rather than re-derived: 2.05 Content,
+        # message id 42 (002a), one-byte token 'd' (64), then Content-Format 50 (c1 32),
+        # Max-Age 0 (20) and the payload marker (ff).
+        self.assertEqual(first[:9], bytes.fromhex('6145002a64c13220ff'))
+        self.assertEqual(read_response(first, 42, b'd'), json.loads(fixture_payload()))
+        # A duplicate read of the same datagram must reproduce the captured reply exactly; a
+        # reply that grew a nonce, a counter or any other per-call state fails here.
+        second = response_bytes(request)
+        self.assertEqual(second, first)
+        self.assertEqual(read_response(second, 42, b'd'), json.loads(fixture_payload()))
 
     def test_response_correlation_and_content_refusal(self):
         response = response_bytes(request_bytes(8, b't'))

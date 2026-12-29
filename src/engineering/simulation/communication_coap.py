@@ -95,6 +95,13 @@ def request_bytes(mid, token):
     return _header(0, 1, mid, token) + b'\xbb' + PATH
 
 
+#: Options the fixture denies by name rather than by parity. RFC 7252 makes an even option
+#: number safe, and the fixture tolerates an undeclared safe option (Content-Format arrives on
+#: real clients), so the parity clause below would otherwise serve an observation subscription it
+#: declares it does not implement: Observe is number 6, which is even.
+DENIED_OPTIONS = frozenset({6})
+
+
 def response_bytes(raw):
     """Pure selected-profile response; discard datagrams with invalid headers."""
     try:
@@ -107,7 +114,8 @@ def response_bytes(raw):
         options, payload = _parse_options(body)
     except ValueError:
         return _header(2, 128, mid, token)  # 4.00 Bad Request
-    if any(number not in (11, 17) and number % 2 for number, _ in options):
+    if any(number in DENIED_OPTIONS or (number not in (11, 17) and number % 2)
+           for number, _ in options):
         return _header(2, 130, mid, token)  # 4.02 Bad Option
     # Only read-only GET, no upload, no proxy, and no observation subscription.
     if code != 1:

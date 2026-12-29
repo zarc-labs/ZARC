@@ -20,12 +20,14 @@ the count assertion reported an empty list instead of a missing directory -- so 
 taken inside the digested payload and compared to the record's own rows.
 """
 from pathlib import Path
+from unittest import mock
 import unittest
 
 from engineering.integration.oaif import authority
-from engineering.integration.oaif.crosscheck import crosscheck
+from engineering.integration.oaif import contracts
+from engineering.integration.oaif.crosscheck import authority_report, crosscheck
 from engineering.integration.oaif.validate import (ANNOTATION_KEYWORDS, SUPPORTED_KEYWORDS, SchemaError,
-                                        UPSTREAM_EXTENSION_KEYWORDS, check_schema,
+                                        UPSTREAM_EXTENSION_KEYWORDS, check_schema, resolve_ref,
                                         schema_keywords, validate)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -159,6 +161,131 @@ class BooleanSubschemaTests(unittest.TestCase):
             with self.subTest(schema=schema):
                 check_schema(schema)
                 self.assertIsInstance(validate({"a": 1}, schema), list)
+
+
+class CrossDocumentRefTests(unittest.TestCase):
+    """A `$ref` that names another pinned document resolves, and an unpinned one stays a refusal.
+
+    The case that started this: `contract/schemas/review-payload.schema.json` references
+    `value.schema.json` whole, so a validator that only follows `#/` pointers refused every
+    review-payload document ever built -- a gate that cannot admit its own corpus. Resolving the
+    reference must not become a way to validate against bytes nobody hashed, so each refusal
+    below is asserted alongside the resolution.
+    """
+
+    def reference_pair(self):
+        """Two documents where the outer one points into the inner one by file name."""
+        inner = {"$id": "https://example.invalid/schemas/inner.schema.json",
+                 "$defs": {"width": {"type": "integer", "minimum": 3}},
+                 "type": "object", "properties": {"n": {"$ref": "#/$defs/width"}}}
+        outer = {"$id": "https://example.invalid/schemas/outer.schema.json",
+                 "$defs": {"width": {"const": "the wrong declaration"}},
+                 "type": "object", "properties": {"child": {"$ref": "inner.schema.json"}}}
+        return outer, inner
+
+    def test_a_sibling_reference_resolves_inside_the_pinned_corpus(self):
+        registry = contracts.schema_registry()
+        self.assertIn("value.schema.json", registry)
+        self.assertIn("https://zarc-labs.github.io/OAIF/schemas/4/value.schema.json", registry)
+
+    def test_a_sibling_reference_without_a_registry_stays_a_refusal(self):
+        schema = authority.schemas()["review_payload"]
+        with self.assertRaisesRegex(SchemaError, "no pinned corpus"):
+            resolve_ref(schema, "value.schema.json", "$.document")
+
+    def test_a_reference_to_an_unpinned_document_is_refused(self):
+        outer, _inner = self.reference_pair()
+        with self.assertRaisesRegex(SchemaError, "not a document in the pinned corpus"):
+            validate({"child": {"n": 4}}, outer, registry={})
+
+    def test_the_referenced_document_is_the_root_of_its_own_pointers(self):
+        outer, inner = self.reference_pair()
+        registry = {"inner.schema.json": inner}
+        # `outer.$defs.width` and `inner.$defs.width` differ on purpose: following the nested
+        # pointer in the outer document would make `n: 4` a finding and the const a pass.
+        self.assertEqual(validate({"child": {"n": 4}}, outer, registry=registry), [])
+        self.assertEqual(validate({"child": {"n": 2}}, outer, registry=registry),
+                         ["$.child.n: minimum: 2 < 3"])
+
+    def test_a_referenced_document_outside_the_subset_is_refused_at_resolution(self):
+        outer, _inner = self.reference_pair()
+        smuggled = {"$id": "inner.schema.json", "type": "object",
+                    "properties": {"n": {"format": "int32"}}}
+        with self.assertRaisesRegex(SchemaError, "unsupported keyword"):
+            validate({"child": {"n": 4}}, outer, registry={"inner.schema.json": smuggled})
+
+    def test_a_reference_cycle_is_refused_rather_than_recursed(self):
+        inner = {"$id": "https://example.invalid/schemas/inner.schema.json", "type": "object",
+                 "properties": {"child": {"$ref": "outer.schema.json"}}}
+        outer, _sibling = self.reference_pair()
+        outer["properties"]["child"] = {"$ref": "inner.schema.json"}
+        registry = {"inner.schema.json": inner, "outer.schema.json": outer}
+        self.assertEqual(validate({"child": {}}, outer, registry=registry), [])
+        with self.assertRaisesRegex(SchemaError, "revisits"):
+            validate({"child": {"child": {"child": {}}}}, outer, registry=registry)
+
+    def test_the_review_payload_kind_is_admissible_under_the_pinned_surface(self):
+        payload = {"format": "oaif.review-payload/4.0.0",
+                   "contract": {"id": "org.example.review.case", "version": "1.0.0",
+                                "sha256": "0" * 64},
+                   "document": {"format": "oaif.value/4.0.0", "type": "temperature_c",
+                                "value": "21.5"}}
+        disposition = contracts.validate_declaration(payload, kind="review_payload")
+        self.assertEqual(disposition["status"], "VALID_CANDIDATE", disposition["errors"])
+        self.assertEqual(disposition["semantic_rules"], "STRUCTURAL_ONLY")
+        self.assertEqual(disposition["conformance_claim"], "NONE")
+
+    def test_the_referenced_sibling_constraints_are_enforced_not_skipped(self):
+        def payload(document):
+            return {"format": "oaif.review-payload/4.0.0",
+                    "contract": {"id": "org.example.review.case", "version": "1.0.0",
+                                 "sha256": "0" * 64},
+                    "document": document}
+        # Each of these breaks only `value.schema.json`, reached through the sibling reference: a
+        # resolver that resolved the name and then asserted nothing would let all three pass.
+        for document, reason in (
+                ({"format": "oaif.value/4.0.0", "value": "21.5"}, "oneOf"),
+                ({"format": "oaif.value/4.0.0", "type": "t", "member": "m", "value": "1"}, "oneOf"),
+                ({"format": "oaif.value/4.0.0", "type": "t", "value": "1", "extra": 1},
+                 "additionalProperties")):
+            disposition = contracts.validate_declaration(payload(document), kind="review_payload")
+            self.assertEqual(disposition["status"], "INVALID", document)
+            self.assertIn(reason, " ".join(disposition["errors"]), document)
+
+
+class AuthorityReportStatusTests(unittest.TestCase):
+    """One corpus measurement cannot read PASS here and DIVERGENT in `crosscheck`.
+
+    `verify_corpus` gates its status on the executed leg only and lists every unresolved path,
+    prose included. `crosscheck` turns that list into a divergence. The pinning step must agree
+    with the recomputation step, or the same tree is a pass in one published report and a drift
+    claim in the other.
+    """
+
+    def corpus_view(self, **overrides):
+        record = authority.authority()
+        corpus = {**authority.verify_corpus(auth=record), **overrides}
+        return record, corpus
+
+    def test_the_measured_corpus_is_clean_at_this_revision(self):
+        record = authority.authority()
+        self.assertEqual(authority.verify_corpus(auth=record)["unresolved"], [])
+        self.assertEqual(authority_report(record=record)["status"], "PASS")
+
+    def test_a_drifted_documented_path_diverges_rather_than_passing(self):
+        record, corpus = self.corpus_view(unresolved=["schemas/README.md"])
+        self.assertEqual(corpus["status"], "PASS", "the executed leg still gates the corpus status")
+        with mock.patch.object(authority, "verify_corpus", return_value=corpus):
+            report = authority_report(record=record)
+        self.assertEqual(report["status"], "DIVERGENT", report["unresolved"])
+
+    def test_an_unverified_executed_leg_stays_unresolved(self):
+        # The short-circuit in `crosscheck` depends on this one staying UNRESOLVED rather than
+        # becoming a divergence claim recomputed over bytes the record does not pin.
+        record, corpus = self.corpus_view(status="UNRESOLVED",
+                                          unresolved=["schemas/value.schema.json"])
+        with mock.patch.object(authority, "verify_corpus", return_value=corpus):
+            self.assertEqual(authority_report(record=record)["status"], "UNRESOLVED")
 
 
 class PinnedSchemaGateTests(unittest.TestCase):

@@ -71,13 +71,16 @@ REGISTRY = {
     "change-impact": {"current": "1.0.0", "supported_major": [1]},
 }
 
-#: Record types this revision implements. A type in `REGISTRY` but absent here is declared, not
-#: silently claimed.
-IMPLEMENTED_TYPES = tuple(sorted(REGISTRY))
+#: Record types this revision can read a document of. The claim is derived from the single
+#: dispatch table in `VALIDATORS` (defined beside `validate_configuration`), so a type that is
+#: declared in `REGISTRY` but has no validator here reports `implemented_here: False` instead of a
+#: constant true. `IMPLEMENTED_TYPES` is bound there, before any caller can reach `resolve`.
 
 SHA1_HEX = re.compile(r"\A[0-9a-f]{40}\Z")
 SHA256_HEX = re.compile(r"\A[0-9a-f]{64}\Z")
 VERSION = re.compile(r"\A(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)\Z")
+#: The schema string `validate_project` copies from the document it read into the record it emits.
+SCHEMA_NAME = re.compile(r"\Azarc\.[a-z][a-z0-9-]*/(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)\Z")
 IDENT = re.compile(r"\A[A-Z]{2,12}-[A-Z0-9][A-Z0-9-]{0,58}\Z")
 
 #: The three provenance classes the mandate requires to stay visibly separate. A document declares
@@ -472,14 +475,21 @@ def migrate_project(document, target_major):
             "reason": spec["description"]}
 
 
+#: The record types this revision can validate, and the only source of the `implemented_here`
+#: claim `resolve` makes. Four of the six types in `REGISTRY` are declared for the exchange but
+#: have no reader here; saying so is the point of the key, and a second hand-typed list would be
+#: a second place to be wrong. `tests/local_exchange/test_studio_project_exchange.py` pins that
+#: this table, `IMPLEMENTED_TYPES` and `_validate_at` cannot drift apart.
+VALIDATORS = {"project": validate_project, "configuration": validate_configuration}
+IMPLEMENTED_TYPES = tuple(sorted(VALIDATORS))
+
+
 def _validate_at(record_type, document):
-    if record_type == "project":
-        validate_project(document)
-    elif record_type == "configuration":
-        validate_configuration(document)
-    else:
+    validator = VALIDATORS.get(record_type)
+    if validator is None:
         raise ExchangeRefusal("unknown_record_type",
                               "no validator is declared for " + repr(record_type)[:60])
+    validator(document)
 
 
 def apply_migration(migration, direction):
@@ -503,8 +513,11 @@ def apply_migration(migration, direction):
 # --- identity-bound virtual-lab records -------------------------------------------------------
 #: The build fields a downstream record cites. A dict missing any of them is not a build record, and
 #: saying so is a refusal — not the KeyError that reading the missing field would raise.
+#: The fields a build record must state before anything may cite it. `artifact_identity` is one of
+#: them because `build_record` always emits it: a citation that silently defaulted it to `None`
+#: would drop the artifact-inventory binding this module exists to carry.
 BUILD_CITATION_FIELDS = ("build_sha256", "project_id", "project_sha256", "source_commit",
-                         "provider_profile", "provenance_class")
+                         "provider_profile", "provenance_class", "artifact_identity")
 
 
 def _require_build_record(build, caller):
@@ -512,6 +525,33 @@ def _require_build_record(build, caller):
     unbound = sorted(field for field in BUILD_CITATION_FIELDS if field not in build)
     _require(not unbound, caller + " requires a build record; it states no "
              + ", ".join(unbound), "malformed", missing=unbound)
+
+
+#: The fields `validate_project` emits. A dict carrying all of them, in their emitted shapes, is an
+#: already-validated record; anything else is a document and is validated.
+PROJECT_RECORD_FIELDS = ("schema", "project_id", "major", "version", "capabilities",
+                         "provider_profile", "provenance_class", "document_sha256")
+
+
+def _is_project_record(value):
+    """True only for what `validate_project` emits, not for any dict holding its digest key.
+
+    The branch below used to read "this is already a validated record" from the presence of one
+    key, so a caller could hand `build_record` a dict naming any project id, provider profile and
+    provenance class it liked and receive a digest-bound build record citing them, with no
+    validator ever run. Each field the validator produces is now checked in the shape it is
+    produced in, and anything else goes back through `validate_project` and refuses.
+    """
+    if type(value) is not dict or set(PROJECT_RECORD_FIELDS) - set(value):
+        return False
+    for field, pattern in (("document_sha256", SHA256_HEX), ("project_id", IDENT),
+                           ("version", VERSION), ("schema", SCHEMA_NAME)):
+        if type(value[field]) is not str or not pattern.match(value[field]):
+            return False
+    from . import studio_operations as operations
+    return (value["provenance_class"] in PROVENANCE_CLASSES
+            and value["provider_profile"] in operations.PROFILES
+            and type(value["major"]) is int and type(value["capabilities"]) is list)
 
 
 def build_record(project, provider_profile, source_commit, toolchain, *, artifacts=None):
@@ -525,7 +565,8 @@ def build_record(project, provider_profile, source_commit, toolchain, *, artifac
     # A document is validated here so no build can cite an unvalidated project identity; an emitted
     # record is used as it stands, because feeding a record back through `validate_project` reads it
     # as a document and refuses it for the document fields a record deliberately does not repeat.
-    if type(project) is dict and "document_sha256" not in project:
+    # "An emitted record" is `_is_project_record`, not "a dict with a digest-shaped key".
+    if not _is_project_record(project):
         project = validate_project(project)
     _require(type(project) is dict and "document_sha256" in project
              and "provenance_class" in project and "provider_profile" in project,
@@ -570,6 +611,9 @@ def result_record(build, outcome, observations=None, *, failure_reason=None):
     """
     from . import studio_operations as operations
     _require_build_record(build, "a result")
+    _require("axis_health" not in build or build["axis_health"] in operations.AXIS_HEALTH,
+             "a build may state axis_health only inside " + ", ".join(operations.AXIS_HEALTH),
+             "malformed", stated=repr(build.get("axis_health"))[:60])
     _require(outcome in operations.AXIS_TERMINAL,
              "outcome must be one of " + ", ".join(operations.AXIS_TERMINAL), "malformed",
              stated=repr(outcome)[:60])
@@ -587,13 +631,21 @@ def result_record(build, outcome, observations=None, *, failure_reason=None):
             "source_commit": build["source_commit"],
             "provider_profile": build["provider_profile"],
             "axis_terminal": outcome, "axis_operation": "accepted",
-            "axis_health": build.get("axis_health", "unknown"),
+            # A build record states no health axis, and `unknown` is the vocabulary's not-stated
+            # value (`studio_operations.AXIS_HEALTH[3]`, which that module emits the same way), so
+            # the default reports an absence rather than inventing a reading. A build that does
+            # carry one is copied verbatim, and one carrying a value outside the vocabulary is
+            # refused instead of being defaulted over -- `.get` could not tell those apart.
+            "axis_health": build.get("axis_health") or "unknown",
             "axis_display": operations.project_display(outcome),
             "failure_reason": failure_reason,
             "observations": observations if observations is not None else {},
             "provenance_class": build["provenance_class"], **DEPLOYMENT_POSTURE,
             "acceptance": "NOT RUN", "executed": False,
-            "artifact_identity": build.get("artifact_identity")}
+            # Required by `_require_build_record` and emitted by `build_record`, so this is the
+            # digest the caller actually bound; a `.get()` here let a citation silently drop the
+            # artifact-inventory half of the binding.
+            "artifact_identity": build["artifact_identity"]}
     return {**body, "result_sha256": document_sha256(body)}
 
 

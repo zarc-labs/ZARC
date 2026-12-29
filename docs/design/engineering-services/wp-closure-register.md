@@ -4,7 +4,7 @@
 `--check` fails when the committed copy no longer matches the register.
 
 - Baseline: **ZARC 3.0.0**
-- Assessed against revision: `8dc466cf90c6ce3d0683b2635b0021dd4450b69b`
+- Assessed against revision: `8dc466cf90c6ce3d0683b2635b0021dd4450b69b` (resolved against this checkout; commit date 2026-12-10T06:40:40-05:00)
 - Work packages: **18**; recorded closure activities: **323**
 - Status vocabulary: `NOT STARTED`, `IN PROGRESS`, `PARTIALLY IMPLEMENTED`,
   `IMPLEMENTED — NOT VERIFIED`, `VERIFIED — SCOPED`, `BLOCKED`, `COMPLETE`.

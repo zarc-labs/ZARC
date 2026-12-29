@@ -80,10 +80,35 @@ class CandidateComparisonTests(unittest.TestCase):
         report.update(changes)
         return report
 
+    def test_a_missing_axis_is_not_an_agreement(self):
+        """Two empty reports used to compare `compatible: True`: the check passed vacuously.
+
+        A peer that states nothing cannot be shown to see the same release, so the absent axis is
+        named in `missing_axes` and the pair is incompatible -- the facade has one honest answer
+        for "both say 6.0.0" and another for "neither said".
+        """
+        blank = {"schema": contracts.SURFACE_SCHEMA, "status": "UNRESOLVED"}
+        result = contracts.candidate_comparison(blank, blank)
+        self.assertFalse(result["compatible"])
+        self.assertEqual(result["mismatched_axes"], [])
+        self.assertEqual(result["missing_axes"], ["release", "interface_format", "profile.version"])
+        for axis in ("release", "interface_format"):
+            with self.subTest(axis=axis):
+                one_sided = contracts.candidate_comparison(
+                    self.surface(), self.surface(**{axis: None}))
+                self.assertFalse(one_sided["compatible"])
+                self.assertEqual(one_sided["missing_axes"], [axis])
+        profile_missing = contracts.candidate_comparison(
+            self.surface(), self.surface(profile={"id": "oaif-canonical-json/1", "version": None}))
+        self.assertFalse(profile_missing["compatible"])
+        self.assertEqual(profile_missing["missing_axes"], ["profile.version"])
+        self.assertEqual(profile_missing["profile_version"], {"left": "4.0.0", "right": None})
+
     def test_the_same_edition_axes_compare_clean_and_claim_nothing(self):
         result = contracts.candidate_comparison(self.surface(), self.surface())
         self.assertTrue(result["compatible"])
         self.assertEqual(result["mismatched_axes"], [])
+        self.assertEqual(result["missing_axes"], [])
         self.assertEqual(result["profile_version"], {"left": "4.0.0", "right": "4.0.0"})
         self.assertEqual(result["left"], {"release": "6.0.0", "commit": "f" * 40})
         self.assertEqual(result["conformance_claim"], "NONE")
@@ -111,12 +136,14 @@ class CandidateComparisonTests(unittest.TestCase):
         self.assertEqual(result["mismatched_axes"], [])
         self.assertEqual(result["profile_version"], {"left": "4.0.0", "right": "5.0.0"})
 
-    def test_an_absent_axis_is_not_invented_as_a_mismatch(self):
-        # A report that does not state an axis cannot disagree about it; the comparison declines to
-        # fabricate a verdict rather than defaulting the missing side to a value of its own.
+    def test_an_absent_axis_is_reported_as_missing_not_as_a_mismatch(self):
+        # A report that does not state an axis cannot *disagree* about it, so no mismatch is
+        # fabricated -- but it also cannot be shown to see the same release. The old posture read
+        # the silence as compatibility, which is how two empty reports came out `compatible: True`.
         result = contracts.candidate_comparison(self.surface(release=None), self.surface())
         self.assertEqual(result["mismatched_axes"], [])
-        self.assertTrue(result["compatible"])
+        self.assertEqual(result["missing_axes"], ["release"])
+        self.assertFalse(result["compatible"])
         self.assertIsNone(result["left"]["release"])
 
     def test_the_pinned_surface_agrees_with_itself(self):

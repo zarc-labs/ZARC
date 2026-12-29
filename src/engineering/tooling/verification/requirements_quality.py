@@ -52,8 +52,19 @@ def read_rows():
 
 
 def main():
-    print(json.dumps(analyze(read_rows()), indent=2))
+    """Report the quality signals; this tool is a report, not a gate.
+
+    `analyze` raises only on a structural defect in the register (a duplicate identity or a
+    missing key), never on a quality signal, so there is no verdict here to exit non-zero on.
+    The job that runs this command used to receive exit code 0 from a function that returned
+    None, which read as an unexamined pass; the exit status is now explicit and the report
+    states that it carries no verdict.
+    """
+    report = analyze(read_rows())
+    report["verdict"] = "REPORT ONLY"
+    print(json.dumps(report, indent=2))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

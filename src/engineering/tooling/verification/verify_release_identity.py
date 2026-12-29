@@ -61,6 +61,12 @@ def release_tag_names(ref_listing: str) -> list[str]:
     Peeled ``^{}`` rows and the ``archive/...`` rescue namespace are excluded: the rescue
     refs outnumber every other ref on this remote, and an unfiltered listing has already
     been misread here as proof that a tag does not exist.
+
+    Limitation, stated rather than assumed: the object id git returns beside each ref is
+    discarded here, and ``tag_namespace.release_tags`` stores names only, so the
+    reconciliation is a *name-set* comparison. A tag that was moved to a different commit
+    reconciles exactly as one that still points at the reviewed revision; closing that needs
+    the ids recorded, which is a record-schema amendment rather than a reading change.
     """
     names = set()
     for line in ref_listing.splitlines():
@@ -107,6 +113,28 @@ def _deviations(record: dict) -> list[dict]:
     rows = record.get("deviations")
     if not isinstance(rows, list):
         raise RecordError("deviations must be a list")
+    return rows
+
+
+def _retired_deviations(record: dict) -> list[tuple[str, dict]]:
+    """Rows the record moved out of `deviations`, as (field, row).
+
+    `check` read the `deviations` array and nothing else, so relabelling a live exception into a
+    dated `deviations_retired_<date>` block silenced it completely -- measured on this checkout,
+    `grep -rn deviations_retired src/ tests/` returned no hit while
+    `docs/governance/release-identity-2026-12-25.json` already carries such a block. Retirement is
+    still allowed; it just has to survive the same measurement the gate uses.
+    """
+    rows: list[tuple[str, dict]] = []
+    for field, value in sorted(record.items()):
+        if not field.startswith("deviations_retired"):
+            continue
+        if not isinstance(value, list):
+            raise RecordError(f"{field} must be a list")
+        for row in value:
+            if not isinstance(row, dict):
+                raise RecordError(f"{field} contains a row that is not an object")
+            rows.append((field, row))
     return rows
 
 
@@ -174,6 +202,17 @@ def check(record: dict, tags: list[str], today: dt.date,
                 findings.append(f"the version/tag deviation is status {status!r} while the "
                                 f"disagreement is still live; only an OPEN/OWNER-pending "
                                 "exception may carry it")
+    # A retirement has to be justified against the same measurement the gate uses. Before this,
+    # only `record["deviations"]` was read (`_deviations`), so moving a live exception into a dated
+    # `deviations_retired_<date>` block removed it from the check without any re-measurement.
+    for field, row in _retired_deviations(record):
+        label = f"{field} row {row.get('id', '?')}"
+        if not row.get("retired_at") or not row.get("resolution"):
+            findings.append(f"{label} is retired without a dated retirement and a resolution")
+        if row.get("kind") == VERSION_GAP_KIND and tagged not in tags:
+            findings.append(f"{label} is retired as a resolved version/tag gap, but the "
+                            f"namespace still has no {tagged} tag while {authority} is declared; "
+                            "the retirement is contradicted by the live listing")
     for row in _deviations(record):
         for field in ("id", "kind", "status", "detail", "recorded_at", "recheck_by"):
             if not row.get(field):
@@ -272,6 +311,13 @@ def check(record: dict, tags: list[str], today: dt.date,
     return findings
 
 
+def _asset_row(asset: dict) -> str:
+    """One ``name -> digest`` line, refused loudly if the platform returned a non-object."""
+    if not isinstance(asset, dict):
+        raise RecordError(f"platform returned a non-object asset entry: {str(asset)[:80]}")
+    return f"{asset['name']}\t{asset.get('digest', '')}"
+
+
 def platform_assets(repo: str, release_id: int, timeout: int = 60) -> dict[str, str]:
     """Live ``name -> sha256`` for a Release, from the read-only platform API.
 
@@ -292,8 +338,13 @@ def platform_assets(repo: str, release_id: int, timeout: int = 60) -> dict[str, 
                               text=True, timeout=timeout)
         if done.returncode != 0:
             raise RecordError(f"curl failed rc={done.returncode}")
-        rows = "\n".join(f"{a['name']}\t{a.get('digest', '')}"
-                         for a in json.loads(done.stdout))
+        # An HTTP error body is JSON too: `curl -s -L` exits 0 for a 403 rate-limit or a 404, and
+        # iterating the resulting object yields its *keys*, so `a['name']` raised TypeError past
+        # main's except tuple and the leg that exists to refuse a comparison instead crashed.
+        payload = json.loads(done.stdout)
+        if not isinstance(payload, list):
+            raise RecordError(f"platform returned a non-list asset payload: {str(payload)[:120]}")
+        rows = "\n".join(_asset_row(a) for a in payload)
     out: dict[str, str] = {}
     for line in rows.splitlines():
         fields = line.split("\t")
@@ -333,22 +384,29 @@ def main(argv: list[str] | None = None) -> int:
     today = dt.date.today()
     try:
         record = load_record(args.record)
+        # Read the authority once: `check` and the printed report must describe the same
+        # pyproject.toml reading, and the tag query below can spend up to its timeout on the
+        # network, so a second read could otherwise publish a version the findings never tested.
+        authority = declared_version()
         # Read the published tag namespace exactly once and reuse it. `live_release_tags`
         # bounds the remote `git ls-remote` with a positive timeout and refuses on a
         # non-zero exit, so an unreachable origin cannot hang this gate; a second,
         # unbounded re-query here would both double the network round trip and let the
         # printed `release_tags` describe a namespace the verdict never measured.
         tags = live_release_tags()
-        findings = check(record, tags, today)
+        findings = check(record, tags, today, authority=authority)
         if args.live:
             release = record.get("published_release") or {}
             findings += check_platform(
                 record, platform_assets(str(release.get("repo")), int(release["release_id"])))
-    except (RecordError, ValueError, OSError) as error:
+    # A timed-out remote read is a refusal about the environment, not a traceback:
+    # `subprocess.TimeoutExpired` is neither OSError nor ValueError, and `live_release_tags`
+    # bounds its query with a positive timeout precisely so the leg can say so.
+    except (RecordError, ValueError, OSError, subprocess.TimeoutExpired) as error:
         print(f"REFUSED: {error}")
         return 2
     print(json.dumps({"record": args.record.name, "checked_at": today.isoformat(),
-                      "declared_version": declared_version(),
+                      "declared_version": authority,
                       "release_tags": tags,
                       "findings": findings}, indent=2, sort_keys=True))
     if findings:
