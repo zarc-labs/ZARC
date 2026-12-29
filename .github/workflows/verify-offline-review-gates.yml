@@ -92,7 +92,7 @@ jobs:
     runs-on: ubuntu-24.04
     # The bounded selection is nineteen modules; the slowest member measures 35.8s at
     # the base revision and coverage.py tracing multiplies that. See SELECTED_TESTS.
-    timeout-minutes: 20
+    timeout-minutes: 15
     env:
       PYTHONPATH: ${{ github.workspace }}/src
     steps:

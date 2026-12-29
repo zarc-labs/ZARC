@@ -94,6 +94,29 @@ The ZARC repository implements security and reliability measures through archite
 | Stack (runtime) | Static with high-water measurement | Design-intent (ZARC-RT-013) |
 | Queue occupancy | <80% required | Timing observation (CMP-005) |
 
+### 4.1 Correction — measured CI job bounds, 2026-12-29
+
+The row above stated "5-15 minute budgets per workflow". That was not true when it was written and it is
+still not true now; the measured state is recorded here rather than silently restated in the table.
+
+- Every job that runs on a runner now declares a `timeout-minutes` bound. Before this correction,
+  `verify-xil-native.yml : contract` declared none, so a hang there could occupy a runner for the
+  platform default instead of the intended budget.
+- 21 job bounds were tightened against measured run history (worst observed duration across standalone,
+  reusable-call and consolidated contexts, with a 2x margin).
+- 15 jobs still run above 15 minutes and each states its measurement inline in the workflow: the Renode
+  HPC campaign (`verify-renode.yml : p01-hpc`, worst observed 13,869 s) and the Studio recording soak
+  (`verify-studio-recordings.yml : synthetic-soak`, 3,650 s) are the largest. A 15-minute cap on those
+  legs would fail them rather than speed them, so the bound stays above the measurement and the
+  measurement is cited at the site.
+- `verify-renode.yml : sil` is recorded as needing a split, not a larger number: it was cancelled at its
+  35-minute bound twice (2,117 s), which is the bound firing, not the test failing.
+- The pre-merge gate chain is unaffected: `premerge_budget` still reports 55 declared minutes against
+  `PREMERGE_MAX_TOTAL_TIMEOUT = 60`.
+
+This section describes bounds, not durations yet achieved: a bound is a ceiling, and no claim here says a
+run completed within it.
+
 ---
 
 ## 5. Audit Trail Assessment
