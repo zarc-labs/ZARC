@@ -29,6 +29,7 @@ import socket
 import unittest
 
 from engineering.simulation import oaif6_someip_diagnostics as sd
+from engineering.simulation.service_someip import parse
 from engineering.simulation.oaif6_someip_diagnostics import (
     HEALTH, MAJOR, METHOD, SERVICE, ZONES, exchange_local, request_packet, response_packet,
 )
@@ -203,13 +204,21 @@ class ObservedWireTests(unittest.TestCase):
         self.assertEqual(result["response_hex"], response_bytes.hex(),
                          "response_hex is not the captured response datagram")
         self.assertNotEqual(request_bytes, response_bytes, "an identical request and reply proves nothing")
-        # Byte 12 of a SOME/IP header is the major version: the captured wire bytes must carry the
-        # module's own MAJOR, not a value this file assumes.
-        self.assertEqual(request_bytes[12], MAJOR,
-                         f"the request on the wire carries major {request_bytes[12]}, not MAJOR={MAJOR}")
-        self.assertEqual(request_bytes[:2] + request_bytes[2:4],
-                         SERVICE.to_bytes(2, "big") + METHOD.to_bytes(2, "big"),
-                         "the captured datagram is not addressed to the pinned service and method")
+        # Decoded with the fixture's own header reader rather than at a byte offset I guessed: the
+        # SOME/IP header is (service, method, length, client, session, protocol, major, type, code),
+        # so positions 0-3 and the length field are checked structurally and the identity is checked
+        # by name. An earlier draft of this assertion compared byte 12 to MAJOR and passed only
+        # because byte 12 is the protocol-version field, which happens to be 1 as well: decoration.
+        self.assertEqual(parse(request_bytes)[:5], (SERVICE, METHOD, client, session, MAJOR),
+                         "the captured request does not carry the service identity the exchange claims it sent")
+        self.assertEqual(parse(request_bytes)[5:7], (sd.REQUEST, 0),
+                         "the captured request is not a method call with return code E_OK")
+        self.assertEqual(parse(response_bytes)[5:7], (sd.RESPONSE, 0),
+                         "the captured reply is not a successful response message type")
+        self.assertEqual(int.from_bytes(request_bytes[4:8], "big"), len(request_bytes) - 8,
+                         "the SOME/IP length field does not describe the datagram that crossed loopback")
+        self.assertEqual(parse(request_bytes)[7], bytes([zone]),
+                         "the request payload is not the one zone byte the profile pins")
         # The tee wraps genuine kernel sockets, so the round-trip really crossed loopback.
         self.assertTrue(all(item[3] == len(item[1]) for item in sent),
                         "sendto did not accept the whole datagram, so this was not a real socket")
