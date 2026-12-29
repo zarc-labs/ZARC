@@ -176,10 +176,12 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   the measurement that neither variable is exported by any workflow, which is why the deletion moves no
   hosted verdict and why the real Edition 6 parity enforcement is the `verify-studio-paired-native.yml`
   checkout of the basis revision rather than either skip. §1 also writes one bundle by basename, and says
-  so in place: its full filename folds into the mapped `review` term "Evidence Bundle" in
-  `docs/standards/terminology.json`, and `gating_finding()` exempts only vendored bytes and the archived
-  register's single `Quality Gate` quotation, so a fresh occurrence in a ZARC-authored document fails
-  `check-terminology --enforce` with no lawful disposition available. The SHA-256 column carries the
+  so in place: its full filename folds, after `normalized()`, into a two-word mapped `review` term in
+  `docs/standards/terminology.json` — the one whose preferred form is "Evidence Package" — and
+  `gating_finding()` exempts only vendored bytes and the archived register's single `Quality Gate`
+  quotation, so a fresh occurrence in a ZARC-authored document fails `check-terminology --enforce` with no
+  lawful disposition available. The mechanism is not theoretical: the first draft of this sentence named
+  the term literally, and the gate reported this file at that line. The SHA-256 column carries the
   identity the name would have carried.
 ### Changed
 
