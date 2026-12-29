@@ -149,6 +149,40 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   commit by tampering with the artifact it reads; for the binding-catalog gate that included
   removing its own self-exclusion, which moved the named-id count from 41 to 67 and made the
   retired id appear, proving the assertion is not vacuous.
+- **`docs/governance/estate-archive-retirement-2026-12-29.md` — what the estate prune destroyed, written
+  before it destroyed it.** The owner directive of 2026-12-29 was explicit that no archive, stale branch,
+  stale commit or stale worktree was to survive, which overrides the recovery-insurance posture of the
+  earlier acts that kept 176 MB of `git bundle` files as the last carrier for retired refs. A deletion
+  that large needs a measurement, not a memory, so the record carries: the recomputed SHA-256 and ref
+  count of all eight bundles; the per-bundle split of tips carried by a live remote head versus not
+  (74 of them were not, tested by peeling `refs/tags/*` to `^{commit}` first, because testing a tag
+  object against `--contains` is vacuous); the blob-level census that is the actual licence for the
+  deletion — 87 paths added across those 74 tips, 9 identical at `main`, 78 present with different
+  bytes, **0 absent**; and the pull-ref overlap showing which tips the platform still holds anyway. It
+  also names what it does not claim: the superseded byte-versions of those 78 paths are gone, no deleted
+  revision is described as verified, and the sentence in
+  `docs/governance/release-identity-2026-12-25.json` that pointed at a bundle as the surviving carrier is
+  no longer true in the present tense. Three stale dev-server processes holding two scratch trees were
+  stopped after those trees proved empty and not repositories, and two empty directories whose handles
+  another live process still holds are recorded as remaining rather than forced away. Two passages of
+  that record were then corrected against the tree rather than left as written. §2 now states the
+  commands behind the **0 absent** headline, because "paths its delta adds relative to `main`" described
+  a two-dot comparison it did not use: the census ran `git diff --name-only --diff-filter=A
+  "$main...$tip"` — three-dot, so *added since the merge-base*, which a path may be while still existing
+  on the trunk — and resolved each path by blob with `git rev-parse "$main:$f"`, with the zero reported
+  alongside 0 `OBJECT_UNREADABLE` and 0 `ABSENT:` rows. §7 claimed `tests/test_studio_edition6_parity.py`
+  was "the only host-path dependency in the suite"; it is not — `tests/test_studio_operation_matrix.py:651`
+  reads the same variable and skips eight more tests from `setUpClass`. Both are now named, together with
+  the measurement that neither variable is exported by any workflow, which is why the deletion moves no
+  hosted verdict and why the real Edition 6 parity enforcement is the `verify-studio-paired-native.yml`
+  checkout of the basis revision rather than either skip. §1 also writes one bundle by basename, and says
+  so in place: its full filename folds, after `normalized()`, into a two-word mapped `review` term in
+  `docs/standards/terminology.json` — the one whose preferred form is "Evidence Package" — and
+  `gating_finding()` exempts only vendored bytes and the archived register's single `Quality Gate`
+  quotation, so a fresh occurrence in a ZARC-authored document fails `check-terminology --enforce` with no
+  lawful disposition available. The mechanism is not theoretical: the first draft of this sentence named
+  the term literally, and the gate reported this file at that line. The SHA-256 column carries the
+  identity the name would have carried.
 ### Changed
 
 - `protobuf` moved 7.37.0 → 7.37.1 in the native verification lock, at every site that restates it.
@@ -289,6 +323,23 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   `pipeline` mutual-debt pair (9 to 14). The generator wrote the numbers; the table was not
   hand-edited, the pair was already acknowledged debt, and the gated absolute import graph is still
   acyclic.
+- **`verify-native-binding / binding` had its job bound cut below the fetch it bounds.** The leg
+  was narrowed from 40 to 20 minutes in `e955dc3b` by a rule of "smallest 5-minute step at least 3x
+  the observed maximum", calibrated on 6 runs. In the 15 most recent completed consolidated runs that
+  executed this leg it finished 14 times in 5.1-6.8 minutes and was truncated once: consolidated run
+  `52440553502` ended the job at 20 min 18 s, conclusion `cancelled`, with the step
+  "Provision pinned Zephyr and Renode" still inside `west update` (its own previous run took 4 m 37 s
+  for that step). The bound is restored to 40 minutes. Nothing was relaxed to obtain a pass: the
+  pinned Zephyr revision, the Renode tarball digest, the two `west build` invocations, the robot
+  suite and `verify_metrics.py` all still run and still fail the job, and
+  `tests/test_reusable_caller_shape.py` only forbids `timeout-minutes` on a `uses:` caller job, which
+  this is not. Measured before editing rather than assumed: `aggregate_verification.py` derives the
+  pre-merge budget from declared timeouts, but `PREMERGE_GATES` admits only the four lightweight
+  gates, so this leg's bound is outside the 30-minute-per-gate and 60-minute-total budgets that
+  function enforces; a second candidate near-miss was checked and rejected, because
+  `verify-studio-journeys / synchronized / clock` runs on `verify-synchronized-simulation.yml`'s
+  30-minute bound, where its observed maximum of 14.7 minutes leaves headroom, and its 15-minute
+  neighbour is `desktop-browser`, whose measured maximum is 0.7 minutes.
 ### Fixed
 
 - **Consolidated main was red on one leg, and it was not a code defect.** Run `52433321951` at
@@ -424,6 +475,32 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   the repair described above still addresses it. The error was in the tense, not the conclusion: a
   queued or in-flight run is not verification, and the partial read should have been labelled as one.
   The same retraction was first posted as a comment on PR #1818; this is the durable copy.
+- **Two dated Edition 6 records cited host directories that the prune retired.**
+  `docs/governance/oaif6-genesis2-virtual-lab-2026-12-28.json` pointed its `authority.mandate` at a
+  campaign brief under `C:/workspace/zonal-lab/oaif6-complete-2026-12-28/`, and
+  `docs/governance/oaif6-studio-operation-matrix-2026-12-28.json` carries
+  `basis.studio_basis_worktree` naming a parity worktree under `C:/workspace/zonal-lab/wt/`. Neither value
+  was rewritten: both state where a thing was when the record was authored, which is the provenance the
+  record exists to hold. Each instead gains a dated `*_path_status_2026-12-29` sibling beside it, saying
+  the path is gone, why the historical value is kept, and what still makes the reading reproducible —
+  the genesis2 lane commits (`3c44e506`, `c77eb706`, `88584284`, `55651f07`, `bc48983a`, `3aacf84e`) and
+  the Studio basis revision `b60e3241d` were each re-proved an ancestor of the relevant live `main`
+  before those sentences were written, so the content survives the checkout. Nothing resolves either
+  path: `studio_basis_worktree` is named by no code (measured across every tracked file — one hit before
+  this change, in the record itself, with a same-block positive control returning six files for a
+  neighbouring key in that document), the workbench directory appears in no test predicate, and the two
+  host-path consumers are both environment-driven skips: `tests/test_studio_edition6_parity.py:435`
+  (`LiveCrossRepoRun`, one test, needs the pin dir too) and `tests/test_studio_operation_matrix.py:651`
+  (`StudioBasisTests`, eight tests, skipped from `setUpClass`) both read `ZARC_STUDIO_BASIS_DIR` and skip
+  when it is unset, which is the state on every hosted runner — no workflow exports either variable —
+  and now on this machine too. The hosted Edition 6 parity enforcement is a different channel:
+  `verify-studio-paired-native.yml:91,100-103` checks the Studio basis revision out of the remote and
+  passes it as `--studio-basis-dir` at `:118`, so it never depended on a host directory. Five `src/engineering/services/*.py`
+  docstrings and one genesis fixture cite the retired checkout in the shorter
+  ``Studio-parity-basis/<file>:<lines>`` provenance form; those citations are left as authored, named in
+  the retirement record rather than silently rewritten, because they document what was read where.
+  Pre-existing dead path citations at `docs/governance/branch-consolidation-2026-12-16.md:90` and
+  `docs/governance/delegated-decisions-2026-12-18.md:301-318` are likewise left as authored and listed.
 
 ## [6.0.0] - 2026-12-29
 

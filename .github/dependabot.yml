@@ -20,8 +20,8 @@ updates:
   # inference-verification-requirements.txt, native-verification-requirements.txt,
   # platform-verification-requirements.txt,
   # studio-mdf-verification-requirements.txt, verification-requirements.txt and
-  # zeromq-verification-requirements.txt (a single hash-pinned `pyzmq==27.1.0`
-  # wheel for the ZeroMQ interop fixture runner, added by d5c28b96 on
+  # zeromq-verification-requirements.txt (hash-pinned `pyzmq==27.3.0`
+  # release distributions for the ZeroMQ interop fixture runner, added by d5c28b96 on
   # 2026-12-28; the enumeration in this comment had not been carried forward when it
   # landed, which is the drift this sentence now closes).
   # Two more pip files in the same directory are installed by CI and were absent

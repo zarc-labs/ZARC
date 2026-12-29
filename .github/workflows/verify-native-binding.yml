@@ -8,9 +8,16 @@ env:
 jobs:
   binding:
     runs-on: ubuntu-24.04
-    # Bound from 40 to 20 min: 1.7-6.3 measured over the last 6 consolidated runs,
-    # and no step in this job declares its own timeout, so nothing is truncated.
-    timeout-minutes: 20
+    # 40 min, which is the bound this leg carried before e955dc3b narrowed it to 20 from
+    # "1.7-6.3 measured over the last 6 consolidated runs". That narrowing is what failed, not
+    # the leg: of the 15 most recent completed runs that executed it, 14 finished in 5.1-6.8 min and
+    # run 52440553502 was terminated at 20 min 18 s with "Provision pinned Zephyr and Renode" still
+    # inside `west update`, having taken 4 m 37 s for that same step one run earlier. The step
+    # clones Zephyr v4.2.0 and fetches the SDK and Renode archives, so its duration has a network
+    # tail a 6-run sample cannot bound. The comment's claim that "nothing is truncated" was the
+    # defect: it inferred a ceiling from a sample rather than from the fetch it bounds. No
+    # assertion moved — steps, order, pinned revisions, digests and failures gate as before.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
