@@ -104,9 +104,11 @@ def inspect_layout(root):
         for value in (configured_variant, declared_variant):
             if value is not None and (not isinstance(value, str)
                                       or not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", value)):
-                raise ValueError("invalid platform variant")
+                raise ValueError("config.variant or platform.variant: invalid platform variant; "
+                                 "expected [A-Za-z0-9._-]{1,64} or no variant at all")
         if configured_variant is not None and declared_variant is not None and configured_variant != declared_variant:
-            raise ValueError("platform variant mismatch")
+            raise ValueError("config.variant against platform.variant: platform variant mismatch; "
+                             "expected the manifest and its index descriptor to name one variant")
         variant = declared_variant if declared_variant is not None else configured_variant
         layers = manifest.get("layers")
         if not isinstance(layers, list) or len(layers) > MAX_ITEMS:
@@ -124,10 +126,12 @@ def select_image(root, *, architecture, os_name, expected_index_sha256, variant=
     """Select exactly one verified OCI descriptor; no runtime or trust claim."""
     for token in (architecture, os_name):
         if not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", token):
-            raise ValueError("invalid requested platform")
+            raise ValueError("architecture and os: invalid requested platform; expected each to "
+                             "match [A-Za-z0-9._-]{1,64}")
     if variant is not None and (not isinstance(variant, str)
                                 or not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", variant)):
-        raise ValueError("invalid requested variant")
+        raise ValueError("variant: invalid requested variant; expected None or a value matching "
+                         "[A-Za-z0-9._-]{1,64}")
     if not isinstance(expected_index_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_index_sha256):
         raise ValueError("invalid expected index digest")
     report = inspect_layout(root)

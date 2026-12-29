@@ -31,12 +31,14 @@ def decode(identifier, data):
 def encode(observation):
     """Round-trip the admitted 29-bit PDU1/PDU2 identifier and octets."""
     if type(observation) is not Observation:
-        raise ValueError('observation required')
+        raise ValueError('observation: an Observation is required; expected the result of decode() '
+                         'or an equal frozen record')
     priority, pgn, source, destination, data = (observation.priority, observation.pgn,
         observation.source, observation.destination, observation.data)
     for value, high in ((priority, 7), (pgn, 0x3ffff), (source, 255)):
         if type(value) is not int or not 0 <= value <= high:
-            raise ValueError('J1939 identifier field')
+            raise ValueError('observation.priority/pgn/source: J1939 identifier field out of '
+                             'range; expected an int within the 3/18/8-bit width it encodes into')
     if type(data) is not bytes or not 1 <= len(data) <= 8:
         raise ValueError('classical single-frame payload required')
     if (pgn >> 8) & 255 < 240:
