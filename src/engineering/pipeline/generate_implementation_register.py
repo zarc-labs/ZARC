@@ -3,6 +3,9 @@
 from __future__ import annotations
 import ast
 import json
+import os
+import posixpath
+import re
 import subprocess
 from collections import Counter
 from pathlib import Path
@@ -34,14 +37,312 @@ def discoverable_test_classes(tree):
     return {name for name in classes if is_test_class(name)}
 
 
+CTEST_SELECTOR = "ctest:"
+ROBOT_SELECTOR = "robot:"
+NATIVE_SOURCE_SUFFIXES = (".c", ".cc", ".cpp", ".cxx", ".h", ".hpp")
+_CMAKE_BLOCK_CLOSE = {"foreach": "endforeach", "while": "endwhile", "if": "endif",
+                      "function": "endfunction", "macro": "endmacro", "block": "endblock"}
+_CMAKE_BLOCK_OPEN = set(_CMAKE_BLOCK_CLOSE) | {"if", "elseif", "else"}
+# A C definition line is `static int name(void)` optionally followed by `{`. Table
+# entries such as `{"name",name},` and calls such as `CHECK(name()==0)` carry a `(`
+# or a quote in the prefix and are therefore never mistaken for a definition.
+_C_DEFINITION = re.compile(
+    r"^(?P<prefix>[A-Za-z_][A-Za-z0-9_ \t\*]*?)\b(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*"
+    r"\([^;{]*\)\s*\{?\s*$", re.MULTILINE)
+
+
+def _cmake_commands(text):
+    """Logical CMake commands, comments removed and continuations joined."""
+    stream, buffer = [], ""
+    for raw in text.splitlines():
+        line = re.sub(r"#.*$", "", raw).strip()
+        if not line:
+            continue
+        buffer = (buffer + " " + line).strip()
+        if buffer.count("(") - buffer.count(")") <= 0:
+            stream.append(buffer)
+            buffer = ""
+    return stream
+
+
+def _cmake_head(command):
+    return command.split("(", 1)[0].strip().lower()
+
+
+def _cmake_args(command):
+    inner = command.split("(", 1)
+    if len(inner) != 2:
+        return []
+    return [token.strip('"') for token in
+            re.findall(r'"[^"]*"|\S+', inner[1].rsplit(")", 1)[0])]
+
+
+def _cmake_close(stream, start):
+    """Index of the closer that matches the block opener at `start`."""
+    depth = 0
+    for index in range(start, len(stream)):
+        head = _cmake_head(stream[index])
+        if head in _CMAKE_BLOCK_CLOSE:
+            depth += 1
+        elif head in set(_CMAKE_BLOCK_CLOSE.values()) | {"endif", "else", "elseif"}:
+            depth -= 1
+            if depth == 0:
+                return index
+    raise ValueError("unterminated CMake block")
+
+
+def _cmake_walk(stream, start, stop, env, emit):
+    """Emit commands with literal `foreach` names substituted; other blocks unused."""
+    index = start
+    while index < stop:
+        command = stream[index]
+        head = _cmake_head(command)
+        if head == "foreach":
+            close = _cmake_close(stream, index)
+            args = _cmake_args(command)
+            items = [_substitute(token, env) for token in args[1:]]
+            if args and items and "RANGE" not in items and "ZIP_LISTS" not in items:
+                for item in items:
+                    _cmake_walk(stream, index + 1, close, {**env, args[0]: item}, emit)
+            index = close + 1
+            continue
+        if head in _CMAKE_BLOCK_CLOSE:
+            # `if`/`while`/`function`/`macro` bodies depend on configuration state that
+            # this validator cannot resolve, so nothing is registered from them.
+            index = _cmake_close(stream, index) + 1
+            continue
+        emit(head, [_substitute(token, env) for token in _cmake_args(command)])
+        index += 1
+
+
+def _substitute(token, env):
+    for name, value in env.items():
+        token = token.replace("${" + name + "}", value)
+    return token
+
+
+def _cmake_source(token, cmake_dir):
+    """Repo-relative source path for a CMake file token, or None when unresolvable."""
+    if token.startswith(("${", "$<")) or ";" in token:
+        return None
+    token = token.replace("\\", "/")
+    if re.match(r"^[A-Za-z]:", token) or token.startswith("/"):
+        return None
+    if "/" not in token and not token.endswith(NATIVE_SOURCE_SUFFIXES):
+        return None
+    joined = posixpath.normpath(posixpath.join(cmake_dir, token))
+    direct = posixpath.normpath(token)
+    # A substituted `${CMAKE_CURRENT_SOURCE_DIR}/..`-style value is already repo-relative,
+    # so an existing file at that path wins over re-basing it on the carrier directory.
+    resolved = direct if direct != joined and os.path.isfile(direct) else joined
+    return resolved if resolved.endswith(NATIVE_SOURCE_SUFFIXES) else None
+
+
+_CMAKE_SURFACE_CACHE = {}
+
+
+def cmake_test_surface(root, carrier):
+    """CTest case name -> (executable, extra arguments) plus executable sources.
+
+    Parses only literal `add_test`/`add_executable`/`target_sources` declarations that
+    CMake evaluates unconditionally; a name or source left unresolved yields no entry,
+    so a selector cannot be minted from a branch this validator cannot follow.
+    """
+    cmake_dir = posixpath.dirname(carrier)
+    path = root / carrier
+    digest = path.stat().st_mtime_ns
+    cached = _CMAKE_SURFACE_CACHE.get((str(root), carrier, digest))
+    if cached is not None:
+        return cached
+    text = path.read_text(encoding="utf-8-sig", errors="replace")
+    stream = _cmake_commands(text)
+    env = {"CMAKE_CURRENT_SOURCE_DIR": cmake_dir}
+    cases, executables = {}, {}
+
+    def emit(head, args):
+        if head == "set" and args:
+            if len(args) >= 2 and "$" not in args[1]:
+                # Values here are already repo-relative once `${CMAKE_CURRENT_SOURCE_DIR}`
+                # has been substituted, so they are normalised rather than re-based.
+                env[args[0]] = posixpath.normpath(args[1].replace("\\", "/")) \
+                    if "/" in args[1] else args[1]
+            return
+        if head == "add_test":
+            names = list(args)
+            if names and names[0].upper() == "NAME":
+                names = names[1:]
+            if not names or "$" in names[0]:
+                return
+            rest = names[1:]
+            if rest and rest[0].upper() == "COMMAND":
+                rest = rest[1:]
+            executable = rest[0] if rest else None
+            cases[names[0]] = (executable, [token for token in rest[1:]
+                                            if not token.startswith("$<")])
+            return
+        if head in ("add_executable", "add_library"):
+            if not args or "$" in args[0]:
+                return
+            sources = {s for s in (_cmake_source(t, cmake_dir) for t in args[1:]) if s}
+            executables.setdefault(args[0], set()).update(sources)
+            return
+        if head == "target_sources":
+            if not args or "$" in args[0]:
+                return
+            sources = {s for s in (_cmake_source(t, cmake_dir) for t in args[1:]
+                                   if t.upper() not in ("PRIVATE", "PUBLIC", "INTERFACE")) if s}
+            executables.setdefault(args[0], set()).update(sources)
+
+    _cmake_walk(stream, 0, len(stream), env, emit)
+    _CMAKE_SURFACE_CACHE[(str(root), carrier, digest)] = (cases, executables)
+    return cases, executables
+
+
+def _included_headers(root, sources):
+    """Header fragments a built source `#include`s, as repo-relative paths.
+
+    A `.h` under `src/runtime/core/tests/` is not an executable target of its own; it is
+    compiled into `test_core.c` by an `#include` line. Resolving those includes is what
+    lets a header a row credits count as part of the carrier a CTest case runs, instead
+    of claiming a case whose text no built source reaches.
+    """
+    result = set()
+    for source in sources:
+        if not source.endswith((".c", ".cc", ".cpp", ".cxx")) or not (root / source).is_file():
+            continue
+        text = (root / source).read_text(encoding="utf-8-sig", errors="replace")
+        for match in re.finditer(r'^\s*#\s*include\s+"([^"]+)"', text, re.MULTILINE):
+            result.add(posixpath.normpath(
+                posixpath.join(posixpath.dirname(source), match.group(1))))
+    return result
+
+
+_C_FUNCTION_CACHE = {}
+
+
+def _defined_c_functions(root, path):
+    source = root / path
+    key = (str(root), path, source.stat().st_mtime_ns if source.is_file() else None)
+    names = _C_FUNCTION_CACHE.get(key)
+    if names is not None:
+        return names
+    names = set()
+    for match in _C_DEFINITION.finditer(source.read_text(
+            encoding="utf-8-sig", errors="replace")):
+        prefix = match.group("prefix").strip()
+        if prefix:
+            names.add(match.group("name"))
+    _C_FUNCTION_CACHE[key] = names
+    return names
+
+
+def carrier_reaches(root, cmake_dir, sources, linked):
+    """Linked test files a built target compiles, directly or through `#include "…h"`.
+
+    The header-only rows in the register credit a `.h` that is not a CMake target of its
+    own; it reaches a run only because a built source includes it. Depth-limited closure
+    keeps that claim checkable from tracked text.
+    """
+    reachable, frontier = set(sources), set(sources)
+    for _ in range(3):
+        included = _included_headers(root, frontier) - reachable
+        if not included:
+            break
+        reachable |= included
+        frontier = included
+    return sorted(reachable & linked)
+
+
+def robot_test_case_names(root, carrier):
+    """Case titles declared under the `*** Test Cases ***` section of a Robot file."""
+    names, inside = [], False
+    for line in (root / carrier).read_text(encoding="utf-8-sig", errors="replace").splitlines():
+        stripped = line.strip()
+        if re.match(r"^\*\*\*.*\*\*\*$", stripped):
+            inside = stripped.replace(" ", "").lower() == "***testcases***"
+            continue
+        if not inside or not stripped or stripped.startswith("#"):
+            continue
+        if line[:1] not in (" ", "\t", "|"):
+            names.append(stripped)
+    return names
+
+
+def _native_selectors(ids, prefix):
+    return [case for case in ids if case.startswith(prefix)]
+
+
+def validated_ctest_selectors(root, link, ids):
+    """Refuse a `ctest:<name>` selector the linked CMake carrier does not declare."""
+    carriers = [path for path in link["test_paths"] if path.endswith("CMakeLists.txt")]
+    linked = set(link["test_paths"])
+    surfaces = {carrier: cmake_test_surface(root, carrier) for carrier in carriers}
+    for case in _native_selectors(ids, CTEST_SELECTOR):
+        name = case[len(CTEST_SELECTOR):]
+        if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.+-]*", name):
+            raise ValueError(f"invalid ctest unit test selector: {case}")
+        if not carriers:
+            raise ValueError(f"ctest unit test selector outside linked test files: {case}")
+        hits = [(carrier, cases[name]) for carrier, (cases, _) in surfaces.items()
+                if name in cases]
+        if not hits:
+            raise ValueError(f"ctest unit test selector does not exist: {case}")
+        if len({hit[1][0] for hit in hits}) != 1:
+            raise ValueError(f"ctest unit test selector is ambiguous across carriers: {case}")
+        carrier, (executable, arguments) = hits[0]
+        sources = surfaces[carrier][1].get(executable or "")
+        if not sources:
+            raise ValueError(f"ctest unit test selector has no buildable executable: {case}")
+        # A linked `.h` is not its own target: it reaches the run through the source that
+        # `#include`s it, so the include closure of the built sources decides linkage.
+        reached = carrier_reaches(root, posixpath.dirname(carrier), sources, linked)
+        if not reached:
+            raise ValueError(
+                f"ctest unit test selector builds no linked test file: {case}")
+        for argument in arguments:
+            if "/" in argument or argument.endswith(NATIVE_SOURCE_SUFFIXES):
+                continue
+            if not any(argument in _defined_c_functions(root, path) for path in reached
+                       if path.endswith(NATIVE_SOURCE_SUFFIXES)):
+                raise ValueError(
+                    f"ctest unit test selector case is not defined in a linked test file: {case}")
+    return ids
+
+
+def validated_robot_selectors(root, link, ids):
+    """Refuse a `robot:<Case Name>` selector the linked `.robot` file does not declare."""
+    carriers = [path for path in link["test_paths"] if path.endswith(".robot")]
+    declared = {name for carrier in carriers for name in robot_test_case_names(root, carrier)}
+    for case in _native_selectors(ids, ROBOT_SELECTOR):
+        name = case[len(ROBOT_SELECTOR):]
+        if not name or name != name.strip() or "\n" in name:
+            raise ValueError(f"invalid robot unit test selector: {case}")
+        if not carriers:
+            raise ValueError(f"robot unit test selector outside linked test files: {case}")
+        if name not in declared:
+            raise ValueError(f"robot unit test selector does not exist: {case}")
+    return ids
+
+
 def validated_unit_test_ids(root, link):
-    """Validate selectors without importing tests or executing discovery."""
+    """Validate selectors without importing tests or executing discovery.
+
+    Two vocabularies are accepted. `tests.<module>.<Class>.<method>` names a
+    runner-discoverable Python case in a linked file. `ctest:<name>` and
+    `robot:<Case Name>` name a case parsed from the linked native carrier itself:
+    an `add_test(NAME ...)` in a listed `CMakeLists.txt`, or a title under
+    `*** Test Cases ***` in a listed `.robot` file.
+    """
     ids = link.get("unit_test_ids", [])
     if not isinstance(ids, list) or any(not isinstance(case, str) for case in ids):
         raise ValueError(f"{link['requirement_id']}: invalid unit test selector list")
     if len(set(ids)) != len(ids):
         raise ValueError(f"{link['requirement_id']}: duplicate unit test selector")
+    validated_ctest_selectors(root, link, ids)
+    validated_robot_selectors(root, link, ids)
     for case in ids:
+        if case.startswith((CTEST_SELECTOR, ROBOT_SELECTOR)):
+            continue
         parts = case.split(".")
         if (len(parts) < 4 or parts[0] != "tests"
                 or any(not part.isidentifier() for part in parts)
