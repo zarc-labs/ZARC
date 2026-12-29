@@ -550,6 +550,71 @@ class MasterRtmDuplicateKeyTests(unittest.TestCase):
             self.assertIn(path, {row["Value"] for row in committed})
 
 
+class MasterRtmEvidenceBindingTests(unittest.TestCase):
+    """A retained artifact binding is linkage; it can never read as a verified requirement.
+
+    `evidence_cells` used to write `verification_status = "SOFTWARE_VERIFIED"` for every
+    obligation holding a verified binding, whatever the artifact's own verdict field said.
+    A retained run that recorded FAIL would therefore have published `actual_result` FAIL
+    next to `verification_status` SOFTWARE_VERIFIED -- a verdict inversion on the public
+    matrix. Zero bindings exist at this revision (see
+    MasterRtmHonestyTests.test_no_row_claims_executed_results_or_evidence), so the defect
+    was latent and is proven here synthetically rather than from a committed artifact.
+    """
+
+    OBLIGATION = "ZARC-CON-013"
+
+    def setUp(self):
+        self.data = collect(ROOT)
+        self.assertIn(self.OBLIGATION, {row["ID"] for row in self.data["requirements"]})
+
+    def rendered_with_binding(self, verdict):
+        data = json.loads(json.dumps(self.data))
+        data["evidence_bindings"] = {self.OBLIGATION: {
+            "binding_id": "SYNTHETIC-1", "obligation_id": self.OBLIGATION,
+            "verdict": verdict, "verdict_field": "verdict",
+            "executed_at": "2026-12-29T00:00:00Z",
+            "execution_environment": "synthetic-fixture",
+            "artifact": {"path": "docs/requirements/requirements.csv",
+                         "sha256": "a" * 64, "bytes": 1, "git_blob": "b" * 40},
+            "produced_by": {"workflow": "synthetic.yml", "run_id": "1",
+                            "url": "https://github.com/zarc-labs/ZARC/actions/runs/1",
+                            "revision": "c" * 40}}}
+        return {row["obligation_id"]: row
+                for row in build_rows(data)}[self.OBLIGATION]
+
+    def test_no_binding_verdict_promotes_the_row_to_software_verified(self):
+        for verdict in ("PASS", "FAIL", "BLOCKED", "ERROR", "NOT RUN"):
+            with self.subTest(verdict=verdict):
+                row = self.rendered_with_binding(verdict)
+                self.assertEqual(row["actual_result"], verdict)
+                self.assertNotEqual(row["verification_status"], "SOFTWARE_VERIFIED")
+                self.assertNotIn(row["verification_status"],
+                                 {"PARTIALLY_VERIFIED", "FULLY_VERIFIED"})
+
+    def test_a_failed_binding_states_the_failure_instead_of_a_verification(self):
+        failed = self.rendered_with_binding("FAIL")
+        self.assertEqual(failed["verification_status"], "FAILED")
+        self.assertEqual(failed["evidence_status"], "VALID")
+        self.assertEqual(failed["actual_result"], "FAIL")
+        errored = self.rendered_with_binding("ERROR")
+        self.assertEqual(errored["verification_status"], "FAILED")
+        self.assertNotEqual(failed["verification_status"], "NOT_EXECUTED",
+                            "an executed failure must not stay at the unexecuted token")
+
+    def test_a_passing_binding_stays_at_the_register_recorded_state(self):
+        row = self.rendered_with_binding("PASS")
+        self.assertEqual(row["verification_status"], "NOT_EXECUTED")
+        self.assertEqual(self.rendered_with_binding("NOT RUN")["verification_status"],
+                         "NOT_EXECUTED")
+
+    def test_the_unbound_row_keeps_its_fail_closed_tokens(self):
+        unbound = {row["obligation_id"]: row for row in build_rows(self.data)}[self.OBLIGATION]
+        self.assertEqual(unbound["verification_status"], "NOT_EXECUTED")
+        self.assertEqual(unbound["actual_result"], "NOT RUN")
+        self.assertEqual(unbound["evidence_status"], "MISSING")
+
+
 class MasterRtmRegisterValidationTests(unittest.TestCase):
     def test_validation_refuses_a_drifted_baseline(self):
         data = collect(ROOT)
