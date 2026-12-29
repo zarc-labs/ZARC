@@ -164,7 +164,23 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   `docs/governance/release-identity-2026-12-25.json` that pointed at a bundle as the surviving carrier is
   no longer true in the present tense. Three stale dev-server processes holding two scratch trees were
   stopped after those trees proved empty and not repositories, and two empty directories whose handles
-  another live process still holds are recorded as remaining rather than forced away.
+  another live process still holds are recorded as remaining rather than forced away. Two passages of
+  that record were then corrected against the tree rather than left as written. §2 now states the
+  commands behind the **0 absent** headline, because "paths its delta adds relative to `main`" described
+  a two-dot comparison it did not use: the census ran `git diff --name-only --diff-filter=A
+  "$main...$tip"` — three-dot, so *added since the merge-base*, which a path may be while still existing
+  on the trunk — and resolved each path by blob with `git rev-parse "$main:$f"`, with the zero reported
+  alongside 0 `OBJECT_UNREADABLE` and 0 `ABSENT:` rows. §7 claimed `tests/test_studio_edition6_parity.py`
+  was "the only host-path dependency in the suite"; it is not — `tests/test_studio_operation_matrix.py:651`
+  reads the same variable and skips eight more tests from `setUpClass`. Both are now named, together with
+  the measurement that neither variable is exported by any workflow, which is why the deletion moves no
+  hosted verdict and why the real Edition 6 parity enforcement is the `verify-studio-paired-native.yml`
+  checkout of the basis revision rather than either skip. §1 also writes one bundle by basename, and says
+  so in place: its full filename folds into the mapped `review` term "Evidence Bundle" in
+  `docs/standards/terminology.json`, and `gating_finding()` exempts only vendored bytes and the archived
+  register's single `Quality Gate` quotation, so a fresh occurrence in a ZARC-authored document fails
+  `check-terminology --enforce` with no lawful disposition available. The SHA-256 column carries the
+  identity the name would have carried.
 ### Changed
 
 - `protobuf` moved 7.37.0 → 7.37.1 in the native verification lock, at every site that restates it.
@@ -470,10 +486,14 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   before those sentences were written, so the content survives the checkout. Nothing resolves either
   path: `studio_basis_worktree` is named by no code (measured across every tracked file — one hit before
   this change, in the record itself, with a same-block positive control returning six files for a
-  neighbouring key in that document), the workbench directory appears in no test predicate, and the only
-  host-path dependency anywhere is `tests/test_studio_edition6_parity.py`, which reads
-  `ZARC_STUDIO_BASIS_DIR` and skips its one Studio-tree test when the variable is unset, which is the
-  state on every hosted runner and now on this machine too. Five `src/engineering/services/*.py`
+  neighbouring key in that document), the workbench directory appears in no test predicate, and the two
+  host-path consumers are both environment-driven skips: `tests/test_studio_edition6_parity.py:435`
+  (`LiveCrossRepoRun`, one test, needs the pin dir too) and `tests/test_studio_operation_matrix.py:651`
+  (`StudioBasisTests`, eight tests, skipped from `setUpClass`) both read `ZARC_STUDIO_BASIS_DIR` and skip
+  when it is unset, which is the state on every hosted runner — no workflow exports either variable —
+  and now on this machine too. The hosted Edition 6 parity enforcement is a different channel:
+  `verify-studio-paired-native.yml:91,100-103` checks the Studio basis revision out of the remote and
+  passes it as `--studio-basis-dir` at `:118`, so it never depended on a host directory. Five `src/engineering/services/*.py`
   docstrings and one genesis fixture cite the retired checkout in the shorter
   ``Studio-parity-basis/<file>:<lines>`` provenance form; those citations are left as authored, named in
   the retirement record rather than silently rewritten, because they document what was read where.

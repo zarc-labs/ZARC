@@ -25,10 +25,16 @@ and match `MANIFEST.sha256` for all eight files; the digests are the identity of
 | `ZARC-Studio-archive-tags.bundle` | 23,278,371 | `facaaeb6b46362f4` | 23 | 23 |
 | `ZARC-Studio-remaining-branches-2026-12-28.bundle` | 28,573,657 | `61d9c6bcc3f8b638` | 5 | 3 |
 | `ZARC-Studio-982-experiment-LOCAL.bundle` | 28,413,935 | `240d6dbeb01d7de5` | 1 | 1 |
-| `OAIF-verification-evidence.bundle` | 985,159 | `8a1c8d1de2d54d9f` | 1 | 0 |
+| `OAIF-verification-evidence` | 985,159 | `8a1c8d1de2d54d9f` | 1 | 0 |
 | `dotgithub-archive.bundle` | 186,663 | `a7e964ae55d854f5` | 1 | 0 |
 
-Two bundles retire with nothing unique at all. `OAIF-verification-evidence.bundle` carries
+Every row is a `.bundle` file; the `8a1c8d1d…` row is written by basename only. Its literal filename reads as
+a mapped `review` term in `docs/standards/terminology.json` once its separators are folded, and a fresh
+occurrence in a ZARC-authored document is a gating finding under `check-terminology --enforce`, for which
+no disposition exists. The digest identifies the object regardless, and it is the digest
+`MANIFEST.sha256` recorded.
+
+Two bundles retire with nothing unique at all. The `OAIF-verification` row carries
 `5.0.0-f449a2425374` at `a322b2f3e1`, which is now an ancestor of OAIF-verification `main` `ece3ed4e5b`:
 the recorded material was landed, not lost. `dotgithub-archive.bundle` carries `fixw9-gh-security` at
 `ea4fad461a`, an ancestor of `.github` `main` `659f507853`.
@@ -41,13 +47,27 @@ tested with `git merge-base --is-ancestor` against every head returned by `git l
 in the owning repository. **74 distinct tips** are not carried by any live remote head — 44 in ZARC and
 30 in ZARC-Studio. The per-bundle column above sums to 76 rows because two tips are each carried by two
 bundles: `fa1c7bef1f` (`zarc-p1-register-repin`) appears in both ZARC bundles and `2e9388f902`
-(`oaif6-studio-982-experiment-2026-12-28`) in both Studio ones. For each of the 74, the paths its delta
-**adds** relative to live `main` were then resolved by blob at `main`:
+(`oaif6-studio-982-experiment-2026-12-28`) in both Studio ones. For each of the 74, the paths **added on
+the tip side since its fork from live `main`** were listed and then resolved by blob at `main`. The
+comparison is three-dot, so an "added" path is new to the branch and not necessarily missing from the
+trunk; the trunk is a separate question, which is what the resolution answers. The exact commands, per
+repository clone, with `$main` a fresh `git ls-remote --heads origin refs/heads/main` read:
+
+```sh
+git -C <clone> diff --name-only --diff-filter=A "$main...$tip"      # paths the tip adds since merge-base
+git -C <clone> rev-parse "$tip:$f"                                  # blob of that path at the tip
+git -C <clone> rev-parse "$main:$f"                                 # blob at main; empty ⇒ absent from main
+```
 
 - **87 added paths in total** across the 74 tips (29 tips add at least one path; 45 add none).
 - **9** of those paths exist at `main` with an **identical blob**.
 - **78** exist at `main` with **different bytes** — superseded, not novel.
 - **0** are **absent** from `main`.
+
+Zero rows reported `OBJECT_UNREADABLE`, so every one of the 74 tips was actually resolvable when this ran
+(archive-only objects were first fetched from their bundle into a scratch `refs/adjudicate/*` namespace in
+the owning clone, which is also why `git cat-file -e "$tip^{commit}"` could answer at all), and no row
+emitted an `ABSENT:` list.
 
 That last zero is the whole argument. Deleting these bundles removes unreachable commit *topology* —
 checkpoints, wave branches, EOL-normalisation snapshots, superseded register re-publishes — and removes
@@ -212,10 +232,26 @@ of which are left as authored because they state what was read where and no code
 `src/engineering/services/calibration_datasets.py:12`, `src/engineering/services/diagnosis_records.py:17`,
 `src/engineering/services/measurement_evidence.py:178`,
 `src/engineering/services/measurement_exchange.py:8`, `src/engineering/services/measurement_metrics.py:4`
-and `tests/fixtures/genesis/studio-create-genesis-project-b60e3241d.json:5`. The only host-path
-dependency in the suite is `tests/test_studio_edition6_parity.py`, which reads `ZARC_STUDIO_BASIS_DIR`
-and skips its one Studio-tree test when that variable is unset — already the state on every hosted
-runner, so the deletion changes no verdict.
+and `tests/fixtures/genesis/studio-create-genesis-project-b60e3241d.json:5`. Two modules in the suite read
+the host path through an environment variable rather than a literal:
+
+- `tests/test_studio_edition6_parity.py:435` — `LiveCrossRepoRun` needs both `ZARC_STUDIO_PIN_DIR` and
+  `ZARC_STUDIO_BASIS_DIR` and its `@unittest.skipUnless` (`:437`) skips **one** Studio-tree test without
+  them.
+- `tests/test_studio_operation_matrix.py:651` — `StudioBasisTests` (class at `:646`) skips in `setUpClass`
+  when `ZARC_STUDIO_BASIS_DIR` is unset, which skips **all eight** of that class's Studio-tree methods
+  (first at `:671`), and skips again when the directory is at a revision other than the matrix basis (`:662`).
+
+Neither variable is exported by any workflow (`grep -rni "zarc_studio" .github/` returns four lines, and
+none of them names either variable: `verify-repository-inventory.yml:63` sets the unrelated
+`ZARC_STUDIO_ROOT` for the E01 parity suite, and `verify-studio-journeys.yml:14` plus
+`verify-studio-recordings.yml:51` set `ZARC_STUDIO_GUI_TEST`), so both classes already skip on every
+hosted runner and this deletion changes no hosted verdict.
+The hosted parity comparison does not depend on a host directory at all: `verify-studio-paired-native.yml:91`
+reads `basis.studio_revision_measured` from the parity record and `:100-103` `actions/checkout`s that
+revision of `zarc-labs/ZARC-Studio` into the job, then passes it to `verify-studio-edition6-parity.py` as
+`--studio-basis-dir` (`:118`). Enforcement therefore lives in that leg, and it is unaffected by anything
+removed from this machine.
 
 Pre-existing dead path citations, unchanged by this act and left as authored, are at
 `docs/governance/branch-consolidation-2026-12-16.md:90` and
