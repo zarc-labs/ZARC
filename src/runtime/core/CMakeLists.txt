@@ -7,7 +7,7 @@ include(CMakePackageConfigHelpers)
 # Selected portable C API. No Zephyr, OS transport, flashing or production
 # conformance claim; the version denotes the SRS edition only.
 add_library(zarc_native STATIC
-  src/core.c src/cbor_schema.c src/native_app.c src/native_e2e.c
+  src/core.c src/ipc.c src/cbor_schema.c src/native_app.c src/native_e2e.c
   src/native_observation.c src/native_queue.c src/native_request.c
   src/redundant_observation.c src/replica_observation.c
   src/cyclic_exchange.c src/packed_signals.c src/isotp.c
@@ -56,7 +56,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 set(native_headers
-  core.h cbor_schema.h native_app.h native_e2e.h native_observation.h
+  core.h ipc.h cbor_schema.h native_app.h native_e2e.h native_observation.h
   native_queue.h native_request.h native_records.h native_diagnostic_gate.h
   diagnostic_event.h diagnostic_history_codec.h diagnostic_journal.h
   diagnostic_readonly.h diagnostic_session.h native_arbitration.h native_selection.h

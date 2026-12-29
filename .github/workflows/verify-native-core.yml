@@ -43,6 +43,15 @@ jobs:
                   raise SystemExit('release-mode negative test did not fail')
               print(name, 'PASS: exactly-once evaluation and negative refusal')
           PY
+      - name: Verify bounded interprocessor IPC on Linux
+        run: |
+          set -euo pipefail
+          for compiler in gcc clang; do
+            "$compiler" -std=c11 -Wall -Wextra -Werror -pedantic -pthread -fsanitize=undefined \
+              -I src/runtime/core/include src/runtime/core/src/core.c src/runtime/core/src/ipc.c \
+              src/runtime/core/tests/test_ipc.c -o "build/ipc-$compiler"
+            "build/ipc-$compiler" | tee "build/core-evidence/ipc-$compiler.txt"
+          done
       - name: Test RT-001 dependency gate
         run: python3 -m unittest discover -s src/runtime/core/zephyr -p test_verify_execution_dependencies.py -v
       - run: |
