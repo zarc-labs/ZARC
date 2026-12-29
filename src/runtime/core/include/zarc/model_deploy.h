@@ -21,6 +21,19 @@ extern "C" {
  *   compatibility runtime and schema versions agree
  *   budget        peak memory and persistent storage fit the target profile
  *
+ * What authenticity is NOT at this revision: `signature` is a caller-supplied
+ * identity marker, so admitting a candidate only shows that the integrator
+ * filled that field with a nonzero value and named the target's current
+ * security policy. This module verifies no cryptographic signature and reads no
+ * artifact bytes, so it cannot establish authenticity on its own. The
+ * verification-only provider (`zarc/native_trust.h`, `zarc_openssl_verify`:
+ * ED25519 against an independently admitted policy fingerprint) is the
+ * mechanism an integrator is expected to run before staging and to record the
+ * outcome of in `signature`; wiring it in here needs artifact bytes, key and
+ * policy plumbing the candidate struct does not carry, which is a design
+ * decision and not a local fix. No in-tree production writer populates
+ * `signature` at this revision.
+ *
  * A refused candidate is consumed and the active model is left exactly as it
  * was, so a failed admission can never half-activate an artifact.
  *
@@ -59,6 +72,10 @@ struct zarc_deploy_candidate {
     uint32_t runtime;
     uint32_t schema;
     uint32_t security;
+    /* Caller-supplied marker that a signature identity exists (0 means absent).
+     * Not a signature, not a digest and not verified here: see the authenticity
+     * note above. `zarc_openssl_verify` in zarc/native_trust.h is the provider
+     * that establishes the identity this field claims. */
     uint32_t signature;
     uint32_t memory_kb;
     uint32_t storage_kb;

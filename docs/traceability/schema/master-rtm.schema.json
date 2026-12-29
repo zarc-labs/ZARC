@@ -20,6 +20,8 @@
       "entry_criteria": {
         "NOT_PLANNED": "No verification plan or verification identity exists for the obligation in this repository (cross-repository mirror rows).",
         "NOT_EXECUTED": "A verification identity and method exist but every trace row records Evidence NOT RUN (baseline rows).",
+        "FAILED": "Recorded only for an obligation whose verified evidence binding carries the artifact's own FAIL or ERROR verdict at its recorded verdict_field. It is the negative statement of an executed run, never an inference from a plan or a candidate link.",
+        "SOFTWARE_VERIFIED": "Never used by this generator: an in-tree CI-artifact binding is linkage to retained bytes, not a verified requirement (see ci_artifact_manifest.LIMITATIONS and the evidence invariant). A promotion needs a reviewed executed verdict in docs/requirements/trace.csv, which register validation still holds at Evidence NOT RUN.",
         "FULLY_VERIFIED": "Never used by this generator: it requires all mandatory verification obligations satisfied with valid evidence, which the registers do not record."
       }
     },
@@ -79,7 +81,7 @@
     "execution_environment": "Execution environment recorded on a verified CI-artifact binding; '-' because the manifest holds no binding at this revision.",
     "execution_timestamp": "UTC executed_at recorded on a verified CI-artifact binding; '-' because the manifest holds no binding at this revision.",
     "tested_commit_sha": "Full revision a verified CI-artifact binding attests the artifact was produced at; '-' because the manifest holds no binding at this revision. Candidate links are not revisions.",
-    "verification_status": "Master directive verification vocabulary (see status_vocabularies). Baseline rows are NOT_EXECUTED while every trace row is NOT RUN; cross-repository rows are NOT_PLANNED.",
+    "verification_status": "Master directive verification vocabulary (see status_vocabularies). Baseline rows are NOT_EXECUTED while every trace row is NOT RUN; cross-repository rows are NOT_PLANNED. A verified evidence binding can only state the negative -- its artifact's FAIL or ERROR verdict renders FAILED -- and never renders SOFTWARE_VERIFIED.",
     "integration_status": "Master directive integration vocabulary (see status_vocabularies). Baseline rows use - because candidate links do not establish integration; cross-repository rows are NOT_INTEGRATED in ZARC.",
     "evidence_location": "Location of linked evidence; '-' because no evidence binding exists.",
     "evidence_checksum": "Checksum of linked evidence; '-' because no evidence binding exists.",
@@ -109,7 +111,7 @@
   "invariants": [
     "obligation_id is unique across all rows.",
     "No row may carry an executed actual_result, a linked evidence location or checksum, or FULLY_IMPLEMENTED / FULLY_VERIFIED status while the registers record none.",
-    "An evidence cell is populated only from a manifest binding that the checker re-verifies in this tree: git-tracked artifact, SHA-256 recomputed from the retained bytes, verdict read from a field of the artifact's own JSON. A binding records linkage to a retained artifact; it is not by itself an acceptance, approval or certification claim, and it never promotes verification_status or integration_status.",
+    "An evidence cell is populated only from a manifest binding that the checker re-verifies in this tree: git-tracked artifact, SHA-256 recomputed from the retained bytes, verdict read from a field of the artifact's own JSON. A binding records linkage to a retained artifact; it is not by itself an acceptance, approval or certification claim, it never promotes verification_status or integration_status, and it never lets an executed FAIL or ERROR read as anything other than FAILED.",
     "A binding whose recorded bytes cannot be reproduced from this tree makes the generator refuse rather than emit a row: the manifest is read fail-closed, so a tampered or drifted binding reads as no evidence at all.",
     "baseline rows with an UNREVIEWED blanket allocation carry review_status ALLOCATION_REVIEW_PENDING.",
     "Cross-repository rows resolve against docs/governance/master-task-register.csv and never against the ZARC requirements baseline.",

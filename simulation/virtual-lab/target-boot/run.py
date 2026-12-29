@@ -65,8 +65,40 @@ def output(command, cwd):
     return subprocess.check_output(command, cwd=cwd, text=True, timeout=30).strip()
 
 
+class BootVerdictError(ValueError):
+    """Refusal of a boot run that carries the measured evidence with it.
+
+    The image prints ``ZARC-VHL BOOT PASS`` and only then returns the result of
+    ``vhl_console_session()`` (firmware/src/main.c), so a record in the UART log
+    cannot on its own establish that the session ran to a clean stop. Every
+    refusal therefore records which of the two verdict conditions failed, and the
+    retained ``result.json`` carries that measurement on both outcomes.
+    """
+
+    def __init__(self, message, evidence):
+        super().__init__(message)
+        self.boot_evidence = evidence
+
+
 def boot(command, cwd, log, role, timeout=90):
+    """Return boot evidence, or refuse. A pass needs BOTH conditions:
+
+    1. exactly one expected ``ZARC-VHL BOOT PASS`` record in the retained log;
+    2. no exit status that the target produced itself other than zero.
+
+    The two conditions are independent and neither may stand in for the other.
+    A target that returns from ``main()`` non-zero after printing the banner is a
+    failure even though the marker is present; a target that prints nothing is a
+    failure however cleanly it stops.
+
+    Condition 2 is attributed before the harness signals the process group: the
+    retained session is expected to still be running when this probe stops it, and
+    a status produced by our own ``SIGTERM`` is a harness action, not a verdict
+    from the target. A status read before the signal is the target's own.
+    """
     # No shell, no user-provided machine arguments; terminate the process group.
+    evidence = {"boot_marker_observed": False, "boot_exit_producer": "NONE",
+                "boot_exit_status": None}
     with log.open("xb") as stream:
         process = subprocess.Popen(command, cwd=cwd, stdin=subprocess.DEVNULL,
                                    stdout=stream, stderr=subprocess.STDOUT,
@@ -85,8 +117,13 @@ def boot(command, cwd, log, role, timeout=90):
                     break
                 time.sleep(0.1)
         finally:
+            # Read the status before signalling: non-zero here means the target
+            # stopped itself, which is the only exit status the verdict owns.
+            target_exit = process.poll()
+            signalled = False
             try:
                 os.killpg(process.pid, signal.SIGTERM)
+                signalled = True
             except ProcessLookupError:
                 pass
             try:
@@ -94,8 +131,28 @@ def boot(command, cwd, log, role, timeout=90):
             except subprocess.TimeoutExpired:
                 os.killpg(process.pid, signal.SIGKILL)
                 process.wait()
-    if log.stat().st_size > 16 * 1024 * 1024 or not marker(role, log.read_bytes()):
-        raise ValueError("expected unique native boot record not observed")
+            if target_exit is None and not signalled:
+                # Gone between the poll and the signal, so we never stopped it:
+                # that status belongs to the target, not to this harness.
+                target_exit = process.returncode
+    raw = log.read_bytes()
+    bounded = log.stat().st_size <= 16 * 1024 * 1024
+    evidence["boot_marker_observed"] = bool(bounded and marker(role, raw))
+    if target_exit is None:
+        evidence["boot_exit_producer"] = "HARNESS"
+    else:
+        evidence["boot_exit_producer"] = "TARGET"
+        evidence["boot_exit_status"] = process.returncode
+    failures = []
+    if not evidence["boot_marker_observed"]:
+        failures.append("expected unique native boot record not observed"
+                        if bounded else "native UART log exceeds bound")
+    if evidence["boot_exit_status"] not in (None, 0):
+        failures.append(f"target exited with status {evidence['boot_exit_status']} "
+                        "after the boot record")
+    if failures:
+        raise BootVerdictError("; ".join(failures), evidence)
+    return evidence
 
 
 def run_role(root, workspace, sdk, destination, role, commit):
@@ -144,13 +201,16 @@ def run_role(root, workspace, sdk, destination, role, commit):
             command = ["west", "build", "-d", str(build), "-t", "run"]
             result["load_contract"] = "UPSTREAM_XILINX_RUNNER"
         result["boot_command"] = command
-        boot(command, workspace, destination / "uart.log", role)
+        result.update(boot(command, workspace, destination / "uart.log", role))
         verify_identity(before, artifacts)
         result["post_execution_artifact_sha256"] = capture(artifacts)
         result["uart_sha256"] = digest(destination / "uart.log")
         result["status"] = "PASS_SCOPED"
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         result["error"] = str(error)
+        # Record which verdict condition failed even when the run is refused, so a
+        # banner-only failure cannot be read back as an unexplained FAIL.
+        result.update(getattr(error, "boot_evidence", {}))
     (destination / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     return result
 

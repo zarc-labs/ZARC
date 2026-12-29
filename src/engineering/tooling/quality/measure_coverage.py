@@ -14,6 +14,11 @@ The gate is deliberately narrow and deliberately refuses instead of passing:
 * a selected test module that cannot be imported is a refusal, not a skip.
 * a run that collects or executes zero tests is a failure, because a zero-test
   measurement reads as 100% or 0% depending on the tool and satisfies nobody.
+* the recorded `tests_run` and `skipped` of the admitted measurement are a floor
+  and a ceiling for every later run of the same selection: executing fewer tests,
+  or skipping more of them, than that record is a refusal. This is not a claim
+  about coverage being better -- it is the gate refusing to report a percentage
+  over a selection that silently stopped running.
 * coverage.py being absent is a refusal with the install command, not a silent
   pass: an unwired gate must not be mistaken for a green one.
 * the floor lives in `coverage-floor.json` next to this module. It may rise and
@@ -365,7 +370,75 @@ def floor_step(percent: float) -> float:
     return math.floor(percent * 10 + 1e-9) / 10
 
 
-def decide(floor: dict[str, object], measured: Measurement) -> dict[str, object]:
+def recorded_execution(floor: dict[str, object]) -> dict[str, int] | None:
+    """The execution counts the floor file's own admitted measurement recorded.
+
+    `measure()` has always collected `tests_run` and `skipped`, and `ratchet()` has
+    always written them into `measurement.python_provenance` and the matching history
+    row. Nothing read them back, so a run of one test and a run of the whole selection
+    produced the same kind of verdict. This is the read side: the committed record is a
+    minimum for how many tests the named selection must execute and a maximum for how
+    many of them may skip.
+
+    None means the file carries no execution provenance. The caller has to report that
+    as *not assessed*; treating it as a satisfied assertion, or comparing against a
+    defaulted zero, is the invented-evidence failure this module refuses elsewhere.
+    """
+    rows: list[dict[str, object]] = []
+    measurement = floor.get("measurement")
+    if isinstance(measurement, dict) and isinstance(measurement.get("python_provenance"), dict):
+        rows.append(measurement["python_provenance"])
+    history = floor.get("history")
+    if isinstance(history, list) and history and isinstance(history[-1], dict):
+        rows.append(history[-1])
+    for row in rows:
+        if "tests_run" not in row or "skipped" not in row:
+            continue
+        counts: dict[str, int] = {}
+        for key in ("tests_run", "skipped"):
+            value = row[key]
+            if isinstance(value, bool) or not isinstance(value, (int, str)):
+                raise Refused(f"the coverage floor records a non-numeric {key!r}: {value!r}")
+            try:
+                counts[key] = int(str(value))
+            except ValueError as error:
+                raise Refused(f"the coverage floor records a non-numeric "
+                              f"{key!r}: {value!r}") from error
+        return counts
+    return None
+
+
+def assess_execution(floor: dict[str, object], measured: Measurement,
+                     assess: bool) -> dict[str, object]:
+    """Refuse when the selection ran fewer tests, or skipped more, than the floor admits."""
+    if not assess:
+        return {"assessed": False,
+                "reason": "--assume-percent executes nothing, so its counts prove nothing"}
+    recorded = recorded_execution(floor)
+    if recorded is None:
+        return {"assessed": False,
+                "reason": "the floor file records no tests_run/skipped provenance to compare"}
+    minimum_tests = recorded["tests_run"]
+    maximum_skipped = recorded["skipped"]
+    if measured.tests_run < minimum_tests:
+        raise Refused(
+            f"the selection executed {measured.tests_run} tests against an execution floor of "
+            f"{minimum_tests}: a floor is a minimum, and a measurement taken over fewer tests is "
+            "not a smaller number but a suite that stopped seeing its own code. Restore what "
+            "stopped executing, or move the floor deliberately with --ratchet once the selection "
+            "change is itself the reviewed decision.")
+    if measured.skipped > maximum_skipped:
+        raise Refused(
+            f"the selection skipped {measured.skipped} tests against the skip ceiling of "
+            f"{maximum_skipped} the floor records. A percentage measured over tests that did not "
+            "run describes nothing, so it is refused rather than reported.")
+    return {"assessed": True, "satisfied": True,
+            "tests_run_floor": minimum_tests, "tests_run_measured": measured.tests_run,
+            "skipped_ceiling": maximum_skipped, "skipped_measured": measured.skipped}
+
+
+def decide(floor: dict[str, object], measured: Measurement,
+           *, execution_check: bool = True) -> dict[str, object]:
     """Compare the measurement with the floor without ever mutating it."""
     status = floor.get("status")
     floor_value = floor.get("line_floor")
@@ -381,6 +454,7 @@ def decide(floor: dict[str, object], measured: Measurement) -> dict[str, object]
         "breaches_floor": measured.percent + 1e-9 < floor_percent,
         "floor_may_rise_to": floor_step(measured.percent),
         "headroom_above_floor": round(measured.percent - floor_percent, 2),
+        "execution": assess_execution(floor, measured, execution_check),
     }
 
 
@@ -500,7 +574,7 @@ def main(argv: list[str] | None = None, root: Path | None = None) -> int:
                        "floor_may_rise_to": floor_step(measured.percent),
                        "headroom_above_floor": None}
         else:
-            verdict = decide(floor, measured)
+            verdict = decide(floor, measured, execution_check=not assumed)
         write = ratchet(floor_path, floor, measured, mode)
     except Refused as error:
         _emit(report_dir, {"verdict": "REFUSED", "reason": str(error),

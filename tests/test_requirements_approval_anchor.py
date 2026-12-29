@@ -35,8 +35,24 @@ sys.modules[spec.name] = check
 spec.loader.exec_module(check)
 
 
+def ssh_keygen_executable():
+    """The ssh-keygen this suite may drive, or a skip that names the probe.
+
+    Absent tool -> a legitimate skip that states what was searched for. Present tool
+    -> the caller owns whatever it returns, and a non-zero exit from it is a failure.
+    That split is the whole point: a bare skip on a return code cannot tell "no
+    ssh-keygen installed" apart from "ssh-keygen installed and refusing to work", and
+    the second one is a defect in the mechanism this file exists to prove.
+    """
+    executable = shutil.which("ssh-keygen")
+    if executable is None:
+        raise unittest.SkipTest("probed shutil.which('ssh-keygen') on PATH: absent")
+    return executable
+
+
 def ssh_keygen(*arguments, **kwargs):
-    return subprocess.run(["ssh-keygen", *arguments], capture_output=True, text=True, **kwargs)
+    return subprocess.run([ssh_keygen_executable(), *arguments], capture_output=True,
+                          text=True, **kwargs)
 
 
 def signing_key(name):
@@ -51,7 +67,9 @@ def signing_key(name):
             candidate.unlink()
     made = ssh_keygen("-q", "-t", "ed25519", "-N", "", "-C", name, "-f", str(path))
     if made.returncode != 0:
-        raise unittest.SkipTest(f"ssh-keygen cannot create a throwaway test key: {made.stderr.strip()[:120]}")
+        raise AssertionError(
+            "ssh-keygen is installed and still could not create a throwaway test key "
+            "(exit %s): %s" % (made.returncode, made.stderr.strip()[:300]))
     key_type, material, _comment = (BUILD / f"{name}.pub").read_text(encoding="utf-8").split()
     return str(path), key_type, material
 
@@ -69,7 +87,9 @@ def sign(decision, key_path):
         payload.write_bytes(check.canonical_decision(decision))
         made = ssh_keygen("-Y", "sign", "-n", check.APPROVAL_NAMESPACE, "-f", key_path, str(payload))
         if made.returncode != 0:
-            raise unittest.SkipTest(f"ssh-keygen cannot sign the test payload: {made.stderr.strip()[:120]}")
+            raise AssertionError(
+                "ssh-keygen is installed and still could not sign the test payload "
+                "(exit %s): %s" % (made.returncode, made.stderr.strip()[:300]))
         return (Path(temp) / "decision.json.sig").read_text(encoding="utf-8")
 
 
@@ -180,8 +200,7 @@ class AnchorVerificationTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        if shutil.which("ssh-keygen") is None:
-            raise unittest.SkipTest("ssh-keygen is not available")
+        ssh_keygen_executable()
         cls.admitted = signing_key("admitted")
         cls.other = signing_key("unadmitted")
 
@@ -309,8 +328,7 @@ class ApprovalStateMachineTests(unittest.TestCase):
     """B-01: both states are verifiable, each against its own evidence demand."""
 
     def setUp(self):
-        if shutil.which("ssh-keygen") is None:
-            raise unittest.SkipTest("ssh-keygen is not available")
+        ssh_keygen_executable()
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.directory = Path(self.temp.name) / "snapshot"

@@ -25,7 +25,7 @@ jobs:
   native-capi:
     if: github.ref == 'refs/heads/main'
     runs-on: [self-hosted, Linux, capi-virtual]
-    timeout-minutes: 20
+    timeout-minutes: 20  # no completed observation in the sampled runs, so the bound is kept rather than guessed
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

@@ -16,8 +16,12 @@ selection is refused instead of averaged; an unrecorded floor is refused so
 never falls in either write mode; a breach fails with exit 1 on both the assumed
 and the measured path and still emits its report; every recorded floor carries
 the revision, toolchain, numerator, denominator and skip count that produced it
-while the native gcov scope stays NOT MEASURED; and the admitted workflow leg that
-runs this gate is pinned so it cannot be deleted into silence.
+while the native gcov scope stays NOT MEASURED; the recorded execution counts are read
+back as a floor and a ceiling, so a selection that runs fewer tests or skips more than
+the admitted measurement did is refused while an assumed percentage and a file with no
+execution record report *not assessed* rather than inventing a comparison; and the
+admitted workflow leg that runs this gate is pinned so it cannot be deleted into
+silence.
 
 The bounded test list is real rather than fictional, and it is exercised here only
 through the probe module: the gate's own arithmetic is what this file tests, while
@@ -119,10 +123,22 @@ def no_backend():
         yield
 
 
-def floor_file(root: Path, status="NOT MEASURED", line_floor=None) -> Path:
+def floor_file(root: Path, status="NOT MEASURED", line_floor=None,
+               tests_run=None, skipped=None) -> Path:
+    """Write a floor file for a test to judge.
+
+    `tests_run`/`skipped` are the execution counts the gate compares later runs against.
+    Omitting them reproduces a file that carries no execution record, which the gate must
+    report as not assessed rather than as satisfied.
+    """
     path = root / "coverage-floor.json"
-    path.write_text(json.dumps({"schema": gate.FLOOR_SCHEMA, "status": status,
-                                "line_floor": line_floor, "history": []}), encoding="utf-8")
+    document = {"schema": gate.FLOOR_SCHEMA, "status": status,
+                "line_floor": line_floor, "history": []}
+    if tests_run is not None or skipped is not None:
+        document["measurement"] = {"python_provenance": {
+            "tests_run": 0 if tests_run is None else tests_run,
+            "skipped": 0 if skipped is None else skipped}}
+    path.write_text(json.dumps(document), encoding="utf-8")
     return path
 
 
@@ -521,6 +537,122 @@ class FloorAndRatchetTests(unittest.TestCase):
                     self.assertEqual(code, 2)
                     self.assertIn("cannot be combined", err)
                     self.assertEqual(floor.read_text("utf-8"), before)
+
+
+class ExecutionFloorTests(unittest.TestCase):
+    """The selection's own counts are asserted, not merely collected.
+
+    `measure()` has always returned `tests_run` and `skipped` and `ratchet()` has always
+    written them into the floor file; nothing read them back, so a run of the named
+    selection that executed one test, or skipped most of it, produced the same kind of
+    green verdict as a run of the whole set. Nothing below claims coverage improved: the
+    measured bootstrap floor is what it is. These cases close the other direction, where
+    a suite that stopped seeing its own code was indistinguishable from one that ran.
+    """
+
+    def test_running_fewer_tests_than_the_floor_records_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            floor = floor_file(Path(tmp), "MEASURED", 10.0, tests_run=4, skipped=0)
+            with self.assertRaises(gate.Refused) as caught:
+                gate.decide(gate.load_floor(floor), measurement(70.0))
+            self.assertIn("executed 3 tests against an execution floor of 4",
+                          str(caught.exception))
+
+    def test_skipping_more_than_the_floor_records_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            floor = floor_file(Path(tmp), "MEASURED", 10.0, tests_run=3, skipped=0)
+            extra_skip = gate.Measurement(percent=70.0, covered_lines=1, num_statements=2,
+                                          tests_run=3, skipped=1, coverage_version="fake")
+            with self.assertRaises(gate.Refused) as caught:
+                gate.decide(gate.load_floor(floor), extra_skip)
+            self.assertIn("skipped 1 tests against the skip ceiling of 0",
+                          str(caught.exception))
+
+    def test_the_recorded_execution_is_a_boundary_not_a_breach(self):
+        # A floor is a minimum and a ceiling is a maximum, so equality satisfies both.
+        with tempfile.TemporaryDirectory() as tmp:
+            floor = floor_file(Path(tmp), "MEASURED", 10.0, tests_run=3, skipped=0)
+            verdict = gate.decide(gate.load_floor(floor), measurement(70.0))
+            self.assertEqual(verdict["execution"],
+                             {"assessed": True, "satisfied": True, "tests_run_floor": 3,
+                              "tests_run_measured": 3, "skipped_ceiling": 0,
+                              "skipped_measured": 0})
+
+    def test_a_floor_without_an_execution_record_is_not_assessed(self):
+        # Defaulting the comparison to zero would turn an old file into a passed test it
+        # never authorised, so the gate reports the absence instead.
+        with tempfile.TemporaryDirectory() as tmp:
+            floor = floor_file(Path(tmp), "MEASURED", 10.0)
+            verdict = gate.decide(gate.load_floor(floor), measurement(70.0))
+            self.assertFalse(verdict["execution"]["assessed"])
+            self.assertIn("no tests_run/skipped provenance", verdict["execution"]["reason"])
+
+    def test_a_non_numeric_execution_record_is_refused_not_guessed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "coverage-floor.json"
+            path.write_text(json.dumps({"schema": gate.FLOOR_SCHEMA, "status": "MEASURED",
+                                        "line_floor": 10.0, "history": [],
+                                        "measurement": {"python_provenance":
+                                                        {"tests_run": "many",
+                                                         "skipped": 0}}}), encoding="utf-8")
+            with self.assertRaises(gate.Refused) as caught:
+                gate.recorded_execution(gate.load_floor(path))
+            self.assertIn("non-numeric", str(caught.exception))
+
+    def test_an_assumed_percentage_asserts_no_execution(self):
+        # --assume-percent runs nothing at all: its zero counts describe a tool the caller
+        # chose not to invoke, so they cannot evidence a shrunk selection either way.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            floor = floor_file(root, "MEASURED", 10.0, tests_run=9999, skipped=0)
+            before = floor.read_text("utf-8")
+            code, _, _ = run_gate(["--assume-percent", "70.0", "--root", str(root),
+                                   "--floor", str(floor), "--report-dir", str(root / "r")])
+            self.assertEqual(code, 0, "an assumed number is judged on the percentage alone")
+            report = json.loads((root / "r" / gate.GATE_JSON_NAME).read_text("utf-8"))
+            self.assertFalse(report["floor"]["execution"]["assessed"])
+            self.assertIn("--assume-percent", report["floor"]["execution"]["reason"])
+            self.assertEqual(floor.read_text("utf-8"), before)
+
+    def test_the_cli_refuses_a_selection_that_stopped_running(self):
+        # The end-to-end shape of the trap: the percentage clears the floor comfortably and
+        # the run still fails, because the measurement was taken over less suite than the
+        # floor's own record admits.
+        with fake_backend(), patch.object(gate, "SELECTED_TESTS", PROBE_TESTS), \
+                tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            floor = floor_file(root, "MEASURED", 10.0, tests_run=9999, skipped=0)
+            code, _, err = run_gate(["--check", "--root", str(ROOT), "--floor", str(floor),
+                                     "--report-dir", str(root / "r")])
+            self.assertEqual(code, 2)
+            self.assertIn("execution floor", err)
+            report = json.loads((root / "r" / gate.GATE_JSON_NAME).read_text("utf-8"))
+            self.assertEqual(report["verdict"], "REFUSED")
+            self.assertIn("execution floor", report["reason"])
+
+    def test_the_cli_passes_a_selection_that_ran_at_least_its_record(self):
+        with fake_backend(), patch.object(gate, "SELECTED_TESTS", PROBE_TESTS), \
+                tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            floor = floor_file(root, "MEASURED", 10.0, tests_run=1, skipped=0)
+            code, _, _ = run_gate(["--check", "--root", str(ROOT), "--floor", str(floor),
+                                   "--report-dir", str(root / "r")])
+            self.assertEqual(code, 0)
+            report = json.loads((root / "r" / gate.GATE_JSON_NAME).read_text("utf-8"))
+            self.assertTrue(report["floor"]["execution"]["assessed"])
+            self.assertGreaterEqual(report["measurement"]["tests_run"], 1)
+
+    def test_the_shipped_floor_carries_the_counts_this_gate_now_asserts(self):
+        # Turning the counts into assertions only means something if the committed file
+        # actually records them; a silent absence would make every admitted run "not
+        # assessed" and the new code decoration.
+        document = json.loads((ROOT / gate.FLOOR_REL).read_text(encoding="utf-8"))
+        recorded = gate.recorded_execution(document)
+        self.assertIsNotNone(recorded, "the shipped floor records no execution counts")
+        self.assertGreater(recorded["tests_run"], 0)
+        self.assertEqual(recorded["skipped"], 0,
+                         "the admitted measurement ran with nothing skipped, so a later "
+                         "skip is a difference the gate has to see")
 
 
 class MeasurementProvenanceTests(unittest.TestCase):

@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 import sys
 from copy import deepcopy
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -171,6 +172,42 @@ class P01DemoTests(unittest.TestCase):
         self.assertEqual(state["frames"], [])
         self.assertFalse(state["reverse_authority"])
         self.assertEqual(state["acceptance"], "NOT RUN")
+
+
+class P01RobotVerdictTests(unittest.TestCase):
+    """The P01 demo reports through the campaign helper, so it inherits its verdict.
+
+    p01_demo.verify_output calls robot_pass for both the network and the plant report.
+    A second parser here would be a second place for the <msg level="FAIL"> scan to go
+    missing, so these assert the shared implementation is the one in play.
+    """
+
+    REPORT = ('<robot><suite><test name="{case}"><status status="PASS"/></test>'
+              '<status status="PASS"/></suite>')
+
+    def report(self, case, body):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        path = Path(temp.name) / "robot_output.xml"
+        path.write_text(self.REPORT.format(case=case) + body + "</robot>", encoding="utf-8")
+        return path
+
+    def test_shared_helper_is_not_reimplemented_here(self):
+        from engineering.simulation import lockstep_native_campaign as campaign
+        self.assertIs(demo.robot_pass, campaign.robot_pass)
+
+    def test_clean_plant_report_is_accepted(self):
+        # Positive control for the plant case name actually used by verify_output.
+        path = self.report(demo.PLANT_CASE, "")
+        self.assertEqual(demo.robot_pass(path, demo.PLANT_CASE),
+                         hashlib.sha256(path.read_bytes()).hexdigest())
+
+    def test_network_teardown_failure_is_refused(self):
+        for fragment in ('<errors><msg level="FAIL">teardown</msg></errors>',
+                         '<errors><msg level="ERROR">teardown</msg></errors>'):
+            with self.subTest(message=fragment), self.assertRaisesRegex(
+                    ValueError, "setup or teardown failure"):
+                demo.robot_pass(self.report(demo.NETWORK_CASE, fragment), demo.NETWORK_CASE)
 
 
 if __name__ == "__main__":

@@ -89,7 +89,7 @@ jobs:
     runs-on: ubuntu-latest
     # Measured 0.9-10.6 min over 6 consolidated runs; the p01-hpc leg below keeps
     # its 360 because it carries dispatch-gated 180/35-minute campaign steps.
-    timeout-minutes: 35
+    timeout-minutes: 35  # measured worst 2117s and twice cancelled at this bound; the leg needs splitting, not a larger number
     defaults:
       run:
         shell: bash
@@ -294,7 +294,7 @@ jobs:
   p01-hpc:
     needs: sil
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 360  # measured worst 13869s across 8 observations (five-node Renode HPC campaign); this leg cannot fit a 15-minute bound
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -540,7 +540,7 @@ jobs:
   # tightened the way the sil job's 35 was.
   lab-peripherals:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 35  # tightened from 150 on 2026-12-29: measured worst 1006s over 6 observations
     defaults:
       run:
         shell: bash

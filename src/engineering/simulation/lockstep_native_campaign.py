@@ -106,6 +106,19 @@ def robot_pass(path, expected_case=CASE):
     for node in (*suites, *tests):
         status = node.find("./status")
         require(status is not None and status.get("status") == "PASS", "native Robot test did not pass")
+    # Every suite and test status can read PASS while the run still failed: Robot
+    # records a failure raised outside a test body, such as a teardown error, only as
+    # a <msg level="FAIL"> or <msg level="ERROR"> element. The statuses above cannot
+    # see it, so this refused to report failure. The report verdict belongs to the lab
+    # parser, which is the single implementation of that scan, so ask it rather than
+    # restating the scan a second time here. Imported at call time because the lab
+    # package lives at the checkout root, not under src; same idiom as
+    # engineering.simulation.native_ecu_renode.
+    from simulation.renode.lab import robot_result
+    robot_result(path, [expected_case])
+    # robot_result adjudicated its own read of the report, so confirm the retained
+    # bytes were the bytes it passed before digesting the verdict into evidence.
+    require(read(path, 16 * 1024**2) == raw, "native Robot report changed during verification")
     return digest(raw)
 
 

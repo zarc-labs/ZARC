@@ -8,7 +8,7 @@ env:
 jobs:
   mdf-peer:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -62,7 +62,7 @@ jobs:
           if-no-files-found: warn
   synthetic-soak:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 75  # measured worst 3650s across 10 observations (soak campaign); 15 minutes would truncate the soak
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
