@@ -35,7 +35,7 @@ CMAKE_GLOBS = ("CMakeLists.txt", "src/**/CMakeLists.txt", "simulation/**/CMakeLi
 SKIP_PARTS = {"__pycache__", "build", "node_modules", ".git", "dist"}
 
 # A ``test_`` name that is not a suite. Every entry must state why it is exempt;
-# tests/test_test_command_map.py requires this set to equal the measured set of
+# tests/test_generate_test_command_map.py requires this set to equal the measured set of
 # unmapped files, so a genuinely new suite cannot be added here as a shortcut.
 NAMED_NOT_SUITE = {
     "src/engineering/tooling/verification/test_category_gate.py":
