@@ -10,7 +10,7 @@
 # deleted because it is the only machine-readable statement of how the native LoLa probe is
 # checked against a genuinely independent implementation rather than against itself.
 # ZARC-DISPATCH-EXECUTES: the evidence this workflow produces is unique to it. Measured
-# 2026-12-29: no path under src/engineering/platform/native-score, and neither `scrample`,
+# 2026-12-29: no path under simulation/native-score, and neither `scrample`,
 # `check_capture` nor the probe, is named by any other file in .github/workflows/ or
 # .github/scripts/, and docs/verification/test-command-map.json records no suite on that
 # directory. Nothing automatic implies this result, so it stays unmeasured until dispatched.
@@ -39,8 +39,8 @@ jobs:
           bash "$GITHUB_WORKSPACE/.github/scripts/git-fetch.sh" -C "$RUNNER_TEMP/score-peer" fetch --depth 1 origin 09bad40e9337ce04bee7bcb5753cd6def6f03964
           git -C "$RUNNER_TEMP/score-peer" checkout --detach FETCH_HEAD
           test "$(git -C "$RUNNER_TEMP/score-peer" rev-parse HEAD)" = 09bad40e9337ce04bee7bcb5753cd6def6f03964
-          cp src/engineering/platform/native-score/score_probe.cpp "$RUNNER_TEMP/score-peer/src/zarc_score_probe.cpp"
-          cat src/engineering/platform/native-score/BUILD.extension >> "$RUNNER_TEMP/score-peer/src/BUILD"
+          cp simulation/native-score/score_probe.cpp "$RUNNER_TEMP/score-peer/src/zarc_score_probe.cpp"
+          cat simulation/native-score/BUILD.extension >> "$RUNNER_TEMP/score-peer/src/BUILD"
       - name: Build native LoLa probe and independent peer
         shell: bash
         run: |
@@ -65,4 +65,4 @@ jobs:
           sleep 1
           sudo -n timeout 25s "$peer" --mode proxy --cycle-time 50 --num-cycles 5 --service_instance_manifest "$config" > upstream-recv.log 2>&1
           wait "$sender"
-          python "$GITHUB_WORKSPACE/src/engineering/platform/native-score/check_capture.py" upstream-send.log zarc-recv.log zarc-send.log upstream-recv.log
+          python "$GITHUB_WORKSPACE/simulation/native-score/check_capture.py" upstream-send.log zarc-recv.log zarc-send.log upstream-recv.log

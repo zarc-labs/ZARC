@@ -374,7 +374,7 @@
       "requirement": "exact"
     },
     {
-      "path": "src/engineering/platform/native-score/BUILD.extension",
+      "path": "simulation/native-score/BUILD.extension",
       "reason": "Bazel target fragment that .github/workflows/verify-score-native.yml appends to the independent upstream peer's own //src/BUILD; it is not a complete BUILD file, so naming it BUILD would misstate what it is",
       "owner": "repository maintainers",
       "requirement": "exact"
