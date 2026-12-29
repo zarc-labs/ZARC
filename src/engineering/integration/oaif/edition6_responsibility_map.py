@@ -185,7 +185,13 @@ RESPONSIBILITIES: tuple[dict, ...] = (
               "for its own domain and is not this section."),
     _row("machine", "Bind a placement to a machine-class resource.",
          "host / provider orchestration", axis="configuration", rule=5,
-         disposition="NONE_EXISTS_OWNED_BY_OTHER_LANE"),
+         disposition="NONE_EXISTS_OWNED_BY_OTHER_LANE",
+         note="In the pinned schema machine[] is a per-member state declaration (member, initial, "
+              "states, transitions), and contract/edition6/links.json and typed.json each vendor one "
+              "such row; no Edition 6 reader in integration/oaif takes the section -- BOUNDED_SECTIONS "
+              "in edition6_timing_boundary.py is (\"timing\", \"delivery\"), so _rows() is never "
+              "called with \"machine\". Binding a placement to a machine-class resource is the "
+              "provider lane's (Z-WP05) orchestration job, recorded here as a cross-lane absence."),
     _row("link", "State a link's loss and ordering properties as declared quantities.",
          "host / engineering.simulation link providers",
          axis="both-kept-separate", rule=3, disposition="NONE_EXISTS_DECLARED_UNCERTIFIED",
@@ -202,8 +208,10 @@ RESPONSIBILITIES: tuple[dict, ...] = (
     _row("privacy", "Require declared consent for an export.",
          "host / governance lane", axis="configuration", rule=7,
          disposition="NONE_EXISTS_OUT_OF_MANDATE_SCOPE",
-         note="Production privacy and cybersecurity implementation are outside this mandate and "
-              "referred to qualified specialists; a virtual-only demo declares no personal export."),
+         note="Production privacy and cybersecurity implementation are outside this mandate: this "
+              "lane performs none of it and records no external engagement, so the referral is a "
+              "scope boundary and not a hand-off anybody agreed to. A virtual-only demo declares no "
+              "personal export, so the consent rule has nothing to gate here."),
     _row("power", "Report a power budget and a measured draw as separate quantities.",
          "target-side runtime / measurement lane",
          axis="both-kept-separate", rule=None, disposition="NONE_EXISTS_DECLARED_UNCERTIFIED",
