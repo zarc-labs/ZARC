@@ -486,10 +486,16 @@ class MasterRtmMetricTests(unittest.TestCase):
                 self.assertGreater(entry["denominator"], 0)
 
     def test_census_metrics_match_the_independent_tr_censuses(self):
-        # Re-measured 2026-12-21 under D-14/D-16; see the governance addendum.
+        # Re-measured 2026-12-29 at ef9da30e65: the links register carries 1,832
+        # unit_test_ids over 428 rows, which lifts 13 requirements out of the
+        # selector gap since the 2026-12-21 reading (324 + 58 = 382 = 337 + 45,
+        # so the numerator/gap partition of the denominator still closes).
+        # Reproduce with:
+        #   PYTHONPATH=".;src" python -m unittest tests.test_master_rtm.MasterRtmMetricTests
         # The ZARC-HOST-010 binding moves test_path_traceability 421 -> 422.
-        # Re-measured 2026-12-29 under #1857: `ctest:`/`robot:` selectors are now valid, so 51
-        # more obligations carry an explicit selector. Exact equality is retained, not relaxed.
+        # Re-measured 2026-12-29 under #1857 against that 337 baseline: `ctest:`/`robot:`
+        # selectors are now valid, adding 38 more obligations (337 + 38 = 375; the old
+        # 2026-12-21 reading was 324). Exact equality is retained, not relaxed.
         self.assertEqual(self.by_name["unit_selector_traceability"]["numerator"], 375)
         self.assertEqual(self.by_name["unit_selector_traceability"]["denominator"], 382)
         self.assertEqual(self.by_name["test_path_traceability"]["numerator"], 422)
@@ -507,9 +513,9 @@ class MasterRtmMetricTests(unittest.TestCase):
     def test_reconciliation_records_both_unlinked_denominators(self):
         gap = self.metrics["reconciliation"]["unlinked_requirement_denominators"]
         # Re-measured 2026-12-21 under D-16: the ZARC-HOST-010 binding removes
-        # one requirement from the test-path gap (5 -> 4).
-        # Re-measured 2026-12-29 under #1857: 58 -> 7. The gap fell because 38 candidate links
-        # gained a selector parsed from a tracked native carrier, not because tests were written.
+        # one requirement from the test-path gap (5 -> 4). The 2026-12-29 re-measure at
+        # ef9da30e65 moved the selector gap 58 -> 45; under #1857 native selectors lift the
+        # same 38 obligations the numerator gained, so 45 -> 7.
         # Still an exact equality, and `test_path_gap` below is unchanged at 4.
         self.assertEqual(gap["unit_selector_gap"]["count"], 7)
         self.assertEqual(gap["test_path_gap"]["count"], 4)
