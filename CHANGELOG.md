@@ -289,6 +289,23 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   `pipeline` mutual-debt pair (9 to 14). The generator wrote the numbers; the table was not
   hand-edited, the pair was already acknowledged debt, and the gated absolute import graph is still
   acyclic.
+- **`verify-native-binding / binding` had its job bound cut below the fetch it bounds.** The leg
+  was narrowed from 40 to 20 minutes in `e955dc3b` by a rule of "smallest 5-minute step at least 3x
+  the observed maximum", calibrated on 6 runs. In the 15 most recent completed consolidated runs that
+  executed this leg it finished 14 times in 5.1-6.8 minutes and was truncated once: consolidated run
+  `52440553502` ended the job at 20 min 18 s, conclusion `cancelled`, with the step
+  "Provision pinned Zephyr and Renode" still inside `west update` (its own previous run took 4 m 37 s
+  for that step). The bound is restored to 40 minutes. Nothing was relaxed to obtain a pass: the
+  pinned Zephyr revision, the Renode tarball digest, the two `west build` invocations, the robot
+  suite and `verify_metrics.py` all still run and still fail the job, and
+  `tests/test_reusable_caller_shape.py` only forbids `timeout-minutes` on a `uses:` caller job, which
+  this is not. Measured before editing rather than assumed: `aggregate_verification.py` derives the
+  pre-merge budget from declared timeouts, but `PREMERGE_GATES` admits only the four lightweight
+  gates, so this leg's bound is outside the 30-minute-per-gate and 60-minute-total budgets that
+  function enforces; a second candidate near-miss was checked and rejected, because
+  `verify-studio-journeys / synchronized / clock` runs on `verify-synchronized-simulation.yml`'s
+  30-minute bound, where its observed maximum of 14.7 minutes leaves headroom, and its 15-minute
+  neighbour is `desktop-browser`, whose measured maximum is 0.7 minutes.
 ### Fixed
 
 - **Consolidated main was red on one leg, and it was not a code defect.** Run `52433321951` at
