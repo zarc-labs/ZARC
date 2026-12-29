@@ -117,3 +117,27 @@ separate Zephyr firmware images. It does not establish physical bus behavior,
 production authentication, AUTOSAR or QNX integration, automotive signal
 semantics, real-time guarantees or hardware acceptance. Linux host and existing
 P01 campaigns remain separate evidence scopes.
+
+## Four-transport virtual ECU campaign
+
+On Linux with the pinned Zephyr SDK, workspace and Renode provisioned as in
+the native workflow, run
+
+```sh
+export PYTHONPATH="$PWD/src:$PWD"
+python3 -B simulation/virtual-communication/bus_campaign.py \
+  --source "$PWD" --workspace /absolute/path/zephyr-workspace \
+  --output /absolute/path/new-bus-evidence
+```
+
+The two firmware images exchange ZARC frames over the Renode UART hub,
+CAN FD hub and UDP on the virtual Ethernet switch. The selected SOME/IP
+request/response profile runs over UDP on a separate port. Console UART
+also carries evidence markers. The runner requires complete send/receive
+evidence in both directions and correlated SOME/IP replies, hashes the images
+and UART logs, and writes report.json only after the checks pass.
+
+Open report.json in Studio using ECU communication in the shared header.
+The view shows retained observations across workspaces. It does not connect
+to physical buses. SOME/IP discovery, production authentication, timing
+qualification and hardware acceptance remain outside this campaign.
