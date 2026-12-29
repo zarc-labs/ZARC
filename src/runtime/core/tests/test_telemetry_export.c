@@ -187,6 +187,37 @@ static void test_pressure(void)
     CHECK(zarc_telemetry_record(&exporter, 10u, 1u, 1u) == ZARC_UNAVAILABLE);
 }
 
+/* Two fictional controller instances use separate logical times and values.
+ * Identical local field identifiers must not imply identical sources. */
+static void test_independent_synthetic_sources(void)
+{
+    struct zarc_telemetry_exporter front = {0}, rear = {0};
+    struct zarc_telemetry_snapshot a, b;
+    CHECK(zarc_telemetry_publish(&front, 1u, 101u, 1u, 100u) == ZARC_OK);
+    CHECK(zarc_telemetry_publish(&rear, 2u, 202u, 1u, 20u) == ZARC_OK);
+    CHECK(zarc_telemetry_field(&front, 10u) == ZARC_OK);
+    CHECK(zarc_telemetry_field(&rear, 10u) == ZARC_OK);
+    CHECK(zarc_telemetry_record(&front, 10u, 11u, 50u) == ZARC_OK);
+    CHECK(zarc_telemetry_record(&rear, 10u, 22u, 500u) == ZARC_OK);
+    CHECK(zarc_telemetry_export(&front, 80u, &a) == ZARC_OK);
+    CHECK(rear.pending_count == 1u);
+    CHECK(rear.exports == 0u);
+    CHECK(zarc_telemetry_export(&rear, 525u, &b) == ZARC_OK);
+    CHECK(a.controller == 1u && b.controller == 2u);
+    CHECK(a.configuration == 101u && b.configuration == 202u);
+    CHECK(a.fields[0].id == b.fields[0].id);
+    CHECK(a.fields[0].value == 11u && b.fields[0].value == 22u);
+    CHECK(a.fields[0].age_ms == 30u && b.fields[0].age_ms == 25u);
+    CHECK(a.fields[0].quality == ZARC_TELEMETRY_FRESH);
+    CHECK(b.fields[0].quality == ZARC_TELEMETRY_STALE);
+    CHECK(a.exported_ms == 80u && b.exported_ms == 525u);
+    CHECK(zarc_telemetry_record(&front, 10u, 33u, 90u) == ZARC_OK);
+    CHECK(zarc_telemetry_export(&front, 95u, &a) == ZARC_OK);
+    CHECK(a.fields[0].value == 33u);
+    CHECK(b.fields[0].value == 22u);
+    CHECK(rear.fields[0].value == 22u && rear.exports == 1u);
+}
+
 int main(void)
 {
     test_publish();
@@ -195,6 +226,7 @@ int main(void)
     test_delayed();
     test_export_retry();
     test_pressure();
+    test_independent_synthetic_sources();
     if (failures != 0) { fprintf(stderr, "%d failure(s)\n", failures); return 1; }
     printf("ZARC-TELEMETRY-EXPORT PASS\n");
     return 0;
