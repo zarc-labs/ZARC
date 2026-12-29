@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 
 from . import studio_recording as rec
+from .serialization import duplicate_key_rejector
 
 PEER = "mdfreader"
 PEER_VERSION = "4.8.1"
@@ -55,12 +56,7 @@ def check_channels(channels, reader):
     return checked
 
 
-def _unique_pairs(pairs):
-    result = {}
-    for key, value in pairs:
-        rec.require(key not in result, "Duplicate MDF manifest key")
-        result[key] = value
-    return result
+_unique_pairs = duplicate_key_rejector("Duplicate MDF manifest key", guard=rec.require)
 
 
 def verify(recording, folder):
