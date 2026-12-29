@@ -208,22 +208,6 @@
     },
     {
       "exercised_by": [
-        "NONE"
-      ],
-      "invoked_by": [],
-      "module": "engineering.platform.native-adaptive.verify_capture",
-      "reason": "Internal engineering.platform.native-adaptive script, not a supported developer command: no catalog entry, no test reference and no .github reference found by this gate's scan."
-    },
-    {
-      "exercised_by": [
-        "NONE"
-      ],
-      "invoked_by": [],
-      "module": "engineering.platform.native-score.check_capture",
-      "reason": "Internal engineering.platform.native-score script, not a supported developer command: no catalog entry, no test reference and no .github reference found by this gate's scan."
-    },
-    {
-      "exercised_by": [
         "tests/platform/test_native_inventory_evidence.py",
         "tests/test_duplicate_key_rejector_ledger.py"
       ],
@@ -767,5 +751,7 @@
     }
   ],
   "policy": "Every module under src/engineering with a top-level `if __name__ == \"__main__\":` guard is either registered in engineering/tooling/catalog.py or listed here. An entry states why the module is not a supported developer command and the test files that reference it, found by scanning tests/ for the module name at the time the entry was written; [\"NONE\"] means the scan found nothing, which is recorded rather than guessed. Regenerate with `python -m engineering.tooling.quality.check_tooling_surface --scaffold` and review the diff; the live census is printed by running that gate without --scaffold, never copied into this file.",
+  "re_recorded_2026-12-29": "Two entries left this register because the modules they named no longer exist at the paths stated: `engineering.platform.native-adaptive.verify_capture` and `engineering.platform.native-score.check_capture`. Both moved out of the installable surface in 83c1f35e \"Move the two native interop probe trees out of the installable surface\", which relocated the trees to top-level `simulation/native-adaptive/` and `simulation/native-score/`, outside `src/engineering`, so `scan_guarded()` no longer sees them and no unaccounted module appeared to replace them. Measured with the gate's own predicate: before the removal `set(register) - uncatalogued_guarded` was exactly those two names and the reverse difference was empty, so the register was over-inclusive rather than under-inclusive. Entries 72 -> 70; `guarded_modules` stays 194 and `test_census_is_internally_consistent` adds up. This note records a removal of reviewed claims; it grants none.",
+  "re_recorded_provenance": "DELEGATED_AGENT_REL6_2026-12-29; review status NOT_RECORDED, an agent review cannot satisfy a human review requirement.",
   "schema": "zarc.uncatalogued-modules/1"
 }
