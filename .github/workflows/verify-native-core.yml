@@ -77,7 +77,7 @@ jobs:
           path: build/core-evidence/
   native:
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -168,6 +168,10 @@ jobs:
             --topology-sha256 "$(sha256sum "$RUNNER_TEMP/target-topology.json" | cut -d' ' -f1)" \
             --zephyr-workspace "$RUNNER_TEMP/zephyr-workspace" \
             --output "$RUNNER_TEMP/target-topology-evidence"
+      - name: Verify behavioural vehicle lifecycle and supplier replacement
+        run: |
+          node --test simulation/virtual-communication/vehicle-lifecycle.test.mjs simulation/virtual-communication/vehicle-composer.test.mjs
+          node simulation/virtual-communication/vehicle-assembly-cli.mjs > /dev/null
       - name: Verify UART CAN Ethernet and SOMEIP between virtual ECUs
         run: |
           set -euo pipefail
@@ -176,6 +180,14 @@ jobs:
           python3 -B simulation/virtual-communication/bus_campaign.py \
             --source "$GITHUB_WORKSPACE" --workspace "$RUNNER_TEMP/zephyr-workspace" \
             --output "$RUNNER_TEMP/virtual-bus-campaign"
+      - name: Build and verify the composer-generated Zephyr topology
+        run: |
+          set -euo pipefail
+          node simulation/virtual-communication/vehicle-assembly-cli.mjs --topology "$GITHUB_SHA" > "$RUNNER_TEMP/vehicle-topology.json"
+          python3 -B simulation/virtual-communication/target_communication.py \
+            --source "$GITHUB_WORKSPACE" --topology "$RUNNER_TEMP/vehicle-topology.json" \
+            --topology-sha256 "$(sha256sum "$RUNNER_TEMP/vehicle-topology.json" | cut -d' ' -f1)" \
+            --zephyr-workspace "$RUNNER_TEMP/zephyr-workspace" --output "$RUNNER_TEMP/composed-target-evidence"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
@@ -195,3 +207,4 @@ jobs:
             ${{ runner.temp }}/distributed-topology-build/
             ${{ runner.temp }}/target-topology-evidence/
             ${{ runner.temp }}/virtual-bus-campaign/
+            ${{ runner.temp }}/composed-target-evidence/
