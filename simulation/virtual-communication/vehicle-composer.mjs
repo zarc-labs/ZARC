@@ -37,17 +37,25 @@ const list=(value,allowed,label)=>{
   check(Array.isArray(value)&&value.every(x=>typeof x==='string'&&allowed.includes(x)),'Unknown '+label);
   return unique(value).sort();
 };
-export function composeArchitecture({useCases=[],devices=[],ecus=[],suppliers={},tuning={}}={}) {
+export function composeArchitecture({useCases=[],devices=[],ecus=[],suppliers={},tuning={},deviceRoles={}}={}) {
   const selected=list(useCases,Object.keys(USE_CASES),'use case');
   const requested=list(devices,Object.keys(DEVICES),'device');
   const chosen=list(ecus,ROLES,'ECU');
   const installed=unique([...requested,...selected.flatMap(k=>USE_CASES[k].devices)]).sort();
-  const roles=ROLES.filter(r=>r==='gateway'||chosen.includes(r)||installed.some(d=>DEVICES[d].role===r));
+  const assignments=Object.fromEntries(installed.map(id=>{
+    const role=deviceRoles[id]??DEVICES[id].role;check(ROLES.includes(role),'Unknown device ECU for '+id);return [id,role];
+  }));
+  const roles=ROLES.filter(r=>r==='gateway'||chosen.includes(r)||installed.some(d=>assignments[d]===r||DEVICES[d].role===r));
   const links=selected.flatMap(k=>USE_CASES[k].links.map(([source,destination,bus,signal,unit])=>
     ({source,destination,bus,signal,unit})));
+  for(const id of installed){
+    const d=DEVICES[id],assigned=assignments[id];
+    if(assigned!==d.role)links.push({source:d.direction==='input'?assigned:d.role,
+      destination:d.direction==='input'?d.role:assigned,bus:'CAN',signal:d.signal,unit:d.unit});
+  }
   const peripherals=installed.map(id=>{
-    const d=DEVICES[id];return {source:d.direction==='input'?id:d.role,
-      destination:d.direction==='input'?d.role:id,bus:d.port,signal:d.signal,unit:d.unit,role:d.role};
+    const d=DEVICES[id],role=assignments[id];return {source:d.direction==='input'?id:role,
+      destination:d.direction==='input'?role:id,bus:d.port,signal:d.signal,unit:d.unit,role};
   });
   const nodes=roles.map(id=>{
     const supplier=suppliers[id]??'reference';
@@ -59,7 +67,7 @@ export function composeArchitecture({useCases=[],devices=[],ecus=[],suppliers={}
     return {id,supplier,ports,tuning:{gain,offset}};
   });
   for(const l of links)check(roles.includes(l.source)&&roles.includes(l.destination),'Missing link endpoint');
-  return {schema:'zarc.vehicle-assembly/1',selection:{useCases:selected,devices:requested,ecus:chosen,
+  return {schema:'zarc.vehicle-assembly/1',selection:{useCases:selected,devices:requested,ecus:chosen,deviceRoles:assignments,
     suppliers:Object.fromEntries(nodes.map(n=>[n.id,n.supplier])),
     tuning:Object.fromEntries(nodes.map(n=>[n.id,n.tuning]))},nodes,devices:installed,links,peripherals,
     scope:'SYNTHETIC_BEHAVIOURAL'};
@@ -93,7 +101,9 @@ export function evaluateAssembly(plan,{speed=0,throttle=0,timeMs=0,active=[],dev
   }
   const values=new Map(result.filter(r=>DEVICES[r.source]).map(r=>[r.signal,r.value]));
   const signals={'vehicle.speed':speed,'light.request':1,'climate.temperature':raw.temperature,
-    'supply.voltage':raw.voltage,'media.service':1,'network.link':1};
+    'supply.voltage':raw.voltage,'media.service':1,'network.link':1,
+    'light.command':raw.switch,'drive.command':throttle,'climate.fan':Math.max(0,Math.min(1,(raw.temperature-20)/10)),
+    'media.display':1};
   for(const l of plan.links)if(enabled.has(l.source)&&enabled.has(l.destination)){
     const value=transform(l.source,values.get(l.signal)??signals[l.signal]??0);
     result.push({...l,value,kind:'frame'});
