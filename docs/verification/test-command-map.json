@@ -27,8 +27,8 @@
     },
     "simulation/virtual-communication": {
       "aggregate_only": 0,
-      "specialized": 3,
-      "suites": 3
+      "specialized": 4,
+      "suites": 4
     },
     "simulation/virtual-lab": {
       "aggregate_only": 0,
@@ -1532,6 +1532,14 @@
       "top": "simulation/virtual-communication"
     },
     {
+      "command": "python3 -B -m unittest discover -s simulation/virtual-communication -p 'test_bus_campaign.py' -v",
+      "kind": "unittest-discover",
+      "pattern": "test_bus_campaign.py",
+      "source": ".github/workflows/verify-native-core.yml",
+      "start": "simulation/virtual-communication",
+      "top": "simulation/virtual-communication"
+    },
+    {
       "command": "- run: python3 -B -m unittest discover -s tests/simulation -t . -p 'test_can_*.py' -v",
       "kind": "unittest-discover",
       "pattern": "test_can_*.py",
@@ -1874,6 +1882,10 @@
       ".github/workflows/verify-renode-host.yml (unittest-discover)",
       ".github/workflows/verify-renode.yml",
       "docker/entrypoint.sh"
+    ],
+    "simulation/virtual-communication/test_bus_campaign.py": [
+      ".github/workflows/verify-native-core.yml (unittest-discover)",
+      ".github/workflows/virtual-communication-demo.yml (unittest-discover)"
     ],
     "simulation/virtual-communication/test_target_communication.py": [
       ".github/workflows/verify-native-core.yml (unittest-discover)",
@@ -4410,8 +4422,8 @@
   },
   "totals": {
     "ci_source_files": 138,
-    "discovery_rules": 55,
-    "suites": 701,
+    "discovery_rules": 56,
+    "suites": 702,
     "suites_only_in_aggregate_campaign": 292,
     "suites_under_tests": 652,
     "suites_with_no_executor": 1,
