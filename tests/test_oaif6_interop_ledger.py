@@ -22,6 +22,7 @@ only passes the positive half is decoration.
 """
 from __future__ import annotations
 
+import ast
 import json
 import re
 import tempfile
@@ -54,7 +55,6 @@ ENCODER = re.compile(r"struct\.pack\(|\b\w*[A-Za-z]\w*\.pack\(|Struct\(|encode_s
 # A real substrate is an OS socket reaching a kernel facility. Loopback and vcan qualify; a Python
 # bytes object does not.
 SUBSTRATE = re.compile(r"socket\.socket\(|sendto\(|\.bind\(|AF_CAN|SOCK_RAW|socket\.socket")
-DEF_START = re.compile(r"^(\s*)(?:def|class)\s+([A-Za-z_][A-Za-z0-9_]*)\b")
 CALL_REF = re.compile(r"\b([A-Za-z_][A-Za-z0-9_]*)\s*\(")
 
 #: The tier a row may claim on the strength of the Edition 6 catalogue alone. LANGUAGE.md:46 says
@@ -62,23 +62,66 @@ CALL_REF = re.compile(r"\b([A-Za-z_][A-Za-z0-9_]*)\s*\(")
 CATALOGUE_CEILING = "DECLARATION"
 
 
-def _blocks(text: str) -> dict[str, list[str]]:
-    """Every def/class body, keyed by name, so a method and a function are graded alike."""
-    lines = text.split("\n")
-    heads = [(i, len(m.group(1)), m.group(2))
-             for i, line in enumerate(lines) if (m := DEF_START.match(line))]
-    out: dict[str, list[str]] = {}
-    for pos, (start, indent, name) in enumerate(heads):
-        end = len(lines)
-        for j in range(start + 1, len(lines)):
-            line = lines[j]
-            if not line.strip() or line.lstrip().startswith("#"):
-                continue
-            if (len(line) - len(line.lstrip())) <= indent and DEF_START.match(line):
-                end = j
-                break
-        out.setdefault(name, []).append("\n".join(lines[start:end]))
+def dotted(target) -> str:
+    """`socket.AF_CAN` and `bundle.mapping` as one readable name, or "" for a computed target."""
+    parts: list[str] = []
+    while isinstance(target, ast.Attribute):
+        parts.append(target.attr)
+        target = target.value
+    if isinstance(target, ast.Name):
+        parts.append(target.id)
+    return ".".join(reversed(parts))
+
+
+def code_only(node) -> str:
+    """The calls, attribute dereferences and bare names a definition actually executes.
+
+    Its docstring is dropped and comments never enter an AST, which is the whole point. Measured
+    2026-12-29 against the previous line-slicing derivation: a function whose body was `return x`
+    earned VIRTUAL_WIRE_EVIDENCE -- `resolves`, `encodes` and `substrate` all true -- because its
+    docstring happened to contain the literal substrings `struct.pack(`, `socket.socket(` and
+    `projections()`, and a comment did the same. A ceiling that prose can satisfy is not a ceiling,
+    so the derivation reads behaviour instead of narrative.
+    """
+    body = list(node.body)
+    if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant) \
+            and isinstance(body[0].value.value, str):
+        body = body[1:]
+    parts: list[str] = []
+    for statement in body:
+        for sub in ast.walk(statement):
+            if isinstance(sub, ast.Call):
+                name = dotted(sub.func)
+                # A chained target (`Struct("!I").pack(...)`) has no readable dotted base, so the
+                # leaf is emitted on its own; that is what `\bpack\(` in ENCODER is there to catch.
+                leaf = getattr(sub.func, "attr", None) or getattr(sub.func, "id", None)
+                if name:
+                    parts.append(name + "(")
+                if leaf and not name.endswith(leaf):
+                    parts.append(leaf + "(")
+            elif isinstance(sub, ast.Attribute):
+                parts.append((dotted(sub) or sub.attr) + " ")
+            elif isinstance(sub, ast.Name):
+                parts.append(sub.id + " ")
+    return "\n".join(parts)
+
+
+def definitions(text: str) -> dict[str, list]:
+    """Every function, method-bearing class and coroutine in a module, keyed by name."""
+    out: dict[str, list] = {}
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return out
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            out.setdefault(node.name, []).append(node)
     return out
+
+
+def declaration_lines(text: str) -> dict[str, list[int]]:
+    """The line each name is declared on, so a `path:line` citation can be verified exactly."""
+    return {name: [node.lineno for node in nodes] for name, nodes in definitions(text).items()}
 
 
 def reachable(text: str, symbol: str, depth: int = 4) -> str:
@@ -86,9 +129,10 @@ def reachable(text: str, symbol: str, depth: int = 4) -> str:
 
     Depth-bounded rather than whole-file, because a row must be backed by *its own* entrypoint: the
     metadata-only `reverse_lookup` sits in the same module as the encoding `project`, and grading the
-    file instead of the symbol would let the weaker row borrow the stronger one's evidence.
+    file instead of the symbol would let the weaker row borrow the stronger one's evidence. A class
+    contributes its own method bodies, since that is where an adapter earns its encoder.
     """
-    blocks = _blocks(text)
+    blocks = definitions(text)
     if symbol not in blocks:
         return ""
     seen: set[str] = set()
@@ -100,9 +144,13 @@ def reachable(text: str, symbol: str, depth: int = 4) -> str:
             if name in seen:
                 continue
             seen.add(name)
-            for body in blocks.get(name, []):
-                parts.append(body)
-                callers += CALL_REF.findall(body)
+            for node in blocks.get(name, []):
+                bodies = ([code_only(node)] if not isinstance(node, ast.ClassDef)
+                          else [code_only(m) for m in node.body
+                                if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef))])
+                for corpus in bodies:
+                    parts.append(corpus)
+                    callers += CALL_REF.findall(corpus)
         frontier = [c for c in callers if c in blocks and c not in seen]
         if not frontier:
             break
@@ -208,18 +256,30 @@ def validate(record: dict, catalogue: dict, cases: set, projection_cases: set,
                 f"encodes={flags['encodes']}, crosses_substrate={flags['substrate']})")
         implementation = row.get("implementation")
         if implementation:
+            if not implementation["path"].startswith("src/"):
+                findings.append(f"{rid}: cites {implementation['path']!r} as backing, but only shipped "
+                                f"code under src/ can support a tier -- a test fixture proves the gate, "
+                                f"not the capability")
             path = repo / implementation["path"]
             if not path.is_file():
                 findings.append(f"{rid}: cited path does not exist: {implementation['path']}")
             else:
-                lines = path.read_text(encoding="utf-8").split("\n")
+                # The citation must land on the declaration itself, not merely on a line that happens
+                # to contain the name. The old substring test let a row cite a call site or an
+                # unrelated function's argument list and still be treated as backing its tier.
+                text = path.read_text(encoding="utf-8")
+                lines = text.split("\n")
+                declared = declaration_lines(text).get(implementation["symbol"], [])
                 if not 1 <= implementation["line"] <= len(lines):
                     findings.append(f"{rid}: cited line {implementation['line']} is outside "
                                     f"{implementation['path']} ({len(lines)} lines)")
-                elif implementation["symbol"] not in lines[implementation["line"] - 1]:
+                elif implementation["line"] not in declared:
+                    where = (f"it is declared at {declared}" if declared else
+                             "it is not declared as a function, method or class anywhere in the file")
                     findings.append(f"{rid}: line {implementation['line']} of "
                                     f"{implementation['path']} does not declare "
-                                    f"{implementation['symbol']!r}: {lines[implementation['line'] - 1].strip()!r}")
+                                    f"{implementation['symbol']!r} ({where}), it reads "
+                                    f"{lines[implementation['line'] - 1].strip()!r}")
         elif rank(row["evidence_tier"]) > rank("DECLARATION"):
             findings.append(f"{rid}: tier {row['evidence_tier']} with no implementation citation to support it")
         if row["binding_surface"] == "REAL_IMPLEMENTATION" and rank(row["evidence_tier"]) < rank("METADATA_PROJECTION"):
@@ -356,8 +416,11 @@ class Edition6InteropLedgerTest(unittest.TestCase):
         projected = ("catalogue", "scoped_subset", "zarc_register_subset")
         reverse = {row["target"] for row in self.record["rows"]
                    if row["kind"] in projected and row["direction"] in ("both", "in")}
-        self.assertTrue(reverse <= {"VSS", "KUKSA"},
-                        f"targets claiming an inverse beyond Vehicle.Speed: {reverse}")
+        # Measured 2026-12-29: exactly VSS and KUKSA. The predicate used to be `reverse <= {...}`,
+        # which is true of the empty set, so deleting every inverse row would have passed. Equality
+        # makes the removal as loud as the addition.
+        self.assertEqual(reverse, {"VSS", "KUKSA"},
+                         f"targets claiming an inverse: {reverse}; LANGUAGE.md:46 admits exactly two")
         for row in self.record["rows"]:
             if row["kind"] in projected and row["direction"] in ("both", "in"):
                 self.assertEqual(row["selector"], "Vehicle.Speed",
@@ -386,10 +449,23 @@ class Edition6InteropLedgerTest(unittest.TestCase):
             self.assertIsNone(pattern.search(blob), f"{row['id']}: claims a level or native support")
 
     def test_projection_rows_declare_unmet_obligations_in_fail_closed_tokens(self) -> None:
-        """Nothing may quietly report success where delivery was never exercised."""
+        """Nothing may quietly report success where delivery was never exercised.
+
+        Repaired 2026-12-29 (deep review): the predicate used to be two `assertIn` calls over
+        `LEDGER_PATH.read_text()`, which a header note or a `tier_note` would satisfy while every row
+        lost its own disclaimer. The token must now live in a row, and the row count is pinned to what
+        the file carries today -- measured at `d819f118e` as the four ids below. Recording the count is
+        deliberate: deleting a disclaimer is the edit this assertion exists to catch.
+        """
         text = LEDGER_PATH.read_text(encoding="utf-8")
         self.assertIn("NOT RUN", text, "the ledger carries no fail-closed NOT RUN token at all")
         self.assertIn("NOT_ESTABLISHED", text)
+        carrying = sorted(row["id"] for row in self.record["rows"]
+                          if "NOT RUN" in json.dumps(row) or "NOT_ESTABLISHED" in json.dumps(row))
+        self.assertEqual(carrying, ["E6I-S-KUKSA-FWD", "E6I-S-VSS-FWD", "E6I-S-VSS-INV",
+                                    "E6I-X-UPSTREAM-BENCH"],
+                         "the fail-closed tokens no longer sit in the rows that earned a tier; "
+                         "a disclaimer moved into prose the gate cannot attribute")
 
     def test_derived_assets_the_ledger_depends_on_are_current(self) -> None:
         """The ledger cites paths that other gates rewrite; a stale citation must fail here first."""
@@ -431,7 +507,14 @@ class Edition6InteropLedgerTest(unittest.TestCase):
                         f"catalogue inflation was not caught: {findings}")
 
     def test_fabricated_citation_goes_red(self) -> None:
-        """A row pointing at a function that never resolves a mapping row must not earn a tier."""
+        """A row pointing at a function that never resolves a mapping row must not earn a tier.
+
+        Repaired 2026-12-29 (deep review): this control used to assert only `assertTrue(findings)`.
+        The forged row trips several unrelated predicates at once -- the summary tallies disagree the
+        moment a tier moves -- so the old assertion stayed green even with every citation predicate
+        deleted. It now names the two findings that only a citation check can produce, and it states
+        its own positive control, so a mutation that silences them is caught here rather than praised.
+        """
         def forge(record: dict) -> None:
             for row in record["rows"]:
                 if row["id"] == "E6I-05-DDS":
@@ -439,18 +522,20 @@ class Edition6InteropLedgerTest(unittest.TestCase):
                     row["binding_surface"] = "REAL_IMPLEMENTATION"
                     row["implementation"] = {"path": "src/engineering/simulation/communication_dds.py",
                                              "line": 1, "symbol": "_unused"}
-        findings = validate(self._forgeable(), self.catalogue, self.cases, self.projection_cases, self.targets)
-        self.assertTrue(findings, "a forged citation produced no finding")
 
-    def _forgeable(self) -> dict:
-        record = json.loads(json.dumps(self.record))
-        for row in record["rows"]:
-            if row["id"] == "E6I-05-DDS":
-                row["evidence_tier"] = "SYNTHETIC_EXCHANGE"
-                row["binding_surface"] = "REAL_IMPLEMENTATION"
-                row["implementation"] = {"path": "src/engineering/simulation/communication_dds.py",
-                                         "line": 1, "symbol": "does_not_exist"}
-        return record
+        self.assertEqual([f for f in validate(self.record, self.catalogue, self.cases,
+                                             self.projection_cases, self.targets)
+                          if "E6I-05-DDS" in f], [],
+                         "the unmutated ledger already reports E6I-05-DDS, so the control below proves nothing")
+        findings = validate(self._copy(forge), self.catalogue, self.cases,
+                            self.projection_cases, self.targets)
+        ceiling = [f for f in findings if "E6I-05-DDS" in f and "supports at most" in f]
+        declaration = [f for f in findings if "E6I-05-DDS" in f and "does not declare" in f]
+        self.assertEqual(len(ceiling), 1, f"the ceiling predicate did not name the forged row: {findings}")
+        self.assertIn("resolves_row=False", ceiling[0],
+                      "the finding must be earned by the resolution predicate, not by a summary tally")
+        self.assertEqual(len(declaration), 1,
+                         f"the citation line/symbol predicate did not name the forged row: {findings}")
 
     def test_ceiling_drops_when_the_backing_token_is_removed(self) -> None:
         """Delete the encoding calls from a mirror of the cited source and the same row must fail.
@@ -520,6 +605,76 @@ class Edition6InteropLedgerTest(unittest.TestCase):
         self.assertEqual(validate(self.record, self.catalogue, self.cases, self.projection_cases,
                                    self.targets), [],
                          "the unmutated ledger must validate clean before any negative control means anything")
+
+
+class ProseIsNotBackingTest(unittest.TestCase):
+    """Grade the derivation itself against a corpus whose tokens are narrative, not behaviour.
+
+    Before 2026-12-29 the ceiling read a text slice of the cited file, so a body of `return x` earned
+    VIRTUAL_WIRE_EVIDENCE from a docstring naming `struct.pack(`, `socket.socket(` and `projections()`
+    (reproduced in `C:/workspace/zonal-lab/deepreview-2026-12-29/probe-f51.py`). The fixture this class
+    loads is that exploit kept in the tree: three bodies that describe encoding, binding and row
+    resolution, and one that does them. The class is only worth having because of the fourth body --
+    if all four graded DECLARATION the predicate would be blind rather than strict, which is the failure
+    mode this whole repair is about.
+
+    What turns these red: restoring a text-slice `reachable()` (the three prose bodies then report
+    VIRTUAL_WIRE_EVIDENCE with every flag set), or narrowing `code_only()` until `real_encoder` loses one.
+    """
+
+    FIXTURE = "tests/fixtures/interop/prose_only_backing.py"
+    PROSE = ("docstring_only_encoder", "comment_only_encoder", "loopback_shaped_argument")
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.record = json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
+        cls.catalogue_document = json.loads(CATALOGUE_PATH.read_text(encoding="utf-8"))
+        cls.catalogue = {(r["target"], r["edition"], r["selector"]): r
+                         for r in cls.catalogue_document["mapping"]}
+        cls.schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        cls.targets = list(cls.schema["$defs"]["mapping"]["properties"]["target"]["enum"])
+        cls.cases = {c["id"] for c in json.loads(CASES_PATH.read_text(encoding="utf-8"))}
+        cls.projection_cases = {c["id"] for c in
+                                json.loads(PROJECTION_CASES_PATH.read_text(encoding="utf-8"))["cases"]}
+
+    def _row(self, symbol: str) -> dict:
+        return {"kind": "scoped_subset", "id": "CONTROL-CORPUS", "evidence_tier": "VIRTUAL_WIRE_EVIDENCE",
+                "implementation": {"path": self.FIXTURE, "symbol": symbol}}
+
+    def test_narrative_backing_earns_no_ceiling_above_declaration(self) -> None:
+        for symbol in self.PROSE:
+            ceiling, flags = derived_ceiling(self._row(symbol))
+            self.assertEqual(ceiling, "DECLARATION", f"{symbol} graded {ceiling} from prose with {flags}")
+            self.assertEqual(sorted(k for k, v in flags.items() if v), [],
+                             f"{symbol} set {sorted(k for k, v in flags.items() if v)} from a "
+                             f"docstring, comment or string literal rather than from a call")
+
+    def test_the_executing_body_is_still_credited(self) -> None:
+        """Anti-blindness control: the predicate must not have been switched off wholesale."""
+        ceiling, flags = derived_ceiling(self._row("real_encoder"))
+        self.assertEqual(ceiling, "VIRTUAL_WIRE_EVIDENCE", f"real code graded {ceiling} with {flags}")
+        self.assertEqual(sorted(k for k, v in flags.items() if v), ["encodes", "resolves", "substrate"])
+
+    def test_no_ledger_row_cites_a_test_fixture_as_backing(self) -> None:
+        citing = [row["id"] for row in self.record["rows"]
+                  if (row.get("implementation") or {}).get("path", "").startswith("tests/")]
+        self.assertEqual(citing, [], f"ledger rows backed by fixtures instead of shipped code: {citing}")
+
+    def test_repointing_a_real_row_at_the_fixture_goes_red(self) -> None:
+        """The rule is enforced by the validator, not just observed by the census above."""
+        def repoint(record: dict) -> None:
+            for row in record["rows"]:
+                if row["id"] == "E6I-S-CAN-VIRTUAL":
+                    row["implementation"] = {"path": self.FIXTURE, "line": 33, "symbol": "real_encoder"}
+
+        copy = json.loads(json.dumps(self.record))
+        repoint(copy)
+        findings = validate(copy, self.catalogue, self.cases, self.projection_cases, self.targets)
+        hits = [f for f in findings if "E6I-S-CAN-VIRTUAL" in f and "only shipped code under src/" in f]
+        self.assertEqual(len(hits), 1, f"the fixture citation was not refused by name: {findings}")
+        self.assertEqual([f for f in findings if "E6I-S-CAN-VIRTUAL" in f], hits,
+                         "the repointed row should trip only the fixture rule; any other finding here "
+                         "means the control below does not isolate it")
 
 
 class Edition6InteropRefusalSurfaceTest(unittest.TestCase):
