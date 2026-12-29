@@ -86,3 +86,34 @@ cannot establish target-to-target communication. That remains NOT RUN
 until a target transport binding and synchronized execution are implemented
 and tested. The payload is a synthetic ZARC request value, not a validated
 DBC or VSS signal.
+
+## Zephyr target communication campaign
+
+The host relay campaign above remains available. The target campaign separately
+builds one ZARC-linked Zephyr ELF per selected ECU and runs the images together
+in Renode. The virtual Ethernet switch carries UDP frames. The generated routing
+tables enforce the selected logical paths in firmware. UART records show sends,
+intermediate forwards and receives for every directed ECU pair. The runner
+checks the records and hashes the ELF and UART files before publishing a scoped
+report. Failed or incomplete runs do not produce a PASS report.
+
+On Linux, provision the pinned Zephyr workspace, SDK and Renode using the
+native verification workflow. Use a clean ZARC checkout and a topology pinned
+to its full commit SHA. Paths must be simple absolute Linux paths. Supply a
+new output directory outside the checkout.
+
+```sh
+export PYTHONPATH="$PWD/src:$PWD"
+python3 -B simulation/virtual-communication/target_communication.py \
+  --source "$PWD" --topology /absolute/path/topology.json \
+  --topology-sha256 "$(sha256sum /absolute/path/topology.json | cut -d' ' -f1)" \
+  --zephyr-workspace /absolute/path/zephyr-workspace \
+  --output /absolute/path/new-target-evidence
+```
+
+This campaign uses synthetic bounded ZARC values and a shared virtual Ethernet
+fabric. It demonstrates application-level forwarding and ZARC admission across
+separate Zephyr firmware images. It does not establish physical bus behavior,
+production authentication, AUTOSAR or QNX integration, automotive signal
+semantics, real-time guarantees or hardware acceptance. Linux host and existing
+P01 campaigns remain separate evidence scopes.
