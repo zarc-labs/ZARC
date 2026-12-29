@@ -77,12 +77,28 @@ class DomainLifecycleTests(unittest.TestCase):
         # ZARC-HOST-007: a guest restart never moves state by itself.
         model = DomainLifecycle(self.rows)
         before = model.snapshot("vm", "unit")
+        vehicle_before = model.snapshot("vehicle", "unit")
+        resource_before = model.snapshot("resource", "unit")
+        self.assertEqual((before.state, before.generation), ("off", 1))
         status, state = model.guest_restart("vm", "unit", principal="vm-owner",
                                             expected_generation=1, restart_ref="restart-1")
         self.assertEqual(status, "RECORDED")
         self.assertEqual(state, before)
-        self.assertEqual(model.snapshot("vm", "unit"), before)
-        self.assertEqual(model.snapshot("vehicle", "unit"), model.snapshot("vehicle", "unit"))
+        self.assertEqual((state.state, state.generation), ("off", 1))
+        after = model.snapshot("vm", "unit")
+        self.assertEqual((after.state, after.generation), ("off", 1))
+        # Untouched lifecycles are compared against their own pre-restart capture, never against
+        # a second read of the same live object.
+        self.assertEqual((model.snapshot("vehicle", "unit").state,
+                          model.snapshot("vehicle", "unit").generation),
+                         (vehicle_before.state, vehicle_before.generation))
+        self.assertEqual(model.snapshot("resource", "unit"), resource_before)
+        # The one permitted effect is that the observation is retained for its generation, so an
+        # allocated, owner-approved transition may cite it. Drop the record and this reads
+        # UNAPPROVED_TRANSITION instead of OK.
+        self.assertEqual(model.transition("vm", "unit", principal="vm-owner",
+                                          expected_generation=1, target="on",
+                                          restart_caused=True)[0], "OK")
 
     def test_restart_on_non_guest_domain_is_unapproved(self):
         model = DomainLifecycle(self.rows)
