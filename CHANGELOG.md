@@ -149,6 +149,22 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   commit by tampering with the artifact it reads; for the binding-catalog gate that included
   removing its own self-exclusion, which moved the named-id count from 41 to 67 and made the
   retired id appear, proving the assertion is not vacuous.
+- **`docs/governance/estate-archive-retirement-2026-12-29.md` — what the estate prune destroyed, written
+  before it destroyed it.** The owner directive of 2026-12-29 was explicit that no archive, stale branch,
+  stale commit or stale worktree was to survive, which overrides the recovery-insurance posture of the
+  earlier acts that kept 176 MB of `git bundle` files as the last carrier for retired refs. A deletion
+  that large needs a measurement, not a memory, so the record carries: the recomputed SHA-256 and ref
+  count of all eight bundles; the per-bundle split of tips carried by a live remote head versus not
+  (74 of them were not, tested by peeling `refs/tags/*` to `^{commit}` first, because testing a tag
+  object against `--contains` is vacuous); the blob-level census that is the actual licence for the
+  deletion — 87 paths added across those 74 tips, 9 identical at `main`, 78 present with different
+  bytes, **0 absent**; and the pull-ref overlap showing which tips the platform still holds anyway. It
+  also names what it does not claim: the superseded byte-versions of those 78 paths are gone, no deleted
+  revision is described as verified, and the sentence in
+  `docs/governance/release-identity-2026-12-25.json` that pointed at a bundle as the surviving carrier is
+  no longer true in the present tense. Three stale dev-server processes holding two scratch trees were
+  stopped after those trees proved empty and not repositories, and two empty directories whose handles
+  another live process still holds are recorded as remaining rather than forced away.
 ### Changed
 
 - `protobuf` moved 7.37.0 → 7.37.1 in the native verification lock, at every site that restates it.
@@ -424,6 +440,28 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   the repair described above still addresses it. The error was in the tense, not the conclusion: a
   queued or in-flight run is not verification, and the partial read should have been labelled as one.
   The same retraction was first posted as a comment on PR #1818; this is the durable copy.
+- **Two dated Edition 6 records cited host directories that the prune retired.**
+  `docs/governance/oaif6-genesis2-virtual-lab-2026-12-28.json` pointed its `authority.mandate` at a
+  campaign brief under `C:/workspace/zonal-lab/oaif6-complete-2026-12-28/`, and
+  `docs/governance/oaif6-studio-operation-matrix-2026-12-28.json` carries
+  `basis.studio_basis_worktree` naming a parity worktree under `C:/workspace/zonal-lab/wt/`. Neither value
+  was rewritten: both state where a thing was when the record was authored, which is the provenance the
+  record exists to hold. Each instead gains a dated `*_path_status_2026-12-29` sibling beside it, saying
+  the path is gone, why the historical value is kept, and what still makes the reading reproducible —
+  the genesis2 lane commits (`3c44e506`, `c77eb706`, `88584284`, `55651f07`, `bc48983a`, `3aacf84e`) and
+  the Studio basis revision `b60e3241d` were each re-proved an ancestor of the relevant live `main`
+  before those sentences were written, so the content survives the checkout. Nothing resolves either
+  path: `studio_basis_worktree` is named by no code (measured across every tracked file — one hit before
+  this change, in the record itself, with a same-block positive control returning six files for a
+  neighbouring key in that document), the workbench directory appears in no test predicate, and the only
+  host-path dependency anywhere is `tests/test_studio_edition6_parity.py`, which reads
+  `ZARC_STUDIO_BASIS_DIR` and skips its one Studio-tree test when the variable is unset, which is the
+  state on every hosted runner and now on this machine too. Five `src/engineering/services/*.py`
+  docstrings and one genesis fixture cite the retired checkout in the shorter
+  ``Studio-parity-basis/<file>:<lines>`` provenance form; those citations are left as authored, named in
+  the retirement record rather than silently rewritten, because they document what was read where.
+  Pre-existing dead path citations at `docs/governance/branch-consolidation-2026-12-16.md:90` and
+  `docs/governance/delegated-decisions-2026-12-18.md:301-318` are likewise left as authored and listed.
 
 ## [6.0.0] - 2026-12-29
 

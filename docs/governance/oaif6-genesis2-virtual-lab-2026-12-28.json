@@ -3,6 +3,7 @@
   "recorded": "2026-12-28",
   "provenance": "DELEGATED_AGENT_GENESIS_2026-12-28",
   "review_status": "NOT_RECORDED",
+  "authority_path_status_2026-12-29": "Dated correction, not a re-measurement. `authority.mandate` above cites a campaign brief under `C:/workspace/zonal-lab/oaif6-complete-2026-12-28/`, and that directory was retired by the estate prune of 2026-12-29. The citation is kept as written because it states where the scope boundary was recorded when this disposition was authored; the boundary it names - virtual and synthetic only, real actuation outside the mandate - is carried by the mandate itself and by `docs/governance/estate-archive-retirement-2026-12-29.md`, not by the deleted file. Every commit this record lists is reachable from ZARC live main.",
   "status": "CANDIDATE_INTEGRATION",
   "title": "Genesis2 lane: disposition of the virtual-lab surface map and the scenario snapshot, plus the B03 composition-gate correction",
   "purpose": "Record what the two modules left uncommitted by the first genesis lane actually assert, which of their claims measurement supported and which it contradicted, the per-module disposition (finish / decline / partial) and its consumer, and the corrected gating state of simulation/renode/distributed-composition.robot. The record exists because 'never land dead code' is only auditable if the reachability argument and the over-claims are written down next to the code.",
