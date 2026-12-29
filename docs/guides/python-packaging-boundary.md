@@ -240,6 +240,23 @@ the exclusion table above.
 re-runs that pin-line search over `.github/dependencies/` for every name in the list, so
 this paragraph cannot rot into an unmeasured claim again.
 
+Two vendor-installed assemblies are a different absence again, recorded apart from that
+eleven-name set in `VENDOR_ASSEMBLY_IMPORTS`: `clr`, the Python.NET interop host a licensed
+Typhoon HIL installation ships, and `TyphoonHIL`, that vendor's ASAM XIL 2.1 C# assembly
+namespace. Neither can be pinned by a manifest, because no package index distribution
+provides them: measured at this revision with `python -c "from tests.test_distribution_packaging
+import manifest_pin_sites as s; print(s('clr'), s('TyphoonHIL'), s('pythonnet'))"` -> three
+empty lists, and `git grep -in -e pythonnet -e typhoon -e ironpython -- .github/` -> exit 1,
+no match. Both names are reached from exactly one installed module,
+`src/engineering/platform/xil_native.py`, inside `_load_testbench` and behind the refusal
+`expected installed Typhoon XILVersion_2.1.0/C# SDK` that fires when the vendor directory
+holds neither assembly, and that module's body-level imports are standard library only. So
+importing `engineering.platform.xil_native` from a clean wheel needs neither name; only
+running the native XIL probe on the `xil-vhil` host does.
+`DeclaredDependencyAgreementTests.test_the_vendor_assembly_imports_are_measured_absences`
+re-runs the pin-line search, the importer census and the module-scope check, so this
+adjudication is measured at every run rather than remembered.
+
 
 ## Enforcement
 

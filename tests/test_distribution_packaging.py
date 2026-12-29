@@ -907,6 +907,28 @@ def installed_import_names():
             if name not in stdlib and name not in SURFACE_ROOTS and not name.startswith("_")}
 
 
+def import_sites(name, where=None):
+    """Surface module paths (relative to ``src/``) that import top-level ``name`` anywhere.
+
+    Walks every statement, like ``installed_import_names``, so a deferred in-function import is
+    reported at the file that performs it. Used to prove an adjudication covers the code that
+    actually reaches the name instead of a remembered file list.
+    """
+    root = SRC if where is None else Path(where)
+    hits = set()
+    for surface in SURFACE_ROOTS:
+        for path in sorted((root / surface).rglob("*.py")):
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import) and any(
+                        alias.name.split(".")[0] == name for alias in node.names):
+                    hits.add(path.relative_to(root).as_posix())
+                elif (isinstance(node, ast.ImportFrom) and not node.level and node.module
+                        and node.module.split(".")[0] == name):
+                    hits.add(path.relative_to(root).as_posix())
+    return sorted(hits)
+
+
 # Import names the checkout provides but the wheel does not install: ``simulation`` and
 # its generated ROS/observability modules live outside ``src/`` (see the packaging
 # boundary above), so reaching them is a checkout-only capability.
@@ -940,6 +962,20 @@ PINNED_BUT_UNDECLARED = {
 UNPINNED_ADAPTER_IMPORTS = frozenset({"aioquic", "carla", "cyclonedds", "fmpy", "grpc",
                                       "osi3", "paho", "pxr", "rclpy",
                                       "websockets", "zenoh"})
+
+# Two further names the installed surface reaches are not Python packages at all, so neither the
+# extra list nor ``UNPINNED_ADAPTER_IMPORTS`` can describe them honestly. ``clr`` is the Python.NET
+# interop host a licensed Typhoon HIL installation ships, and ``TyphoonHIL`` is that vendor's ASAM
+# XIL 2.1 C# assembly namespace; the assemblies are added with ``clr.AddReference`` from a vendor
+# directory the operator names, not resolved from an index. Measured at this revision: no
+# requirement line under ``.github/dependencies/`` names ``clr``, ``TyphoonHIL`` or ``pythonnet``
+# (``manifest_pin_sites`` of each -> ``[]``), and the only surface module that imports either name
+# is ``engineering/platform/xil_native.py``, inside ``_load_testbench`` and behind the refusal
+# ``expected installed Typhoon XILVersion_2.1.0/C# SDK``. They are recorded apart from the eleven
+# adapter libraries because the absence is of a different kind -- no hashed manifest could pin a
+# vendor assembly -- and because that set is published in the guide as an exactly-eleven list.
+# ``test_the_vendor_assembly_imports_are_measured_absences`` re-runs all three measurements.
+VENDOR_ASSEMBLY_IMPORTS = frozenset({"clr", "TyphoonHIL"})
 
 # Each extra restates the root pins of exactly one hashed manifest, under the import
 # names the installed modules use. docs/guides/python-packaging-boundary.md publishes
@@ -1130,7 +1166,7 @@ class DeclaredDependencyAgreementTests(unittest.TestCase):
         declared = {module for _, (_, imports) in EXTRA_PROVENANCE.items()
                     for module in imports.values()}
         mapped = declared | set(PINNED_BUT_UNDECLARED) | set(UNPINNED_ADAPTER_IMPORTS) \
-            | set(CHECKOUT_ONLY_IMPORTS)
+            | set(VENDOR_ASSEMBLY_IMPORTS) | set(CHECKOUT_ONLY_IMPORTS)
         self.assertEqual(sorted(census - mapped), [],
                          "these imported names have no manifest provenance and no recorded "
                          "absence: " + ", ".join(sorted(census - mapped)))
@@ -1180,6 +1216,43 @@ class DeclaredDependencyAgreementTests(unittest.TestCase):
                 self.assertTrue(any(site.startswith(manifest)
                                     for site in manifest_pin_sites(distribution)),
                                 f"{manifest} does not pin {distribution}")
+
+    def test_the_vendor_assembly_imports_are_measured_absences(self):
+        """The vendor-assembly register must be a search result about real call sites.
+
+        Each name here is claimed to be unprovisionable rather than merely unpinned, so the
+        register is re-measured three ways: no requirement line under ``.github/dependencies/``
+        names it, nor names the Python distribution that would host the interop host; the
+        installed surface really imports it, and from exactly the module the claim names; and the
+        import stays deferred inside a function, so importing the module from a clean wheel does
+        not require a vendor installation. The guide must publish the same pair of names.
+        """
+        for module in sorted(VENDOR_ASSEMBLY_IMPORTS):
+            with self.subTest(library=module):
+                self.assertEqual(manifest_pin_sites(module), [],
+                                 f"{module} is adjudicated as provisioned by nothing, but a "
+                                 "requirement line under .github/dependencies/ names it")
+                sites = import_sites(module)
+                self.assertEqual(sites, ["engineering/platform/xil_native.py"],
+                                 f"{module!r} is recorded as a vendor assembly the native XIL "
+                                 f"client alone reaches; measured importers: {sites}")
+        self.assertEqual(manifest_pin_sites("pythonnet"), [],
+                         "a manifest now provisions Python.NET, so `clr` is an ordinary adapter "
+                         "name and belongs in UNPINNED_ADAPTER_IMPORTS instead of here")
+        body = module_scope_imports(SRC / "engineering/platform/xil_native.py")
+        self.assertEqual(sorted(body & set(VENDOR_ASSEMBLY_IMPORTS)), [],
+                         "the native XIL client imports a vendor assembly at module scope, so an "
+                         "installed wheel can no longer be imported without the vendor host")
+        guide = self.GUIDE.read_text(encoding="utf-8")
+        marker = "Two vendor-installed assemblies"
+        self.assertIn(marker, guide,
+                      "the guide no longer publishes the vendor-assembly absence this register "
+                      "claims")
+        block = guide.split(marker, 1)[1].split("\n\n")[0]
+        for module in sorted(VENDOR_ASSEMBLY_IMPORTS):
+            with self.subTest(guide=module):
+                self.assertIn("`" + module + "`", block,
+                              f"the guide's vendor-assembly paragraph does not name {module}")
 
     def test_the_guide_maps_every_manifest(self):
         guide = self.GUIDE.read_text(encoding="utf-8")
