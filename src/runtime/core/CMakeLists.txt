@@ -69,7 +69,7 @@ endif()
 
 set(native_headers
   core.h ipc.h cbor_schema.h native_app.h native_e2e.h native_observation.h
-  native_queue.h native_request.h native_records.h native_diagnostic_gate.h
+  native_queue.h native_request.h native_records.h native_log_wire.h native_diagnostic_gate.h
   diagnostic_event.h diagnostic_history_codec.h diagnostic_journal.h
   diagnostic_readonly.h diagnostic_session.h native_arbitration.h native_selection.h
   native_signal_conversion.h numeric.h resource_provider.h resource_feedback.h
