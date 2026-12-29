@@ -53,3 +53,36 @@ physical hardware. Use the existing native project execution and P01
 campaigns for those separately provisioned targets. Their evidence must be
 reviewed independently. No production acceptance or standards conformance
 is claimed.
+
+## Selected E/E topology communication
+
+Export the selected Studio portable topology with the exact ZARC commit.
+The host campaign admits 2–16 nodes, requires 1–8 services per enabled
+ECU and a connected network graph, then compiles a separate ZARC runtime
+composition for each enabled ECU. It sends a bounded synthetic ZARC frame
+between every ordered pair over the declared shortest network path.
+Each hop decodes and admits the frame in a separate process. The report
+retains the selected topology, per-ECU host library identities and exact
+request/response bytes. Power links do not carry messages.
+
+~~~sh
+python3 simulation/virtual-communication/topology_communication.py \
+  --source "$ZARC" --topology "$TOPOLOGY" --topology-sha256 "$TOPOLOGY_SHA256" \
+  --output "$NEW_OUTPUT"
+~~~
+
+For target-image inspection, first run the existing
+`engineering.simulation.distributed_topology_build` against the exact
+same topology and commit with a provisioned Zephyr workspace and
+`--renode`. Pass the retained build directory using `--target-build`.
+The check requires matching source and topology identities, a ready
+emulated result for every enabled ECU, matching artifact hashes and
+defined ZARC lifecycle symbols in each ELF. It requires `readelf`.
+Existing generated targets with unbound remote dependencies are refused.
+
+The host campaign does not send frames between the emulated firmware
+images. A target-image linkage match and separate host communication
+cannot establish target-to-target communication. That remains NOT RUN
+until a target transport binding and synchronized execution are implemented
+and tested. The payload is a synthetic ZARC request value, not a validated
+DBC or VSS signal.
