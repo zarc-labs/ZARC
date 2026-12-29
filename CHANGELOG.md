@@ -501,6 +501,43 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   the retirement record rather than silently rewritten, because they document what was read where.
   Pre-existing dead path citations at `docs/governance/branch-consolidation-2026-12-16.md:90` and
   `docs/governance/delegated-decisions-2026-12-18.md:301-318` are likewise left as authored and listed.
+- **A declared cross-repository mirror reached the duplication gate because the Studio pin advanced.**
+  Consolidated main run `52557169688` at `333eaa6221` settled `completed/failure` with **97 jobs: 94 success,
+  1 skipped, 1 failure** plus the derived aggregator, and its only real red leg is
+  `verify-offline-review-gates / verify-cross-repo-duplication` (job `162630250668`), step *"Gate the
+  duplication surface against the reviewed baseline"*, naming exactly three ZARC paths —
+  `simulation/virtual-communication/vehicle-composer.mjs`, `simulation/virtual-communication/vehicle-lab.md`
+  and `simulation/virtual-communication/vehicle-lifecycle.mjs`. None of the three is a new copy: all three
+  entered `main` through merge `2ca4ca71d` (pull request #1840, `feat/live-virtual-vehicle-lab`,
+  2026-12-29T12:58:26Z). The group formed when `.github/zarc-studio-pin.json` moved to Studio `f2cb5126`,
+  because Studio's counterparts are ABSENT from the superseded pin `a5bb2751` — measured with
+  `git rev-parse <rev>:<path>` for `lab/vehicle-composer.mjs`, `lab/vehicle-lifecycle.mjs`,
+  `sdk/lab/vehicle-composer.mjs`, `sdk/lab/vehicle-lifecycle.mjs` and `docs/virtual-vehicle-lab.md`. Blob
+  identity, read from each object store: `3a44450066006808a8b563f63596af1b4cd9a423` for the composer on all
+  three sites, `f462d4ee31bc933f747749fb2b8289ef0a659bf3` for the lifecycle model, `84e09cd74346a7ad424fdcd69e9ed0664bc68325`
+  for the lab document. The direction is stated by both repositories already: Studio's
+  `architecture/reuse-catalog.json` component `behavioural-vehicle-lifecycle` (decision `adapter`) says
+  "mirrored from ZARC", and `simulation/virtual-communication/README.md:155-156` says the same from here.
+  Reproduced before touching anything: the scan at `a5f105dea` against `f2cb5126` reports 168
+  cross-repository exact groups, 401 exact groups, 0 parse errors and exactly these three unaccounted paths,
+  and the checker exits 1 with the same three lines the hosted step printed. The remedy taken is the third the
+  gate itself offers — *"resolve, de-duplicate, or review and record"* — as `extension_2026_12_29d`;
+  `zarc_paths` grows 219 → 222, stays sorted, and no existing row was removed. Deletion was refused on
+  measurement, not preference: `vehicle-assembly-cli.mjs:4-5`, `vehicle-composer.test.mjs:4-5`,
+  `vehicle-lifecycle.test.mjs:4` and `.github/workflows/verify-native-core.yml:182` consume ZARC's copies,
+  while Studio's `studio/vehicle-composer-ui.mjs:3`, `studio/vehicle-live.mjs:2`, `index.html`,
+  `tests/vehicle-composer.test.mjs`, `tests/vehicle-lifecycle.test.mjs` and `architecture/boundaries.json:170,172`
+  consume its own, so removing either side breaks a gate in the repository that loses it.
+  **One row is weaker than the other two and says so in the record:** `vehicle-lab.md` has no referrer anywhere
+  in the ZARC tree (`git grep -n 'vehicle-lab\.md'` returns only the review-register row for the path itself)
+  and none in Studio outside `sdk/`, so that group could be resolved by deleting one side; it was not, because
+  the file is half of a documentation pair delivered minutes earlier by the campaign that owns the surface, and
+  unpairing it is a content decision for that campaign or the owner rather than a CI-hygiene edit.
+  Mutation-checked: dropping either the composer row or the document row turns the checker red naming exactly
+  that path, so the rows are load-bearing rather than inert, and `tests.test_duplication_baseline_gate` plus
+  `tests.test_duplication_review` are 16 tests OK. This accounts duplication that both repositories already
+  declare; it approves none of it, records no reviewer or approval, and asserts no acceptance, conformance or
+  release authorization.
 
 ## [6.0.0] - 2026-12-29
 
