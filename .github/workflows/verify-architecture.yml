@@ -71,6 +71,19 @@ jobs:
         # A digest proves content integrity only; no workflow on this surface was reviewed
         # for the register, and that claim must stay true.
         run: python3 -m unittest -v tests.test_automation_surface_pins
+      - name: Assert each pinned action resolves to exactly one revision
+        # W-04: the one-revision-per-action supply-chain law was enforced only on the
+        # post-merge consolidated path. Measured at `181f1891`, exactly one run step under
+        # .github/ named the module (verify-distribution-packaging.yml:426), so a pull request
+        # that re-used an action at a second full SHA landed on `main` with no pre-merge
+        # signal. That is the same class M14 and M34 above recorded for the independence
+        # declaration and the OAIF contract suites, and the same measured instance:
+        # virtual-communication-demo.yml carried actions/checkout and actions/upload-artifact
+        # at two revisions each and reached `main` before any gate looked, until #1842.
+        # The module scans every workflow for non-local `uses:` refs, needs no provisioning
+        # beyond setup-python, and measures 0.6 s for 6 tests on this host, so the fast path
+        # carries it without touching PREMERGE_MAX_TOTAL_TIMEOUT.
+        run: python3 -m unittest -v tests.test_action_pin_consistency
       # Residual M33: nothing refused a file that states no licence anywhere. Measured at
       # `2c14ac9e`, the tracked tree held 2881 files, of which 1756 carry an SPDX header in
       # the first 80 lines and 1120 are covered by a REUSE.toml annotation, and no gate
