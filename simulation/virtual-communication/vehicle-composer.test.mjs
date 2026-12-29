@@ -22,6 +22,13 @@ test('ECU workbench tuning and compatible plug-in affect live signals',()=>{
   assert.throws(()=>replaceAssemblyEcu(p,'powertrain','alternate'),/installed/);
   assert.throws(()=>validateDeviceInput('switch',0.5));
 });
+test('peripheral reassignment creates a validated bridge to the functional ECU',()=>{
+  const p=composeArchitecture({useCases:['driving'],deviceRoles:{speed:'body'}});
+  assert.ok(p.nodes.some(n=>n.id==='body'));
+  assert.ok(p.peripherals.some(l=>l.source==='speed'&&l.destination==='body'));
+  assert.ok(p.links.some(l=>l.source==='body'&&l.destination==='powertrain'&&l.signal==='vehicle.speed'));
+  assert.throws(()=>composeArchitecture({devices:['speed'],deviceRoles:{speed:'unknown'}}),/Unknown device ECU/);
+});
 test('installed architecture executes, responds to sensors and respects bus faults',()=>{
   const lab=new VehicleLab(),p=composeArchitecture({useCases:['lighting','climate']});
   lab.configure(p);lab.start();lab.tick();lab.setDeviceInput('switch',0);lab.tick();
