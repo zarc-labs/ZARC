@@ -27,7 +27,7 @@ ZARC defines standardized schemas, controlled baselines, and verification method
 | **Integrity Controls** | Cryptographic digests check byte integrity against a trusted reference; authenticity requires an independently trusted signature or provenance |
 | **Scope Boundaries** | Clear separation of producer and recipient authority |
 | **Portable Runtime** | Cross-platform verification without tool lock-in |
-| **Verification Fixtures** | Candidate Renode, QEMU and SIL Kit fixtures; integration for development only — 0 of the 43 claims in `simulation/evidence-claims.json` carry an in-tree artifact binding and 2 carry an external CI run binding, so no retained execution evidence exists |
+| **Verification Fixtures** | Candidate Renode, QEMU and SIL Kit fixtures; integration for development only — 0 of the 44 claims in `simulation/evidence-claims.json` carry an in-tree artifact binding and 3 carry an external CI run binding, so no retained execution evidence exists |
 
 ## Current Status
 
@@ -55,7 +55,7 @@ The virtual-verification row restates
 `python -B -m engineering.tooling.simulation.vhl_completion_dashboard --vhl-dir simulation/virtual-lab`,
 which reports `"completion": "0/12"` and `Full-scope verdict: BLOCKED; acceptance NOT RUN.` at this
 revision, and `simulation/evidence-claims.json`, whose `retention_summary` records
-`in_tree_artifact_bindings: 0` and `external_ci_run_bindings: 2` over 43 claims. Its unresolved blocker
+`in_tree_artifact_bindings: 0` and `external_ci_run_bindings: 3` over 44 claims. Its unresolved blocker
 states that "the Linux lab campaign has not been demonstrated once with retained evidence".
 `tests/test_overview_claims.py` re-derives each of these figures from the same records.
 

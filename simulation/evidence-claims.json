@@ -10,7 +10,7 @@
   "qualifier_token": "no retained artifact",
   "retention_summary": {
     "in_tree_artifact_bindings": 0,
-    "external_ci_run_bindings": 2,
+    "external_ci_run_bindings": 3,
     "note": "Zero in-tree bindings is the measured state at this revision, not a target. The gate accepts an in_tree binding only when the artifact file is tracked by git and the recorded SHA-256 matches its bytes."
   },
   "unresolved_blockers": [
@@ -41,6 +41,18 @@
       "artifact_digests": [],
       "status": "RETAINED EXTERNALLY - NOT REPRODUCIBLE IN-TREE",
       "notes": "13 of 16 peripheral jobs reported passing at this revision; SPI and watchdog failed. Hosted artifacts only, no in-tree digest."
+    },
+    {
+      "id": "verify-native-core-52522792804",
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "run_id": "52522792804",
+      "revision": "928a170541dae16ec3d561a920d441c5d752d748",
+      "url": "https://github.com/zarc-labs/ZARC/actions/runs/52522792804",
+      "retention": "external",
+      "reproducible_in_tree": false,
+      "artifact_digests": [],
+      "status": "RETAINED EXTERNALLY - NOT REPRODUCIBLE IN-TREE",
+      "notes": "Manually dispatched run, not a push on main. In its native job the step named \"Verify UART CAN Ethernet and SOMEIP between virtual ECUs\" ran test_bus_campaign.py discovery and then bus_campaign.py; that step and the job both concluded success. In the tree at the bound revision bus_campaign.py writes report.json only after its own checks pass, and the workflow uploads the campaign output directory into the core-native-evidence artifact. That artifact is a 14-day debug capture expiring 2027-01-12T12:50:02Z, so this entry is the durable tie and the download is not."
     }
   ],
   "claims": [
@@ -508,6 +520,18 @@
       "run_references": [],
       "resolution": "none",
       "reason": "Hypothetical: the gate blocks full acceptance even if the scoped campaign passes"
+    },
+    {
+      "id": "SEC-044",
+      "document": "simulation/virtual-communication/README.md",
+      "line": 138,
+      "anchor": "and UART logs, and writes report.json only after the checks pass.",
+      "classification": "completion_claim",
+      "run_references": [],
+      "resolution": "external_ci_run",
+      "binding": "verify-native-core-52522792804",
+      "assertion": "The four-transport virtual ECU campaign ran to a passing check set in Actions run 52522792804 at revision 928a170541dae16ec3d561a920d441c5d752d748, in the native-job step \"Verify UART CAN Ethernet and SOMEIP between virtual ECUs\". Its report.json and per-ECU logs are hosted workflow artifacts, not files committed to this tree.",
+      "evidence_status": "RETAINED EXTERNALLY - NOT REPRODUCIBLE IN-TREE"
     }
   ]
 }

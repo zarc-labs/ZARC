@@ -137,6 +137,14 @@ also carries evidence markers. The runner requires complete send/receive
 evidence in both directions and correlated SOME/IP replies, hashes the images
 and UART logs, and writes report.json only after the checks pass.
 
+<!-- zarc-evidence-binding: verify-native-core-52522792804 -->
+**Where that evidence is retained:** RETAINED EXTERNALLY - NOT REPRODUCIBLE IN-TREE. The
+campaign this sentence describes was executed by the gate named in `simulation/evidence-claims.json`
+as the binding above, whose `report.json` and per-ECU logs are hosted workflow artifacts rather than
+files committed to this tree, so a reader cannot recompute their digests from a checkout. The register
+entry is what ties the sentence to that run and its revision; the prose here asserts nothing about any
+later run.
+
 Open report.json in Studio using ECU communication in the shared header.
 The view shows retained observations across workspaces. It does not connect
 to physical buses. SOME/IP discovery, production authentication, timing
