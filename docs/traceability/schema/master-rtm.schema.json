@@ -117,6 +117,6 @@
     "Cross-repository rows resolve against docs/governance/master-task-register.csv and never against the ZARC requirements baseline.",
     "Every field is either a vocabulary value from this contract or the single hyphen '-'.",
     "Pointer columns transcribe only values the controlled inputs record: stakeholder_need_id tokens resolve against docs/requirements/needs.csv, and baseline source_file / test_file paths resolve against the repository tree; populated pointers are linkage, never executed evidence.",
-    "mappings/requirements-to-tests.csv feeds the RTM test_file column and is therefore a declared generator input in docs/traceability/manifest.json; after any mapping-register refresh the matrix must be regenerated so both stay in step."
+    "mappings/requirements-to-tests.csv publishes the RTM test_file edges but is rendered by the same pass from the candidate implementation register, so it is output and not a declared generator input in docs/traceability/manifest.json; one pass is a fixed point, and a hand-edited mapping is reported STALE rather than trusted (issue #1861)."
   ]
 }
