@@ -378,6 +378,12 @@
       "reason": "Bazel target fragment that .github/workflows/verify-score-native.yml appends to the independent upstream peer's own //src/BUILD; it is not a complete BUILD file, so naming it BUILD would misstate what it is",
       "owner": "repository maintainers",
       "requirement": "exact"
+    },
+    {
+      "path": "simulation/virtual-communication/Containerfile",
+      "reason": "Container build recipe that .github/workflows/verify-native-core.yml and the virtual-communication demonstration workflow pass to their build step by this exact path; the capitalised spelling is the name the container tooling resolves by, so a lowercase rename would break the recipe lookup rather than satisfy a rule. Admitted as a dated row on 2026-12-29, when the terminology leg reported the path gating after the simulation directory was added",
+      "owner": "simulation maintainers",
+      "requirement": "exact"
     }
   ],
   "directories": [

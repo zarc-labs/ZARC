@@ -8,13 +8,13 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 698 |
+| `test_*.py` files in the tree | 702 |
 | of those, under `tests/` | 652 |
-| discovery rules declared in CI sources | 53 |
+| discovery rules declared in CI sources | 56 |
 | suites reached by exactly one command | 312 |
 | suites whose only command is the aggregate Python campaign | 292 |
 | suites with no CI command | 1 |
-| CI source files parsed | 137 |
+| CI source files parsed | 138 |
 
 ## How discovery is rooted
 
@@ -32,6 +32,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `simulation/peripheral-models` | 2 | 0 | 0 |
 | `simulation/providers` | 1 | 0 | 0 |
 | `simulation/renode` | 5 | 5 | 0 |
+| `simulation/virtual-communication` | 4 | 4 | 0 |
 | `simulation/virtual-lab` | 31 | 19 | 0 |
 | `src/engineering` | 1 | 0 | 0 |
 | `src/runtime` | 3 | 1 | 0 |
@@ -325,6 +326,8 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/simulation` | `` | `test_j1939_dimensions.py` | `.github/workflows/verify-j1939-virtual.yml` |
 | `tests/local_exchange` | `` | `test_*.py` | `.github/workflows/verify-local-engineering.yml` |
 | `src/runtime/core/bindings/canfd` | `src/runtime/core/bindings/canfd` | `test_verify_metrics.py` | `.github/workflows/verify-native-binding.yml` |
+| `simulation/virtual-communication` | `simulation/virtual-communication` | `test_*.py` | `.github/workflows/verify-native-core.yml` |
+| `simulation/virtual-communication` | `simulation/virtual-communication` | `test_bus_campaign.py` | `.github/workflows/verify-native-core.yml` |
 | `src/runtime/core/zephyr` | `src/runtime/core/zephyr` | `test_verify_execution_dependencies.py` | `.github/workflows/verify-native-core.yml` |
 | `tests` | `` | `test_coverage_measurement_gate.py` | `.github/workflows/verify-offline-review-gates.yml` |
 | `tests` | `` | `test_free_quota_gate.py` | `.github/workflows/verify-offline-review-gates.yml` |
@@ -355,6 +358,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `simulation/providers/runtime-lockstep` | `simulation/providers/runtime-lockstep` | `test_verify_native_runtime.py` | `.github/workflows/verify-synchronized-simulation.yml` |
 | `tests/simulation` | `` | `test_*.py` | `.github/workflows/verify-vehicle-demonstrator.yml` |
 | `simulation/virtual-lab/target-boot` | `simulation/virtual-lab/target-boot` | `test_*.py` | `.github/workflows/verify-vhl-target-boot.yml` |
+| `simulation/virtual-communication` | `simulation/virtual-communication` | `test_*.py` | `.github/workflows/virtual-communication-demo.yml` |
 | `simulation/virtual-lab/target-boot` | `simulation/virtual-lab/target-boot` | `test_*.py` | `docker/entrypoint.sh` |
 | `tests` | `` | `test_vhl_infrastructure.py` | `docker/entrypoint.sh` |
 | `tests` | `` | `test_vhl_integrity.py` | `docker/entrypoint.sh` |
