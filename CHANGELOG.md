@@ -15,7 +15,23 @@ prose it stranded, now followed through at every site that restates a pin.
 
 ### Added
 
-- OAIF 2.0.0 truth-alignment records, dated 2026-12-19. ZARC's documentation, ownership
+- **Edition 6 interoperability tiers now have to be earned by executed code, dated 2026-12-29.**
+  `tests/test_oaif6_interop_ledger.py` graded what a cited function *does* and never asked whether
+  anything *ran* it; a census on this revision found three rows above DECLARATION citing code no test
+  reached. The validator now refuses that shape: every row above DECLARATION must cite a symbol a
+  tracked test imports and dereferences in code (AST-based, so a docstring, comment or string literal
+  earns nothing), and every VIRTUAL_WIRE_EVIDENCE row must additionally be named by a selector in
+  `verify-priority-batch.yml`'s GROUPS table -- the only leg that provisions the `vcan-zarc` link those
+  rows describe. Measured at this revision: 15 rows above DECLARATION over 7 cited symbols, 15/15
+  reached by an executing test module, and all 3 wire rows covered by the two modules wired into the
+  batch driver in the same change. Three test modules were added or rewritten to make that true rather
+  than to relabel it: `tests/test_execution_ledger.py` (11 tests),
+  `tests/simulation/test_oaif6_can_binding_virtual.py` and `tests/test_edition6_reverse_lookup.py`.
+  Seven neutered arms in the campaign's `mutate-execution-gate.py` each turn a named test red. No tier,
+  row or vocabulary entry was demoted, edited away or skipped to satisfy the gate, and no CI verdict is
+  claimed: the leg that could raise a wire tier was dispatched, not concluded.
+
+ ZARC's documentation, ownership
   registry and CI references still described the retired OAIF `0.1.0` candidate tree; these
   records make them describe OAIF **2.0.0 as a non-authorized review candidate** without
   promoting any authority, acceptance or cutover claim. No version was bumped and no code
@@ -342,7 +358,27 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   neighbour is `desktop-browser`, whose measured maximum is 0.7 minutes.
 ### Fixed
 
-- **Consolidated main was red on one leg, and it was not a code defect.** Run `52433321951` at
+- **A metadata lookup that proved a loss and then discarded it, dated 2026-12-29.** Rows
+  `E6I-S-VSS-INV` and `E6I-S-KUKSA-INV` state that the reverse lookup returns "member, unit, meaning and
+  the declared loss" and list `declared_loss` under `required_preservation`, while
+  `edition6_data_projection.reverse_lookup` validated `row["loss"]` and dropped it from the document it
+  published. The register was therefore true about a field that did not exist. Resolved toward the code:
+  the function now publishes `declared_loss` (a copy of the row's own list), the exact-key census of the
+  returned document and `tests/test_edition6_reverse_lookup.py` moved in the same commit, and the ledger
+  text was left as written because the implementation now earns it. Three further controls in this
+  campaign were *cannot-fail* rather than wrong and were rebuilt the same way: two
+  `tests/test_studio_operation_matrix.py` anchors asserted over a derived value they recomputed
+  identically (now driven by extracted `status_disagreements`/`revision_disagreements` predicates with
+  positive controls on both sides), and `tests/test_execution_ledger.py`'s entry identity check was
+  replaced by a per-entry key, digest-shape and non-claim audit rather than an equality that held by
+  construction. One self-reported defect was also retracted rather than left as decoration: an assertion
+  on a request frame's byte 12 was written after only confirming it *passes*, and byte 12 is the
+  protocol-version field, so it was replaced with structural comparisons against the module's own
+  `parse()` (commits `7d34c6392` -> `0c7ba4d04`; the pre-rebase identifiers for those two, `911ea97c7` and
+  `81605a12a`, are reachable only from the acting host's local `backup/pre-rebase-interop-2026-12-29`
+  after this branch was rebased onto `029744035`).
+
+ Run `52433321951` at
   `d9bf2138e` settled 92 successful, 1 failed, 1 skipped across 94 completed jobs, and the single failure
   is `verify-offline-review-gates / verify-cross-repo-duplication`, step *"Gate the duplication surface
   against the reviewed baseline"* (`::error::new cross-repository exact duplication outside the reviewed

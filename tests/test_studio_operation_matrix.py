@@ -51,7 +51,13 @@ MODULE = "engineering.local_exchange.studio_operations"
 # document. They are constants here on purpose: a pin the test re-derives from the same document it
 # is checking cannot contradict it.
 MATRIX_SCHEMA = "zarc.oaif6-studio-operation-matrix/1"
-MATRIX_CANONICAL_SEAL = "ab67c5f791de8662b953ad486b186542953a3f8d87f3f1521496456d926dcb26"
+# Re-pinned 2026-12-29: the committed record gained two dated top-level keys, `enforcement_2026-12-29` and
+# `pin_premise_2026-12-29`. Additive only, and proved so rather than asserted -- against HEAD the new
+# document's key set differed by exactly those two names with nothing removed, and `rows`, `basis` and every
+# other pre-existing value compared equal, while the previous constant was confirmed to still seal the
+# committed bytes exactly as pinned. `canonical_seal` is untouched: it remains key-sorted, separator-minimal
+# UTF-8 over the whole document, which is what makes a content edit visible here.
+MATRIX_CANONICAL_SEAL = "6dcd4efa464453c28882ef88777efe44043cdbfefd09a51bc4b7471510349831"
 
 
 def canonical_seal(document) -> str:
