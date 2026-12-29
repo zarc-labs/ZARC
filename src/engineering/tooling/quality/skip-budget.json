@@ -1,13 +1,13 @@
 {
   "declared": {
     "EXPECTED_FAILURE": 2,
-    "SKIP_CALL": 82,
+    "SKIP_CALL": 81,
     "SKIP_CONDITION": 120,
     "SKIP_DECORATOR": 1
   },
-  "declared_total": 205,
+  "declared_total": 204,
   "files_with_skips": 117,
-  "measured_at": "e0ddc3b2f237c9a83fa0946fef237133bfee83d3",
+  "measured_at": "8d5adbc82129458401821549b1483db39bc3d273",
   "measurement": {
     "AVAILABLE": 3,
     "CC": 12,
@@ -22,7 +22,7 @@
     "shutil.which('openssl')": 3,
     "sys.platform == 'win32'": 14
   },
-  "measurement_revision": "e0ddc3b2f237c9a83fa0946fef237133bfee83d3",
+  "measurement_revision": "8d5adbc82129458401821549b1483db39bc3d273",
   "policy": "Ceilings on the declared skip surface of tests/, measured from the source by engineering.tooling.quality.skip_budget. A ceiling may fall and may not rise; adding a skip means recording why it is unavoidable here, never editing this file to match a new skip. Dominant conditions are tool availability and host platform rather than product state, which is why the population is bounded rather than accepted.",
   "recorded_additions": {
     "SKIP_CALL_70": {
@@ -122,6 +122,14 @@
       "policy_note": "The policy forbids raising a ceiling to absorb a new skip; this is the opposite movement and it is still recorded rather than silently edited, because a ceiling that falls without explanation is indistinguishable from a ceiling that was lowered to make a gate pass. The provenance revision moved with the ceilings, so tests/test_skip_budget.py::test_the_revision_the_budget_names_reproduces_its_ceilings re-derives 71 from the archive of the revision named here.",
       "provenance": "DELEGATED_AGENT_OAIF5_SINGLE_CONTRACT_2026-12-27",
       "reason": "Each site was a sibling-checkout guard: the suite skipped when the OAIF 2.0.0 era surface it probed was absent from the checkout. A retired suite retires its skip only if the verification it skipped is gone with it, and both subjects were deleted in the same change -- the era consumption island, not the capability -- so no currently-claimed verification lost a guard. Nothing gained a skip, and the drop does not make any surviving omission cheaper to defend."
+    },
+    "SKIP_CALL_82_RETIREMENT_2026-12-29": {
+      "condition": "not applicable: the branch that skipped now calls self.fail, so no declared skip site remains there",
+      "file": "tests/test_b08_update_lifecycle_campaign.py:155 (CampaignCheckpointRefusalTests.setUp), guard at tests/test_b08_update_lifecycle_campaign.py:139",
+      "measured": "Declared census over tests/ at 8d5adbc821 is {'EXPECTED_FAILURE': 2, 'SKIP_CALL': 81, 'SKIP_CONDITION': 120, 'SKIP_DECORATOR': 1} total 204 over 117 files with skips; the recorded budget was SKIP_CALL 82, total 205 over the same 117 files, taken at e0ddc3b2f. Diffing declared_census(per_file) between e0ddc3b2f and this revision gives exactly one changed entry: tests/test_b08_update_lifecycle_campaign.py {'SKIP_CALL': 1, 'SKIP_CONDITION': 1} -> {'SKIP_CONDITION': 1}. No other file moved and top_conditions is byte-identical at both revisions (measured, not assumed), so files_with_skips and the measurement block are unchanged.",
+      "policy_note": "The policy forbids editing a ceiling to absorb a new skip; this is the opposite movement and it is still recorded rather than silently edited, because a ceiling that falls without explanation is indistinguishable from a ceiling that was lowered to make a gate pass. The provenance revisions moved with the ceilings so tests/test_skip_budget.py::test_the_revision_the_budget_names_reproduces_its_ceilings re-derives 81 from the archive of the revision named here.",
+      "provenance": "DELEGATED_AGENT_REL6_2026-12-29",
+      "reason": "The site did not disappear, it was promoted. bc488479 'Decide skip vs failure by whether the tool exists, not by exit code' replaced `self.skipTest(\"required cryptography version unavailable\")` with `self.fail(...)` naming the installed version, the admitted version and the two places that pin it, because an installed cryptography the campaign refuses is an environment the campaign cannot run in, not an absent toolchain -- the skip had been reporting six checkpoint-corruption checks as not applicable. The remaining class decorator at line 139 stays existence-based on `importlib.util.find_spec('cryptography')` and now names that probe. 6e697284 kept the admitted version literal in the same module where the pin gate reads it. The count falls because the suite became stricter; nothing that was asserted is now skipped, and the retirement does not make any surviving omission cheaper to defend."
     }
   },
   "runtime": {},

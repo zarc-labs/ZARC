@@ -72,7 +72,7 @@ LEDGER = {
         "and projecting one raised AttributeError from to_document(). The seam it owes is the "
         "per-kind variant tables, not the classes."),
     "src/engineering/tooling/evidence/master_rtm.py": (
-        1040, "generation", "publishes the committed master RTM, so its row-building is the artifact's "
+        1064, "generation", "publishes the committed master RTM, so its row-building is the artifact's "
         "shape and moving it out would split a generator from the register it writes. It crossed the "
         "boundary on 2026-12-28 with 34714de6, which added the in-tree CI-artifact digest binding the "
         "register had no producer for: 970 -> 1040 lines, the `CI_ARTIFACTS` input, the "
@@ -80,7 +80,15 @@ LEDGER = {
         "retained bytes rather than new responsibilities. Recorded as the measurement, not as a "
         "licence: the extraction this row now owes is the column vocabulary into claim data beside the "
         "register schema, which is the split the register row asks for and a campaign this lane does "
-        "not run."),
+        "not run. "
+        "Re-measured 2026-12-29: 1,040 -> 1,064 with ac58deb0, which closed a verdict inversion in "
+        "`evidence_cells` -- the helper wrote `SOFTWARE_VERIFIED` for every verified binding without "
+        "reading the verdict the retained artifact carries, so a FAIL artifact would have published a "
+        "verified row. The 24 lines are the `NEGATIVE_VERIFICATION_STATUS_BY_VERDICT` table and its "
+        "comment, the honesty-rule bullet and the two docstring corrections that state the change; the "
+        "diff is +34/-7 and every added branch refuses a promotion rather than granting one, so the "
+        "module grew by being made more fail-closed, not by taking a new responsibility. Same owed "
+        "extraction as above."),
     "src/engineering/tooling/verification/oaif6_vendor.py": (
         1013, "generation", "the only writer of the pinned OAIF 6.0.0 bytes and of the `authority.json` "
         "record its `--check` re-derives from the pinned commit, so its row-building is the artifact's "
