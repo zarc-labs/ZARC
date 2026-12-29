@@ -13581,7 +13581,8 @@
       "test_paths": [
         "src/runtime/core/tests/test_diagnostic_event.h",
         "src/runtime/core/tests/test_portfolio_outcomes.h",
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "tests/engineering_services/test_eol_unit_traceability.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Candidate mapping for ZARC-ADOPT-009 allocated to CMP-018; interfaces INT-014; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated. Selected portable unit provisioning ledger refuses missing tests and duplicate serials; actual factory record retention, product discrepancy and independent acceptance remain open.",
@@ -13620,6 +13621,16 @@
           "anchor": "static inline enum zarc_result zarc_port_provision(struct zarc_port_ledger *l,",
           "scope": "Selected portable unit provisioning ledger refuses missing tests and duplicate serials; actual factory record retention, product discrepancy and independent acceptance remain open."
         }
+      ],
+      "unit_test_ids": [
+        "tests.engineering_services.test_eol_unit_traceability.IdentityCatalogTests.test_descriptor_binds_each_identity_to_the_recorded_bytes",
+        "tests.engineering_services.test_eol_unit_traceability.IdentityCatalogTests.test_identity_read_without_authority_is_refused_with_security_denial",
+        "tests.engineering_services.test_eol_unit_traceability.IdentityCatalogTests.test_neutralising_the_authority_guard_turns_denial_red",
+        "tests.engineering_services.test_eol_unit_traceability.RetentionRecordIdentityTests.test_history_record_is_reusable_only_under_its_own_configuration",
+        "tests.engineering_services.test_eol_unit_traceability.RetentionRecordIdentityTests.test_incomplete_or_confirmed_mandatory_tests_never_report_available",
+        "tests.engineering_services.test_eol_unit_traceability.RetentionRecordIdentityTests.test_neutralising_the_completion_guard_turns_inhibition_red",
+        "tests.engineering_services.test_eol_unit_traceability.RetentionRecordIdentityTests.test_neutralising_the_configuration_identity_guard_turns_refusal_red",
+        "tests.engineering_services.test_eol_unit_traceability.RouteActivationTests.test_eol_route_requires_authority_and_refuses_a_replayed_activation"
       ]
     },
     {
@@ -14077,7 +14088,8 @@
       ],
       "test_paths": [
         "src/runtime/core/tests/test_redundant_replica.c",
-        "src/runtime/core/tests/test_redundant_loopback.c"
+        "src/runtime/core/tests/test_redundant_loopback.c",
+        "tests/engineering_services/test_redundant_path_delivery.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Candidate mapping for ZARC-NET-010 allocated to CMP-009; interfaces INT-003; gate G4; scope P; candidate source exists; integrated execution not demonstrated. Selected portable C receiver and Linux UDP loopback cover duplicate suppression, stale refusal and local path loss/restoration. Physical independent paths and approved delivery contract remain open.",
@@ -14123,6 +14135,20 @@
           "anchor": "enum zarc_result zarc_redundant_read(struct zarc_redundant_receiver *r,",
           "scope": "Portable observation receiver; not physical path acceptance."
         }
+      ],
+      "unit_test_ids": [
+        "tests.engineering_services.test_redundant_path_delivery.DeliveryDeclarationTests.test_neutralising_the_delivery_vocabulary_guard_turns_refusal_red",
+        "tests.engineering_services.test_redundant_path_delivery.DeliveryDeclarationTests.test_redundant_path_claims_are_bounded_by_declaration",
+        "tests.engineering_services.test_redundant_path_delivery.DuplicateAccountingTests.test_duplicate_delivery_entries_are_refused_in_a_complete_capture",
+        "tests.engineering_services.test_redundant_path_delivery.DuplicateAccountingTests.test_duplicate_field_in_the_retained_export_is_refused",
+        "tests.engineering_services.test_redundant_path_delivery.DuplicateAccountingTests.test_neutralising_the_duplicate_key_hook_turns_refusal_red",
+        "tests.engineering_services.test_redundant_path_delivery.DuplicateAccountingTests.test_neutralising_the_duplicate_ordinal_guard_turns_refusal_red",
+        "tests.engineering_services.test_redundant_path_delivery.GenerationRecoveryTests.test_neutralising_the_generation_guard_turns_refusal_red",
+        "tests.engineering_services.test_redundant_path_delivery.GenerationRecoveryTests.test_replayed_generation_cannot_enter_the_current_queue",
+        "tests.engineering_services.test_redundant_path_delivery.PathLossRecoveryTests.test_each_path_fails_and_recovers_without_affecting_the_other",
+        "tests.engineering_services.test_redundant_path_delivery.PathLossRecoveryTests.test_neutralising_the_freshness_guard_turns_expiry_red",
+        "tests.engineering_services.test_redundant_path_delivery.PathLossRecoveryTests.test_neutralising_the_path_availability_guard_turns_refusal_red",
+        "tests.engineering_services.test_redundant_path_delivery.PathLossRecoveryTests.test_stale_data_expires_instead_of_being_exported"
       ]
     },
     {
