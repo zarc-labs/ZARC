@@ -16,10 +16,13 @@ independent admission is made. What that buys: ``bundle.mapping(..., inverse=Tru
 admitted-bundle resolution path, including its ``INVERSE_REFUSED`` and ``MAPPING_UNRESOLVED`` limbs,
 rather than a fixture's imitation of them.
 
-One measured gap, stated rather than papered over: the row's ``semantics_claimed`` says the reverse
-lookup "returns member, unit, meaning and the declared loss", and its ``required_preservation`` names
-``declared_loss``. The document ``reverse_lookup`` builds validates the loss and then does not publish
-it -- see :meth:`HonestyBoundaryTests.test_the_declared_loss_is_validated_but_not_published`.
+One measured gap, found by this file and closed in the same change: the rows' ``semantics_claimed`` said
+the reverse lookup "returns member, unit, meaning and the declared loss" and their
+``required_preservation`` names ``declared_loss``, but ``reverse_lookup`` validated ``row["loss"]`` and
+then dropped it. The lane that wrote the check deliberately did not settle it -- a test must not choose
+between a document gaining a field and a register losing a word -- so the implementation now publishes
+the loss it already proves, which is the arm that makes the register true without editing it. See
+:meth:`HonestNonClaimTests.test_the_declared_loss_the_register_preserves_is_published`.
 
 Nothing here weakens an existing check.
 """
@@ -118,7 +121,8 @@ class InverseLookupExecutionTests(unittest.TestCase):
     def test_the_request_never_produces_a_write_or_a_value(self):
         _, result = record("VSS")
         self.assertEqual(set(result), {"schema", "bundle_sha256", "target", "edition", "selector",
-                                       "member", "unit", "meaning", "write_authority", "acceptance"},
+                                       "member", "unit", "meaning", "declared_loss",
+                                       "write_authority", "acceptance"},
                          f"the inverse document grew fields: {sorted(result)}")
         self.assertNotIn("value", result, "a metadata lookup published a value it never observed")
         self.assertEqual(result["write_authority"], "NONE",
@@ -136,18 +140,27 @@ class InverseLookupExecutionTests(unittest.TestCase):
 class HonestNonClaimTests(unittest.TestCase):
     """The two hedges that exist are pinned; the one the register claims does not exist."""
 
-    def test_the_declared_loss_is_validated_but_not_published(self):
+    def test_the_declared_loss_the_register_preserves_is_published(self):
+        """The preserved field has to be in the document, not merely proven and discarded.
+
+        This case was written as `assertNotIn("declared_loss", ...)` to pin a measured gap. The gap is
+        closed in the implementation now, so the assertion is inverted rather than dropped: it compares
+        the published value against the vendored row, so a code path that stops carrying the loss -- or
+        starts carrying one the row does not declare -- goes red here.
+        """
         _, result = record("VSS")
         bundle = genesis_bundle()
         row = bundle.mapping("VSS", SPEED_TARGETS["VSS"], "Vehicle.Speed", inverse=True)
         self.assertEqual(row["loss"], ["authorization"],
                          "the vendored row no longer declares the authorization loss the gate expects")
-        self.assertNotIn("declared_loss", result,
-                         "MEASURED GAP, pinned here so it cannot drift silently: reverse_lookup checks "
-                         "row['loss'] == ['authorization'] and then drops it, while the register row "
-                         "E6I-S-VSS-INV says it 'returns ... the declared loss' and lists declared_loss "
-                         "under required_preservation. Either the document gains the field or the "
-                         "register wording is corrected; a test must not settle that.")
+        self.assertEqual(result["declared_loss"], row["loss"],
+                         "E6I-S-VSS-INV lists declared_loss under required_preservation, so the "
+                         "document it backs must carry the row's own value")
+        self.assertEqual(result["declared_loss"], ["authorization"])
+        # The implementation copies the list, but no assertion here can prove it: `CandidateBundle
+        # .document()` re-parses its canonical bytes on every call (edition6_candidate.py:541), so the
+        # row this test resolves and the row reverse_lookup resolves are already distinct objects. An
+        # `is not` check would pass with or without the copy, which is decoration, so it is not written.
 
     def test_the_record_carries_no_contract_digest_and_no_identity_block(self):
         _, result = record("KUKSA")
