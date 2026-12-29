@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 import unittest
 from uuid import uuid4
-from engineering.simulation.service_native import (require, DDSAdapter, ZenohAdapter, QUICAdapter,
+from engineering.simulation.service_native import (require, PINS, DDSAdapter, ZenohAdapter, QUICAdapter,
     serve_dds, serve_zenoh, serve_quic, apply)
 from engineering.simulation.service_ipc import Registry, IncarnationEndpoint, encode
 
@@ -43,12 +43,27 @@ def endpoint(target, *args):
 
 class NativeService(unittest.TestCase):
     def dependency(self, package):
+        """Decide skip or failure by whether the middleware is installed at all.
+
+        `engineering.simulation.service_native.require` raises PackageNotFoundError when
+        the distribution is absent and RuntimeError when it is installed at a version
+        other than PINS. Only the first is an absent toolchain. The second used to be
+        an environment variable's decision: with ZARC_REQUIRE_NATIVE unset -- which is
+        every workflow in this repository, measured 2026-12-29 -- a present provider at
+        the wrong version was reported as a skip and the discovery campaign read it as a
+        green leg. A provider that is installed and cannot be used is a failure.
+        """
         try:
             require(package)
-        except (PackageNotFoundError, RuntimeError) as exc:
+        except PackageNotFoundError as exc:
             if os.environ.get('ZARC_REQUIRE_NATIVE') == '1':
                 self.fail(str(exc))
-            self.skipTest(str(exc))
+            self.skipTest('probed importlib.metadata.version(%r): not installed, so the '
+                          'native %s leg has no provider to drive' % (package, package))
+        except RuntimeError as exc:
+            self.fail('%s: %s is installed at a version other than the pinned %s, and a '
+                      'present provider that cannot be used is a failure, not a skip'
+                      % (exc, package, PINS[package]))
 
     def lifecycle(self, client):
         self.assertTrue(client.reconnect()['ok'])
@@ -89,7 +104,8 @@ class NativeService(unittest.TestCase):
         self.dependency('aioquic')
         openssl = shutil.which('openssl')
         if not openssl:
-            self.skipTest('fixture certificate generator absent')
+            self.skipTest("probed shutil.which('openssl') on PATH: absent, so the QUIC "
+                          "fixture has no certificate generator")
         with tempfile.TemporaryDirectory() as root:
             cert, key = str(Path(root) / 'cert.pem'), str(Path(root) / 'key.pem')
             subprocess.run([openssl, 'req', '-x509', '-newkey', 'rsa:2048', '-nodes',
