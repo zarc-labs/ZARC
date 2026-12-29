@@ -53,6 +53,16 @@ export function composeArchitecture({useCases=[],devices=[],ecus=[],suppliers={}
     if(assigned!==d.role)links.push({source:d.direction==='input'?assigned:d.role,
       destination:d.direction==='input'?d.role:assigned,bus:'CAN',signal:d.signal,unit:d.unit});
   }
+  // Connect independently selected controllers to the gateway management network.
+  const connected=new Set(['gateway']);
+  for(let i=0;i<roles.length;i++)for(const l of links){
+    if(connected.has(l.source))connected.add(l.destination);
+    if(connected.has(l.destination))connected.add(l.source);
+  }
+  for(const id of roles)if(!connected.has(id)){
+    links.push({source:id,destination:'gateway',bus:'CAN',signal:'network.management',unit:'bit'});
+    connected.add(id);
+  }
   const peripherals=installed.map(id=>{
     const d=DEVICES[id],role=assignments[id];return {source:d.direction==='input'?id:role,
       destination:d.direction==='input'?role:id,bus:d.port,signal:d.signal,unit:d.unit,role};
@@ -103,10 +113,26 @@ export function evaluateAssembly(plan,{speed=0,throttle=0,timeMs=0,active=[],dev
   const signals={'vehicle.speed':speed,'light.request':1,'climate.temperature':raw.temperature,
     'supply.voltage':raw.voltage,'media.service':1,'network.link':1,
     'light.command':raw.switch,'drive.command':throttle,'climate.fan':Math.max(0,Math.min(1,(raw.temperature-20)/10)),
-    'media.display':1};
+    'media.display':1,'network.management':1};
   for(const l of plan.links)if(enabled.has(l.source)&&enabled.has(l.destination)){
     const value=transform(l.source,values.get(l.signal)??signals[l.signal]??0);
     result.push({...l,value,kind:'frame'});
   }
   return result;
+}
+// Projection for the existing ZARC native topology runner. The companion
+// assembly retains peripheral, transport and tuning details absent from v1.
+export function exportPortableTopology(plan,sourceCommit,kind='EV') {
+  const p=validateAssembly(plan);
+  check(typeof sourceCommit==='string'&&/^[a-f0-9]{40}$/.test(sourceCommit),'Enter the exact 40-character ZARC commit');
+  check(['EV','ICE','Hybrid','Commercial'].includes(kind),'Unknown vehicle kind');
+  check(p.nodes.length>=2,'Native topology requires at least two ECUs');
+  const pairs=new Set(),links=[];
+  for(const l of p.links){
+    const key=[l.source,l.destination].sort().join('/');
+    if(!pairs.has(key)){pairs.add(key);links.push({from:l.source,to:l.destination,kind:'network'});}
+  }
+  return {schema:'zarc.studio-portable-topology/1',source_commit:sourceCommit,architecture:'domain',kind,
+    nodes:p.nodes.map(n=>({id:n.id,enabled:true})),
+    services:p.nodes.map(n=>({id:n.id+'-service',ecu:n.id,requires:[]})),links};
 }
