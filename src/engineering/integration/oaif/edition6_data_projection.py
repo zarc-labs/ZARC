@@ -246,8 +246,8 @@ def reverse_lookup(bundle, expected_bundle_sha256, target, edition, selector):
             f"inverse row member {row['member']} unit {row['unit']} meaning {row['meaning']} loss {row['loss']}: unrecognized inverse metadata; expected speed, km/h, vehicle-ground-speed and the authorization loss")
     return {"schema": "zarc.oaif6-reverse-metadata/1", "bundle_sha256": expected_bundle_sha256,
             "target": target, "edition": edition, "selector": selector, "member": row["member"],
-            "unit": row["unit"], "meaning": row["meaning"], "write_authority": "NONE",
-            "acceptance": "NOT RUN"}
+            "unit": row["unit"], "meaning": row["meaning"], "declared_loss": list(row["loss"]),
+            "write_authority": "NONE", "acceptance": "NOT RUN"}
 
 
 def compare_peer(projection, expected_projection_sha256, peer_bytes, peer_sha256):

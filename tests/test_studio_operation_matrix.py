@@ -51,7 +51,13 @@ MODULE = "engineering.local_exchange.studio_operations"
 # document. They are constants here on purpose: a pin the test re-derives from the same document it
 # is checking cannot contradict it.
 MATRIX_SCHEMA = "zarc.oaif6-studio-operation-matrix/1"
-MATRIX_CANONICAL_SEAL = "ab67c5f791de8662b953ad486b186542953a3f8d87f3f1521496456d926dcb26"
+# Re-pinned 2026-12-29: the committed record gained two dated top-level keys, `enforcement_2026-12-29` and
+# `pin_premise_2026-12-29`. Additive only, and proved so rather than asserted -- against HEAD the new
+# document's key set differed by exactly those two names with nothing removed, and `rows`, `basis` and every
+# other pre-existing value compared equal, while the previous constant was confirmed to still seal the
+# committed bytes exactly as pinned. `canonical_seal` is untouched: it remains key-sorted, separator-minimal
+# UTF-8 over the whole document, which is what makes a content edit visible here.
+MATRIX_CANONICAL_SEAL = "6dcd4efa464453c28882ef88777efe44043cdbfefd09a51bc4b7471510349831"
 
 
 def canonical_seal(document) -> str:
@@ -104,10 +110,13 @@ COLUMNS = ("operation", "studio_wp", "studio_surface", "studio_revision", "oaif_
            "remaining_external_owner")
 
 
-def check_anchor(row: dict) -> None:
+def check_anchor(row: dict) -> tuple[str, str, int]:
     """Re-derive one row's ZARC-side half. Raises AssertionError when the row no longer describes code.
 
     Shared by the catalog test and by the mutation controls so both exercise the same predicate.
+    Returns the resolved (module, symbol, declaration line) so a caller can cross-check the half the
+    predicate itself ignores: `zarc_schema_api` contributes only its last segment here, so a row whose
+    api names a different package would otherwise pass.
     """
     source = row["backend_source"]
     path, _, number = source.rpartition(":")
@@ -122,6 +131,33 @@ def check_anchor(row: dict) -> None:
                                + repr(name) + " is not declared at module level in " + dotted)
     assert actual == int(number), ("row " + row["operation"] + " anchors " + source + " but "
                                   + repr(name) + " is now declared at line " + str(actual))
+    return dotted, name, actual
+
+
+def status_disagreements(rows: list) -> list[str]:
+    """Every matrix row whose head status is not what the registry says for the same operation.
+
+    Extracted 2026-12-29 (deep review) so the mutation control below can call the predicate that
+    actually enforces the agreement, instead of comparing a value the test itself assigned against a
+    constant. The currency test asserts the list is empty; the control asserts it names the row.
+    """
+    catalogued = {entry["operation"]: entry for entry in ops.catalog()}
+    out: list[str] = []
+    for row in rows:
+        entry = catalogued.get(row["operation"])
+        if entry is None:
+            out.append(row["operation"] + ": matrix row is absent from the registry")
+            continue
+        head = row["final_status"].split(":", 1)[0]
+        if head != entry["status"]:
+            out.append(f"{row['operation']}: matrix {head!r} disagrees with registry {entry['status']!r}")
+    return out
+
+
+def revision_disagreements(rows: list, basis: str = STUDIO_REVISION) -> list[str]:
+    """Every matrix row that measures a Studio tree other than the recorded basis."""
+    return [f"{row['operation']} cites {row['studio_revision']}, not the basis {basis}"
+            for row in rows if row["studio_revision"] != basis]
 
 
 class MatrixShapeTests(unittest.TestCase):
@@ -183,9 +219,8 @@ class MatrixShapeTests(unittest.TestCase):
                                     row["operation"] + ": a refusal row must state what is observed")
 
     def test_every_row_points_at_the_measured_studio_revision(self):
-        for row in self.rows:
-            self.assertEqual(row["studio_revision"], STUDIO_REVISION,
-                             row["operation"] + " cites a Studio revision other than the basis")
+        self.assertEqual(revision_disagreements(self.rows), [],
+                         "a matrix row was re-anchored onto a Studio tree that is not the recorded basis")
 
     def test_matrix_records_that_the_pin_is_not_the_basis(self):
         """The mandate asked for the completed handoff and the live pin is not it. Asserted rather
@@ -233,11 +268,25 @@ class ZarcAnchorTests(unittest.TestCase):
         self.rows = matrix_document()["rows"]
 
     def test_backend_source_resolves_to_the_declared_symbol_at_the_declared_line(self):
-        checked = 0
+        """Repaired 2026-12-29 (deep review): the old body counted iterations.
+
+        `checked` was incremented unconditionally inside the loop, so `assertEqual(checked, len(rows))`
+        could not fail for any content of the matrix -- it re-stated the loop that had just run. The
+        counter is replaced by the values the predicate returns, and those values are then compared
+        against the row's own text, which checks a half `check_anchor` does not look at: it derives the
+        module from `backend_source` and the symbol from the last dotted segment of `zarc_schema_api`,
+        so an api naming a different package passed unnoticed. Measured on the committed matrix: 20 of
+        20 rows agree on all three.
+        """
+        resolved = {row["operation"]: check_anchor(row) for row in self.rows}
+        self.assertEqual(len(resolved), 20, "the matrix no longer carries the 20 rows this gate was written for")
         for row in self.rows:
-            check_anchor(row)
-            checked += 1
-        self.assertEqual(checked, len(self.rows), "some row was never anchor-checked")
+            dotted, name, line = resolved[row["operation"]]
+            self.assertEqual(line, int(row["backend_source"].rsplit(":", 1)[1]),
+                             row["operation"] + ": the resolved declaration line is not the cited one")
+            self.assertEqual(row["zarc_schema_api"], dotted + "." + name + "()",
+                             row["operation"] + ": zarc_schema_api names a package other than the "
+                             "module its own backend_source points at")
 
     def test_registry_and_matrix_agree_on_every_status(self):
         by_name = {}
@@ -248,9 +297,8 @@ class ZarcAnchorTests(unittest.TestCase):
         self.assertEqual(set(by_name), set(catalogued),
                          "the matrix and the registry enumerate different operations, so one of them "
                          "has drifted")
-        for name, entry in catalogued.items():
-            self.assertEqual(by_name[name]["final_status"].split(":", 1)[0], entry["status"],
-                             name + ": matrix status disagrees with the registry")
+        self.assertEqual(status_disagreements(self.rows), [],
+                         "matrix head status disagrees with the registry")
 
     def test_backend_anchor_module_matches_the_api_the_row_names(self):
         for row in self.rows:
@@ -618,20 +666,36 @@ class MutationControlTests(unittest.TestCase):
                 check_anchor(row)
 
     def test_status_divergence_between_matrix_and_registry_is_caught(self):
-        row = self.row_for("run.progress")
-        self.assertEqual(row["final_status"], "UNSUPPORTED_EXPLICIT")
-        self.assertEqual(ops.operation("run.progress")["status"], "UNSUPPORTED_EXPLICIT")
-        flipped = dict(row, final_status="IMPLEMENTED")
-        self.assertNotEqual(flipped["final_status"], ops.operation("run.progress")["status"],
-                            "the matrix flipped a refusal to IMPLEMENTED and nothing disagreed")
+        """Repaired 2026-12-29: the old body compared a value the test assigned against the registry
+        and never called the predicate, so it stayed green with `status_disagreements` deleted."""
+        rows = matrix_document()["rows"]
+        self.assertEqual(status_disagreements(rows), [],
+                         "the unmutated matrix already disagrees, so the control below proves nothing")
+        flipped = [dict(row, final_status="IMPLEMENTED") if row["operation"] == "run.progress" else row
+                   for row in rows]
+        found = status_disagreements(flipped)
+        self.assertEqual(len(found), 1, f"divergence was not isolated to the mutated row: {found}")
+        self.assertIn("run.progress", found[0])
+        self.assertIn("registry 'UNSUPPORTED_EXPLICIT'", found[0],
+                      "the finding must name the authority it disagrees with, not just the row")
 
     def test_studio_revision_substitution_is_caught(self):
-        row = self.row_for("artifact.list")
-        substituted = dict(row, studio_revision="f1ff007bb31354c398714768579092df163f0e46")
-        self.assertNotEqual(substituted["studio_revision"], STUDIO_REVISION,
-                            "a row re-anchored onto f1ff007bb, the ZARC pin until 2026-12-29, would "
-                            "silently compare against a tree with no Edition 6 workbench (measured: "
-                            "0 occurrences of `edition6/` in its oaif5-zonal-lab.mjs)")
+        """Repaired 2026-12-29: this asserted `substituted != STUDIO_REVISION`, a comparison against a
+        constant the test itself had just written. Now it calls the predicate the catalog test calls."""
+        rows = matrix_document()["rows"]
+        self.assertEqual(revision_disagreements(rows), [],
+                         "the unmutated matrix already cites an off-basis revision")
+        other = "f1ff007bb31354c398714768579092df163f0e46"
+        single = [dict(row, studio_revision=other) if row["operation"] == "artifact.list" else row
+                  for row in rows]
+        self.assertEqual(len(revision_disagreements(single)), 1,
+                         "one row re-anchored off the basis went unnoticed")
+        # The realistic drift is the whole matrix re-anchored onto the pin instead of the basis. f1ff007bb
+        # is the ZARC pin until 2026-12-29: measured 0 occurrences of `edition6/` in its
+        # oaif5-zonal-lab.mjs, so every row would then compare against a tree with no Edition 6 workbench.
+        whole = [dict(row, studio_revision=other) for row in rows]
+        self.assertEqual(len(revision_disagreements(whole)), len(rows),
+                         "re-anchoring every row onto the pin instead of the basis was not caught")
 
     def test_axis_vocabularies_are_distinct_objects(self):
         self.assertNotEqual(ops.AXIS_DISPLAY, ops.AXIS_TERMINAL)
