@@ -52,6 +52,18 @@ class CoAPFixtureTests(unittest.TestCase):
             self.assertEqual(read_response(response_bytes(raw), 7, b'12345678'),
                              json.loads(fixture_payload()))
 
+    def test_observation_subscription_is_refused_not_served(self):
+        # `no observation subscription` is a claim about Observe (option 6), and 6 is even, so
+        # the safe-option tolerance carries it: without a named denial the fixture answers a
+        # subscription request with 2.05 Content. Option numbers accumulate, so a client puts
+        # Observe ahead of Uri-Path (`0xbb` becomes `0x5b`, the delta 11 -> 5).
+        request = request_bytes(3, b'')
+        self.assertEqual(response_bytes(request)[1], 69)
+        subscribe = request[:4] + b'\x60' + b'\x5b' + request[5:]
+        self.assertEqual(response_bytes(subscribe), bytes([0x60, 130, 0, 3]))
+        with self.assertRaises(ValueError):
+            read_response(response_bytes(subscribe), 3, b'')
+
     def test_duplicate_read_is_idempotent(self):
         request = request_bytes(42, b'd')
         self.assertEqual(response_bytes(request), response_bytes(request))
