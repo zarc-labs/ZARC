@@ -60,10 +60,17 @@ than letting it hide behind a green exit code; it does not certify any listed re
 
 `--resolve` requires each pinned id to name a commit object. Resolution is now on
 by default rather than opt-in, and says so when it cannot run: a shallow checkout
-(and the admitted `verify-verification-pins` job checks out at the default depth of
-one commit) genuinely cannot tell an absent object from an unfetched one, so there the
-tool prints `pin resolution NOT RUN: <reason>` instead of reporting absence as a defect
-or pretending the assurance was obtained. `--show-senses` prints, per report, the pinned
+genuinely cannot tell an absent object from an unfetched one, so there the tool
+prints `pin resolution NOT RUN: <reason>` instead of reporting absence as a defect
+or pretending the assurance was obtained. The admitted `verify-verification-pins`
+job is NOT such a checkout: it declares `fetch-depth: 0`
+(`.github/workflows/verify-offline-review-gates.yml`, and
+`tests/test_verification_commit_pins.py` fails the leg if that declaration is
+dropped), which is exactly why these limbs refuse rather than skip -- on a
+depth-1 checkout `unresolvable`, `pins_that_postdate_the_report` and
+`self_certifying_details` would have nothing to stand on. An earlier sentence here
+claimed the job checked out at the default depth of one commit, which the
+declaration and its test both contradict. `--show-senses` prints, per report, the pinned
 revision beside the derived last-edited revision, which is the distinction a reader
 needs and the recipe this module used to conflate.
 
@@ -219,8 +226,11 @@ def history_available(root):
     """Whether this checkout can distinguish an absent object from an unfetched one.
 
     Returns the reason resolution or derivation is unavailable, or None when the
-    checkout can answer. A non-repository root and a shallow clone are both real cases:
-    the admitted CI job checks out at the default depth of one commit.
+    checkout can answer. A non-repository root is a real case. A shallow checkout is the
+    other one, but it is not the admitted CI state: the `verify-verification-pins` job
+    declares `fetch-depth: 0`, and this module's own test fails the leg if that
+    declaration is dropped, so the history limbs below are exercised in CI with full
+    history available.
     """
     if git_answer(root, "rev-parse", "--git-dir") is None:
         return "no git repository at this root"
@@ -253,6 +263,22 @@ def pinned_senses(root):
             revision for revision in (stated, committed) if revision]
 
 
+def undetermined_last_edits(root):
+    """Pinned reports whose own last-edit revision git cannot name.
+
+    `pins_that_postdate_the_report` has nothing to test ancestry against in that case, so it
+    has to stay silent; silence here would read as a pass. This is the module's own rule --
+    an unanswered question is a finding -- applied to the derivation step rather than the
+    verdict step. A report whose pin is empty never reaches it, since it has no history
+    question to answer (`unpinned` already refuses it).
+    """
+    if history_available(root):
+        return []
+    edits = last_edited(root)
+    return sorted({relative for _path, relative, revisions in pinned_senses(root)
+                   if revisions and not edits.get(relative)})
+
+
 def pins_that_postdate_the_report(root):
     """Pinned revisions that are not an ancestor-or-self of the report's own last edit.
 
@@ -268,6 +294,8 @@ def pins_that_postdate_the_report(root):
     for _path, relative, revisions in pinned_senses(root):
         edited = edits.get(relative)
         if not edited:
+            # Nothing to compare the pin against: reported by `undetermined_last_edits`,
+            # never treated as satisfied here.
             continue
         for revision in revisions:
             if revision == edited:
@@ -417,6 +445,7 @@ def main(argv=None):
     expired = stale_exemptions(root)
     conflicted = sense_conflicts(root)
     ahead = pins_that_postdate_the_report(root)
+    indeterminate = undetermined_last_edits(root)
     undeclared, stale_debt = churn_pin_debt(root)
     unavailable = history_available(root)
     # A pin whose id does not name a commit object is refused whenever the checkout can
@@ -431,6 +460,7 @@ def main(argv=None):
                          ("pin that is not a commit", broken),
                          ("pin senses disagree in one report", conflicted),
                          ("pinned revision postdates the report itself", ahead),
+                         ("pinned report whose last edit git cannot name", indeterminate),
                          ("undeclared pin naming a revision of the report itself", undeclared),
                          ("stale churn-pin ledger entry (re-anchor and delete, or re-measure)",
                           stale_debt)):
@@ -454,8 +484,8 @@ def main(argv=None):
         print(f"pin resolution and revision derivation NOT RUN: {unavailable}")
     elif not args.resolve:
         print("pin resolution NOT RUN: --no-resolve")
-    return 1 if (missing or expired or broken or conflicted or ahead or undeclared
-                or stale_debt) else 0
+    return 1 if (missing or expired or broken or conflicted or ahead or indeterminate
+                 or undeclared or stale_debt) else 0
 
 
 if __name__ == "__main__":

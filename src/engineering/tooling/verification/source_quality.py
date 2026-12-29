@@ -269,6 +269,61 @@ def analyze(root, out, files, jobs=3, python_executable=None):
         return dict(pool.map(run_one, commands.items()))
 
 
+# The analyzer categories that `analysis_commands` declares, restated here as a suffix
+# reading of the same inventory. Two independent readings on purpose: `analyze` records
+# NOT APPLICABLE when its own path list is empty, and this says whether the inventory
+# actually had files of that category for it to skip.
+CATEGORY_SUFFIXES = {
+    "python": {".py"},
+    "javascript": {".js", ".mjs", ".cjs"},
+    "shell": {".sh"},
+    "native_c": {".c"},
+    "native_cpp": {".cpp"},
+    "misra_c_screening": {".c"},
+}
+
+# At least one analyzer must have opened a real file before the report may claim that
+# static screening passed. An inventory that yields no analyzer scope at all is a
+# measurement gap, not a clean screen.
+MIN_EXECUTED_CATEGORIES = 1
+
+
+def screening_verdict(static, files):
+    """Decide `screening_pass` from analyzer evidence cross-checked against the inventory.
+
+    A category counts only when it ran and was clean, or when it skipped and the
+    inventory independently confirms that the tree holds no file of that category.
+    """
+    problems = []
+    executed = 0
+    for name, suffixes in sorted(CATEGORY_SUFFIXES.items()):
+        row = static.get(name)
+        if row is None:
+            problems.append(name + ": no analyzer evidence recorded")
+            continue
+        expected = [entry["path"] for entry in files
+                    if Path(entry["path"]).suffix in suffixes and entry["path"] not in VENDOR]
+        status = row.get("status")
+        if status == "PASS":
+            if not row.get("paths"):
+                problems.append(name + ": PASS recorded with an empty file list")
+            else:
+                executed += 1
+        elif status == "NOT APPLICABLE":
+            if expected:
+                problems.append(name + f": skipped although the inventory carries "
+                                       f"{len(expected)} file(s) of {sorted(suffixes)}")
+        else:
+            problems.append(f"{name}: status {status!r} is not a clean screen")
+    unexpected = sorted(set(static) - set(CATEGORY_SUFFIXES))
+    if unexpected:
+        problems.append("analyzer categories not declared by this module: " + ", ".join(unexpected))
+    if executed < MIN_EXECUTED_CATEGORIES:
+        problems.append(f"only {executed} analyzer category(ies) actually ran; "
+                        "no independent screen was performed on this tree")
+    return {"screening_pass": not problems, "problems": problems, "categories_executed": executed}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
@@ -296,14 +351,14 @@ def main():
         raise ValueError("checkout changed during analysis")
     coding_pass = all(row["coding"] != "FAIL" for row in files)
     cleanup_pass = all(not row["cleanup_findings"] for row in files)
-    static_pass = (any(row["status"] == "PASS" for row in static.values())
-                   and all(row["status"] in ("PASS", "NOT APPLICABLE") for row in static.values()))
+    screening = screening_verdict(static, files)
+    static_pass = screening["screening_pass"]
     report = {"schema": "zarc.source-quality/2", "source_commit": revision, "files": files,
               "coverage": coverage(files),
               "review": review, "disposition_review": disposition,
               "coding_pass": coding_pass, "cleanup_pass": cleanup_pass,
               "identical_blob_groups": identical_blob_groups(files), "static_analysis": static,
-              "screening_pass": static_pass, "acceptance": "NOT RUN",
+              "screening_pass": static_pass, "screening": screening, "acceptance": "NOT RUN",
               "limitations": ["Attestations are not authenticated or independently approved.",
                               "Native headers need build-context analysis; Cppcheck uses a generic configuration.",
                               "MISRA C addon is partial screening, not MISRA C:2025 or C++ compliance.",
@@ -313,7 +368,9 @@ def main():
         handle.write("\n")
     complete = all(row["attestations_complete"] for row in review.values())
     print(f"Coding hygiene: {coding_pass}; cleanup checks: {cleanup_pass}; "
-          f"static screening: {static_pass}; attestations: {complete}")
+          f"static screening: {static_pass} "
+          f"({screening['categories_executed']} analyzer categories executed, "
+          f"{len(screening['problems'])} problem(s) recorded); attestations: {complete}")
     return int(not coding_pass or not cleanup_pass or (args.analyze and not static_pass)
                or (args.require_attestations and not complete)
                or (args.require_dispositions and not disposition["dispositions_complete"]))

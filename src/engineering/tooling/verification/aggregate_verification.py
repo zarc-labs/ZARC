@@ -678,7 +678,9 @@ def premerge_admissibility_findings(root=".", probes=None):
     Admissible means the suite passes with PyYAML withdrawn, i.e. with nothing beyond `setup-python`.
     Exactly those suites must be wired; every other one must not be, because a step that cannot run
     turns the required context red for a reason no pull request caused. An empty list is the claim
-    that the fast path carries all and only what it can carry.
+    that the fast path carries all and only what it can carry, and it is only reachable when at least
+    one suite is both wired and probed admissible: a tree that wires nothing, or in which no suite
+    probes as admissible, reports the missing-guard floor instead of silence.
     """
     findings = []
     try:
@@ -705,6 +707,16 @@ def premerge_admissibility_findings(root=".", probes=None):
                          or "yaml" in line.lower()), verdict)
             findings.append("%s is on the fast path but cannot run there (%s): %s"
                             % (suite, verdict, tail.strip()[:200]))
+    # The floor the three loops above cannot state: a suite that is neither wired nor admissible
+    # produces no finding of its own, so a tree where probing is impossible and nothing is wired
+    # would otherwise return the empty list that the caller reads as "the fast path carries all and
+    # only what it can carry". `oaif200_suites` floors the denominator; this floors the verdict.
+    guarded = {suite for suite in wired
+               if suite in probes and probes[suite][0] == 0}
+    if not guarded:
+        findings.append("the fast path carries zero OAIF 2.0.0 contract guards: %d suite(s) wired, "
+                        "%d suite(s) probed admissible"
+                        % (len(wired), sum(1 for code, _v, _d in probes.values() if code == 0)))
     return findings
 
 
