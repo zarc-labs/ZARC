@@ -17,6 +17,11 @@ def branch_arcs(value):
 def evaluate_branches(plan, execution, coverage, *, expected_plan_sha256, expected_source_commit):
     """Evaluate a pinned statement and branch plan for selected branching files.
 
+    The branch `minimum_basis_points` floor is evaluated against every branch the
+    measurement reports (`executed | missing`), so a reviewed arc exclusion never
+    lowers the denominator the floor is judged on; `measurable_branches` and
+    `actual_basis_points` report the waiver-adjusted figures and an unreviewed
+    deficit is a separate hold.
     Rows report 'coverage_verdict' for the measured branch scope of that file only.
     It is not a requirement verdict and does not clear a report-level hold such as
     UNIT_EXECUTION_NOT_PASSED recorded in 'holds' and 'development_verdict'.
@@ -64,17 +69,19 @@ def evaluate_branches(plan, execution, coverage, *, expected_plan_sha256, expect
                     'covered_branches': len(executed), 'missing_branches': len(missing)}
         require(type(summary) is dict and all(type(summary.get(k)) is int
                 and summary[k] == v for k, v in expected.items()), 'branch summary mismatch')
-        denominator = len(executed | missing) - len(reviewed)
+        scope = len(executed | missing)
+        denominator = scope - len(reviewed)
         unresolved = missing - reviewed
         reasons = []
         if not denominator:
             reasons.append('EMPTY_MEASURABLE_BRANCH_SCOPE')
-        elif len(executed) * 10000 < denominator * threshold:
+        elif len(executed) * 10000 < scope * threshold:
             reasons.append('BRANCH_COVERAGE_BELOW_THRESHOLD')
         if unresolved:
             reasons.append('UNREVIEWED_BRANCH_DEFICITS')
         holds.extend(path + ':' + reason for reason in reasons)
         rows.append({'path': path, 'covered_branches': len(executed),
+                     'measured_branches': scope,
                      'measurable_branches': denominator, 'minimum_basis_points': threshold,
                      'actual_basis_points': len(executed) * 10000 // denominator if denominator else None,
                      'unreviewed_branches': [list(arc) for arc in sorted(unresolved)],
