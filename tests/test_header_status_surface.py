@@ -7,6 +7,7 @@ today's recorded designations; it does not claim any target behaviour works.
 """
 from pathlib import Path, PurePosixPath
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -38,6 +39,43 @@ def _candidate_record(header, requirement=REQUIREMENT):
              "anchor": "static inline int zarc_widget_f(void)", "scope": "held design"}]}]}
 
 
+def _commit_fixture(root, env=None):
+    """Make ``root`` a committed repository whose identity never comes from the host.
+
+    The fixture tree is committed because the gate reads its consumer population from
+    Git: an uncommitted file is not a tracked includer (audit H4). A hosted runner has no
+    global ``user.name``, and no workflow configures one, so the identity is written into
+    the fixture repository itself before the commit. Run 52545709803 leg native-review
+    failed on the one bootstrap site in this file that did not, and #1847 repaired that
+    site by repeating the sequence a second time; this function is the single place the
+    sequence lives, so the third copy cannot be written without the identity.
+    """
+    for command in (("init", "-q"), ("config", "user.name", "Header fixture"),
+                    ("config", "user.email", "fixture@example.invalid"),
+                    ("add", "-A"), ("-c", "commit.gpgsign=false", "commit", "-qm", "fixture")):
+        subprocess.check_output(["git", *command], cwd=root, env=env)
+    return root
+
+
+def _host_identity_free_env():
+    """An environment in which no ambient Git identity can be reached.
+
+    Global and system configuration point at a file that does not exist, ``HOME`` and
+    ``USERPROFILE`` at an empty directory, and the variables Git consults when nothing is
+    configured are dropped. This reproduces the runner condition on any machine, which is
+    what makes the two tests below portable instead of host-dependent.
+    """
+    empty = Path(tempfile.mkdtemp())
+    env = dict(os.environ)
+    env.update(HOME=str(empty), USERPROFILE=str(empty),
+               GIT_CONFIG_GLOBAL=str(empty / "absent-gitconfig"),
+               GIT_CONFIG_SYSTEM=str(empty / "absent-gitconfig"))
+    for name in ("EMAIL", "GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME",
+                 "GIT_COMMITTER_EMAIL"):
+        env.pop(name, None)
+    return env, empty
+
+
 def _build(test, header_text, consumers=(), extras=None, record=None):
     """Write a committed, repository-shaped tree and return its root.
 
@@ -60,11 +98,7 @@ def _build(test, header_text, consumers=(), extras=None, record=None):
                       indent=2) + "\n")
     for consumer in consumers:
         _write(root, consumer, '#include "zarc/%s"\n' % HEADER)
-    for command in (("init", "-q"), ("config", "user.name", "Header fixture"),
-                    ("config", "user.email", "fixture@example.invalid"),
-                    ("add", "-A"), ("-c", "commit.gpgsign=false", "commit", "-qm", "fixture")):
-        subprocess.check_output(["git", *command], cwd=root)
-    return root
+    return _commit_fixture(root)
 
 
 def _tree(test, header_text, consumers=(), safety_adjacent=(), extras=None, record=None,
@@ -210,12 +244,45 @@ class HeaderStatusSurfaceTests(unittest.TestCase):
         root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, root, True)
         _write(root, INCLUDE_DIR.as_posix() + "/core.h", "#ifndef ZARC_CORE_H\n#endif\n")
-        for command in (("init", "-q"), ("config", "user.name", "Header fixture"),
-                        ("config", "user.email", "fixture@example.invalid"), ("add", "-A"),
-                        ("-c", "commit.gpgsign=false", "commit", "-qm", "fixture")):
-            subprocess.check_output(["git", *command], cwd=root)
+        _commit_fixture(root)
         with self.assertRaisesRegex(ValueError, "candidate implementation links"):
             inspect(root)
+
+    def test_the_fixture_bootstrap_does_not_inherit_a_host_identity(self):
+        """The property whose absence made run 52545709803 leg native-review fail.
+
+        Committed under an environment with no reachable Git identity, which is the hosted
+        condition, then the resulting identity is read back from the object store so the
+        assertion is about what the commit recorded rather than about it not raising.
+        """
+        env, empty = _host_identity_free_env()
+        self.addCleanup(shutil.rmtree, empty, True)
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, True)
+        _write(root, INCLUDE_DIR.as_posix() + "/core.h", "#ifndef ZARC_CORE_H\n#endif\n")
+        _commit_fixture(root, env=env)
+        author = subprocess.run(["git", "-C", str(root), "log", "-1", "--format=%an <%ae>"],
+                                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                check=True).stdout.decode("utf-8").strip()
+        self.assertEqual("Header fixture <fixture@example.invalid>", author)
+
+    def test_a_host_identity_dependent_fixture_commit_fails_for_real(self):
+        """Control for the case above: the same commit without the fixture-local identity
+        must fail in that environment. Without this, the immunity test could be passing
+        because a developer's configuration leaked through the sanitising.
+        """
+        env, empty = _host_identity_free_env()
+        self.addCleanup(shutil.rmtree, empty, True)
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, True)
+        _write(root, INCLUDE_DIR.as_posix() + "/core.h", "#ifndef ZARC_CORE_H\n#endif\n")
+        for command in (("init", "-q"), ("add", "-A")):
+            subprocess.check_output(["git", *command], cwd=root, env=env)
+        with self.assertRaises(subprocess.CalledProcessError) as caught:
+            subprocess.run(["git", "-c", "commit.gpgsign=false", "commit", "-qm", "fixture"],
+                           cwd=root, env=env, stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, check=True)
+        self.assertNotEqual(0, caught.exception.returncode)
 
     def test_untracked_includer_does_not_discharge_the_surface(self):
         """H4: `consumed` is a claim about tracked sources, so a scratch file must not satisfy it."""
