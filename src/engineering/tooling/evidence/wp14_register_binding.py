@@ -497,9 +497,9 @@ def bind_numerical(document: object, root: Path = ROOT) -> list[str]:
             row = next((r for r in rows if isinstance(r, dict) and r.get("id") == row_id), None)
             if row is None:
                 findings.append(f"gate-capable list names unknown row {row_id}")
-            elif row["grade"] not in GATE_CAPABLE_GRADES:
-                findings.append(f"{row_id}: grade {row['grade']} may not back a gate, so it must not "
-                                "appear in rows_that_could_justify_a_gate_today")
+            elif row.get("grade") not in GATE_CAPABLE_GRADES:
+                findings.append(f"{row_id}: grade {row.get('grade')} may not back a gate, so it must "
+                                "not appear in rows_that_could_justify_a_gate_today")
         for row in rows:
             if isinstance(row, dict) and row.get("grade") == "D_SELF_CONSISTENCY":
                 if row["id"] not in coverage["rows_that_may_not_back_a_gate_without_repair"]:
