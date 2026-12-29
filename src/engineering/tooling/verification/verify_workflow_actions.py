@@ -11,6 +11,42 @@ import re
 ROOT = Path(__file__).resolve().parents[4]
 WORKFLOWS = ROOT / ".github/workflows"
 USES = re.compile(r"^\s*(?:-\s+)?(?:\{\s*)?uses\s*:\s*(?P<value>[^#}]+)")
+# The dispatch-only workflow surface. This register moved here from `aggregate_verification.py`
+# on 2026-12-29 (lane rel6-l2-ledger) when `6da2d1cf` declared the three native gates that landed
+# undeclared and the generator passed the 1,269-line ceiling `tests/test_module_size_ledger.py`
+# records as "a ceiling, not an invitation, so extract the claim data or the seam instead". The
+# extraction is the remedy that sentence names: the same ten filenames and the same set difference
+# moved verbatim, and `aggregate_verification` re-exports both names, so no consumer changed.
+#
+# Installed native campaigns are separate explicit manual operations, not consolidated gates.
+# Five of the manual-only files are single-selection wrappers of
+# `verify-offline-review-gates.yml`, so their shape is constrained by the aggregate gate:
+# `verify-free-quota-gate.yml`, `verify-hosting-capacity.yml`, `verify-outreach-review.yml`,
+# `verify-physical-readiness-inventory.yml` and `verify-profiling-capture-integration.yml`.
+# Five are not wrappers and are excluded by name. `publish-engineering-portal.yml` publishes, and
+# `shared-free-quality-review.yml` delegates to an organisation-owned reusable workflow that
+# `_calls` cannot resolve as a local gate and that reports advisory findings and can gate nothing;
+# neither may be called from the consolidated graph, because admitting either would let an external
+# page publish or an upstream edit decide this repository's verdict. `verify-adaptive-native.yml`,
+# `verify-score-native.yml` and `verify-xil-native.yml` are excluded because each is dispatched on
+# its own against a provisioned host the consolidated run does not have. Measured 2026-12-29 in
+# this lane rather than assumed: each of the three declares `on: workflow_dispatch` and nothing
+# else and contains no `uses: ./.github/workflows/verify-offline-review-gates.yml` line, while
+# `verify-free-quota-gate.yml` and `verify-hosting-capacity.yml` each carry that call with a
+# `selection:` input. The paragraph this replaced said "two are not wrappers", which the three
+# native declarations made stale; the sets themselves are unchanged.
+MANUAL_ONLY_WORKFLOWS = {
+    "publish-engineering-portal.yml", "shared-free-quality-review.yml", "verify-free-quota-gate.yml",
+    "verify-hosting-capacity.yml", "verify-outreach-review.yml",
+    "verify-physical-readiness-inventory.yml", "verify-profiling-capture-integration.yml",
+    "verify-adaptive-native.yml", "verify-score-native.yml", "verify-xil-native.yml",
+}
+
+OFFLINE_GATE_WRAPPERS = MANUAL_ONLY_WORKFLOWS - {
+    "publish-engineering-portal.yml", "shared-free-quality-review.yml",
+    "verify-adaptive-native.yml", "verify-score-native.yml", "verify-xil-native.yml",
+}
+
 COMMIT = re.compile(r"[0-9a-f]{40}")
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
 
