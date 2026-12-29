@@ -511,6 +511,46 @@ class PublishedReleaseIdentityTests(unittest.TestCase):
         findings = self.identity.check(drifted, self.live_tags(), self.today)
         self.assertTrue(any("pyproject.toml" in f for f in findings), findings)
 
+    def test_record_carries_a_ref_listing_reading_that_matches_the_live_remote(self):
+        # F-02 (deep-review 2026-12-29, lane Z4). The guard above compares
+        # `tag_namespace.unfiltered_ref_count` (45, taken 2026-12-25) with the recorded release-tag
+        # list, but the record itself disowns that number: `re_measured_2026-12-29.note` states the
+        # 2026-12-29 prune retired the `archive/*` and `rescue/*` refs, and a current reading lives in
+        # `post_tag_remeasured_2026-12-29`. A guard that consumes a constant the record has superseded
+        # cannot fail, which is how a stale count stayed green. This leg re-runs the listing the record
+        # names and requires the record to contain at least one reading of that command that still
+        # matches the remote, so an unrefreshed record is a finding. It adds a check; it does not
+        # loosen the one above.
+        command = "git ls-remote --tags origin 'refs/tags/v*'"
+        listing = subprocess.run(
+            ["git", "ls-remote", "--tags", "origin", "refs/tags/v*"], cwd=str(ROOT),
+            capture_output=True, text=True, encoding="utf-8", timeout=120)
+        self.assertEqual(listing.returncode, 0, listing.stderr[-300:])
+        lines = [line for line in listing.stdout.splitlines() if line.strip()]
+        names = self.identity.release_tag_names("\n".join(lines))
+        tag_namespace = self.record["tag_namespace"]
+        readings = [tag_namespace] + [
+            block for key, block in tag_namespace.items()
+            if isinstance(block, dict) and "unfiltered_ref_count" in block]
+        current = [r for r in readings if r.get("command") == command
+                   and r.get("unfiltered_ref_count") == len(lines)]
+        self.assertTrue(
+            current,
+            f"no ref-listing reading in release-identity-2026-12-25.json matches the live remote "
+            f"({command} printed {len(lines)} lines, release tags {names}); recorded counts: "
+            + ", ".join(f"{r.get('command')}={r.get('unfiltered_ref_count')}" for r in readings))
+        # Every reading that claims to match must also state the tag names the remote actually
+        # carries, so a count cannot be refreshed while the list beside it rots.
+        for reading in current:
+            self.assertEqual(sorted(reading["release_tags"]), sorted(names))
+        # And a top-level count that no longer matches the remote must be labelled as superseded in
+        # the record, not left as the first number a reader finds.
+        if tag_namespace["unfiltered_ref_count"] != len(lines):
+            self.assertIn(
+                "superseded", json.dumps(tag_namespace, ensure_ascii=False),
+                "the top-level ref count no longer matches the remote and no block says it is "
+                "superseded")
+
     def test_filtering_ignores_rescue_refs_and_peeled_objects(self):
         listing = "\n".join([
             "aaaa" * 10 + "\trefs/tags/v1.0.0",
