@@ -19,11 +19,6 @@ from tempfile import TemporaryDirectory
 from engineering.platform.coordinated_update import CoordinatedUpdate, UpdateNode
 
 CRYPTOGRAPHY_AVAILABLE = importlib.util.find_spec("cryptography") is not None
-# The runtime the campaign is admitted on: the same literal
-# engineering.platform.signed_update_review refuses anything else with, and the same
-# version .github/dependencies/platform-verification-requirements.txt pins (that
-# equivalence is policed by tests/test_dependency_campaign_pins.py).
-REQUIRED_CRYPTOGRAPHY = "51.0.1"
 
 
 class CoordinatedUpdateLifecycleCampaignTests(unittest.TestCase):
@@ -146,17 +141,22 @@ class CoordinatedUpdateLifecycleCampaignTests(unittest.TestCase):
 class CampaignCheckpointRefusalTests(unittest.TestCase):
     def setUp(self):
         import cryptography
-        if cryptography.__version__ != REQUIRED_CRYPTOGRAPHY:
+        # The literal stays inline on purpose: this site is one of the guard files
+        # tests/test_dependency_campaign_pins.py compares against the cryptography pin
+        # in .github/dependencies/platform-verification-requirements.txt, and
+        # engineering.platform.signed_update_review raises
+        # "unsupported cryptography runtime version" for anything else.
+        if cryptography.__version__ != "51.0.1":
             # The library is present, so this is not an absent-toolchain skip: the
             # campaign cannot run in this environment, and
             # engineering.platform.signed_update_review rejects the runtime outright
             # with "unsupported cryptography runtime version". A skip here previously
             # reported six refused-corruption checks as "not applicable".
             self.fail("cryptography %s is installed but the checkpoint campaign is admitted on "
-                      "%s (pinned in .github/dependencies/platform-verification-requirements.txt "
+                      "51.0.1 (pinned in .github/dependencies/platform-verification-requirements.txt "
                       "and required by engineering.platform.signed_update_review); a present "
                       "runtime the campaign refuses is a failure, not a skip"
-                      % (cryptography.__version__, REQUIRED_CRYPTOGRAPHY))
+                      % cryptography.__version__)
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         key = Ed25519PrivateKey.generate()
         payload = b"synthetic"
