@@ -12,6 +12,7 @@
 #include "feedback.h"
 #include "recovery.h"
 #include "zarc/native_queue.h"
+#include "zarc/native_log_wire.h"
 #if defined(CONFIG_ZARC_P01_DIAG_FLASH)
 #include "zarc/zephyr_diagnostic_flash.h"
 #include <zephyr/sys/atomic.h>
@@ -244,6 +245,9 @@ static int drain_records(void)
 #endif
     struct zarc_record r;
     for (unsigned i=0;i<32 && zarc_records_take(&records,&r)==ZARC_OK;++i) {
+        char line[256];
+        if (!zarc_native_log_format(P01_ROLE,&r,line,sizeof line)) return -1;
+        printk("%s",line);
         if (r.kind==ZARC_RECORD_FAULT || r.kind==ZARC_RECORD_LOG) {
 #if defined(CONFIG_ZARC_P01_DIAG_FLASH)
             if (diagnostic_submit(&r)) {
@@ -456,6 +460,7 @@ int main(void)
     reason="ethernet";
     if (network_start()) goto fail;
 #endif
+    if (diagnostic(ZARC_RECORD_LOG,1,0) || drain_records()) goto fail;
     printk("ZARC-P01-NET %s READY runtime=1\n",names[P01_ROLE]);
 #if P01_ROLE <= 2
     for (;;) {

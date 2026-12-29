@@ -20,3 +20,9 @@ The view is a bounded laboratory visualization, not a complete vehicle
 digital twin, authenticated production endpoint, or physical measurement.
 
 Live capture delivery is buffered per ECU: a complete validated role capture must be stable across successive reads before delivery. This is not immediate per-line streaming or a synchronized clock. Incomplete captures are retried within a bounded deadline; semantic failures are logged and surfaced as typed error events, and the final files must still match delivered observations. The independent stream verifier reports producer failure reasons. Native verification must pass on the combined revision before any development success claim.
+
+## Studio log collection
+
+P01 firmware emits bounded native records as ZARC-LOG/1 JSON lines on its console. The Studio observability collector can ingest a captured console stream using its file or serial input. Controller, epoch, tick, sequence and record fields are preserved. Ticks are device-local and require external synchronization for cross-ECU timing.
+
+Only records produced by instrumented services are available. Other firmware and operating-system logs need their own configured sources. Console formatting and transmission run in the drain path and can affect timing. Validate throughput, queue overflow and the Zephyr target build on the intended board before relying on this path for timing-sensitive use.
