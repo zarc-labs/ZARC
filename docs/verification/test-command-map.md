@@ -8,11 +8,11 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 711 |
-| of those, under `tests/` | 661 |
+| `test_*.py` files in the tree | 712 |
+| of those, under `tests/` | 662 |
 | discovery rules declared in CI sources | 56 |
-| suites reached by exactly one command | 314 |
-| suites whose only command is the aggregate Python campaign | 294 |
+| suites reached by exactly one command | 315 |
+| suites whose only command is the aggregate Python campaign | 295 |
 | suites with no CI command | 1 |
 | CI source files parsed | 138 |
 
@@ -242,6 +242,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_review_inventory.py` | 1 | 1 | 0 |
 | `tests/test_review_provenance_truth.py` | 1 | 0 | 1 |
 | `tests/test_review_register_currency.py` | 1 | 1 | 0 |
+| `tests/test_rt001_zephyr_audit_carrier.py` | 1 | 0 | 1 |
 | `tests/test_runtime_include_direction.py` | 1 | 0 | 1 |
 | `tests/test_scenario_snapshot.py` | 1 | 0 | 1 |
 | `tests/test_site_verification.py` | 1 | 0 | 1 |
