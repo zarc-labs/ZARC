@@ -62,8 +62,8 @@
     },
     "tests/simulation": {
       "aggregate_only": 0,
-      "specialized": 184,
-      "suites": 184
+      "specialized": 186,
+      "suites": 186
     },
     "tests/test_acceptance_no_claim_ratchet.py": {
       "aggregate_only": 1,
@@ -585,6 +585,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_edition6_reverse_lookup.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_edition6_timing_boundary.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -596,6 +601,11 @@
       "suites": 1
     },
     "tests/test_execution_evidence.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_execution_ledger.py": {
       "aggregate_only": 1,
       "specialized": 0,
       "suites": 1
@@ -3121,7 +3131,15 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
+    "tests/simulation/test_oaif6_can_binding_virtual.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
+    ],
     "tests/simulation/test_oaif6_someip_diagnostics.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
+    ],
+    "tests/simulation/test_oaif6_someip_diagnostics_exchange.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
@@ -3886,6 +3904,9 @@
     "tests/test_edition6_responsibility_map.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_edition6_reverse_lookup.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_edition6_timing_boundary.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -3893,6 +3914,9 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_execution_evidence.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_execution_ledger.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_experience_browser.py": [
@@ -4424,11 +4448,11 @@
   "totals": {
     "ci_source_files": 138,
     "discovery_rules": 56,
-    "suites": 702,
-    "suites_only_in_aggregate_campaign": 292,
-    "suites_under_tests": 652,
+    "suites": 706,
+    "suites_only_in_aggregate_campaign": 294,
+    "suites_under_tests": 656,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 312
+    "suites_with_one_executor": 314
   },
   "uncovered_unexempt": []
 }
