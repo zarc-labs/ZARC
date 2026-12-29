@@ -14,7 +14,7 @@ from engineering.tooling.evidence import master_rtm
 from engineering.tooling.evidence.master_rtm import (
     FIELDS, OUTPUT, ROOT, SCHEMA, STUDIO_EXTERNAL_TOTAL,
     build_mappings, build_rows, collect, compare, compute_metrics,
-    expected_artifacts, validate)
+    expected_artifacts, render_mapping, validate)
 
 BASELINE_CLASSES = {"BASELINE_REQUIREMENT", "BASELINE_CLAUSE"}
 NATIVE_SELECTOR_PREFIXES = ("ctest:", "robot:")
@@ -427,10 +427,24 @@ class MasterRtmPointerTests(unittest.TestCase):
                            "test_case_id", "test_symbol", "test_assertion"):
                 self.assertEqual(row[column], "-", f"{row['obligation_id']}.{column}")
 
-    def test_the_test_mapping_register_is_a_declared_input(self):
-        self.assertIn(master_rtm.MAPPING_TESTS, master_rtm.INPUT_PATHS)
+    def test_the_test_mapping_is_derived_and_no_self_produced_file_is_an_input(self):
+        # Retargeted, not deleted: this test asserted `assertIn(MAPPING_TESTS, INPUT_PATHS)` and
+        # so pinned the self-reference that made one render pass report its own fresh output
+        # STALE (issue #1861). The invariant now pinned is strictly stronger -- no file this
+        # module writes is a declared input, and the mapping the matrix transcribes is the one
+        # the registers produce. Positive control beside it: the published CSV is still the
+        # derived rows, byte for byte, so the digest did not simply stop covering the mapping.
+        self.assertNotIn(master_rtm.MAPPING_TESTS, master_rtm.INPUT_PATHS)
         manifest = json.loads((ROOT / OUTPUT / "manifest.json").read_text(encoding="utf-8"))
-        self.assertIn(master_rtm.MAPPING_TESTS.as_posix(), manifest["inputs"])
+        self.assertNotIn(master_rtm.MAPPING_TESTS.as_posix(), manifest["inputs"])
+        produced = set(expected_artifacts(ROOT))
+        self.assertFalse(produced & {path.as_posix() for path in master_rtm.INPUT_PATHS},
+                         "the published input digest covers a file this module writes")
+        self.assertIn(master_rtm.LINKS, master_rtm.INPUT_PATHS)
+        self.assertEqual(self.data["mapping_tests"],
+                         build_mappings(self.data)["requirements-to-tests.csv"])
+        self.assertEqual(render_mapping(self.data["mapping_tests"]),
+                         (ROOT / master_rtm.MAPPING_TESTS).read_text(encoding="utf-8"))
 
     def test_a_link_without_source_paths_renders_hyphen(self):
         # Synthetic input: pointers never fabricate a value the link omits.
@@ -546,6 +560,79 @@ class MasterRtmMetricTests(unittest.TestCase):
 
 
 class MasterRtmFreshnessTests(unittest.TestCase):
+    @staticmethod
+    def _registers_only(root):
+        """A tree holding the declared inputs and none of this module's generated files."""
+        for relative in master_rtm.INPUT_PATHS:
+            target = root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / relative, target)
+        return root
+
+    def test_one_render_pass_leaves_every_artifact_current(self):
+        # Issue #1861, the invariant this restores: ONE pass is a fixed point. The input edited
+        # here is the one that moves the mapping -- the candidate link register renders it -- and
+        # that is precisely the state where the base reported FOUR artifacts STALE after a single
+        # pass (transcript in the lane findings file): the digest covered the mapping's pre-write
+        # bytes, and `test_file` transcribed them. So this fails on the base for two independent
+        # reasons and passes only when neither self-reference survives.
+        with TemporaryDirectory() as directory:
+            root = self._registers_only(Path(directory))
+            links = root / master_rtm.LINKS
+            before = links.read_text(encoding="utf-8")
+            moved = before.replace('"src/runtime/core/tests/test_cbor_schema.h",',
+                                   '"tests/test_master_rtm.py",', 1)
+            self.assertNotEqual(moved, before, "the edited link is no longer in the register")
+            links.write_text(moved, encoding="utf-8", newline="")
+            self.assertEqual(master_rtm.main(["--root", str(root)]), 0)
+            self.assertEqual(master_rtm.main(["--root", str(root), "--check"]), 0)
+            # Anti-vacuity: that single pass really rewrote the mapping, and the matrix followed
+            # it in the same pass rather than lagging one run behind.
+            self.assertNotEqual((root / master_rtm.MAPPING_TESTS).read_text(encoding="utf-8"),
+                                (ROOT / master_rtm.MAPPING_TESTS).read_text(encoding="utf-8"))
+            self.assertNotEqual(
+                (root / OUTPUT / "reports" / "master-rtm.csv").read_text(encoding="utf-8"),
+                (ROOT / OUTPUT / "reports" / "master-rtm.csv").read_text(encoding="utf-8"))
+
+    def test_the_published_digest_still_moves_when_an_input_moves(self):
+        # Positive control beside the one-pass invariant: taking the self-produced mapping out of
+        # the input set must not have turned the published digest into a constant. One byte that
+        # no renderer reads, added to a file the digest does read, still has to make `--check`
+        # refuse, and the re-render must converge -- in one pass, in both directions.
+        with TemporaryDirectory() as directory:
+            root = self._registers_only(Path(directory))
+            self.assertEqual(master_rtm.main(["--root", str(root)]), 0)
+            self.assertEqual(master_rtm.main(["--root", str(root), "--check"]), 0)
+            first = json.loads((root / OUTPUT / "manifest.json").read_text(encoding="utf-8"))
+            with (root / master_rtm.EVIDENCE_CLAIMS).open("ab") as handle:
+                handle.write(b"\n")
+            self.assertEqual(master_rtm.main(["--root", str(root), "--check"]), 1)
+            self.assertEqual(master_rtm.main(["--root", str(root)]), 0)
+            second = json.loads((root / OUTPUT / "manifest.json").read_text(encoding="utf-8"))
+            self.assertNotEqual(first["input_digest"], second["input_digest"])
+            self.assertEqual(master_rtm.main(["--root", str(root), "--check"]), 0)
+
+    def test_a_hand_edited_mapping_is_refused_and_cannot_reach_the_matrix(self):
+        # The mapping left the input set, so the gate polices it the other way round: a hand-edit
+        # is reported STALE against the derived bytes, and -- unlike the behaviour at the base,
+        # where the tampered row was transcribed into the matrix -- an invented test path cannot
+        # enter master-rtm.csv unless the candidate link register records it.
+        with TemporaryDirectory() as directory:
+            root = self._registers_only(Path(directory))
+            self.assertEqual(master_rtm.main(["--root", str(root)]), 0)
+            matrix = root / OUTPUT / "reports" / "master-rtm.csv"
+            published = matrix.read_text(encoding="utf-8")
+            mapping = root / master_rtm.MAPPING_TESTS
+            mapping.write_text(mapping.read_text(encoding="utf-8")
+                               + "ZARC-CON-023,CANDIDATE_TEST_PATH,tests/invented_by_hand.py,-\n",
+                               encoding="utf-8", newline="")
+            self.assertEqual(master_rtm.main(["--root", str(root), "--check"]), 1)
+            self.assertEqual(master_rtm.main(["--root", str(root)]), 0)
+            self.assertEqual(master_rtm.main(["--root", str(root), "--check"]), 0)
+            self.assertEqual(matrix.read_text(encoding="utf-8"), published)
+            self.assertNotIn("tests/invented_by_hand.py",
+                             matrix.read_text(encoding="utf-8"))
+
     def test_the_committed_artifacts_match_the_registers(self):
         artifacts = expected_artifacts(ROOT)
         self.assertEqual(len(artifacts), 10)

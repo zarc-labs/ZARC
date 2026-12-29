@@ -39,8 +39,10 @@ value sets instead of a single entry:
 - `requirements-to-source.csv` (feeds the RTM `source_file` column)
 - `requirements-to-tests.csv` (kinds: `CANDIDATE_TEST_PATH`, `UNIT_SELECTOR`,
   `WORKFLOW_TEST_REF`; the first two path kinds feed the RTM `test_file`
-  column. Because the matrix reads this register, the generator refreshes the
-  mappings first and `--check` fails if the matrix predates a mapping refresh)
+  column. The matrix and this table are both rendered from the candidate
+  implementation register in the same pass, so the mapping is generated output:
+  it is not a declared input of its own digest, and one render leaves it CURRENT
+  (issue #1861))
 - `requirements-to-architecture.csv` (kinds: `CAPABILITY`, `COMPONENT`,
   `INTERFACE`, `ADR`)
 - `requirements-to-evidence.csv` (current state: every obligation `MISSING`; the

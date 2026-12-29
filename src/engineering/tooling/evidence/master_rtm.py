@@ -5,8 +5,7 @@ This is the single consolidated traceability artifact for the ZARC baseline. It
 reads the immutable requirements registers, the controlled architecture
 traceability registers, the candidate implementation register, the assessment
 register, the allocation review register, the cross-repository mirror rows in
-the master task register, the simulation evidence-claims register and the
-normalized test mapping register, and renders:
+the master task register and the simulation evidence-claims register, and renders:
 
 - docs/traceability/reports/master-rtm.csv       (one row per obligation)
 - docs/traceability/reports/coverage.json        (metrics with formulas)
@@ -16,7 +15,8 @@ normalized test mapping register, and renders:
 
 `--check` fails when any committed artifact no longer matches the registers at
 the current revision, the same freshness discipline gap_analysis.py applies to
-the gap-analysis report.
+the gap-analysis report. One pass is a fixed point: nothing this module writes is read back as
+an input, so the published input digest names only files the run does not produce (issue #1861).
 
 Honesty rules baked into this generator:
 
@@ -72,10 +72,10 @@ EVIDENCE_CLAIMS = Path("simulation/evidence-claims.json")
 # fail-closed token, which is the state at this revision.
 CI_ARTIFACTS = Path("docs/traceability/evidence/ci-artifact-manifest.json")
 OUTPUT = Path("docs/traceability")
-# The normalized test mapping is the row-level test-pointer source for the RTM
-# (G4-02): WORKFLOW_TEST_REF and CANDIDATE_TEST_PATH rows become the verbatim
-# test_file cells. It is a generated file, listed as an input so the freshness
-# gate and the manifest digest cover exactly what determines the matrix.
+# The normalized test mapping is the RTM's row-level test-pointer source (G4-02): WORKFLOW_TEST_REF
+# and CANDIDATE_TEST_PATH rows become the verbatim test_file cells. It is generated here from LINKS,
+# so it is an output and not an input: absent from INPUT_PATHS, and `collect` derives the rows rather
+# than reading the file back -- one pass reported its own fresh bytes STALE before this (issue #1861).
 MAPPING_TESTS = OUTPUT / "mappings" / "requirements-to-tests.csv"
 SCHEMA = "zarc.master-rtm/1"
 
@@ -202,7 +202,7 @@ INPUT_PATHS = [
     REGISTER / "trace.csv", REGISTER / "needs.csv",
     REGISTER / "manifest.json", REGISTER / "approval.json",
     LINKS, ASSESSMENTS, ARCH_TRACE, CLAUSE_TRACE, ALLOCATION_REVIEW,
-    TASK_REGISTER, EVIDENCE_CLAIMS, MAPPING_TESTS, CI_ARTIFACTS,
+    TASK_REGISTER, EVIDENCE_CLAIMS, CI_ARTIFACTS,
 ]
 
 
@@ -221,7 +221,23 @@ def collect(root):
                          for row in read_csv(root / ALLOCATION_REVIEW)}
     tasks = read_csv(root / TASK_REGISTER)
     claims = read_json(root / EVIDENCE_CLAIMS)
-    mapping_tests = read_csv(root / MAPPING_TESTS)
+    # Derived from the link register, not from the published CSV this run rewrites (issue #1861);
+    # `build_mappings` renders these rows, so both surfaces agree by dataflow and not by chance.
+    linked = {link["requirement_id"]: link for link in links}
+    mapping_tests = []
+    for obligation in sorted({row["ID"] for row in requirements}
+                             | {row["Clause_ID"] for row in clauses}):
+        link = linked.get(obligation) or {}
+        workflow = link.get("workflow") or NONE
+        for kind, values in (("CANDIDATE_TEST_PATH", sorted(link.get("test_paths") or [])),
+                             ("UNIT_SELECTOR", link.get("unit_test_ids") or [])):
+            for value in values:
+                mapping_tests.append({"Obligation_ID": obligation, "Kind": kind, "Value": value,
+                                      "Workflow": workflow})
+        for ref in link.get("workflow_test_refs") or []:
+            mapping_tests.append({"Obligation_ID": obligation, "Kind": "WORKFLOW_TEST_REF",
+                                  "Value": ref.get("test_path", NONE),
+                                  "Workflow": ref.get("workflow") or workflow})
     # Fail-closed by construction: an empty mapping is the truthful state while no CI artifact is
     # retained in-tree, and a manifest whose rows do not verify refuses rather than degrading.
     evidence_bindings = ci_artifact_manifest.verified_bindings(root)
@@ -240,10 +256,10 @@ def collect(root):
 # The RTM turns from a status ledger into a pointer graph by transcribing, per
 # obligation, exactly what the controlled inputs record. Nothing is invented:
 # each cell is the verbatim, semicolon-joined value set taken from
-# candidate-implementation-links.json (source paths) and the normalized
-# mappings/requirements-to-tests.csv register (test paths); a hyphen means the
-# inputs genuinely carry no such row. The mappings/ tables stay authoritative
-# for the individual edges.
+# candidate-implementation-links.json (source paths) and the test mapping that same
+# register produces (test paths, rendered to mappings/requirements-to-tests.csv); a
+# hyphen means the inputs genuinely carry no such row. The mappings/ tables stay
+# authoritative for the individual edges.
 
 TEST_POINTER_KINDS = ("CANDIDATE_TEST_PATH", "WORKFLOW_TEST_REF")
 
@@ -669,22 +685,6 @@ def build_mappings(data):
         {"Obligation_ID": obligation, "Path": path, "Role": "CANDIDATE_SOURCE"}
         for obligation in obligations
         for path in sorted(linked[obligation].get("source_paths") or [])]
-    requirements_to_tests = []
-    for obligation in obligations:
-        link = linked[obligation]
-        for path in sorted(link.get("test_paths") or []):
-            requirements_to_tests.append(
-                {"Obligation_ID": obligation, "Kind": "CANDIDATE_TEST_PATH",
-                 "Value": path, "Workflow": link.get("workflow") or NONE})
-        for selector in link.get("unit_test_ids") or []:
-            requirements_to_tests.append(
-                {"Obligation_ID": obligation, "Kind": "UNIT_SELECTOR",
-                 "Value": selector, "Workflow": link.get("workflow") or NONE})
-        for ref in link.get("workflow_test_refs") or []:
-            requirements_to_tests.append(
-                {"Obligation_ID": obligation, "Kind": "WORKFLOW_TEST_REF",
-                 "Value": ref.get("test_path", NONE),
-                 "Workflow": ref.get("workflow") or link.get("workflow") or NONE})
     requirements_to_architecture = []
     for obligation in obligations:
         arch = data["clause_arch"].get(obligation) or data["arch"].get(obligation)
@@ -726,7 +726,7 @@ def build_mappings(data):
         "needs-to-requirements.csv": needs_to_requirements,
         "requirements-to-clauses.csv": requirements_to_clauses,
         "requirements-to-source.csv": requirements_to_source,
-        "requirements-to-tests.csv": requirements_to_tests,
+        "requirements-to-tests.csv": data["mapping_tests"],
         "requirements-to-architecture.csv": requirements_to_architecture,
         "requirements-to-evidence.csv": requirements_to_evidence,
     }
