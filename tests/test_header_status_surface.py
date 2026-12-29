@@ -210,7 +210,8 @@ class HeaderStatusSurfaceTests(unittest.TestCase):
         root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, root, True)
         _write(root, INCLUDE_DIR.as_posix() + "/core.h", "#ifndef ZARC_CORE_H\n#endif\n")
-        for command in (("init", "-q"), ("add", "-A"),
+        for command in (("init", "-q"), ("config", "user.name", "Header fixture"),
+                        ("config", "user.email", "fixture@example.invalid"), ("add", "-A"),
                         ("-c", "commit.gpgsign=false", "commit", "-qm", "fixture")):
             subprocess.check_output(["git", *command], cwd=root)
         with self.assertRaisesRegex(ValueError, "candidate implementation links"):
