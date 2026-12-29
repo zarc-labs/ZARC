@@ -188,6 +188,18 @@ jobs:
             --source "$GITHUB_WORKSPACE" --topology "$RUNNER_TEMP/vehicle-topology.json" \
             --topology-sha256 "$(sha256sum "$RUNNER_TEMP/vehicle-topology.json" | cut -d' ' -f1)" \
             --zephyr-workspace "$RUNNER_TEMP/zephyr-workspace" --output "$RUNNER_TEMP/composed-target-evidence"
+      - name: Verify Linux ELF and QEMU AArch64 ZARC targets
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu libc6-dev-arm64-cross qemu-user
+          topology="$RUNNER_TEMP/target-topology.json"
+          pin="$(sha256sum "$topology" | cut -d' ' -f1)"
+          python3 -B simulation/virtual-communication/linux_target.py --source "$GITHUB_WORKSPACE" \
+            --topology "$topology" --topology-sha256 "$pin" --output "$RUNNER_TEMP/linux-target"
+          python3 -B simulation/virtual-communication/linux_target.py --source "$GITHUB_WORKSPACE" \
+            --topology "$topology" --topology-sha256 "$pin" --compiler aarch64-linux-gnu-gcc \
+            --emulator qemu-aarch64 --output "$RUNNER_TEMP/qemu-target"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
@@ -208,3 +220,5 @@ jobs:
             ${{ runner.temp }}/target-topology-evidence/
             ${{ runner.temp }}/virtual-bus-campaign/
             ${{ runner.temp }}/composed-target-evidence/
+            ${{ runner.temp }}/linux-target/
+            ${{ runner.temp }}/qemu-target/
