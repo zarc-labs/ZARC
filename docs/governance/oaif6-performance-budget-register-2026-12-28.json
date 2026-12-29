@@ -57,9 +57,9 @@
     "consequence": "assess_budget() is reachable in production code but has never been called with a real budget. The budget-verdict path is therefore unexercised outside its own synthetic unit fixture."
   },
   "measured_hosted_wiring": {
-    "method": "grep -rhoE 'tests[.](platform|simulation|engineering_services)[.]test_[a-z0-9_]+' .github/workflows/*.yml, plus a per-name grep of .github/workflows and .github/scripts for each harness module and test module at basis_revision. The two suites this lane authored are listed here too: being unhosted is a fact about them, not an omission, and the register would be misleading if it recorded only the harnesses it found already orphaned.",
+    "method": "grep -rhoE 'tests[.](platform|simulation|engineering_services)[.]test_[a-z0-9_]+' .github/workflows/*.yml, plus a per-name grep of .github/workflows and .github/scripts for each harness module and test module at basis_revision. The two suites this lane authored are listed here too: being unhosted is a fact about them, not an omission, and the register would be misleading if it recorded only the harnesses it found already orphaned. Re-pointed 2026-12-29 for the discovery_root citation: 4294479a inserted a toolchain and socket preflight block above the discovery step of .github/scripts/full-python-campaign.sh, which pushed that step from line 101 to line 121 while leaving the command itself byte-identical (`git show 4294479a~1:...full-python-campaign.sh` line 101 and `git show HEAD:...` line 121 are the same text). The citation follows the step it names; the wiring census, the recorded command text and the count of root discovery steps are unchanged.",
     "discovery_root": {
-      "citation": ".github/scripts/full-python-campaign.sh:101",
+      "citation": ".github/scripts/full-python-campaign.sh:121",
       "text": "python -m unittest discover -s tests -t ."
     },
     "named_in_workflows": [
