@@ -63,10 +63,18 @@ REGISTRY_SCHEMA = "zarc.studio-provider-operation-registry/1"
 RECORD_SCHEMA = "zarc.studio-provider-operation-record/1"
 MEASURED = "2026-12-28"
 
-#: The Studio revision every ``studio_*`` field below was read at. Mandate correction: this is
-#: live ZARC-Studio ``main``, NOT the ZARC pin. `.github/zarc-studio-pin.json` carries
-#: ``f1ff007bb31354c398714768579092df163f0e46``, which has zero ``edition6/`` references and whose
-#: ``oaif5-zonal-lab.mjs`` is 25,801 bytes, so the pin cannot be the comparison basis.
+#: The Studio revision every ``studio_*`` field below was read at, and it is NOT the ZARC pin.
+#: Originally (2026-12-28) this said the pin could not be the comparison basis because it was silent:
+#: ``f1ff007bb31354c398714768579092df163f0e46`` had zero ``edition6/`` references and a 25,801-byte
+#: ``oaif5-zonal-lab.mjs``. That reason expired on 2026-12-29 when `.github/zarc-studio-pin.json` was
+#: refreshed to ``7df5df3ff32f1af3686f7fb5072967a674da0cf2``, which carries 55 ``edition6/`` references
+#: in a 226,637-byte workbench; the pin is now 26 commits AHEAD of this revision, not behind it. The
+#: separation holds for a different and stronger reason: every ``studio_*`` field below was read out of
+#: THIS tree, so this constant is an evidence citation, while the pin is the release consumption
+#: pointer that `.github/scripts/verify-studio-pin.sh` keeps near Studio main. Advancing this constant
+#: means re-measuring each field against the newer workbench, not editing a number, so it stays pinned
+#: to the revision that was actually read until that re-read is done.
+#: Provenance: DELEGATED_AGENT_REL6_2026-12-29; review status NOT_RECORDED.
 STUDIO_REVISION = "b60e3241dac3231c570d2de249052ef7a1b79b6f"
 
 # --- the four axes, declared disjoint -------------------------------------------------------
