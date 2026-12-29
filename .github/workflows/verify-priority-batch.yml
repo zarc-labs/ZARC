@@ -112,7 +112,13 @@ jobs:
               "can": ("tests.simulation.test_can_observation",
                       "tests.simulation.test_communication_socketcan",
                       "tests.simulation.test_can_bus_lifecycle",
-                      "tests.simulation.test_communication_isotp"),
+                      "tests.simulation.test_communication_isotp",
+                      # E6I-S-CAN-VIRTUAL / E6I-S-CAN-FD-VIRTUAL are tiered VIRTUAL_WIRE_EVIDENCE on
+                      # oaif6_can_binding.exchange_virtual. Nothing else in this repository drives that
+                      # function against a kernel: the private vcan-zarc link provisioned above is the
+                      # only substrate it accepts, and the module's own skip reason says the tier is not
+                      # earned where it cannot run.
+                      "tests.simulation.test_oaif6_can_binding_virtual"),
               "ethernet": ("tests.simulation.test_ethernet_link",
                            "tests.simulation.test_ethernet_linux",
                            "tests.simulation.test_gptp_quality",
@@ -142,6 +148,14 @@ jobs:
               "incident_regression": (
                   "tests.local_exchange.test_incident_reproduction",
                   "tests.local_exchange.test_observation_replay"),
+              # Edition 6 interoperability rows that claim a tier above DECLARATION and that no other
+              # leg executed. `exchange_local` really opens two loopback UDP sockets, and
+              # `reverse_lookup` is the only backing the two inverse rows have. Both modules are
+              # skip-free, which is what makes them admissible in a driver whose verdict is
+              # "everything discovered must PASS".
+              "oaif6_interop": (
+                  "tests.simulation.test_oaif6_someip_diagnostics_exchange",
+                  "tests.test_edition6_reverse_lookup"),
           }
           def main():
               revision = checkout_identity(Path.cwd())

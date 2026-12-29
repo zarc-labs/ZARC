@@ -123,6 +123,28 @@ jobs:
             cat "$RUNNER_TEMP/oaif6-studio-parity.json"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Execute the matrix's cross-repo assertions against the measured basis
+        # Eight tests in `tests.test_studio_operation_matrix.StudioBasisTests` compare the vendored
+        # Edition 6 surfaces against the real Studio tree and were dead weight: the class skips unless
+        # ZARC_STUDIO_BASIS_DIR points at the revision the matrix records, and no workflow ever set it.
+        # This checkout is that revision -- asserted two steps above -- so the step runs them for real.
+        # The guard reads STUDIO_REVISION out of the test file rather than repeating it here, and the
+        # result is refused on a skip: a cross-repo suite that silently skips is how a green leg stops
+        # meaning anything.
+        run: |
+          set -euo pipefail
+          want="$(grep -m1 '^STUDIO_REVISION = ' "$GITHUB_WORKSPACE/zarc/tests/test_studio_operation_matrix.py" | tr -d '"' | awk '{print $3}')"
+          test -n "$want"
+          test "$(git -C "$GITHUB_WORKSPACE/studio-edition6-basis" rev-parse HEAD)" = "$want"
+          cd "$GITHUB_WORKSPACE/zarc"
+          ZARC_STUDIO_BASIS_DIR="$GITHUB_WORKSPACE/studio-edition6-basis" \
+            PYTHONPATH="$GITHUB_WORKSPACE/zarc/src;$GITHUB_WORKSPACE/zarc" \
+            python3 -B -m unittest -v tests.test_studio_operation_matrix.StudioBasisTests \
+            2>&1 | tee "$RUNNER_TEMP/studio-basis-tests.log"
+          if grep -q "skipped" "$RUNNER_TEMP/studio-basis-tests.log"; then
+            echo "::error::the cross-repo matrix suite skipped; it must run against the basis it names"
+            exit 1
+          fi
       - name: Verify the exact candidate using Studio
         run: |
           set -euo pipefail
