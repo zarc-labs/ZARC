@@ -1,4 +1,21 @@
 # SPDX-License-Identifier: Apache-2.0
+# ZARC-DISPATCH-ONLY: vendor-runtime conformance gate (audit finding L-13). No push,
+# pull_request or schedule trigger fires this file and no tracked workflow names it in a
+# `uses:`. The job is refused by its own guards unless five values supplied by the lab host are
+# already present — ZARC_ADAPTIVE_INCLUDE_DIRS, ZARC_ADAPTIVE_LIBRARIES,
+# ZARC_ADAPTIVE_RUNTIME_ROOT, ZARC_ADAPTIVE_CLIENT_BIN and ZARC_ADAPTIVE_CLIENT_UID — and it
+# replaces the runtime's installed client binary for the duration of the run, restoring it from a
+# copy on exit. Nothing in this repository can produce an installed AUTOSAR Adaptive SDK or that
+# isolated runtime, and the job additionally needs the `capi-virtual` self-hosted label, so no
+# automatic verdict on the hosted runner set can execute it. Declared rather than deleted because
+# it is the only machine-readable statement of how the native CAPI client is exercised against a
+# real Adaptive runtime rather than a stand-in.
+# ZARC-DISPATCH-EXECUTES: the evidence this workflow produces is unique to it. Measured
+# 2026-12-29: no path under src/engineering/platform/native-adaptive, and neither
+# `verify_capture.py` nor `native-adaptive`, is named by any other file in .github/workflows/ or
+# .github/scripts/, and docs/verification/test-command-map.json records no suite on that
+# directory. The result is not implied by any automatic verdict and stays unmeasured until
+# dispatched, which is what the label in docs/verification/configuration-control.md records.
 name: AUTOSAR Adaptive native CAPI
 on:
   workflow_dispatch:

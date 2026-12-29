@@ -1,4 +1,19 @@
 # SPDX-License-Identifier: Apache-2.0
+# ZARC-DISPATCH-ONLY: independent-peer conformance gate (audit finding L-13). No push,
+# pull_request or schedule trigger fires this file and no tracked workflow names it in a
+# `uses:`. It cannot run inside an automatic verdict because it needs two things the pinned
+# repository surface does not provide: network access to fetch the independent Eclipse S-CORE
+# peer at scrample revision 09bad40e9 (the full literal the fetch step pins below), and a Bazel 8.6.0
+# toolchain that no file under .github/dependencies/ or .github/scripts/ provisions (measured
+# 2026-12-29: a case-insensitive search for "bazel" across both directories returns nothing).
+# It also drives two processes across the runner's network with `sudo -n`. Declared rather than
+# deleted because it is the only machine-readable statement of how the native LoLa probe is
+# checked against a genuinely independent implementation rather than against itself.
+# ZARC-DISPATCH-EXECUTES: the evidence this workflow produces is unique to it. Measured
+# 2026-12-29: no path under src/engineering/platform/native-score, and neither `scrample`,
+# `check_capture` nor the probe, is named by any other file in .github/workflows/ or
+# .github/scripts/, and docs/verification/test-command-map.json records no suite on that
+# directory. Nothing automatic implies this result, so it stays unmeasured until dispatched.
 name: Native Eclipse S-CORE peer
 on:
   workflow_dispatch:

@@ -391,12 +391,21 @@ class DispatchOnlyWorkflowDeclarationTests(unittest.TestCase):
         # declares itself below instead of being reached from a verdict, and it is listed in
         # aggregate_verification.MANUAL_ONLY_WORKFLOWS, which is what keeps the consolidated
         # reusable-workflow graph from demanding a call site for it.
+        # 2026-12-29: three more joined when the interoperability wave landed
+        # verify-score-native.yml, verify-adaptive-native.yml and verify-xil-native.yml. Those two
+        # sets already agreed — MANUAL_ONLY_WORKFLOWS carried all ten — but the files landed with
+        # neither the in-file declaration nor the configuration-control.md row that this class
+        # requires, so the list grew to the measured population instead of the declarations being
+        # dropped to the recorded one. Recording an entry here buys it nothing: all three are
+        # labelled "not a verdict — an unexecuted gate", and the EXECUTES paragraphs in the files
+        # state which of their evidence no automatic run produces.
         self.assertEqual([p.name for p in self.isolated()],
                          ["publish-engineering-portal.yml", "shared-free-quality-review.yml",
-                          "verify-free-quota-gate.yml",
+                          "verify-adaptive-native.yml", "verify-free-quota-gate.yml",
                           "verify-hosting-capacity.yml", "verify-outreach-review.yml",
                           "verify-physical-readiness-inventory.yml",
-                          "verify-profiling-capture-integration.yml"])
+                          "verify-profiling-capture-integration.yml",
+                          "verify-score-native.yml", "verify-xil-native.yml"])
 
     def test_every_isolated_workflow_declares_itself(self):
         for path in self.isolated():

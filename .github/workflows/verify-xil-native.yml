@@ -1,4 +1,22 @@
 # SPDX-License-Identifier: Apache-2.0
+# ZARC-DISPATCH-ONLY: vendor-topology gate (audit finding L-13). No push, pull_request or
+# schedule trigger fires this file and no tracked workflow names it in a `uses:`, because the
+# `native` job needs a self-hosted Windows runner labelled `xil-vhil` with a vendor-supplied
+# ASAM XIL virtual testbench and four ZARC_XIL_* environment inputs that only the integrating
+# lab possesses. Nothing in this repository can produce that assembly, so the job is an
+# operator act on a machine the consolidated verdict cannot reach. The `contract` job needs no
+# such host — it runs on ubuntu-latest — but it is reached only through this file, so it is
+# dispatched rather than called, and the mock checks it names do run automatically elsewhere
+# (see the EXECUTES paragraph below). Declared here rather than deleted because it is the only
+# machine-readable statement that the XIL native MAPort conformance check exists and what it
+# requires to run.
+# ZARC-DISPATCH-EXECUTES: only part of the evidence here is unique to it. The mock module the
+# `contract` job names, tests/platform/test_xil_native.py, is already executed by an automatic
+# verdict: docs/verification/test-command-map.json records it under
+# .github/scripts/full-python-campaign.sh (unittest-discover), which native-review.yml runs and
+# main-verification.yml:23 calls. What nothing else executes is the `native` job's read of a
+# real vendor ASAM XIL virtual testbench, so that result stays unmeasured until dispatched and
+# this declaration is what keeps the difference machine-readable.
 name: ASAM XIL native MAPort
 on:
   workflow_dispatch:
@@ -12,7 +30,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Test fail-closed model mapping and cleanup (mock only)
-        run: PYTHONPATH=src python -m unittest tests.platform.test_xil_native
+        env:
+          PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+        run: python -m unittest tests.platform.test_xil_native
   native:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: [self-hosted, Windows, xil-vhil]
@@ -25,6 +45,6 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $env:PYTHONPATH = 'src'
+          $env:PYTHONPATH = "$env:GITHUB_WORKSPACE/src$([IO.Path]::PathSeparator)$env:GITHUB_WORKSPACE"
           python -m engineering.platform.xil_native --assembly-root "$env:ZARC_XIL_ASSEMBLY_ROOT" --configuration "$env:ZARC_XIL_VHIL_CONFIGURATION" --variable "$env:ZARC_XIL_VARIABLE" --expected "$env:ZARC_XIL_EXPECTED"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

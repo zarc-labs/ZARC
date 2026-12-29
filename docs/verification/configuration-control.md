@@ -26,21 +26,34 @@ reason it sits outside the graph. The classifications agree with `MANUAL_ONLY_WO
 `ZARC-DISPATCH-ONLY` / `ZARC-DISPATCH-EXECUTES` declaration; the same test refuses a
 divergence between that set and this table.
 
+Re-measured at `206bc036c` on 2026-12-29 with the same parse: **62** workflow files, **50**
+admitted as consolidated gates (unchanged: 47 called directly by `main-verification.yml`, 3
+reached nested), and **12** that declare no `workflow_call` — of which `main-verification.yml`
+and `premerge-verification.yml` are the two required rows below, so **10** are dispatch-only
+and isolated. The three rows the 2026-12-28 interoperability wave added
+(`verify-score-native.yml`, `verify-adaptive-native.yml`, `verify-xil-native.yml`) were already
+carried by `MANUAL_ONLY_WORKFLOWS`, which now holds exactly those 10, but they landed without
+their in-file declaration or a row here; that is the gap the three rows below close, and the
+superseded counts above are kept as written rather than rewritten.
+
 | File | Triggers | Classification | Reason |
 | --- | --- | --- | --- |
 | `main-verification.yml` | `push` on `main`, `workflow_dispatch` | required | The only producer of the protected context `Required consolidated verification verdict`. |
 | `premerge-verification.yml` | `pull_request` on `pre-main`, `workflow_dispatch` | required for its own context, not for `main` | Publishes `Required pre-merge verification verdict (subset)`, a different context name, so a green run here never satisfies the protected `main` context; the selection is machine-checked against the consolidated inventory. |
 | `publish-engineering-portal.yml` | `workflow_dispatch` | not a verdict at all — a release action | It builds the portal, verifies the built site with `engineering publication verify` and only then uploads, but its purpose is publication, not gating. Admitting it to the consolidated graph would let the consolidated verdict publish an external page. The portal *content* checks are admitted gates elsewhere. |
 | `shared-free-quality-review.yml` | `workflow_dispatch` | advisory | Delegates to the organisation-owned reusable review in `zarc-labs/.github` at a pinned revision. Its findings gate nothing, record no approval and cannot move the consolidated verdict; it also cannot be resolved by the call parser as a local gate. |
+| `verify-adaptive-native.yml` | `workflow_dispatch` | not a verdict — an unexecuted gate | Builds a native CAPI client against an installed AUTOSAR Adaptive SDK and drives it inside an isolated vendor runtime on the `capi-virtual` self-hosted label. Its own guards refuse unless five `ZARC_ADAPTIVE_*` values the lab host supplies are present, and the job replaces the runtime's installed client binary until it restores the copy on exit. No hosted runner can execute it, and no other workflow or command-map suite touches `src/engineering/platform/native-adaptive`, so its conformance result is absent rather than passing until someone dispatches it. |
 | `verify-free-quota-gate.yml` | `workflow_dispatch` | advisory entry point to a required gate | Single-selection wrapper of `verify-offline-review-gates.yml` (`selection: verify-free-quota-gate`). That reusable already runs with `selection: all` inside the consolidated graph, so the evidence is required; only this manual re-run route is not. |
 | `verify-hosting-capacity.yml` | `workflow_dispatch` | advisory entry point to a required gate | Same wrapper shape, `selection: verify-hosting-capacity`; the hosting-capacity candidate check runs in the consolidated offline review set. |
 | `verify-outreach-review.yml` | `workflow_dispatch` | advisory entry point to a required gate | Same wrapper shape, `selection: verify-outreach-review`; the outreach review check runs in the consolidated offline review set. |
 | `verify-physical-readiness-inventory.yml` | `workflow_dispatch` | advisory entry point to a required gate | Same wrapper shape, `selection: verify-physical-readiness-inventory`; the physical readiness inventory runs in the consolidated offline review set. |
 | `verify-profiling-capture-integration.yml` | `workflow_dispatch` | advisory entry point to a required gate | Same wrapper shape, `selection: verify-profiling-capture-integration`; the profiling capture comparison integration runs in the consolidated offline review set. |
+| `verify-score-native.yml` | `workflow_dispatch` | not a verdict — an unexecuted gate | Fetches the independent Eclipse S-CORE peer at scrample `09bad40e9` over the network and builds it with a Bazel 8.6.0 toolchain that nothing under `.github/dependencies/` or `.github/scripts/` provisions, then runs two processes across the runner network with `sudo -n`. Nothing else in `.github/workflows/` or `.github/scripts/` names `native-score`, `scrample` or `check_capture`, and the command map records no suite on that directory, so the cross-implementation observation exists only when dispatched. |
+| `verify-xil-native.yml` | `workflow_dispatch` | not a verdict — an unexecuted gate | The `native` job needs a `xil-vhil` self-hosted Windows runner with a vendor ASAM XIL virtual testbench and four `ZARC_XIL_*` inputs only the integrating lab has. Its `contract` job is mock-only and its module *is* reached automatically — `docs/verification/test-command-map.json` records `tests/platform/test_xil_native.py` under `.github/scripts/full-python-campaign.sh`, run by `native-review.yml`, which `main-verification.yml:23` calls — so only the vendor-assembly read is unexecuted. |
 
 No file is unclassified: `aggregate_verification.py` refuses a reached-workflow inventory it
-cannot reproduce, and the census above is the same 50/9 partition the pin register derives its
-reached surface from.
+cannot reproduce, and the census above is the same 50/12 partition of 62 files that the pin
+register derives its reached surface from.
 
 ## Identify the evidence
 
