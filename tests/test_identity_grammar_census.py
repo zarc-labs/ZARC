@@ -4,9 +4,19 @@
 The audit measured identity-pattern validators that drift between a 64-character
 and a 128-character bound while carrying the same function name. Re-measured on
 this base with an AST sweep over every ``re.fullmatch`` literal that is nothing
-but character classes and a length bound, the census is 23 distinct grammars over
-64 sites, and two validator names (``identity`` and ``_identifier``) accept both
+but character classes and a length bound, the census is 26 distinct grammars over
+73 sites, and two validator names (``identity`` and ``_identifier``) accept both
 bounds in the same tree.
+
+The 2026-12-29 re-measure in lane rel6-l2-ledger is the record of a rise and of one
+convergence, both taken from ``census()`` rather than typed. The interop wave added four
+grammars; one of them was the already-recorded 64-char separator-lead form written with its
+punctuation in another order, and that spelling was folded back in ``src`` (see the entry), so
+the population went 23 -> 26 rather than 23 -> 27. The other three -- a ReqIF 128-char form, an
+A2L 128-char form and an unbounded repository-path form -- are real additions with no written
+rationale anywhere in this repository, and they are attributed ``unreviewed`` accordingly: the
+``unreviewed`` figure below moved 16 -> 19 because three decisions are now outstanding, not
+because anyone relaxed a bound.
 
 "Pick one grammar and import it everywhere" is not reachable from this lane: the
 sites live in local_exchange, platform, services, simulation, pipeline and tooling,
@@ -52,10 +62,41 @@ DOCUMENTED = {
     "[A-Za-z0-9_-]{1,64}": (2, "services", "unreviewed", "64-char token, no leading-class rule"),
     "[A-Za-z][A-Za-z0-9._-]{0,63}": (2, "simulation,tooling", "unreviewed",
                                      "64-char form that must start with a letter"),
-    "[A-Za-z0-9_.-]{1,64}": (2, "simulation,tooling", "unreviewed",
-                             "64-char form that may start with a separator"),
+    "[A-Za-z0-9_.-]{1,64}": (5, "platform,simulation,tooling", "unreviewed",
+                             "64-char form that may start with a separator; re-measured 2026-12-29 "
+                             "to 5 sites when platform/oci_layout.py (f52686fc5) arrived. It first "
+                             "landed as a sixth distinct grammar spelled [A-Za-z0-9._-]{1,64}, the "
+                             "same character set listed in another order, and that spelling was "
+                             "folded into this one in src rather than recorded here: measured with "
+                             "re.fullmatch over 27,600 random strings of length 1-69 from "
+                             "abcXYZ019._-+/, the two patterns accepted identically (0 divergent "
+                             "inputs), so the population fell to 26 instead of growing to 27"),
     "[A-Za-z][A-Za-z0-9_]{0,127}": (2, "platform", "documented",
                                     "AUTOSAR identifier, 128-char"),
+    # Two 128-char grammars joined the tree with the interop wave and are recorded here as the
+    # divergence they are. Neither has a written record: the bound is the family this census already
+    # lists as the widest identity bound in the tree, and the class is the vendor format's own, which
+    # no document in this repository states. Marked `unreviewed` rather than given a rationale this
+    # lane cannot evidence -- that is the decision the row says somebody still has to make.
+    "[A-Za-z0-9_][A-Za-z0-9_.:-]{0,127}": (2, "local_exchange", "unreviewed",
+                                           "128-char ReqIF identifier; entered with c95419e8f "
+                                           "'Interop: read-only ReqIF string-object metadata "
+                                           "importer' at local_exchange/studio_project_exchange.py"
+                                           ":724 (both sites are the same call, counted once under "
+                                           "the enclosing import_reqif_strings and once under the "
+                                           "inner identity validator). Third spelling of the 128 "
+                                           "bound: unlike the recorded LONG grammar it admits a "
+                                           "leading '_' and ':' but no '/', and no repository "
+                                           "record states the bound or the class"),
+    "[A-Za-z_][A-Za-z0-9_.]{0,127}": (2, "services", "unreviewed",
+                                      "128-char A2L identifier; entered with eef9266f9 'Interop: "
+                                      "pinned ASAP2 A2L integer measurement metadata import' at "
+                                      "services/calibration_datasets.py:367 (same double-counted "
+                                      "call). The class is this module's own A2L token grammar -- "
+                                      "the tokenizer two lines above it accepts "
+                                      "[A-Za-z_][A-Za-z0-9_.]* unbounded -- while the bound is the "
+                                      "repo's 128 family; no record states why the validator is "
+                                      "bounded where the tokenizer is not"),
     "[A-Za-z0-9][A-Za-z0-9._+/-]{0,119}": (1, "platform", "unreviewed",
                                            "120-char capability path carrying '+'"),
     "[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}": (1, "platform", "unreviewed",
@@ -68,6 +109,14 @@ DOCUMENTED = {
                                           "64-char port path carrying '+'"),
     "[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}": (1, "services", "unreviewed",
                                          "80-char scope path with ':'"),
+    "[A-Za-z0-9._/-]+": (1, "tooling", "unreviewed",
+                         "unbounded repository path token; entered with 3852cbc28 'Support "
+                         "revision-qualified ownership inventory without changing historical "
+                         "anchor' at tooling/governance/ownership_registry.py:424, where it "
+                         "guards a claimed component file path beside looks_like_path() and an "
+                         "explicit empty/./.. segment refusal. It is the only identity grammar in "
+                         "this census with no length bound at all, which is the divergence no "
+                         "record explains"),
     "[A-Za-z0-9_][A-Za-z0-9_.-]{0,14}": (1, "simulation", "unreviewed", "15-char domain token"),
     "[A-Za-z0-9_.-]{1,80}": (1, "simulation", "unreviewed", "80-char processor handle"),
     "[A-Za-z0-9_-]{1,32}": (1, "simulation", "unreviewed", "32-char receiver id"),
@@ -114,8 +163,8 @@ class IdentityGrammarCensusTests(unittest.TestCase):
         self.assertEqual(stale, [], f"grammars recorded but no longer used: {stale}")
 
     def test_the_recorded_population_cannot_regrow_silently(self):
-        self.assertEqual(len(self.census), 23, f"distinct identity grammars: {sorted(self.census)}")
-        self.assertEqual(sum(len(s) for s in self.census.values()), 65,
+        self.assertEqual(len(self.census), 26, f"distinct identity grammars: {sorted(self.census)}")
+        self.assertEqual(sum(len(s) for s in self.census.values()), 73,
                          "identity validator sites moved without a census update")
         for grammar, (sites, _packages, rationale, note) in DOCUMENTED.items():
             self.assertIn(rationale, RATIONALES, grammar)
@@ -135,7 +184,14 @@ class IdentityGrammarCensusTests(unittest.TestCase):
         both = sorted(n for n, grammars in per_name.items() if {SHORT, LONG} <= grammars)
         self.assertEqual(both, ["_identifier", "identity"])
         unreviewed = sorted(g for g, v in DOCUMENTED.items() if v[2] == "unreviewed")
-        self.assertEqual(len(unreviewed), 16,
+        # 16 -> 19 on 2026-12-29, and the rise is recorded rather than talked out of: three
+        # grammars joined the tree with the interop wave (c95419e8f ReqIF, eef9266f9 A2L,
+        # 3852cbc28 ownership paths) and this lane found no repository record stating their
+        # bound or class, so they are attributed `unreviewed` -- the honest label the vocabulary
+        # defines as "no record found; the divergence is a decision someone still has to make".
+        # The alternative was to call them documented and hold the figure at 16; that would have
+        # been a fabricated rationale, which is the thing this census exists to prevent.
+        self.assertEqual(len(unreviewed), 19,
                          f"identity grammars still without a written rationale changed: {unreviewed}")
 
 

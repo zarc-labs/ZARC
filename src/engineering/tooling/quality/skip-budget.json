@@ -1,28 +1,28 @@
 {
   "declared": {
     "EXPECTED_FAILURE": 2,
-    "SKIP_CALL": 78,
-    "SKIP_CONDITION": 117,
+    "SKIP_CALL": 82,
+    "SKIP_CONDITION": 120,
     "SKIP_DECORATOR": 1
   },
-  "declared_total": 198,
+  "declared_total": 205,
   "files_with_skips": 117,
-  "measured_at": "1d5d6c7680ccddcaf8d4af49da1b85d1fa6bf159",
+  "measured_at": "e0ddc3b2f237c9a83fa0946fef237133bfee83d3",
   "measurement": {
     "AVAILABLE": 3,
     "CC": 12,
-    "HAS_PROTO": 3,
-    "hasattr(socket, 'AF_UNIX')": 3,
+    "HAS_PROTO": 4,
+    "hasattr(os, 'openpty')": 3,
+    "hasattr(socket, 'AF_UNIX')": 4,
     "have_git()": 4,
     "importlib.util.find_spec('cryptography')": 3,
-    "importlib.util.find_spec('lxml')": 2,
     "os.name == 'posix'": 8,
     "shutil.which('cc')": 14,
     "shutil.which('g++')": 6,
     "shutil.which('openssl')": 3,
     "sys.platform == 'win32'": 14
   },
-  "measurement_revision": "1d5d6c7680ccddcaf8d4af49da1b85d1fa6bf159",
+  "measurement_revision": "e0ddc3b2f237c9a83fa0946fef237133bfee83d3",
   "policy": "Ceilings on the declared skip surface of tests/, measured from the source by engineering.tooling.quality.skip_budget. A ceiling may fall and may not rise; adding a skip means recording why it is unavoidable here, never editing this file to match a new skip. Dominant conditions are tool availability and host platform rather than product state, which is why the population is bounded rather than accepted.",
   "recorded_additions": {
     "SKIP_CALL_70": {
@@ -65,6 +65,15 @@
       "recorded": "2026-12-28",
       "suppresses_failure": "No. Six of the seven are runtime skipTest calls reached only after a capability probe fails on the host, and the probes are exercised for real on the provisioned Linux legs where symlinks, the executable bit and SIGKILL all exist. The three origin commits are test-only additions -- 2b1195d1 'Test the GENESIS zonal deployment and virtual-lab network slice' (4 sites), 1d74fd42 'test(genesis): contract + bound coverage for retained capture and interactive P01' (2 sites), 75f2f7e7 'Expose six-node Genesis native session through Studio provider coordinator' (the one SKIP_CONDITION) -- none of which deletes or edits a pre-existing assertion, so the ceiling records newly-declared guards over newly-added coverage rather than a check that stopped running."
     },
+    "SKIP_CALL_82": {
+      "condition": "runtime self.skipTest(str(exc)) after a host capability probe raises: virtual_interface() (2 sites), zmq_dependencies() (1 site), ws_dependencies() (1 site)",
+      "file": "tests/simulation/test_communication_socketcan.py:103, :148; tests/simulation/test_service_ipc.py:336; tests/simulation/test_service_web.py:153",
+      "measured": "Diffing skip_budget.declared_census(per_file) between this file's own measurement_revision 1d5d6c7680ccddcaf8d4af49da1b85d1fa6bf159 and this tree gives exactly five changed entries and no removals: simulation/test_communication_socketcan.py {'SKIP_CALL': 2} -> {'SKIP_CALL': 4}, simulation/test_service_ipc.py {'SKIP_CALL': 1, 'SKIP_CONDITION': 1} -> {'SKIP_CALL': 2, 'SKIP_CONDITION': 2}, simulation/test_service_web.py {'SKIP_CALL': 1} -> {'SKIP_CALL': 2}, simulation/test_communication_uart.py SKIP_CONDITION 2 -> 3, simulation/test_typed_observation.py SKIP_CONDITION 3 -> 4. That is SKIP_CALL 78 -> 82 and SKIP_CONDITION 117 -> 120 with files_with_skips held at 117, total 198 -> 205. Re-measured with `python -m engineering.tooling.quality.skip_budget --bootstrap` and with declared_census over `git archive e0ddc3b2f237c9a83fa0946fef237133bfee83d3 tests`, which both give {'EXPECTED_FAILURE': 2, 'SKIP_CALL': 82, 'SKIP_CONDITION': 120, 'SKIP_DECORATOR': 1}. No file outside those five moved.",
+      "provenance": "DELEGATED_AGENT_REL6_2026-12-29 rel6-l2-ledger",
+      "reason": "Host capability and vendor-library availability, the two classes this budget already documents. socketcan:103 and :148 skip only when virtual_interface() raises RuntimeError, i.e. when the host offers no vcan/CAN_RAW socket (Windows, or Linux without the vcan module and CAP_NET_ADMIN); the assertion they guard is a byte-for-byte exchange with an independent kernel peer, which cannot be observed without that socket. service_ipc:336 skips when zmq_dependencies() reports PyZMQ or pkg_resources missing, and it refuses instead of skipping when ZARC_REQUIRE_ZEROMQ=1, so a provisioned host that claims ZeroMQ cannot use the guard to pass vacuously. service_web:153 skips when ws_dependencies() reports the websockets package absent, the same recorded shape as the pre-existing test_websocket guard at :102 in that file. None is conditioned on the code under test.",
+      "recorded": "2026-12-29",
+      "suppresses_failure": "No, measured on the host. `python -m unittest -v tests.simulation.test_communication_socketcan` -> 10 tests, OK, skipped=3; tests.simulation.test_service_ipc -> 11 tests, OK, skipped=6; tests.simulation.test_service_web -> 5 tests, OK, skipped=2. Zero failures: each of these four modules is green on this host with its non-guarded legs executing, so the guard narrows what a CAN-less, PyZMQ-less, websockets-less host may claim rather than hiding an assertion that fails. The four origin commits are test-only additions -- f180f261a 'Interop: CAN FD data frames with explicit flag semantics', 2a6442c55 'Interop: classical CAN standard and extended data frames', d5c28b96a 'Interop: bounded ZeroMQ request/reply service and native Actions peer', 958bbbe2c 'Interop: explicit versioned WebSocket subprotocol' -- and each arrived with the suite it guards, so no pre-existing assertion was disabled."
+    },
     "SKIP_CONDITION_111": {
       "condition": "shutil.which(\"bash\")",
       "file": "tests/test_lab_entrypoint_preamble.py:71",
@@ -94,6 +103,15 @@
       "reason": "Tool availability and cross-repo reach, the two classes the budget documents. have_git() guards whole classes in the CI-artifact-manifest suite because a binding is proven by re-hashing a tracked artifact against a git object -- without git there is no such thing as a committed digest to check, and the suite's refusal tests would pass vacuously. The parity guard is different in kind and deliberate: the second Studio tree is not present in a ZARC-only checkout at all, and the check it guards is the cross-repo byte comparison that verify-studio-paired-native.yml runs with both trees fetched, which is why the skip message names that workflow instead of shrugging.",
       "recorded": "2026-12-28",
       "suppresses_failure": "No, measured on both sites. tests.test_ci_artifact_manifest runs 51 tests with zero skips on this host where git is present. The parity guard was opened by hand rather than trusted: with ZARC_STUDIO_PIN_DIR and ZARC_STUDIO_BASIS_DIR pointing at real worktrees at f1ff007bb and b60e3241d, tests.test_studio_edition6_parity reports 24 tests OK with the live cross-repo test executed, and the same script in enforce mode over those trees exits 0 with 7/7 rows reproducing; run with no Studio tree it exits 2 as a measurement failure rather than reporting a pass. The guard therefore narrows local runs only, and the hosted leg that removes it is the one this merge wires up."
+    },
+    "SKIP_CONDITION_120": {
+      "condition": "class-level @unittest.skipUnless on host capability or vendor runtime: hasattr(os, 'openpty'), hasattr(socket, 'AF_UNIX'), HAS_PROTO",
+      "file": "tests/simulation/test_communication_uart.py:164; tests/simulation/test_service_ipc.py:281; tests/simulation/test_typed_observation.py:218",
+      "measured": "The three sites are the SKIP_CONDITION half of the same five-file diff recorded under SKIP_CALL_82 above: 117 -> 120, with no other file changing and files_with_skips held at 117. top_conditions moves with them and is re-published from the tool's own counter rather than typed: hasattr(socket, 'AF_UNIX') 3 -> 4, HAS_PROTO 3 -> 4, hasattr(os, 'openpty') 2 -> 3.",
+      "provenance": "DELEGATED_AGENT_REL6_2026-12-29 rel6-l2-ledger",
+      "reason": "Platform shape and vendor-runtime presence, both already recorded classes. test_communication_uart.py:164 guards UartServiceInteroperability, which opens a real PTY pair through os.openpty and has no Windows equivalent; test_service_ipc.py:281 guards UnixNamespaceTests, whose refusal contract is about abstract/private AF_UNIX namespace paths that this interpreter does not implement; test_typed_observation.py:218 guards ProtobufDocumentInteroperability, which needs the protobuf runtime to build the reference peer bytes it decodes. All three measure the same capability the recorded os.name == 'posix' family measures.",
+      "recorded": "2026-12-29",
+      "suppresses_failure": "No. The two interpreter-capability guards cannot fire on the provisioned Linux legs (AF_UNIX and openpty both exist there), and the protobuf guard was checked for real rather than assumed: `python -m unittest -v tests.simulation.test_typed_observation` runs 14 tests, OK, skipped=0 on this host, so HAS_PROTO is true here and ProtobufDocumentInteroperability executes and passes -- the new ceiling entry records a guard that is not even taken on the measuring host. Origin commits 52ac75c31, 6baa2fe55 and 94d09df21 are test-only additions and none edits or deletes a pre-existing assertion."
     }
   },
   "recorded_retirements": {
