@@ -61,6 +61,30 @@
       "read_back": "the tag object and its peeled commit above are the values printed by the remote listing inside this process, taken after `git push origin refs/tags/v6.0.0`, not from the local tag; the local object was not treated as proof of publication",
       "what_this_does_not_change": "`unfiltered_ref_count`, `archive_prefixed_refs` and `other_non_archive_refs` above stay as the 2026-12-25 readings they are, and `re_measured_2026-12-29` stays as the 2026-12-29 pre-tag reading. Only `release_tags` moves, because `tests/test_release_version_consistency.py:498` compares that field against a live read and a tag that exists must be named by the record. No asset, size, digest, Release id, signing state, approval or acceptance value in this document was edited, and the v1.0.0 Release remains the only published Release.",
       "review_status": "NOT_RECORDED"
+    },
+    "post_tag_remeasured_2026-12-29b": {
+      "why": "`commits_on_main_after_the_tag: 0` above was true at the moment of the tag and stopped being true the same day. `main` kept advancing while this document was in review, so the field is superseded as current state and kept as the reading it was taken at. This block is the re-measurement; it corrects no published value and moves no tag.",
+      "commands": [
+        "git fetch origin main && git rev-parse origin/main",
+        "git rev-list --count 53480e6b13dac13c82e71ec25f568f5e9b4860e9..origin/main",
+        "git merge-base --is-ancestor 53480e6b13dac13c82e71ec25f568f5e9b4860e9 origin/main && echo ANCESTOR",
+        "git diff --name-only 53480e6b13dac13c82e71ec25f568f5e9b4860e9..origin/main | wc -l",
+        "git rev-list --count origin/main..origin/pre-main",
+        "git ls-remote --tags origin 'refs/tags/v*'"
+      ],
+      "main_tip_measured": "f99f07a4731095f6232aaef8f7070d8320c2f6a5",
+      "tag_is_ancestor_of_main": true,
+      "commits_on_main_after_the_tag": 15,
+      "files_differing_between_tag_and_main": 12,
+      "pre_main_equals_main_unique_commits": 0,
+      "remote_release_tag_refs": "still exactly four: refs/tags/v1.0.0 (object f71a559f178c2609c7400c80824e4b560c476496, peeled 30db685b5337e01063f9bcd12db84e5e2d01eb66) and refs/tags/v6.0.0 (object d165d12efc136c7d10ab4215bbea48a1639d3cbd, peeled 53480e6b13dac13c82e71ec25f568f5e9b4860e9); the tag object was not moved and no new tag was created",
+      "what_the_fifteen_commits_carry": "`5686cd22` bumps the pinned `pyzmq` fixture dependency from 27.1.0 to 27.3.0 in `.github/dependencies/zeromq-verification-requirements.txt`; the only hand-written source line in the delta is the matching guard in `src/engineering/simulation/service_ipc.py`, which now reads `if version('pyzmq') != '27.3.0':`; `dd762d03` restores the `verify-native-binding` job bound that truncated a real run; `a2cb8757` through `98ca470e` are the estate-retirement census, the tag act record and the review-register re-publish first written on the closeout branch; `c4096322`, `dbfffcad`, `de3a7e17`, `9840604a`, `66850885` and `f99f07a4` are the concurrent integration and promotion merges that carried them onto `main`.",
+      "consequence_for_the_release": "`v6.0.0` names a verified revision, not the current tip. Any distribution, lockfile resolution or SBOM built from the tag carries `pyzmq 27.1.0` while one built from `main` carries `27.3.0`, so an artifact must state the revision it was built from rather than the product version alone. This is why the tag is not moved: the sentence 'v6.0.0 is main' would be the claim that breaks, and the tag body is immutable by the law stated in it.",
+      "verdict_state_as_measured": "`main-verification.yml` run_number 226 at `53480e6b13` is `completed/success` - that is the run the tag's verification rests on and it is re-read from the API, not carried. Run_number 227 at `de3a7e174` was `in_progress` and run_number 228 at `f99f07a47` was `pending` when measured, with 13 check rows still running at `de3a7e174`. Both are described as dispatched, not green; this record cites no in-flight run as verification of anything.",
+      "pull_request_1822_disposition": "closed unmerged by the concurrent integration. The proof that nothing was lost is tree identity, not ancestry: `git rev-parse <rev>^{tree}` returns `1bbafdce3aca5e03956b01cd8094554ac5a098be` for `origin/main`, for `origin/pre-main` and for the closed branch head, and `git diff --quiet origin/main <branch-head>` exits 0. The branch's own re-pin of `docs/governance/automation-surface-pin-register.json` to digest `683a592c30772e3927bdc1a9baca953b1262c13a12adaa95b6296452a6a40d05` is present in `main`'s copy of that register.",
+      "register_currency_at_the_measured_tip": "`python -m engineering.tooling.governance.review_register --check --tip origin/main` exits 0 with `findings: []`, `rows: 3281`, `tracked_at_tip: 3282`; `python -m engineering.tooling.verification.automation_surface_pins --check` exits 0 with 50 workflows pinned. The one-row gap between `rows` and `tracked_at_tip` is the register excluding its own path and is present at `main` independently of this edit.",
+      "what_this_does_not_change": "No requirement, verdict, approval, acceptance, conformance or signing state moves here. The unsigned baseline, `approval.json` PENDING with a null signer, product acceptance NOT RUN and conformance C0 are unchanged by this block and by `main`'s advance. Nothing in this document records a human review, and `tests/test_release_version_consistency.py:498` continues to compare `tag_namespace.release_tags` against a live read, which is why the array above still names both tags.",
+      "review_status": "NOT_RECORDED"
     }
   },
   "published_release": {
