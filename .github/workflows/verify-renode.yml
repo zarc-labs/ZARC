@@ -89,7 +89,7 @@ jobs:
     runs-on: ubuntu-latest
     # Measured 0.9-10.6 min over 6 consolidated runs; the p01-hpc leg below keeps
     # its 360 because it carries dispatch-gated 180/35-minute campaign steps.
-    timeout-minutes: 35  # measured worst 2117s and twice cancelled at this bound; the leg needs splitting, not a larger number
+    timeout-minutes: 35  # re-measured 2026-12-29 over 30 completed sil jobs of verify-renode.yml: worst 811s (13.5 min), median ~650s, none timed_out -- 2100s bound carries 2.6x headroom. The earlier "measured worst 2117s and twice cancelled at this bound" note was stale and sat below this line's own range; splitting the leg is not needed for the bound's sake.
     defaults:
       run:
         shell: bash

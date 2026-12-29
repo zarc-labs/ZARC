@@ -30,6 +30,19 @@ CAPTURE_FIXTURE_BYTES = 1888
 CONTRACT_SHA256 = "sha256:dac1e2f2fb8bfe8514e64c590b6610566df05a6fd31eec7be30e13542a4b5dc6"
 SOURCE_COMMIT = "a4e693abd132edc0f1161f75acec21f623c41ba2"
 
+# Measured once on the recorded fixture at the revision above; the point of a pin is that it is a
+# constant the test does not recompute, so a transcript that changes shape moves this value.
+RECORDED_JOURNEY_TRANSCRIPT_DIGEST = "sha256:e80598529f5c712aba6cf24f3eba8ea8ab58bdd0ffd85c9418203fdb7121188e"
+
+
+def rekeyed(value):
+    """Same content, every mapping's key order reversed and every list preserved."""
+    if isinstance(value, dict):
+        return {key: rekeyed(value[key]) for key in reversed(list(value))}
+    if isinstance(value, list):
+        return [rekeyed(item) for item in value]
+    return value
+
 # The nine guided steps, in the mandate's order, transcribed rather than imported.
 EXPECTED_STEPS = (
     "inspect_contract",
@@ -417,8 +430,15 @@ class ReportTests(unittest.TestCase):
 
     def test_transcript_digest_is_stable_for_pinning(self):
         _, first = fixture_pair()
-        self.assertEqual(gj.transcript_digest(first), gj.transcript_digest(first))
+        # Compared against a recorded constant, never against a second call of the same pure
+        # function on the same argument, which no implementation could contradict.
+        self.assertEqual(gj.transcript_digest(first), RECORDED_JOURNEY_TRANSCRIPT_DIGEST)
         self.assertTrue(gj.transcript_digest(first).startswith("sha256:"))
+        # Stability means the digest is a property of the content, not of Python's dict ordering:
+        # serialising without canonical key sorting changes this answer.
+        self.assertEqual(gj.transcript_digest(rekeyed(first)), RECORDED_JOURNEY_TRANSCRIPT_DIGEST)
+        # A different transcript must not share the pin.
+        self.assertNotEqual(gj.transcript_digest(fresh("live")), RECORDED_JOURNEY_TRANSCRIPT_DIGEST)
 
 
 if __name__ == "__main__":

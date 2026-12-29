@@ -66,7 +66,17 @@ class CoAPFixtureTests(unittest.TestCase):
 
     def test_duplicate_read_is_idempotent(self):
         request = request_bytes(42, b'd')
-        self.assertEqual(response_bytes(request), response_bytes(request))
+        first = response_bytes(request)
+        # The datagram owed to this request, transcribed rather than re-derived: 2.05 Content,
+        # message id 42 (002a), one-byte token 'd' (64), then Content-Format 50 (c1 32),
+        # Max-Age 0 (20) and the payload marker (ff).
+        self.assertEqual(first[:9], bytes.fromhex('6145002a64c13220ff'))
+        self.assertEqual(read_response(first, 42, b'd'), json.loads(fixture_payload()))
+        # A duplicate read of the same datagram must reproduce the captured reply exactly; a
+        # reply that grew a nonce, a counter or any other per-call state fails here.
+        second = response_bytes(request)
+        self.assertEqual(second, first)
+        self.assertEqual(read_response(second, 42, b'd'), json.loads(fixture_payload()))
 
     def test_response_correlation_and_content_refusal(self):
         response = response_bytes(request_bytes(8, b't'))
