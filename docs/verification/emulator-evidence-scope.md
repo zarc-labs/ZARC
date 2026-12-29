@@ -18,8 +18,16 @@ resolves to one of three things, recorded in `simulation/evidence-claims.json`:
 | Resolution | Meaning | Count at this revision |
 | --- | --- | --- |
 | `retained_in_tree` | A tracked artifact file whose SHA-256 the register records and whose bytes the gate re-hashes | **0** |
-| `external_ci_run` | An explicit hosted run id plus a revision that resolves in this git history; labelled `RETAINED EXTERNALLY - NOT REPRODUCIBLE IN-TREE` | **2** |
-| `unretained_narration` | A result the authoring session observed, reworded so it no longer asserts evidenced completion; carries the `no retained artifact` qualifier | **6** |
+| `external_ci_run` | An explicit hosted run id plus a revision that resolves in this git history; labelled `RETAINED EXTERNALLY - NOT REPRODUCIBLE IN-TREE` | **3** |
+| `unretained_narration` | A result the authoring session observed, reworded so it no longer asserts evidenced completion; carries the `no retained artifact` qualifier | **7** |
+
+Counts in this table are register entries. 2026-12-29 correction: `external_ci_run`
+became 3 when the four-transport bus-campaign sentence in
+`simulation/virtual-communication/README.md` was registered as `SEC-044` and bound to
+hosted run `52522792804`, and `unretained_narration` is recorded as 7 rather than the 6
+printed here before that date — re-measuring the register at this document's own basis
+revision `c8e5fabb` gives 7 entries, across 7 distinct documents, every anchor carrying
+the qualifier, so no predicate reproduces 6.
 
 Acceptance criterion for ZARC-REV-000003 — "every simulation completion claim resolves
 to an archived artifact digest recorded in-tree" — is **not** met in the strong form,
