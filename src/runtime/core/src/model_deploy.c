@@ -93,7 +93,12 @@ enum zarc_result zarc_deploy_admit(struct zarc_deploy *deploy,
     *reason = ZARC_DEPLOY_NONE;
     /* Authenticity is the signature identity plus the security policy the
      * artifact was authorized under. It is checked on its own so it can never
-     * be satisfied by a matching firmware version. */
+     * be satisfied by a matching firmware version.
+     * The gate is presence and policy agreement only: `signature` is a
+     * caller-supplied marker and nothing here verifies it, so a nonzero value
+     * cannot be read as evidence that an artifact was authenticated. An
+     * integrator establishes the identity with the verification-only provider
+     * (zarc/native_trust.h) before staging. */
     if (candidate->signature == 0u ||
         candidate->security != deploy->target.security) {
         deploy->authenticity_failures++;

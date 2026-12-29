@@ -4,8 +4,15 @@
 The catalog translation unit is compiled from repository source with whatever
 C compiler the host provides and driven through its public ABI. The catalog is
 data, not a session: no I/O, no diagnostic request handling and no hardware is
-exercised or qualified here. A host without a C compiler skips the campaign;
-the authoritative C campaign remains src/runtime/core/tests.
+exercised or qualified here.
+
+Skip discipline (source-review remediation 2026-12-29, cluster Z): a skip here
+means an input is absent, and it names what was probed -- the catalog source
+file and include directory, or no C compiler of COMPILERS on PATH. A compiler
+that is present and then fails to build the
+translation unit is a contract failure, never a skip: that swallow is how a
+broken catalog read as "not run, nothing to see". The authoritative C campaign
+remains src/runtime/core/tests.
 """
 import ctypes
 import shutil
@@ -18,6 +25,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src" / "runtime" / "core" / "src" / "diagnostic_catalog.c"
 INCLUDE = ROOT / "src" / "runtime" / "core" / "include"
+
+# The compilers this campaign is willing to drive, in probe order. A skip names this
+# list so a reader can tell "no compiler installed" from "compiler misbehaved".
+COMPILERS = ("cc", "gcc", "clang")
 
 RESP_UNSUPPORTED = 0x11
 RESP_UNAVAILABLE = 0x22
@@ -51,24 +62,33 @@ class DiagnosticCatalog(ctypes.Structure):
                 ("published", c_bool)]
 
 
-@unittest.skipUnless(SOURCE.is_file(), "diagnostic catalog source not present")
+@unittest.skipUnless(SOURCE.is_file() and INCLUDE.is_dir(),
+                     "catalog contract inputs absent: probed %s and %s"
+                     % (SOURCE.relative_to(ROOT), INCLUDE.relative_to(ROOT)))
 class DiagnosticCatalogContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        compiler = next((name for name in ("cc", "gcc", "clang") if shutil.which(name)), None)
+        compiler = next((name for name in COMPILERS if shutil.which(name)), None)
         if compiler is None:
-            raise unittest.SkipTest("no C compiler available for the catalog contract campaign")
+            raise unittest.SkipTest("no C compiler probed on PATH; looked for "
+                                    + ", ".join(COMPILERS))
+        cls.compiler = compiler
         cls.library = None
         cls.library_path = str(Path(tempfile.mkdtemp(prefix="zarc-b08-catalog-"))
                                / "zarc_diagnostic_catalog.so")
-        build = subprocess.run([compiler, "-std=c11", "-Wall", "-Wextra", "-Werror",
-                                "-I", str(INCLUDE), "-shared", str(SOURCE),
-                                "-o", cls.library_path],
-                               capture_output=True, text=True)
+        command = [compiler, "-std=c11", "-Wall", "-Wextra", "-Werror",
+                   "-I", str(INCLUDE), "-shared", str(SOURCE), "-o", cls.library_path]
+        build = subprocess.run(command, capture_output=True, text=True)
         if build.returncode != 0:
             shutil.rmtree(Path(cls.library_path).parent, ignore_errors=True)
-            raise unittest.SkipTest("catalog contract campaign requires a working C compiler: %s"
-                                    % build.stderr.strip()[:400])
+            # The compiler exists (it was just found on PATH), so a non-zero build is
+            # a defect in the translation unit or in this campaign's own contract.
+            # Skipping here reported a broken catalog as "not applicable".
+            raise AssertionError(
+                "%s found on PATH but failed to compile %s (exit %s); a present "
+                "compiler that cannot build the catalog is a failure, not a skip: %s"
+                % (compiler, SOURCE, build.returncode,
+                   build.stderr.strip()[:1000]))
         library = ctypes.CDLL(cls.library_path)
         catalog_ptr = ctypes.POINTER(DiagnosticCatalog)
         code_ptr = ctypes.POINTER(CatalogCode)

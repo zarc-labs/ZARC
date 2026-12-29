@@ -136,10 +136,21 @@ def budget_provisioning(plan, capture):
     high_water, capacity = capture["queue_high_water"], plan["queue_capacity"]
     wire_limit, cpu_limit = plan["max_wire_permille"], plan["max_processing_permille"]
     if wire_limit > 0:
-        minimum_line_bps = _ceil_div(bits * 1000, wire_limit * shortest)
+        # Same units identity the report publishes at wire_utilization_permille_bounds:
+        # utilization_permille = wire_bits * 10**12 / (line_bps * window_ns), because
+        # bits / (line_bps * window_ns * 1e-9) * 1000 == bits * 10**12 / (line_bps *
+        # window_ns). Solving that for the rate at the uncertainty-shortened window gives
+        # the minimum admissible line rate. The factor here was 10**3 -- the report's own
+        # numerator is 10**12 -- which made minimum_line_bps 1e9 times too small and the
+        # "line rate below the derived minimum" guard below unreachable.
+        minimum_line_bps = _ceil_div(bits * 10**12, wire_limit * shortest)
     else:
         minimum_line_bps = 1 if bits == 0 else None
     if cpu_limit > 0:
+        # Not the same factor as above and not a defect: the processor denominator is a
+        # duration in ns, so processing_permille = processing_ns * 1000 / window_ns, which
+        # is the `cpu_num = processing * 1000` numerator the report uses. Solving for the
+        # window gives processing_ns * 1000 / cpu_limit.
         minimum_window_ns = _ceil_div(processing * 1000, cpu_limit)
     else:
         minimum_window_ns = 1 if processing == 0 else None

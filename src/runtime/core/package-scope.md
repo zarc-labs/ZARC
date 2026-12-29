@@ -14,7 +14,8 @@ change must therefore raise `PROJECT_VERSION` (currently 3.0.0). The library sou
 `native_execution_headers` list in [CMakeLists.txt](CMakeLists.txt) define the
 installed inventory. With `ZARC_NATIVE_OPENSSL_TRUST=ON`, the package also
 installs `native_trust.h` and exports the OpenSSL-backed `Zarc::trust` target.
-The scope statement is installed alongside the license under the package data directory.
+The scope statement is installed alongside the licence texts (`LICENSE`, the preserved
+`LICENSE-MIT` grant and `NOTICE`) under the package data directory.
 
 The package delivers `execution.hpp`, `execution_wire.hpp`, `link_session.hpp`
 and `request_link.hpp` as header-only C++17. These four names are the entire

@@ -24,6 +24,9 @@ Honesty rules baked into this generator:
   (Status = DRAFT, Evidence = NOT RUN, approval PENDING) is reported as found.
 - No row may claim an executed verification, linked evidence, integration
   verification or physical validation that the registers do not record.
+- An evidence binding states a verdict, it does not grant a status: the retained
+  artifact's own FAIL or ERROR renders verification_status FAILED, and no binding --
+  at any verdict, PASS included -- renders SOFTWARE_VERIFIED from linkage alone.
 - Candidate links are linkage, not evidence; simulated test paths are never
   counted as physical verification.
 - Cross-repository rows (ZARC-Studio, OAIF) mirror rows of the master task
@@ -321,6 +324,14 @@ def select_mirror_rows(tasks, matcher):
     return rows
 
 
+# The verification column an evidence binding may assert, keyed by the verdict the retained
+# artifact's own JSON carries. An executed negative is stated as a negative; every other
+# verdict (PASS, BLOCKED, NOT RUN) keeps the register-derived unexecuted token, because a
+# binding is linkage and the authoritative executed-verdict record is trace.csv. There is
+# deliberately no positive entry: SOFTWARE_VERIFIED is unreachable from this generator.
+NEGATIVE_VERIFICATION_STATUS_BY_VERDICT = {"FAIL": "FAILED", "ERROR": "FAILED"}
+
+
 def evidence_cells(bindings, obligation):
     """The seven evidence/execution columns for one obligation, read from the digest manifest.
 
@@ -328,9 +339,10 @@ def evidence_cells(bindings, obligation):
     `engineering.tooling.evidence.ci_artifact_manifest` has verified against the retained bytes.
     With no verified binding the columns keep their fail-closed tokens: `actual_result` stays
     `NOT RUN`, the pointer columns stay `-`, `evidence_status` stays `MISSING`. Nothing here can
-    assert an executed result, because nothing here invents one -- and `verification_status` is
-    deliberately absent from this helper: one retained artifact is a binding, not a verified
-    requirement, so a binding never promotes the status vocabulary on its own.
+    assert an executed result, because nothing here invents one -- and `verification_status`
+    follows the recorded verdict only in the negative direction: one retained artifact is a
+    binding, not a verified requirement, so no verdict -- PASS included -- can promote the
+    status vocabulary from here.
     """
     binding = (bindings or {}).get(obligation)
     if not binding:
@@ -344,7 +356,7 @@ def evidence_cells(bindings, obligation):
             "evidence_status": "MISSING",
         }
     produced = binding["produced_by"]
-    return {
+    cells = {
         "actual_result": binding["verdict"],
         "execution_environment": binding.get("execution_environment") or NONE,
         "execution_timestamp": binding.get("executed_at") or NONE,
@@ -352,8 +364,20 @@ def evidence_cells(bindings, obligation):
         "evidence_location": binding["artifact"]["path"],
         "evidence_checksum": binding["artifact"]["sha256"],
         "evidence_status": "VALID",
-        "verification_status": "SOFTWARE_VERIFIED",
     }
+    # The binding's own verdict, not the fact of a binding, decides the verification
+    # column. `SOFTWARE_VERIFIED` was asserted here for every binding regardless of
+    # verdict, which inverted the result: a retained artifact whose JSON recorded FAIL
+    # published `actual_result` FAIL next to `verification_status` SOFTWARE_VERIFIED.
+    # A binding is linkage (ci_artifact_manifest.LIMITATIONS: it "does not promote a
+    # requirement to verified"), so no verdict reaches a positive verification status
+    # through this path -- a promotion needs the authoritative `trace.csv` register under
+    # review, which `validate()` still holds at Evidence NOT RUN. The negative direction
+    # is stated explicitly, so an executed failure reads as a failure instead of being
+    # left at the register's unexecuted token.
+    cells["verification_status"] = NEGATIVE_VERIFICATION_STATUS_BY_VERDICT.get(
+        binding["verdict"], "NOT_EXECUTED")
+    return cells
 
 
 def baseline_rows(data):

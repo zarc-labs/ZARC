@@ -168,6 +168,62 @@ static void test_admit_reasons(void)
     CHECK(deploy.last_accepted == 1u);
 }
 
+/* The authenticity gate is a caller-supplied marker, not a verified signature.
+ * This fixture pins both halves of that fact, so the gap cannot be closed or
+ * widened by accident: nothing a caller can declare besides the marker produces
+ * an authentic verdict, and the marker alone is sufficient -- which is exactly
+ * why an integrator has to verify the identity (zarc/native_trust.h) before it
+ * stages, and why release notes must not call admission authentication. */
+static void test_authenticity_marker(void)
+{
+    struct zarc_deploy deploy;
+    struct zarc_deploy_candidate next;
+    enum zarc_deploy_reason reason = ZARC_DEPLOY_ABSENT;
+    configure(&deploy);
+
+    /* Every other field matches the target exactly and the declared budget
+     * fits, yet with no signature identity declared the candidate is refused
+     * on authenticity alone: the firmware, compatibility and budget counters
+     * prove no other check was the reason. */
+    candidate(&next, 9u);
+    next.signature = 0u;
+    next.firmware = deploy.target.firmware;
+    next.runtime = deploy.target.runtime;
+    next.schema = deploy.target.schema;
+    next.security = deploy.target.security;
+    next.memory_kb = 1u;
+    next.storage_kb = 1u;
+    CHECK(zarc_deploy_stage(&deploy, &next) == ZARC_OK);
+    CHECK(zarc_deploy_admit(&deploy, &reason) == ZARC_DENIED);
+    CHECK(reason == ZARC_DEPLOY_AUTHENTICITY);
+    CHECK(deploy.authenticity_failures == 1u);
+    CHECK(deploy.firmware_failures == 0u);
+    CHECK(deploy.compatibility_failures == 0u);
+    CHECK(deploy.budget_failures == 0u);
+    CHECK(deploy.staged == false);
+    /* No "authentic" verdict is reachable downstream either: nothing activated,
+     * so no active model and no recovery point exist for a later report. */
+    CHECK(deploy.active == 0u);
+    CHECK(deploy.last_accepted == 0u);
+    CHECK(deploy.activations == 0u);
+    CHECK(deploy.disabled == true);
+    CHECK(zarc_deploy_rollback(&deploy, &reason) == ZARC_OK);
+    CHECK(reason == ZARC_DEPLOY_ABSENT);
+    CHECK(deploy.active == 0u);
+
+    /* And the marker is sufficient by itself: any nonzero value admits, because
+     * no signature is ever checked here. Asserted rather than assumed so that
+     * connecting real verification must change this fixture on purpose. */
+    candidate(&next, 10u);
+    next.signature = 1u;
+    CHECK(zarc_deploy_stage(&deploy, &next) == ZARC_OK);
+    CHECK(zarc_deploy_admit(&deploy, &reason) == ZARC_OK);
+    CHECK(reason == ZARC_DEPLOY_NONE);
+    CHECK(deploy.active == 10u);
+    CHECK(deploy.activations == 1u);
+    CHECK(deploy.authenticity_failures == 1u);
+}
+
 static void test_recovery(void)
 {
     struct zarc_deploy deploy;
@@ -277,6 +333,7 @@ int main(void)
     test_configure();
     test_stage();
     test_admit_reasons();
+    test_authenticity_marker();
     test_recovery();
     test_interrupt_and_restart();
     if (failures != 0) { fprintf(stderr, "%d failure(s)\n", failures); return 1; }

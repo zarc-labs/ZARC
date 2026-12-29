@@ -22,6 +22,10 @@ the CURRENT main of the row's repository:
 
 Each row is classified into exactly one class:
 REALIZED, STALE-SOURCE, OPEN, BLOCKED-CONFIRMED, BLOCKED-UNCONFIRMED.
+A row is never REALIZED while the evidence it references is absent at current main:
+recorded-but-absent evidence classifies as STALE-SOURCE, and a TESTED record with no
+evidence path to resolve classifies as OPEN. Both keep their refusal reason in
+Remaining Limitations / Next Action and in the analysis "unresolved" list.
 
 Status is promoted to DONE only where the row's own acceptance criteria are
 met by directly verifiable artifacts (checked checklist item located in the
@@ -463,12 +467,24 @@ def main() -> int:
                              next_action=(f"{PREFIX}: register state TESTED with recorded test files present; "
                                           f"independent second-run reproducibility check remains an owner/reviewer action."))
                 else:
-                    annotate(row, "REALIZED", evidence=ev,
+                    # Promotion is refused, not granted: REALIZED means "referenced work verifiably
+                    # exists at current main with concrete evidence", STALE-SOURCE means the referenced
+                    # path is absent at current main and OPEN means nothing was found, per the published
+                    # classification_rule in docs/governance/master-task-register-reconciliation-2026-12-16.json.
+                    # A TESTED task whose recorded evidence files are absent is therefore a stale source
+                    # reference; one with no resolvable evidence path recorded at all is nothing found.
+                    # Status is deliberately not written here - the promotion is the owner action that
+                    # the Next Action names, not this script's word.
+                    annotate(row, "STALE-SOURCE" if missing else "OPEN", evidence=ev,
                              next_action=(f"{PREFIX}: register state TESTED but expected evidence file(s) "
                                           f"{', '.join(missing[:3]) or '(none recorded)'} not found at "
                                           f"{studio.sha[:8]}; locate or regenerate the recorded run before promotion."),
                              limitations=(f"{PREFIX}: acceptance criterion 'recorded run is linked' not fully "
                                           f"verifiable - expected evidence missing at current main."))
+                    unresolved.append({"issue_id": row["Issue ID"],
+                                       "reason": (f"expected evidence for task {sid} absent at "
+                                                  f"{studio.sha[:8]}: "
+                                                  f"{', '.join(missing[:2]) or '(none recorded)'}")})
                 continue
             if cur_status == "IMPLEMENTED":
                 annotate(row, "REALIZED",

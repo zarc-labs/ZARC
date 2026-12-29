@@ -22,8 +22,14 @@ licenses and dependency provenance before use. Execute:
 
     ZARC_REQUIRE_NATIVE=1 PYTHONPATH=src python -m unittest discover -s tests/simulation -t . -p 'test_service_native.py' -v
 
-Without ZARC_REQUIRE_NATIVE=1, missing/wrong package versions are explicit skips;
-with it, dependency failures fail the test. Actual separate-process test endpoints
+A missing package is an explicit skip that names the probe; a package that is
+installed at a version other than the table above fails the test, with or without
+ZARC_REQUIRE_NATIVE=1, because a provider that is present and unusable is not an
+absent toolchain. ZARC_REQUIRE_NATIVE=1 additionally turns the missing-package skip
+into a failure, for a run that claims to have exercised native middleware. No
+workflow in this repository sets that variable, and none of the three packages
+above is in any `.github/dependencies/` lock, so in CI this leg reports skips; it
+is not evidence that a native provider ran. Actual separate-process test endpoints
 must pass the service lifecycle oracle. No fake backend or simulated success.
 The request/reply payload is ZARC's proposed fixture schema; event delivery is
 poll-based at this layer. No native DDS service standard, Zenoh advanced pub/sub,

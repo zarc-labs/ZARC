@@ -103,19 +103,76 @@ def frames_of(envelope):
 
 class CheckedRecordingTests(unittest.TestCase):
     def test_admitted_socket_campaign_recording(self):
+        """Admission is proved against independent re-derivations, not against the input.
+
+        This test used to be echo-shaped: `echo == envelope`, `host_sha ==
+        envelope[...]["record_sha256"]`, `frames == frames_of(envelope)` and
+        `delivery["records_sha256"] == fingerprint(envelope[...]["records"])` all compared a
+        value `checked_recording` returned with the same field of the envelope it was handed,
+        so they held for any checker that simply parroted its argument -- including one that
+        verified nothing. Every expected value below is recomputed instead, from the reference
+        generators (`run_demo`, `build_demo`), from the route algebra (`socket_delivery` over
+        the reference frames) or from the repository's own `fingerprint`.
+        """
         envelope = socket_envelope()
         pin = envelope["record_sha256"]
         frames, topology, host_sha, echo, delivery, virtual = checked_recording(envelope, pin)
-        self.assertFalse(virtual)
-        self.assertEqual(host_sha, envelope["record"]["host_run"]["record_sha256"])
-        self.assertEqual(echo, envelope)
-        self.assertEqual(set(delivery), {"connection_deliveries", "hop_deliveries",
-                                         "records_sha256"})
-        self.assertEqual(delivery["records_sha256"],
-                         fingerprint(envelope["record"]["delivery"]["records"]))
-        self.assertEqual(frames, frames_of(envelope))
+        reference = run_demo()["record"]["graph_run"]["record"]
+        # The returned pins are digests of the bytes they name, not copied fields.
+        self.assertEqual(pin, fingerprint(envelope["record"]))
+        self.assertEqual(host_sha, fingerprint(envelope["record"]["host_run"]["record"]))
+        # The admitted frames are the independently regenerated reference campaign frames,
+        # one per route-algebra step -- not merely the envelope's own nested list.
+        self.assertEqual(frames, reference["frames"])
+        self.assertEqual(len(frames), LocalRoutes().steps)
+        # The topology the checker hands back is the one the admitted host campaign binds:
+        # re-pinning a freshly built campaign to it reproduces the campaign digest the
+        # envelope carries, so the topology cannot be swapped without breaking that pin.
+        campaign = build_demo()[2]
+        campaign["topology_sha256"] = fingerprint(topology)
+        self.assertEqual(fingerprint(campaign), envelope["record"]["host_run"]["record"]
+                         ["host_graph"]["record"]["campaign_sha256"])
         self.assertEqual(topology["id"], "whole-vehicle-host-c-fixture")
         self.assertTrue(digest(topology["catalog_sha256"]))
+        self.assertEqual(set(POSITIONS), {e["id"] for e in topology["ecus"]})
+        # Delivery is the reduced summary verify_delivery derives from the route algebra over
+        # those frames; the full transcript is deliberately not returned.
+        expected = socket_delivery(reference["frames"])
+        self.assertEqual(set(delivery), {"connection_deliveries", "hop_deliveries",
+                                         "records_sha256"})
+        self.assertEqual(delivery, {key: expected[key] for key in delivery})
+        self.assertNotIn("records", delivery)
+        # Retained alongside the re-derivation: the summary is also internally consistent
+        # with the transcript the envelope itself carries.
+        self.assertEqual(delivery["records_sha256"],
+                         fingerprint(envelope["record"]["delivery"]["records"]))
+        self.assertEqual(delivery["hop_deliveries"], expected["hop_deliveries"])
+        # Admission keeps the record's non-executed claims and its own identity; it can
+        # neither promote the record nor mutate the caller's envelope in place.
+        self.assertFalse(virtual)
+        self.assertEqual(echo, envelope)
+        self.assertEqual(echo["record"], envelope["record"])
+        self.assertIsNot(echo["record"], envelope["record"])
+        self.assertEqual(echo["record"]["schema"], "zarc.reference-socket-campaign/1")
+        self.assertEqual(echo["record"]["scope"], "LOGICAL_ROUTE_HOP_DELIVERY")
+        self.assertEqual([echo["record"][key] for key in
+                          ("target_execution", "wire_execution", "acceptance")],
+                         ["NOT RUN", "NOT RUN", "NOT RUN"])
+        self.assertEqual(echo["record"]["conformance"], "C0")
+        # The decisive half of "admitted": the digest gates are not the admission. A
+        # transcript that is internally well-pinned -- the record digest and the envelope
+        # digest both recomputed, so every structural check passes -- but records a hop the
+        # retained frames never observed must be refused by the delivery reconciliation.
+        # An echo-only checker that returns its argument cannot satisfy this assertion, and
+        # test_tampered_record_or_wrong_pin_is_refused does not cover it either: those
+        # tampers leave the envelope digest stale, so they trip the pin and never reach the
+        # semantic check.
+        dishonest = json.loads(json.dumps(envelope["record"]))
+        dishonest["delivery"]["records"][0]["value"] += 1
+        dishonest["delivery"]["records_sha256"] = fingerprint(
+            dishonest["delivery"]["records"])
+        with self.assertRaisesRegex(ValueError, "delivery transcript does not match"):
+            checked_recording(repinned(dishonest), fingerprint(dishonest))
 
     def test_tampered_record_or_wrong_pin_is_refused(self):
         envelope = socket_envelope()
