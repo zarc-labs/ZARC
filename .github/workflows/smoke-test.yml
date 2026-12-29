@@ -1,31 +1,158 @@
-# SPDX-License-Identifier: Apache-2.0
-name: Virtual communication demonstration
-on:
-  workflow_dispatch:
+# SPDX-License-Identifier: MIT
+name: ZARC Smoke Test
+
+on: [workflow_call, workflow_dispatch]
+
 permissions:
   contents: read
+
+concurrency:
+  group: zarc-smoke-test-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  virtual-communication:
-    runs-on: ubuntu-24.04
+  smoke:
+    runs-on: ubuntu-latest
+    # The budget covers the portal determinism test, which builds the whole
+    # site twice behind the controlled-baseline gate, on top of the existing
+    # portal build and native compile steps.
     timeout-minutes: 15
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Run native socket integration test
-        run: python3 -B -m unittest discover -s simulation/virtual-communication -p 'test_*.py'
-      - name: Build and execute isolated container
+          fetch-depth: 0 # Requirements verification needs the published baseline tags.
+
+      - name: Record revision and tool versions
+        run: |
+          git rev-parse HEAD
+          python3 --version
+          cmake --version
+          c++ --version
+
+      - name: Check Python source syntax
+        run: python3 -m compileall -q src tests docs/verify_requirements.py
+
+      - name: Run selected Python regression tests
+        run: python3 -m unittest -v tests.test_dependency_review tests.test_assess_stakeholder_needs tests.test_requirement_volatility tests.test_tooling_layout tests.test_duplication_review tests.test_python_api_compatibility tests.test_workflow_discovery_root tests.test_workflow_history_depth tests.test_gap_analysis_report tests.test_allocation_candidate_generator tests.test_vhl_infrastructure tests.test_model_scope_gate tests.test_vhl_observation tests.test_vhl_orchestrator tests.test_studio_portable tests.simulation.test_vss_mapping tests.test_quality_gate_cli tests.test_vhl_integrity tests.test_source_discovery_inventory tests.test_workflow_test_refs tests.test_implementation_register tests.test_wp_completion_register tests.simulation.test_native_e2e tests.simulation.test_clock_sdk_preflight tests.simulation.test_lockstep_native_campaign tests.simulation.test_virtual_lab tests.simulation.test_qemu_provider tests.test_architecture_views tests.test_build_requirements_site tests.test_publication_consistency tests.test_workflow_actions tests.test_reuse_coverage tests.test_site_verification tests.test_verify_source_syntax tests.test_workflow_triggers tests.test_baseline_approval tests.simulation.test_studio_communication tests.simulation.test_studio_provider_inputs tests.simulation.test_studio_recorded_can tests.simulation.test_studio_integrated_communication_campaign tests.simulation.test_studio_headless tests.simulation.test_reference_integrated_studio tests.test_generate_test_command_map tests.test_wp13_semantic_cases tests.test_wp13_gate_scoring tests.test_wp13_review_values tests.test_wp13_export_reimport tests.test_wp13_evolution_cases tests.test_wp13_session_replay tests.test_wp13_extensions tests.test_wp13_matrix_gate tests.test_wp04_input_rigor tests.test_wp04_unit_range tests.test_wp04_evolution tests.test_corpus_recount tests.test_corpus_dispositions
+
+      - name: Exercise signed qualification inputs
+        run: python3 -m unittest -v tests.engineering_services.test_qualification_review
+
+      - name: Check the requirements gap analysis is current
+        # The freshness claim in docs/design/engineering-services/completion-status-report.md
+        # is only true if this gate runs: the generator rewrites
+        # docs/verification/requirements-gap-analysis.md and --check fails when the
+        # committed copy no longer matches the registers.
+        run: python3 -m engineering evidence gap-analysis --check
+
+      - name: Run existing virtual-lab model suites
+        run: |
+          status=0
+          for suite in simulation/virtual-lab/tests/test_*.py; do
+            echo "Running $suite"
+            timeout 300s python3 "$suite" || status=1
+          done
+          exit "$status"
+
+      - name: Verify vehicle signal derivation and shared trace provider
+        run: python3 simulation/virtual-lab/visualization/test_vehicle_live_view.py
+
+      - name: Check unified CLI discovery
+        run: |
+          python3 -m engineering --help
+          python3 -m engineering dependencies audit --help
+
+      - name: Build and verify public portal
+        run: |
+          python3 -m engineering publication build --output build/smoke-site
+          python3 -m engineering publication verify build/smoke-site
+
+      - name: Compare the deployed portal against the admitted main revision
+        # Finding Z5::Z5-017: every portal check until now verified a site freshly
+        # built inside the job, so a green main said nothing about the public
+        # deployment. This step is `engineering.tooling.publication.verify_deployed_site`
+        # (shipped by 807b560f8, unit-tested in tests.test_site_verification.
+        # DeployedPortalFreshnessTests) first wired into CI. It runs on every push to
+        # main because main-verification.yml calls this workflow, and stays
+        # operator-runnable. The checker fetches the live portal with a bounded
+        # read-only GET, parses the zarc-source-revision meta tag and compares it to
+        # the admitted `origin/main` revision this checkout can see: exit 0 for
+        # `current` or drift inside the recorded 292-commit ratchet, exit 1 when the
+        # deployed revision is not an ancestor of main (foreign bytes) or exceeds the
+        # ratchet, exit 2 when the site or the marker is unreachable. Publication
+        # itself stays workflow_dispatch-only by owner decision (finding L-13); this
+        # gate records and bounds that lag instead of asserting freshness.
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/zarc-evidence"
-          docker build -f simulation/virtual-communication/Containerfile -t zarc-virtual-demo simulation/virtual-communication
-          docker run --rm --network none \
-            -v "$GITHUB_WORKSPACE:/zarc:ro" -v "$RUNNER_TEMP/zarc-evidence:/evidence:rw" \
-            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/zarc \
-            zarc-virtual-demo --source /zarc --output /evidence/run
-          test -s "$RUNNER_TEMP/zarc-evidence/run/report.json"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+          python3 -m engineering.tooling.publication.verify_deployed_site \
+            | tee build/deployed-portal-check.json
+
+      - name: Configure and build native host runtime
+        run: |
+          cmake -S src/runtime/core/tests -B build/smoke -DCMAKE_BUILD_TYPE=Release -DZARC_NATIVE_PROTOBUF_PEER=OFF
+          cmake --build build/smoke --parallel 2
+
+      - name: Execute native host smoke tests
+        run: |
+          ctest --test-dir build/smoke --show-only=json-v1 > build/smoke/ctest-tests.json
+          ctest --test-dir build/smoke --output-on-failure --no-tests=error --timeout 30 --output-junit "$GITHUB_WORKSPACE/build/smoke/junit.xml"
+          python3 -m engineering.tooling.verification.check_ctest_scope --inventory build/smoke/ctest-tests.json --junit build/smoke/junit.xml --require host_execution --require host_execution_c --require host_link_session --require native_app --require native_observation --require portable_core --require host_benchmark_execution
+
+      - name: Report the baseline approval state
+        run: |
+          set -o pipefail
+          python3 -m engineering governance baseline-approval status | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Record smoke scope
+        if: always()
+        run: |
+          {
+            echo "## ZARC smoke test"
+            echo "Revision: $(git rev-parse HEAD)"
+            echo "Scope: Python syntax, selected Python tests, native host C/C++ tests, and one read-only comparison of the deployed portal against the admitted main revision (build/deployed-portal-check.json; foreign bytes, over-ratchet drift or an unreachable marker fail this job)."
+            echo "Full requirements verification, virtual target qualification and product acceptance: NOT RUN."
+            echo "Job status: ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # `pyproject.toml` declares 3.10 as the supported floor and DD-008 repeats it in the developer
+  # guide, so the claim is only worth an interpreter that actually runs it. A newer local
+  # interpreter hides newer-than-floor standard-library calls; that is how a 3.13-only pathlib
+  # keyword and several 3.11-only digest calls reached the repository.
+  declared_python_floor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          name: virtual-communication-${{ github.sha }}
-          path: ${{ runner.temp }}/zarc-evidence/run/
-          if-no-files-found: error
+          persist-credentials: false
+
+      - name: Select the declared minimum interpreter
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.10'
+
+      - name: Run the repository self-checks on the floor
+        run: python3 -m unittest -v tests.test_python_api_compatibility tests.test_workflow_discovery_root tests.test_workflow_history_depth tests.test_package_layering tests.test_tooling_layout tests.test_workflow_test_refs tests.test_workflow_actions tests.test_workflow_triggers tests.test_source_discovery_inventory tests.test_publication_consistency tests.test_architecture_views tests.test_site_verification tests.test_dependency_review tests.test_gap_analysis_report
+
+      - name: Compile every tracked module with the floor interpreter
+        run: |
+          git ls-files -z 'src/*.py' 'tests/*.py' 'simulation/*.py' 'docs/*.py' 'website/*.py' \
+            | xargs -0 --no-run-if-empty python3 -m py_compile
+
+      - name: Record the measured floor
+        if: always()
+        run: |
+          {
+            echo "## Declared Python floor"
+            echo "Interpreter: $(python3 --version 2>&1)"
+            echo "Contract: \`requires-python\` in \`pyproject.toml\`, enforced by tests.test_python_api_compatibility."
+            echo "Requirements verification, virtual target qualification and product acceptance: NOT RUN."
+            echo "Job status: ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"
