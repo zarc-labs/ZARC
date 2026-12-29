@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+import hashlib
 import json
 import os
 import re
@@ -134,6 +135,74 @@ Path("robot_output.xml").write_text('<robot><suite><test name="{campaign.CASE}">
             with self.assertRaisesRegex(ValueError, "artifact changed"):
                 self.execute()
         self.assertFalse((self.output / "campaign.json").exists())
+
+
+class RobotReportVerdictTests(unittest.TestCase):
+    """A passing status inventory is not proof of a passing run; the <msg> scan is.
+
+    Robot records a failure raised outside a test body, such as a teardown error, only
+    as a <msg level="FAIL"> or <msg level="ERROR"> element, so every suite and test
+    status in the report can read PASS while the run failed. These exercise the
+    campaign's own entry point rather than the lab parser's tests, because this is the
+    function that writes a verdict into evidence the workflow retains for 90 days.
+    """
+
+    CLEAN = ('<robot><suite><test name="{case}"><status status="{status}"/></test>'
+             '<status status="{status}"/></suite>')
+
+    def report(self, body, case=campaign.CASE, status="PASS"):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        path = Path(temp.name) / "robot_output.xml"
+        path.write_text(self.CLEAN.format(case=case, status=status) + body + "</robot>",
+                        encoding="utf-8")
+        return path
+
+    def test_clean_report_is_accepted_and_digests_the_retained_bytes(self):
+        # Positive control, so the refusals below cannot be satisfied by always failing.
+        path = self.report("")
+        self.assertEqual(campaign.robot_pass(path),
+                         hashlib.sha256(path.read_bytes()).hexdigest())
+
+    def test_warning_message_does_not_contradict_the_recorded_statuses(self):
+        # A retained warning is not a failure; only FAIL and ERROR levels are.
+        path = self.report('<errors><msg level="WARN">slow</msg></errors>')
+        self.assertEqual(campaign.robot_pass(path),
+                         hashlib.sha256(path.read_bytes()).hexdigest())
+
+    def test_teardown_failure_message_is_refused(self):
+        for fragment in ('<errors><msg level="FAIL">teardown</msg></errors>',
+                         '<errors><msg level="ERROR">teardown</msg></errors>',
+                         '<errors><msg level="fail">lowercase level</msg></errors>',
+                         '<kw><msg level="FAIL">inside a passing test</msg></kw>'):
+            with self.subTest(message=fragment), self.assertRaisesRegex(
+                    ValueError, "setup or teardown failure"):
+                campaign.robot_pass(self.report(fragment))
+
+    def test_non_passing_status_still_names_the_status_refusal(self):
+        # The pre-existing refusal is not displaced by the delegated verdict.
+        with self.assertRaisesRegex(ValueError, "Robot test did not pass"):
+            campaign.robot_pass(self.report("", status="FAIL"))
+
+    def test_declared_inventory_mismatch_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "unexpected native test inventory"):
+            campaign.robot_pass(self.report("", case="Some other case"))
+
+    def test_verdict_delegates_to_the_single_lab_parser(self):
+        # Reuse, not a restated scan: the campaign asks simulation/renode/lab.py for the
+        # report verdict. If it ever grows its own message scan again, the delegate is
+        # no longer called and this fails.
+        import simulation.renode.lab as lab
+        calls = []
+
+        def delegate(report, expected=None):
+            calls.append((report, expected))
+            return 1
+
+        path = self.report('<errors><msg level="FAIL">teardown</msg></errors>')
+        with patch.object(lab, "robot_result", delegate):
+            campaign.robot_pass(path)
+        self.assertEqual(calls, [(path, [campaign.CASE])])
 
 
 class HostRequirementTests(unittest.TestCase):
