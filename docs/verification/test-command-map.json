@@ -47,8 +47,8 @@
     },
     "tests/engineering_services": {
       "aggregate_only": 0,
-      "specialized": 54,
-      "suites": 54
+      "specialized": 59,
+      "suites": 59
     },
     "tests/local_exchange": {
       "aggregate_only": 0,
@@ -2051,6 +2051,10 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
+    "tests/engineering_services/test_asr_silicon_record_boundary.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
     "tests/engineering_services/test_assurance_review.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
@@ -2131,6 +2135,10 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
+    "tests/engineering_services/test_eol_unit_traceability.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
     "tests/engineering_services/test_hardware_lifecycle.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
@@ -2187,6 +2195,10 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
+    "tests/engineering_services/test_platform_authority_contracts.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
     "tests/engineering_services/test_post_activation_health.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
@@ -2207,6 +2219,10 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
+    "tests/engineering_services/test_provider_contract_selection.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
     "tests/engineering_services/test_qualification_review.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/smoke-test.yml (module)",
@@ -2214,6 +2230,10 @@
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
     "tests/engineering_services/test_redundant_path.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
+    "tests/engineering_services/test_redundant_path_delivery.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
@@ -4448,9 +4468,9 @@
   "totals": {
     "ci_source_files": 138,
     "discovery_rules": 56,
-    "suites": 706,
+    "suites": 711,
     "suites_only_in_aggregate_campaign": 294,
-    "suites_under_tests": 656,
+    "suites_under_tests": 661,
     "suites_with_no_executor": 1,
     "suites_with_one_executor": 314
   },
