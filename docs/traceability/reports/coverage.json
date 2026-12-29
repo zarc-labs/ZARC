@@ -1,6 +1,6 @@
 {
   "schema": "zarc.master-rtm/1",
-  "input_digest": "sha256:1308c217fd728a86bbd2e7fad795a9298df3e4d98f77b6eaaf96c587f07ec1b2",
+  "input_digest": "sha256:f3a2b0aee6a6a4730bcb43b6dd0461a3d75e7a7564813cabfc4f7d084d12b02e",
   "row_counts": {
     "BASELINE_REQUIREMENT": 382,
     "BASELINE_CLAUSE": 46,
@@ -64,12 +64,12 @@
     },
     {
       "name": "unit_selector_traceability",
-      "numerator": 334,
+      "numerator": 336,
       "denominator": 382,
       "formula": "requirements with at least one explicit unit_test_ids selector (TR-11 census definition) / requirements",
       "exclusions": "none",
       "exclusion_justification": "no exclusions applied",
-      "value": 87.4,
+      "value": 88.0,
       "baseline": "3.0.0 (register rows DRAFT as asserted by validate(), approval PENDING)",
       "constraint": null
     },
@@ -177,7 +177,7 @@
     "unlinked_requirement_denominators": {
       "unit_selector_gap": {
         "definition": "requirements without any explicit unit_test_ids selector (TR-11 census)",
-        "count": 48,
+        "count": 46,
         "denominator": 382
       },
       "test_path_gap": {
@@ -185,7 +185,7 @@
         "count": 4,
         "denominator": 382
       },
-      "resolution": "Both figures are correct for different questions. The 4-requirement figure counts requirements with no candidate test file linkage at all; the 48-requirement figure counts requirements without a machine-checkable unit selector (unit_test_ids), which also includes requirements whose link carries test paths but no unit selectors. The test-path gap is a strict subset of the selector gap; the master RTM reports both as separate metrics with their own formulas instead of merging them.",
+      "resolution": "Both figures are correct for different questions. The 4-requirement figure counts requirements with no candidate test file linkage at all; the 46-requirement figure counts requirements without a machine-checkable unit selector (unit_test_ids), which also includes requirements whose link carries test paths but no unit selectors. The test-path gap is a strict subset of the selector gap; the master RTM reports both as separate metrics with their own formulas instead of merging them.",
       "test_path_gap_subset_of_selector_gap": true
     },
     "native_ecu_fleet": {
