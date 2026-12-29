@@ -7051,7 +7051,8 @@
         "src/runtime/core/zephyr/CMakeLists.txt"
       ],
       "test_paths": [
-        "src/runtime/core/zephyr/test_verify_execution_dependencies.py"
+        "src/runtime/core/zephyr/test_verify_execution_dependencies.py",
+        "tests/test_rt001_zephyr_audit_carrier.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
       "scope": "Native Zephyr core dependency audit and refusal of unapproved or parallel execution modules; repository-wide need/benefit and independent release assessment remain open. Selected build-source dependency audit fixtures run in the current native-review job; actual native target build and independent ownership review remain open.",
@@ -7085,6 +7086,10 @@
           "selector": "def test_native_build(self):",
           "scope": "Candidate native dependency inventory."
         }
+      ],
+      "unit_test_ids": [
+        "tests.test_rt001_zephyr_audit_carrier.Rt001AuditCarrierTests.test_the_carrier_is_not_vacuous_a_directory_without_the_suite_collects_nothing",
+        "tests.test_rt001_zephyr_audit_carrier.Rt001AuditCarrierTests.test_the_tracked_rt001_suite_is_loaded_and_all_eight_cases_pass"
       ]
     },
     {
