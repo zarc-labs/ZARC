@@ -21,7 +21,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/zarc-evidence"
-          docker build -t zarc-virtual-demo simulation/virtual-communication
+          docker build -f simulation/virtual-communication/Containerfile -t zarc-virtual-demo simulation/virtual-communication
           docker run --rm --network none \
             -v "$GITHUB_WORKSPACE:/zarc:ro" -v "$RUNNER_TEMP/zarc-evidence:/evidence:rw" \
             -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/zarc \
