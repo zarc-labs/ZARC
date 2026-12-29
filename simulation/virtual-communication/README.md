@@ -141,3 +141,19 @@ Open report.json in Studio using ECU communication in the shared header.
 The view shows retained observations across workspaces. It does not connect
 to physical buses. SOME/IP discovery, production authentication, timing
 qualification and hardware acceptance remain outside this campaign.
+
+## Interactive behavioural vehicle lab
+
+The deterministic four-ECU fixture in `vehicle-lifecycle.mjs` is mirrored in
+ZARC Studio as `lab/vehicle-lifecycle.mjs`. It models ignition, boot, driving,
+parking, suspension, service wake, shutdown, interface-checked supplier swaps,
+UART/CAN/Ethernet/SOME/IP routes and fault injection. Electrical voltage,
+current, power and temperature are synthetic estimates. Each tick records
+ordered frame, received-signal, lifecycle and electrical events in a bounded
+buffer. The Studio controls and widgets consume this same model.
+
+Run the scenarios with `node --test simulation/virtual-communication/vehicle-lifecycle.test.mjs`.
+The behavioural lab does not execute ZARC firmware or emulate physical waveforms,
+network arbitration, standards conformance or ECU vendor binaries. The separate
+Zephyr/Renode campaign above exercises real compiled ZARC code on two virtual
+ECUs and produces retained evidence. Its evidence is imported separately in Studio.
