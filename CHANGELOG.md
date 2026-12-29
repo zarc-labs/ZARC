@@ -531,6 +531,25 @@ not run at this revision. The tag is signed by nobody: `git verify-tag v6.0.0` r
 and no GitHub Release object exists for 6.0.0 — the paragraph below about unexecuted states is
 unchanged by the tag and stays true.
 
+**Second dated correction, 2026-12-29 (main moved past the tag).** The sentence above leaves
+`53480e6b13` looking like the tip of `main`, and it is not: re-measured with
+`git rev-list --count 53480e6b13dac13c82e71ec25f568f5e9b4860e9..origin/main` the tip is
+`f99f07a4731095f6232aaef8f7070d8320c2f6a5`, **15 commits later across 12 differing files**, and the tag
+remains an ancestor of it. The substance of that delta is one dependency movement — `pyzmq` 27.1.0 to
+27.3.0 in `.github/dependencies/zeromq-verification-requirements.txt`, with the matching guard line in
+`src/engineering/simulation/service_ipc.py` — plus the restored `verify-native-binding` job bound, the
+estate-retirement census and the register re-publications first written on the closeout branch, carried
+onto `main` by the concurrent integration merges. The consequence is stated rather than glossed: a
+distribution built from the tag resolves `pyzmq 27.1.0` and one built from `main` resolves `27.3.0`, so
+an artifact has to name the revision it came from and not only the product version. The tag is
+deliberately not moved — the message of `d165d12efc` is immutable, and a correction is a new tag naming
+a new commit, which has not been created: `git ls-remote --tags origin 'refs/tags/v*'` still answers
+exactly four refs. `main-verification.yml` run_number 226 at `53480e6b13` is `completed/success`, which
+is the reading the tag rests on; run_number 227 and 228 at the later tips were still in flight when
+measured, so they are reported as dispatched and nothing in this file calls them passing. The
+closeout pull request whose content this paragraph describes was closed unmerged after
+`git rev-parse <rev>^{tree}` returned the identical tree for `main`, `pre-main` and its head.
+
 What this release carries is the Edition 6 realization work of the 2026-12-28 and 2026-12-29 waves:
 the OAIF Edition 6 candidate contract surface vendored under
 `src/engineering/integration/oaif/contract/edition6/`, the interoperability families added on
