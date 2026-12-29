@@ -49,3 +49,30 @@ calibration, proprietary network database, safety qualification, physical
 power switching or standards conformance is represented. The separately
 verified Zephyr/Renode campaign exercises compiled ZARC code on two virtual
 ECUs; it does not drive this four-ECU behavioural model.
+
+## Architecture designer and ECU workbench
+
+Open the architecture designer within the live lab. Select vehicle use cases,
+additional devices and ECUs. Preview the generated controllers, required ports
+and connections. Select a controller supplier and tune its gain and offset in
+the ECU workbench. Test a candidate against a sensor input, then install the
+validated architecture with ignition off. Start the lab and change installed
+sensor inputs to observe peripheral and bus signals. Compatible suspended
+controllers can be replaced in the live lab. Incompatible port combinations
+are rejected.
+
+The catalog contains bounded behavioural models for driving, lighting,
+climate, media and supply monitoring. It generates a possible wiring plan
+within that catalog. It does not establish real vehicle feasibility, electrical
+compatibility, functional safety, production timing or supplier qualification.
+The workbench uses declared synthetic controllers and bounded signal transforms.
+
+Run the same composer and lifecycle model without Studio from the ZARC root.
+
+~~~sh
+node simulation/virtual-communication/vehicle-assembly-cli.mjs
+node simulation/virtual-communication/vehicle-assembly-cli.mjs selection.json
+~~~
+
+The optional JSON file can contain `{"useCases":["lighting","climate"]}`.
+The output includes the validated plan, final state and bounded event log.
