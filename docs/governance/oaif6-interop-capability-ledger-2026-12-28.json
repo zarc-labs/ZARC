@@ -1550,7 +1550,7 @@
       "datatype": "n/a",
       "bundle_document": "admitted Edition 6 bundle",
       "direction": "in",
-      "semantics_claimed": "Every inverse request except an unambiguous Vehicle.Speed entry on VSS or KUKSA refuses with the token INVERSE_REFUSED naming the target and selector it got and the pair it accepts.",
+      "semantics_claimed": "Two guards refuse the inverse row set and each is observable only at its own entry point. The cited symbol CandidateBundle.mapping(..., inverse=True) refuses every pair other than an unambiguous Vehicle.Speed entry on VSS or KUKSA with the token INVERSE_REFUSED naming the target and selector it got and the pair it accepts; edition6_interop_ledger.require_admitted(..., direction='in') is the only other raiser of that token. The projection entry point reverse_lookup refuses the same row set one guard earlier, with ValueError text inverse lookup unsupported naming the target, edition and selector it got, and the set it admits (a SPEED_TARGETS target at its pinned edition with the Vehicle.Speed selector) is a subset of what mapping admits, so an inverse request routed through reverse_lookup never surfaces INVERSE_REFUSED and every request it does admit resolves to the speed row.",
       "unit_convention": "Not reached; the refusal precedes any unit handling.",
       "required_preservation": [
         "refusal_reason"
@@ -1567,7 +1567,7 @@
       ],
       "evidence_tier": "METADATA_PROJECTION",
       "binding_surface": "REAL_IMPLEMENTATION",
-      "scope_limitation": "This is the refusal half of LANGUAGE.md:46, and it is the only Edition 6 rule in this ledger that ZARC enforces generically rather than per target. It grants no transport authority: the resolver's own docstring says it yields metadata for a future binding, never transport authority.",
+      "scope_limitation": "Corrected 2026-12-29 (deep review, issue #1863), and the superseded claim is retained verbatim rather than deleted: it read 'Every inverse request except an unambiguous Vehicle.Speed entry on VSS or KUKSA refuses with the token INVERSE_REFUSED naming the target and selector it got and the pair it accepts.' Measured on this revision that sentence was true of the guard it cites and false of the consumer path, which is the split the row now states; no code changed and nothing was re-tiered to obtain it. This is the refusal half of LANGUAGE.md:46, and it is the only Edition 6 rule in this ledger that ZARC enforces generically rather than per target. It grants no transport authority: the resolver's own docstring says it yields metadata for a future binding, never transport authority.",
       "external_owner": "OAIF maintainers own the rule; ZARC owns the enforcement."
     },
     {
