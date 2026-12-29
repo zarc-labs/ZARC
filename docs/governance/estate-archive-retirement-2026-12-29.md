@@ -116,14 +116,41 @@ served were empty and were not git repositories: a node `probe-server.mjs` (PID 
 ancestor of the acting shell. An earlier WMI filter self-matched the querying shell's own command line;
 those rows were recognised and not acted on.
 
-Two residue rows remain on disk and are recorded rather than forced. `impl100/wt/Studio-geo` is an
+Two rows resisted removal during the act; one has since gone. `impl100/wt/Studio-geo` is an
 **empty** directory (0 files, 3 directories in the shell) whose handle is held by a live process created at
-2026-12-29 04:24; killing that process risks another session's work, so the empty shell stays until its
-holder exits. `zonal-lab/rel6/ZARC` was the second: its `git worktree remove --force` had dropped the
+2026-12-29 04:24 and was re-tested at 05:30 — `cmd /c rmdir /s /q` still answers "the process cannot
+access the file because it is being used by another process"; killing that process risks another session's
+work, so the empty shell stays until its holder exits. `zonal-lab/rel6/ZARC` was the second: its `git worktree remove --force` had dropped the
 metadata entry but failed to unlink the directory, and `cmd /c rmdir /s /q` reported it in use earlier in
 the act. It removed cleanly on retry once the process that held it had exited, which is the expected
 outcome for a handle lock and the reason the response was to retry rather than to kill the holder.
 Neither held content: both were empty, and `find … -type f | wc -l` returned 0 for each.
+
+### 4a. Ignored build residue in the six primary clones
+
+The same act removed the untracked output that local runs had left inside the working copies. Each row was
+proved ignorable before deletion: the path was reported by `git status --porcelain --ignored` as `!!`,
+`git ls-files <path>` returned 0 tracked files, `git check-ignore -v` named the `.gitignore` rule, and a
+`find … -maxdepth 5 -name .git` inside the tree returned 0 repositories.
+
+| path | size | what it was |
+| --- | --- | --- |
+| `ZARC/build/terminology-audit.json` | 2,067,446,903 B | the default `--out` of `check_terminology.py:1159`, written by a local run at 03:52 UTC and stable in size across two samples 3 s apart, so it was not being written |
+| `ZARC/.pytest_cache` + 16 `__pycache__` directories | 2M derived | interpreter caches: `du -sm` for the clone went 2,073 → 99 MB once `build` (1,972 MB) and these were gone |
+| `ZARC-Studio/node_modules` | 105M | installed dependencies, regenerable by `npm ci` |
+| `ZARC-Studio/dist` | 18M | built site output; Pages serves the tracked `public-site/`, not this |
+| `ZARC-Studio/build` + 2 `__pycache__` directories | 2M+ derived | Studio fell from 198 MB to 74 MB in total |
+| `zarc-master-srs/tools/.last-check.json` | 1K | the checker's write-then-read report |
+
+Deleting the SRS marker was tested against the only code that reads it: `tests/gates.test.js:683` runs
+`tools/check.js --lanes`, which recreates the report, and only then asserts the path exists — so the file is
+produced inside the test that consumes it, not a precondition of it. The ZARC audit was checked the same way
+at `tests/test_terminology_inventory.py:752`, where every case builds its own `tempfile.TemporaryDirectory()`
+root, and at `.github/workflows/terminology-check.yml:31-33`, which writes the file and reads it back in the
+same job. Nothing in any repository requires this material to pre-exist.
+
+After the removals, all six primary clones report `ignored=0` and `dirty=0` from
+`git status --porcelain --ignored`: ZARC fell from 2,073 MB to 99 MB and Studio from 198 MB to 74 MB.
 
 ## 5. The rescue patches, and a probe that was wrong
 
