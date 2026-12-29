@@ -1,9 +1,15 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
 import {readFileSync} from 'node:fs';
-import {composeArchitecture} from './vehicle-composer.mjs';
+import {composeArchitecture,exportPortableTopology} from './vehicle-composer.mjs';
 import {VehicleLab} from './vehicle-lifecycle.mjs';
 try{
+  if(process.argv[2]==='--topology'){
+    const selection=process.argv[4]?JSON.parse(readFileSync(process.argv[4],'utf8')):
+      {useCases:['driving','lighting','climate','media','supply']};
+    process.stdout.write(JSON.stringify(exportPortableTopology(composeArchitecture(selection),process.argv[3]),null,2)+'\n');
+    process.exit(0);
+  }
   const selection=process.argv[2]?JSON.parse(readFileSync(process.argv[2],'utf8')):
     {useCases:['driving','lighting','climate','media','supply']};
   const plan=composeArchitecture(selection),lab=new VehicleLab();
