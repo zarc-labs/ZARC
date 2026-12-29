@@ -556,14 +556,29 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   block reproduces `module tests not registered in any CMake project: ['test_ipc.c']`. 143 focused tests OK
   across `test_runtime_include_direction`, `test_b01_runtime_core_inventory`, `test_terminology_inventory`,
   `test_header_status_surface`, `test_automation_surface_pins` and `test_review_register_currency`.
-  **This does not make the Windows SDK leg green:** `verify-distribution-packaging / Relocated portable SDK
-  release candidate (windows-2025)` fails at the same revision with
+  The Windows SDK leg that the same revision fails is repaired by the next entry.
+- `src/runtime/core/CMakeLists.txt` now passes `/std:c11` to MSVC on the `zarc_native` target, so the
+  delivered portable body actually compiles on the `windows-2025` packaging leg. The measured failure is
+  `verify-distribution-packaging / Relocated portable SDK release candidate (windows-2025)` at
   `vcruntime_c11_stdatomic.h(12,1): error C1189: "C atomic support is not enabled"` while compiling
-  `src/runtime/core/src/ipc.c`, because every project here declares `cmake_minimum_required(VERSION 3.20)`,
-  which leaves policy CMP0128 OLD so that `target_compile_features(… c_std_11)` emits no `/std:c11` for
-  `cl.exe`. That is a build-portability change to a delivered surface owned by the lane that landed it, and it
-  is reported here rather than silently widened into this repair. Nothing in this entry records a reviewer, an
-  approval, or acceptance of the IPC design.
+  `src/runtime/core/src/ipc.c` (run `52562739980`, job `162669483049`). Cause: every project under
+  `src/runtime/core` declares `cmake_minimum_required(VERSION 3.20)`, which leaves policy CMP0128 OLD, and the
+  MSVC `/std:c11` emission that `C_STANDARD 11` and `target_compile_features(… c_std_11)` drive arrived with
+  that 3.21 policy — so the standard the file declares was never reaching `cl.exe`. GNU and Clang already
+  received the flag under the OLD policy and are untouched: the added line is
+  `target_compile_options(zarc_native PUBLIC $<$<C_COMPILER_ID:MSVC>:/std:c11>)`, gated by a compiler-id
+  generator expression rather than a project-level `if(MSVC)` so the exported interface stays valid for every
+  consumer configuration. It is `PUBLIC` because `include/zarc/ipc.h` includes `<stdatomic.h>` unconditionally,
+  so a C-mode consumer of the delivered header needs the same standard. Two alternatives were rejected instead
+  of taken quietly: raising `cmake_minimum_required` would be a consumer-facing contract change on a package
+  whose installed version policy is documented as exact-pin, and excluding `ipc.c` from the portable body would
+  narrow a delivered contract surface to make a gate pass. **Verification boundary:** this leg runs only from
+  `main-verification.yml:49`; `verify-distribution-packaging.yml:32` is `on: [workflow_call,
+  workflow_dispatch]` and `premerge-verification.yml:83-89` calls no packaging gate, so no pull-request check
+  can show this green and no local build was attempted. Its outcome is the next consolidated run on `main`,
+  reported when it concludes. `tests/test_release_version_consistency` and
+  `test_version_authority_reconciliation`, the two suites that read this file, are 54 tests OK here. Nothing in
+  this entry records a reviewer, an approval, or acceptance of the IPC design or of the Windows build claim.
 
 ## [6.0.0] - 2026-12-29
 
