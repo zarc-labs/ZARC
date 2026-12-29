@@ -18,6 +18,14 @@
     "unfiltered_ref_count": 45,
     "archive_prefixed_refs": 43,
     "other_non_archive_refs": ["rescue/wfdecl-56b07541"],
+    "re_measured_2026-12-29": {
+      "command": "git ls-remote --tags origin",
+      "unfiltered_ref_count": 2,
+      "archive_prefixed_refs": 0,
+      "other_non_archive_refs": [],
+      "release_tags": ["v1.0.0"],
+      "note": "The 45 / 43 / rescue readings above are kept as the measurement of 2026-12-25 and are superseded as current state. Re-measured 2026-12-29: the remote now carries exactly two tag refs, `refs/tags/v1.0.0` and its peeled `refs/tags/v1.0.0^{}`, and no `archive/*` or `rescue/*` ref survives. That is not drift in the tag data — it is the estate prune the owner directed, which retired the archive and rescue namespaces on a clean-namespace instruction. The retired refs were archived to a `--all` bundle before deletion, and that bundle, not the remote, is the surviving carrier for most of them; nothing here claims the remote can still reproduce them. `tests/test_release_version_consistency.py:498` compares `release_tags` against a live read, so the array above still describes the remote correctly; only the two counts went stale. Re-measure this block again before citing any number here: a tag created after this edit makes it stale, not this sentence false."
+    },
     "v1_0_0_peeled_commit": "30db685b5337e01063f9bcd12db84e5e2d01eb66",
     "measurement_note": "An unfiltered ref listing floods the page with archive/2026-12-*/... rescue refs and has already been misread in this programme as 'no v1.0.0 tag exists'. A release-tag reading must show that the listing was capable of printing the ref it names or denies."
   },
