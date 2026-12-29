@@ -105,7 +105,9 @@
     "docs/upstream/oaif-2.0.0/schemas/wire-plan.schema.json",
     "docs/upstream/oaif-5.0.0/grammar/identity-token-model.md",
     "docs/upstream/oaif-5.0.0/specification/core.md",
+    "docs/upstream/oaif-6.0.0/edition6/LANGUAGE.md",
     "docs/upstream/oaif-6.0.0/grammar/identity-token-model.md",
+    "docs/upstream/oaif-6.0.0/specification/core.md",
     "interfaces/schemas/coverage-manifest.json",
     "interfaces/schemas/engineering-exchange/delivery.json",
     "interfaces/schemas/local-engineering/case.schema.json",
@@ -163,6 +165,10 @@
     "src/engineering/integration/oaif/contract/conformance/vectors/OAIF-REF-011.json",
     "src/engineering/integration/oaif/contract/conformance/vectors/OAIF-REF-012.json",
     "src/engineering/integration/oaif/contract/conformance/vectors/OAIF-REF-013.json",
+    "src/engineering/integration/oaif/contract/edition6/bundle.schema.json",
+    "src/engineering/integration/oaif/contract/edition6/genesis-zonal.json",
+    "src/engineering/integration/oaif/contract/edition6/provenance.json",
+    "src/engineering/integration/oaif/contract/edition6/release.json",
     "src/engineering/integration/oaif/contract/examples/adaptive_provider.yaml",
     "src/engineering/integration/oaif/contract/examples/agent_catalog.yaml",
     "src/engineering/integration/oaif/contract/examples/ai_perception.yaml",
@@ -272,5 +278,29 @@
     "twin_finding_self_resolved": "docs/upstream/oaif-6.0.0/specification/core.md appeared beside this path in the hosted finding because at ZARC 001d92d0 the mirror held upstream blob 7df66d63c..., which equals Studio's copy. Re-keying the authority to upstream 154a75858 moved ZARC's mirror blob to adbef9e5b... (upstream #509 edited that file), while the Studio pin still holds 7df66d63c..., so the exact-blob group no longer exists and the path is not duplicated in this tree. Recording it would state a duplication that the measurement contradicts.",
     "retention": "The row docs/upstream/oaif-5.0.0/grammar/identity-token-model.md stays in zarc_paths unchanged, for the reason given in the 2026-12-28 block above: retired-era rows are kept as history rather than deleted. This new row is its successor by path, not a correction of it. The Studio-side directory name examples/oaif-5.0.0/ still holds this Edition 6-era document, which is the oaif5-* naming cruft already reported as coupled to a dated governance record; if that name changes, this row moves with it because the gate matches paths rather than blobs.",
     "authorization": "Agent-recorded under the delegated decision authority of 2026-12-28. No reviewer, approval or review date is recorded here, and an agent review cannot satisfy a human review requirement."
+  },
+  "extension_2026_12_29": {
+    "recorded": "2026-12-29",
+    "paths_added": 6,
+    "paths_listed": [
+      "docs/upstream/oaif-6.0.0/edition6/LANGUAGE.md",
+      "docs/upstream/oaif-6.0.0/specification/core.md",
+      "src/engineering/integration/oaif/contract/edition6/bundle.schema.json",
+      "src/engineering/integration/oaif/contract/edition6/genesis-zonal.json",
+      "src/engineering/integration/oaif/contract/edition6/provenance.json",
+      "src/engineering/integration/oaif/contract/edition6/release.json"
+    ],
+    "platform_commit": "d9bf2138e1a2c3d1d2f283694341911e31d6467c",
+    "studio_commit": "7df5df3ff32f1af3686f7fb5072967a674da0cf2",
+    "provenance": "DELEGATED_AGENT_REL6_2026-12-29",
+    "scope": "Six paths, all of them the same class already accounted by extension and extension_2026_12_28c: bytes of the immutable upstream OAIF 6.0.0 release that both repositories carry in their own vendor mirror. Two are in ZARC's normative document mirror docs/upstream/oaif-6.0.0/, four are in the Edition 6 contract carrier src/engineering/integration/oaif/contract/edition6/. This accounts duplication that a measurement shows; it does not approve the duplication, assert a rights clearance, or claim the two carriers should share one file. Upstream rights status is unchanged and still recorded as NOT_RECORDED in src/engineering/integration/oaif/authority.json authorization.",
+    "measured": "Local scan at the two commits above: 165 cross-repository exact groups, 398 exact groups overall, 0 parse errors, and exactly 6 unaccounted ZARC-side paths -- the six listed. Reproduced against the hosted failure: consolidated main run 52433321951, job verify-offline-review-gates / verify-cross-repo-duplication (162198130527), step 'Gate the duplication surface against the reviewed baseline' failed at 2026-12-29T02:32:59Z naming these same six paths and no others, with STUDIO_COMMIT 7df5df3ff and STUDIO_MAX_BEHIND 50 exported in that job. Evidence artifact zarc-cross-repo-duplication-evidence, id 18108420999, uploaded zip sha256 1a5c18472206699ed54bf9d008eda3c0a5872b86c3460c16e6b866e59e9e4a8c.",
+    "scan": "python -B -m engineering.tooling.verification.duplication_review --platform . --studio <pinned Studio checkout at 7df5df3ff> > duplication-report.json, then python -B .github/scripts/check_duplication_baseline.py --report duplication-report.json --baseline docs/governance/prog-e/duplication-cross-repo-baseline.json. Locally: gate exit 1 with these six paths before this row, exit 0 after. The hosted leg is job 162198130527 of run 52433321951.",
+    "verification": "Blob identity on three independent sides, each read from its own object store, for all six paths. ZARC at d9bf2138e and ZARC-Studio at 7df5df3ff carry equal blobs: docs/upstream/oaif-6.0.0/edition6/LANGUAGE.md = examples/oaif-6.0.0/edition6/LANGUAGE.md = cc1b30f2bc158f200ba7d2cd2fd5a1b884a71a9e; docs/upstream/oaif-6.0.0/specification/core.md = examples/oaif-6.0.0/specification/core.md = adbef9e5b2207fd841ea85ecaf32c7b5885439d3; src/engineering/integration/oaif/contract/edition6/bundle.schema.json = examples/oaif-6.0.0/edition6/bundle.schema.json = f92a4d8bb96bdc4303cf2cd8b7002fc59bbffe8f; .../genesis-zonal.json = 83e8a3d5bf16ad705ac4ff8dd81f36a819704eb9; .../provenance.json = f871db39e5bc1e1a22e0d4589c5aa451fc34c496; .../release.json = 3869a4c4eac2d2e740e708253474c2d08832a4e4. The upstream leg is neither repository's copy of the other: all six equal the blobs this repository's own pinned authority records for upstream OAIF 154a7585881b06a0e45547a9b7536eec277e62d3 (src/engineering/integration/oaif/authority.json files map, and docs/upstream/oaif-6.0.0/VENDOR-MANIFEST.json for the two document-mirror paths, source_tree 6b3383249af01d112cf28739d8de2ceb5b4786de). Re-checked live against the upstream repository rather than only against the committed manifest, for three of the six: gh api 'repos/zarc-labs/OAIF/contents/edition6/release.json?ref=154a75858' = 3869a4c4eac2d2e740e708253474c2d08832a4e4, 'contents/edition6/bundle.schema.json?ref=154a75858' = f92a4d8bb96bdc4303cf2cd8b7002fc59bbffe8f, 'contents/specification/core.md?ref=154a75858' = adbef9e5b2207fd841ea85ecaf32c7b5885439d3. Command form: MSYS_NO_PATHCONV=1 git -C <clone> rev-parse <rev>:<path>.",
+    "why_not_deduplicated": "Same reason the 2026-12-28 rows carry, and it is structural rather than convenient. ZARC reads these bytes as normative input: the document mirror's integrity is fixed by its VENDOR-MANIFEST.json and the contract carrier is read by the Edition 6 contract code on its own route. Studio mirrors the same upstream release under examples/oaif-6.0.0/ so its offline examples resolve without a cross-repository read. Neither repository may read the other's working tree at verification time -- that read is what the vendor tool refuses by design -- so one file on disk cannot serve both carriers, and deleting either breaks the repository that reads it. The gate's own remedy list offers 'resolve, de-duplicate, or review and record'; this is the third.",
+    "why_late": "These groups did not exist until both repositories settled on the same upstream revision, and they formed on 2026-12-28 from two directions at once. ZARC re-keyed its Edition 6 authority to OAIF 154a75858 in 2d7a7982 / ee1f46dd; Studio re-pinned its vendored surface to the same commit in 7e8c8a9c9 ('Re-pin the vendored Edition 6 surface to OAIF 154a75858'). Only when the Studio side moved did the blobs coincide, so the first consolidated run whose pin carried those bytes is the first that could report them -- run 52433321951 at this tree. Nothing here was hidden by an earlier scan: at the pin recorded in extension_2026_12_28c (f1ff007bb) these six paths were not in any cross-repository exact group.",
+    "prior_claim_corrected": "extension_2026_12_28c twin_finding_self_resolved stated that docs/upstream/oaif-6.0.0/specification/core.md was 'deliberately NOT recorded' because 'the Studio pin still holds 7df66d63c..., so the exact-blob group no longer exists'. That was true at its revision and is false now: Studio 7e8c8a9c9 moved its copy to adbef9e5b2207fd841ea85ecaf32c7b5885439d3, the same blob ZARC's mirror holds, so the group re-formed and is accounted by this row. The earlier text is left untouched, per this repository's append-only rule for dated records; this block is the dated correction and supersedes that sentence's conclusion, not its measurement.",
+    "retention": "The 213 rows already in zarc_paths are unchanged -- no row was removed, and retired-era rows stay as history rather than being deleted. This block adds six rows; zarc_paths grows from 213 to 219 and stays sorted. Rows are matched by path, not by blob, so if either repository renames its carrier directory the row must move with it, as the 2026-12-28c retention note says of examples/oaif-5.0.0/.",
+    "authorization": "Agent-recorded under the delegated decision authority of 2026-12-27. No reviewer, approval or review date is recorded here, and an agent review cannot satisfy a human review requirement. The duplication is accounted, not approved; upstream rights clearance remains NOT_RECORDED."
   }
 }

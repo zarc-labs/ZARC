@@ -291,6 +291,37 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   acyclic.
 ### Fixed
 
+- **Consolidated main was red on one leg, and it was not a code defect.** Run `52433321951` at
+  `d9bf2138e` settled 92 successful, 1 failed, 1 skipped across 94 completed jobs, and the single failure
+  is `verify-offline-review-gates / verify-cross-repo-duplication`, step *"Gate the duplication surface
+  against the reviewed baseline"* (`::error::new cross-repository exact duplication outside the reviewed
+  baseline`, 2026-12-29T02:32:59Z). Six ZARC paths were named: `docs/upstream/oaif-6.0.0/edition6/LANGUAGE.md`,
+  `docs/upstream/oaif-6.0.0/specification/core.md`, and four under
+  `src/engineering/integration/oaif/contract/edition6/` (`bundle.schema.json`, `genesis-zonal.json`,
+  `provenance.json`, `release.json`). Each is byte-identical to the same file in the pinned Studio tree
+  (`7df5df3ff`, under `examples/oaif-6.0.0/`), and each equals the blob that this repository's own pinned
+  authority records for upstream OAIF `154a75858` — re-checked live for three of the six against
+  `zarc-labs/OAIF` rather than only against the committed manifest. They became groups because both
+  repositories moved to that one upstream revision on 2026-12-28 (ZARC `2d7a7982` / `ee1f46dd`, Studio
+  `7e8c8a9c9`); at the pin recorded when `extension_2026_12_28c` was written, none of the six was in any
+  cross-repository exact group. Reproduced locally before touching anything: the scan at these two
+  commits reports 165 cross-repository exact groups, 398 exact groups, 0 parse errors and exactly these
+  six unaccounted paths, and the checker exits 1 with the same six lines the hosted step printed.
+  The remedy taken is the third one the gate itself offers — *"resolve, de-duplicate, or review and
+  record"* — as `extension_2026_12_29` in
+  `docs/governance/prog-e/duplication-cross-repo-baseline.json`, the same class already accounted for
+  these vendor carriers. `zarc_paths` grows 213 → 219, stays sorted, and no existing row was removed.
+  Mutation-checked: deleting either the new `edition6/release.json` row or a 2026-12-17 row turns the
+  checker red naming exactly that path, so the rows are load-bearing rather than inert, and
+  `tests.test_duplication_baseline_gate` is 13 tests OK. This also corrects, by dated addition rather
+  than by editing, that earlier block's sentence that `specification/core.md` was "deliberately NOT
+  recorded … the exact-blob group no longer exists": Studio's re-pin re-formed the group, so the claim is
+  false now and the new block says so while leaving the 2026-12-28 measurement intact. What this does not
+  claim: no reviewer, approval or review date; the duplication is accounted, not approved; upstream rights
+  clearance stays `NOT_RECORDED`; and the run's one skipped leg
+  (`verify-distribution-packaging / Build the local lab image and smoke-run its entrypoint`) is a
+  path-filtered conditional at `verify-distribution-packaging.yml:551`, reported as skipped and not as
+  executed.
 - The cross-repository Studio pin had drifted past its own tolerance and was failing three
   consolidated jobs on `main` as stale governance state, not as a code defect.
   `.github/zarc-studio-pin.json` named `5cda3b26631bc2c4fc565116d335d9ab58b26d51`, which the shared
