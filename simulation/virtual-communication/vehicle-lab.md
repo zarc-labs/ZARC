@@ -78,3 +78,20 @@ node simulation/virtual-communication/vehicle-assembly-cli.mjs selection.json
 
 The optional JSON file can contain `{"useCases":["lighting","climate"]}`.
 The output includes the validated plan, final state and bounded event log.
+
+The designer can also export the existing native runner's portable topology.
+Supply the exact ZARC commit that will build the target. For a clean checkout:
+
+~~~sh
+node simulation/virtual-communication/vehicle-assembly-cli.mjs --topology "$(git rev-parse HEAD)" selection.json > /tmp/vehicle-topology.json
+sha256sum /tmp/vehicle-topology.json
+~~~
+
+Pass the topology and its SHA-256 to `target_communication.py` with the
+provisioned Zephyr workspace and a new output directory. The native runner
+builds ZARC-linked Zephyr images and exchanges generic frames over Renode
+Ethernet. The topology projection does not compile the behavioural peripheral
+models, tuning, CAN/UART routes or supplier firmware. Export the assembly plan
+separately to retain those design details. Linux host-process communication is
+available through `topology_communication.py`. QEMU, Linux guest images and
+physical flashing are outside this adapter's verified scope.
