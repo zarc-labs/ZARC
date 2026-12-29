@@ -184,3 +184,15 @@ foreach(module doip someip_service power_sequence broker_lease sensor_sample
   add_test(NAME ${module} COMMAND test_${module})
   set_tests_properties(${module} PROPERTIES TIMEOUT 15)
 endforeach()
+
+# The bounded IPC ring reaches core.c for its wire codec, so it cannot join the single-source
+# foreach above; it is wired explicitly the way test_native_app wires its core dependency.
+add_executable(test_ipc test_ipc.c "${ZARC_NATIVE_BASE}/src/ipc.c" "${ZARC_NATIVE_BASE}/src/core.c")
+target_include_directories(test_ipc PRIVATE "${ZARC_NATIVE_BASE}/include")
+target_compile_features(test_ipc PRIVATE c_std_11)
+target_link_libraries(test_ipc PRIVATE Threads::Threads)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(test_ipc PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+endif()
+add_test(NAME ipc COMMAND test_ipc)
+set_tests_properties(ipc PROPERTIES TIMEOUT 15)

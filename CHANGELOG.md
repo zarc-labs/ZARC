@@ -538,6 +538,32 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   `tests.test_duplication_review` are 16 tests OK. This accounts duplication that both repositories already
   declare; it approves none of it, records no reviewer or approval, and asserts no acceptance, conformance or
   release authorization.
+- The bounded-IPC surface landed by PR #1849 was not wired into the gates that count it, leaving three
+  discovery failures on `main` at `d819f118ed`. Repaired without relaxing any rule:
+  `src/engineering/tooling/architecture/runtime_include_direction.py` classifies `<stdatomic.h>` as
+  `c_standard` (ISO C11 7.3.2; the sibling C++ spelling `atomic` was already listed and the omission made a
+  delivered contract header read as an undeclared `tree_local` reach), `tests/test_runtime_include_direction.py`
+  gains the positive-control spelling so that classification is tested rather than assumed, and
+  `src/runtime/core/tests/CMakeLists.txt` builds `test_ipc.c` explicitly because the ring reaches `core.c`
+  for its wire codec and so cannot join the single-source `foreach(module …)` list. The census model
+  `docs/architecture/runtime-include-layers.json` moves three pinned `contract_api` counts 98 → 99,
+  62 → 63 and 109 → 110, one per new file, which is what its own `expect_classes_note` prescribes: "a change
+  in one is a reviewable model diff, not a silent drift". Predicates: the same census evaluated against
+  `333eaa6221`'s tree before the IPC files existed reports `violations 0, divergences 0, unmodelled 0` with
+  exactly the old counts; `engineering.tooling.architecture.runtime_include_direction --check` exits 0 here;
+  removing `stdatomic.h` from the spelling tuple reproduces the single violation at
+  `src/runtime/core/include/zarc/ipc.h:5` and turns the classification test red, and deleting the `test_ipc`
+  block reproduces `module tests not registered in any CMake project: ['test_ipc.c']`. 143 focused tests OK
+  across `test_runtime_include_direction`, `test_b01_runtime_core_inventory`, `test_terminology_inventory`,
+  `test_header_status_surface`, `test_automation_surface_pins` and `test_review_register_currency`.
+  **This does not make the Windows SDK leg green:** `verify-distribution-packaging / Relocated portable SDK
+  release candidate (windows-2025)` fails at the same revision with
+  `vcruntime_c11_stdatomic.h(12,1): error C1189: "C atomic support is not enabled"` while compiling
+  `src/runtime/core/src/ipc.c`, because every project here declares `cmake_minimum_required(VERSION 3.20)`,
+  which leaves policy CMP0128 OLD so that `target_compile_features(… c_std_11)` emits no `/std:c11` for
+  `cl.exe`. That is a build-portability change to a delivered surface owned by the lane that landed it, and it
+  is reported here rather than silently widened into this repair. Nothing in this entry records a reviewer, an
+  approval, or acceptance of the IPC design.
 
 ## [6.0.0] - 2026-12-29
 
