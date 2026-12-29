@@ -2,15 +2,20 @@
 """Executes the Edition 6 inverse leg against the forward leg it is supposed to invert.
 
 The interop ledger tiers ``E6I-S-VSS-INV``, ``E6I-S-KUKSA-INV`` and ``E6I-S-INVERSE-REFUSAL`` at
-``METADATA_PROJECTION``, and each existing suite calls one function: ``test_edition6_reverse_lookup.py``
-calls only ``reverse_lookup`` and ``test_edition6_projection_identity.py`` only ``project``. Measured before
-writing this file, **no test in the repository called both** -- so nothing pinned the property that actually
-matters to a consumer: that the leg used to write back is the same row the value was read out of, and that
-running the inverse leg after a successful projection does not hand it authority.
+``METADATA_PROJECTION``. Before this file, each existing suite exercised one leg only:
+``test_edition6_reverse_lookup.py`` calls ``reverse_lookup`` and ``test_edition6_projection_identity.py``
+calls ``project``. The pairing claim here was measured, not assumed: every tracked ``tests/**/*.py`` at
+``origin/main`` was walked with AST -- so a name inside a string or comment does not count as a call -- and
+**no file called both**. The single file with a ``reverse_lookup`` call is not among those with a ``project``
+call, and the only textual ``project(`` inside it is prose in an assertion message at
+``tests/test_edition6_reverse_lookup.py:170``. So nothing pinned the property that actually matters to a
+consumer: that the leg used to write back resolves the same row the value was read out of, and that running
+the inverse leg after a successful projection does not hand it authority.
 
-Scope, stated so no reader over-credits it: every case here runs ZARC's own projection functions over the
-vendored Edition 6 record. No VSS, KUKSA, uProtocol or SOME/IP implementation is contacted, no bytes cross
-a socket, ``acceptance`` stays ``NOT RUN`` in the returned records, and no tier is claimed or moved.
+Scope, stated so no reader over-credits it: every case runs ZARC's own projection functions over the
+Edition 6 record this repository vendors. No VSS, KUKSA, uProtocol or SOME/IP implementation is contacted,
+no bytes cross a socket, ``acceptance`` stays ``NOT RUN`` in the returned records, and no tier is claimed,
+asserted or moved.
 """
 import json
 import pathlib
@@ -115,11 +120,14 @@ class InverseLegCoverageCeilingTests(unittest.TestCase):
 
     Two guards exist for this and they are not the same one. ``reverse_lookup`` refuses first, at
     ``edition6_data_projection.py:241``, with a ``ValueError`` reading ``inverse lookup unsupported``.
-    The record-level guard the ledger names -- ``CandidateBundle.mapping(..., inverse=True)`` at
-    ``edition6_candidate.py:619``, token ``INVERSE_REFUSED`` -- cannot be reached through
-    ``reverse_lookup``, because the projection guard above admits exactly the same two rows the record
-    guard does. Both are exercised here: the first through ``reverse_lookup``, the second by calling the
-    ledger's own symbol, so the row's citation stays honest instead of nominally true.
+    ``reverse_lookup`` does call the ledger's own guard -- ``CandidateBundle.mapping(..., inverse=True)``
+    at ``edition6_candidate.py:619``, token ``INVERSE_REFUSED``, reached from
+    ``edition6_data_projection.py:243`` -- but that refusal is unobservable through it, because the scope
+    check at :241 rejects exactly the row set the record guard rejects. So ``INVERSE_REFUSED`` can only be
+    seen by calling ``mapping`` directly. That direct refusal is already pinned for one target by
+    ``tests/test_edition6_reverse_lookup.py:210``, so this class adds what nothing pinned: the ceiling
+    enumerated over all eight declared rows, and the ledger-symbol refusal beside a positive control in the
+    same test, where a broken call cannot pass it.
     """
 
     def test_only_the_two_speed_rows_resolve_an_inverse_and_the_rest_refuse(self):
