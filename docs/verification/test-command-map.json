@@ -47,8 +47,8 @@
     },
     "tests/engineering_services": {
       "aggregate_only": 0,
-      "specialized": 54,
-      "suites": 54
+      "specialized": 55,
+      "suites": 55
     },
     "tests/local_exchange": {
       "aggregate_only": 0,
@@ -2048,6 +2048,10 @@
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
     "tests/engineering_services/test_applicability_decision.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
+    ],
+    "tests/engineering_services/test_asr_silicon_record_boundary.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
@@ -4448,9 +4452,9 @@
   "totals": {
     "ci_source_files": 138,
     "discovery_rules": 56,
-    "suites": 706,
+    "suites": 707,
     "suites_only_in_aggregate_campaign": 294,
-    "suites_under_tests": 656,
+    "suites_under_tests": 657,
     "suites_with_no_executor": 1,
     "suites_with_one_executor": 314
   },
