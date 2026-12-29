@@ -400,6 +400,30 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   those gate states are `self_attested: true`, `external_pinned_record: false`, enforced by expected
   dicts in the same editable tree — so what ZARC carries is an observation a re-measurement can
   refute, not an authority. Nothing was pinned and `consumer_cutover` remains `NOT_AUTHORIZED`.
+- **One phrase in the duplication record above tripped the terminology check on `main`.** Consolidated
+  run `52440553502` at `04300b9146ec332491d3741b9ccd9fb7f97df89d` failed
+  `terminology-check / terminology` with exactly one gating finding — line 297 of
+  `docs/governance/prog-e/duplication-cross-repo-baseline.json` used a term that
+  `docs/standards/terminology.json` carries with `action: "review"` and preferred form
+  *"Test Evidence or Test Report"*, and a review-class term in prose needs an accountable disposition
+  this record does not claim to hold. The wording is what changed: the sentence now names the
+  Actions artifact by its own identifier (`zarc-cross-repo-duplication-evidence`, id `18108420999`)
+  instead of that phrase, and every number, blob and command in the sentence is untouched. The phrase
+  is deliberately not reproduced here, because quoting it would raise the same finding. Nothing was
+  relaxed to obtain the pass: no term left the policy, no `review_words` list was edited,
+  `gating_finding()` in `src/engineering/tooling/publication/check_terminology.py` still returns
+  gating for both `avoid` and `review` actions, and no disposition was recorded on anyone's behalf.
+  Verified with the gate's own predicate rather than a guess — scanning the lines added by
+  `d9bf2138e..origin/main` for the policy's gating terms case-insensitively reports 1 hit before this
+  commit and 0 after, and the only hit it reports is the one the hosted job reported.
+- **And the tally in that same entry was read before the run had finished.** It says run `52433321951`
+  "settled 92 successful, 1 failed, 1 skipped across 94 completed jobs". Measured after it completed at
+  `2026-12-29T03:38:55Z` it is **97 jobs: 94 success, 2 failure, 1 skipped**. The extra failure is
+  `Required consolidated verification verdict / Require every admitted verification call to succeed`,
+  which is the derived aggregator and not an independent cause, so the count of causes stays at one and
+  the repair described above still addresses it. The error was in the tense, not the conclusion: a
+  queued or in-flight run is not verification, and the partial read should have been labelled as one.
+  The same retraction was first posted as a comment on PR #1818; this is the durable copy.
 
 ## [6.0.0] - 2026-12-29
 
