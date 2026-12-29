@@ -363,9 +363,14 @@ class MasterRtmMetricTests(unittest.TestCase):
                 self.assertGreater(entry["denominator"], 0)
 
     def test_census_metrics_match_the_independent_tr_censuses(self):
-        # Re-measured 2026-12-21 under D-14/D-16; see the governance addendum.
+        # Re-measured 2026-12-29 at ef9da30e65: the links register carries 1,832
+        # unit_test_ids over 428 rows, which lifts 13 requirements out of the
+        # selector gap since the 2026-12-21 reading (324 + 58 = 382 = 337 + 45,
+        # so the numerator/gap partition of the denominator still closes).
+        # Reproduce with:
+        #   PYTHONPATH=".;src" python -m unittest tests.test_master_rtm.MasterRtmMetricTests
         # The ZARC-HOST-010 binding moves test_path_traceability 421 -> 422.
-        self.assertEqual(self.by_name["unit_selector_traceability"]["numerator"], 324)
+        self.assertEqual(self.by_name["unit_selector_traceability"]["numerator"], 337)
         self.assertEqual(self.by_name["unit_selector_traceability"]["denominator"], 382)
         self.assertEqual(self.by_name["test_path_traceability"]["numerator"], 422)
         self.assertEqual(self.by_name["test_path_traceability"]["denominator"], 428)
@@ -381,9 +386,10 @@ class MasterRtmMetricTests(unittest.TestCase):
 
     def test_reconciliation_records_both_unlinked_denominators(self):
         gap = self.metrics["reconciliation"]["unlinked_requirement_denominators"]
-        # Re-measured 2026-12-21 under D-16: the ZARC-HOST-010 binding removes
-        # one requirement from the test-path gap (5 -> 4).
-        self.assertEqual(gap["unit_selector_gap"]["count"], 58)
+        # Re-measured 2026-12-29 at ef9da30e65: 58 -> 45, the same 13 requirements
+        # the selector numerator gained (see the census test above).
+        # The ZARC-HOST-010 binding removes one requirement from the test-path gap (5 -> 4).
+        self.assertEqual(gap["unit_selector_gap"]["count"], 45)
         self.assertEqual(gap["test_path_gap"]["count"], 4)
         self.assertTrue(gap["test_path_gap_subset_of_selector_gap"])
         self.assertIn("strict subset", gap["resolution"])

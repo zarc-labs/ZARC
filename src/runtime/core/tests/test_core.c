@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include "zarc/core.h"
+#include "zarc/native_log_wire.h"
 #include <stdio.h>
 #include <string.h>
 #ifdef __ZEPHYR__
@@ -231,6 +232,16 @@ static int invocation_copy_test(void)
 }
 int zarc_core_test(void)
 {
+    {
+        struct zarc_record log = {.epoch=7,.tick=42,.service=3,.code=9,.value=11,
+            .sequence=UINT64_C(0x100000002),.kind=ZARC_RECORD_LOG};
+        char line[256], tiny[2];
+        CHECK(zarc_native_log_format(4,&log,line,sizeof line)>0);
+        CHECK(strstr(line,"ZARC-LOG/1 {\"controller\":4")!=NULL);
+        CHECK(strstr(line,"\"sequenceHi\":1,\"sequenceLo\":2")!=NULL);
+        CHECK(zarc_native_log_format(4,&log,tiny,sizeof tiny)==0 && tiny[0]=='\0');
+        CHECK(zarc_native_log_format(0,&log,line,sizeof line)==0);
+    }
     CORE_PROGRESS(codec_and_runtime);
     struct zarc_request r={1,1,50,0,7,1,200,11},decoded={0};
     uint8_t b[ZARC_WIRE_SIZE]={0};
