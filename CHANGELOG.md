@@ -538,6 +538,47 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   `tests.test_duplication_review` are 16 tests OK. This accounts duplication that both repositories already
   declare; it approves none of it, records no reviewer or approval, and asserts no acceptance, conformance or
   release authorization.
+- The bounded-IPC surface landed by PR #1849 was not wired into the gates that count it, leaving three
+  discovery failures on `main` at `d819f118ed`. Repaired without relaxing any rule:
+  `src/engineering/tooling/architecture/runtime_include_direction.py` classifies `<stdatomic.h>` as
+  `c_standard` (ISO C11 7.3.2; the sibling C++ spelling `atomic` was already listed and the omission made a
+  delivered contract header read as an undeclared `tree_local` reach), `tests/test_runtime_include_direction.py`
+  gains the positive-control spelling so that classification is tested rather than assumed, and
+  `src/runtime/core/tests/CMakeLists.txt` builds `test_ipc.c` explicitly because the ring reaches `core.c`
+  for its wire codec and so cannot join the single-source `foreach(module …)` list. The census model
+  `docs/architecture/runtime-include-layers.json` moves three pinned `contract_api` counts 98 → 99,
+  62 → 63 and 109 → 110, one per new file, which is what its own `expect_classes_note` prescribes: "a change
+  in one is a reviewable model diff, not a silent drift". Predicates: the same census evaluated against
+  `333eaa6221`'s tree before the IPC files existed reports `violations 0, divergences 0, unmodelled 0` with
+  exactly the old counts; `engineering.tooling.architecture.runtime_include_direction --check` exits 0 here;
+  removing `stdatomic.h` from the spelling tuple reproduces the single violation at
+  `src/runtime/core/include/zarc/ipc.h:5` and turns the classification test red, and deleting the `test_ipc`
+  block reproduces `module tests not registered in any CMake project: ['test_ipc.c']`. 143 focused tests OK
+  across `test_runtime_include_direction`, `test_b01_runtime_core_inventory`, `test_terminology_inventory`,
+  `test_header_status_surface`, `test_automation_surface_pins` and `test_review_register_currency`.
+  The Windows SDK leg that the same revision fails is repaired by the next entry.
+- `src/runtime/core/CMakeLists.txt` now passes `/std:c11` to MSVC on the `zarc_native` target, so the
+  delivered portable body actually compiles on the `windows-2025` packaging leg. The measured failure is
+  `verify-distribution-packaging / Relocated portable SDK release candidate (windows-2025)` at
+  `vcruntime_c11_stdatomic.h(12,1): error C1189: "C atomic support is not enabled"` while compiling
+  `src/runtime/core/src/ipc.c` (run `52562739980`, job `162669483049`). Cause: every project under
+  `src/runtime/core` declares `cmake_minimum_required(VERSION 3.20)`, which leaves policy CMP0128 OLD, and the
+  MSVC `/std:c11` emission that `C_STANDARD 11` and `target_compile_features(… c_std_11)` drive arrived with
+  that 3.21 policy — so the standard the file declares was never reaching `cl.exe`. GNU and Clang already
+  received the flag under the OLD policy and are untouched: the added line is
+  `target_compile_options(zarc_native PUBLIC $<$<C_COMPILER_ID:MSVC>:/std:c11>)`, gated by a compiler-id
+  generator expression rather than a project-level `if(MSVC)` so the exported interface stays valid for every
+  consumer configuration. It is `PUBLIC` because `include/zarc/ipc.h` includes `<stdatomic.h>` unconditionally,
+  so a C-mode consumer of the delivered header needs the same standard. Two alternatives were rejected instead
+  of taken quietly: raising `cmake_minimum_required` would be a consumer-facing contract change on a package
+  whose installed version policy is documented as exact-pin, and excluding `ipc.c` from the portable body would
+  narrow a delivered contract surface to make a gate pass. **Verification boundary:** this leg runs only from
+  `main-verification.yml:49`; `verify-distribution-packaging.yml:32` is `on: [workflow_call,
+  workflow_dispatch]` and `premerge-verification.yml:83-89` calls no packaging gate, so no pull-request check
+  can show this green and no local build was attempted. Its outcome is the next consolidated run on `main`,
+  reported when it concludes. `tests/test_release_version_consistency` and
+  `test_version_authority_reconciliation`, the two suites that read this file, are 54 tests OK here. Nothing in
+  this entry records a reviewer, an approval, or acceptance of the IPC design or of the Windows build claim.
 
 ## [6.0.0] - 2026-12-29
 

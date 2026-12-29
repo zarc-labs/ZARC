@@ -28,6 +28,18 @@ add_library(Zarc::native ALIAS zarc_native)
 set_target_properties(zarc_native PROPERTIES EXPORT_NAME native
   C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
 target_compile_features(zarc_native PUBLIC c_std_11)
+# The declared C11 standard does not reach cl.exe through the two mechanisms above.
+# cmake_minimum_required(VERSION 3.20) on line 2 leaves policy CMP0128 OLD, and the MSVC
+# /std:c11 emission driven by C_STANDARD/target_compile_features arrived with that 3.21
+# policy, so cl.exe compiles src/ipc.c in a mode where vcruntime_c11_stdatomic.h raises
+# error C1189 "C atomic support is not enabled" (measured: windows-2025 packaging leg,
+# run 52562739980, job 162669483049, on src/runtime/core/src/ipc.c). Raising the CMake
+# floor would be a consumer-facing contract change on a package whose version policy is
+# documented as exact-pin, so the standard is spelled for the one compiler that cannot
+# derive it. PUBLIC because include/zarc/ipc.h includes <stdatomic.h> unconditionally, so
+# a C-mode consumer of the delivered header needs the same flag. GNU and Clang are
+# untouched: they already receive -std=gnu11/-std=c11 from the property under OLD policy.
+target_compile_options(zarc_native PUBLIC $<$<C_COMPILER_ID:MSVC>:/std:c11>)
 target_include_directories(zarc_native PUBLIC
   "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
   "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>")

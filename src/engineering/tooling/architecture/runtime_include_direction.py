@@ -47,7 +47,7 @@ POSIX_PREFIXES = ("sys/", "net/", "arpa/")
 POSIX_NAMES = ("unistd.h", "fcntl.h", "errno.h", "poll.h", "pthread.h", "mman.h", "signal.h",
                "termios.h", "dirent.h", "select.h")
 C_STANDARD = ("stdio.h", "stdlib.h", "string.h", "stdbool.h", "stddef.h", "stdint.h",
-              "limits.h", "float.h", "math.h", "inttypes.h", "time.h", "assert.h",
+              "stdatomic.h", "limits.h", "float.h", "math.h", "inttypes.h", "time.h", "assert.h",
               "stdarg.h", "setjmp.h", "ctype.h", "uchar.h", "fenv.h")
 CPP_STANDARD = ("array", "atomic", "chrono", "cstddef", "cstdint", "cstdio", "cstdlib",
                 "cstring", "ctime", "cerrno", "charconv", "climits", "fstream", "iostream",

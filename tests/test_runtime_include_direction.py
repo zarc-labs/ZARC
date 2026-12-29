@@ -44,6 +44,9 @@ class ModelContractTests(unittest.TestCase):
         self.assertEqual(census.classify("zarc/core.h"), "contract_api")
         self.assertEqual(census.classify("sys/socket.h"), "posix_host")
         self.assertEqual(census.classify("stdint.h"), "c_standard")
+        self.assertEqual(census.classify("stdatomic.h"), "c_standard",
+                         "C11 7.3.2 is a standard header; spelling it tree_local makes a "
+                         "delivered contract header look like an undeclared local reach")
         self.assertEqual(census.classify("../tests/test_check.h"), "parent_escape")
 
     def test_layer_assignment_prefers_the_specific_root_and_the_name_override(self):
