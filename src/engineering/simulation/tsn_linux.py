@@ -5,6 +5,8 @@ import re
 import shutil
 import subprocess
 
+from engineering.local_exchange.serialization import duplicate_key_rejector
+
 from .tsn_gate import GateSchedule, integer
 
 
@@ -35,14 +37,8 @@ def verify(raw, schedule, priority_map, queues):
         if ids & queue_ids:
             raise ValueError('overlapping queue ranges')
         queue_ids |= ids
-    def unique(pairs):
-        record = {}
-        for key, value in pairs:
-            if key in record:
-                raise ValueError('duplicate TAPRIO JSON field')
-            record[key] = value
-        return record
-    records = json.loads(raw, object_pairs_hook=unique)
+    records = json.loads(raw, object_pairs_hook=duplicate_key_rejector(
+        'duplicate TAPRIO JSON field'))
     if type(records) is not list or len(records) > 256 or any(type(x) is not dict for x in records):
         raise ValueError('qdisc inventory')
     roots = [x for x in records if x.get('root') is True]

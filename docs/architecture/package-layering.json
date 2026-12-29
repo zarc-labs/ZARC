@@ -61,7 +61,7 @@
       "role": "downward"
     },
     "simulation->local_exchange": {
-      "count": 40,
+      "count": 41,
       "note": "",
       "role": "mutual_debt"
     },
@@ -106,7 +106,7 @@
       "role": "downward"
     }
   },
-  "measured_at_revision": "a4208a43",
+  "measured_at_revision": "76286758",
   "model": "collaborative rather than layered: package-level import direction is mutual for every pair in mutual_pairs, so no downward layer order is claimed. The gated absolute module import graph remains acyclic.",
   "module_cycles_permitted": false,
   "mutual_pairs": [
@@ -124,7 +124,7 @@
     {
       "counts": [
         34,
-        40
+        41
       ],
       "packages": [
         "local_exchange",

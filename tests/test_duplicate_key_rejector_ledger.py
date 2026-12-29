@@ -136,14 +136,17 @@ LEDGER = {
     # `duplicate_key_rejector("Duplicate MDF manifest key", guard=rec.require)` costs a same-package
     # import statement, moves no count in `docs/architecture/package-layering.json`, and is the
     # remedy this test names. Its wording is unchanged, which is why `LITERAL_BASELINE` below does
-    # not move for it. The second is class B and stays a survivor: `simulation -> local_exchange`
-    # measures 40 statements in this tree against the 40 that
-    # `docs/architecture/package-layering.json` admits, so converting it would be count drift only a
-    # layering re-publication may record (`python -m engineering architecture package-layering
-    # --update`), and that regeneration is outside this lane. The row is therefore the measurement,
-    # not a licence: the queue this row belongs to is the same class-B queue the nine rows above it
-    # are in.
-    "src/engineering/simulation/tsn_linux.py": 1,                              # B
+    # not move for it. The second was recorded as a class-B survivor on the same day for one named
+    # reason: `simulation -> local_exchange` measured 40 statements in this tree against the 40 that
+    # `docs/architecture/package-layering.json` admitted, so converting it would be count drift only a
+    # layering re-publication may record. That precondition is now satisfied rather than waived --
+    # the row was removed HERE, in the same commit as the conversion of
+    # `src/engineering/simulation/tsn_linux.py` to
+    # `duplicate_key_rejector('duplicate TAPRIO JSON field')` and the
+    # `python -m engineering architecture package-layering --update` that moved the admitted
+    # `simulation -> local_exchange` count from 40 to 41. Nothing else in the class-B queue above was
+    # touched, and the conversion kept the refusal wording as the helper's `message`, so
+    # `LITERAL_BASELINE` below does not move for it either.
 }
 
 # Modules that route a duplicate-key refusal through the canonical helper. Floor, not a ceiling.
@@ -158,7 +161,10 @@ LEDGER = {
 # helper-routing modules without a re-record, and the conversion of
 # `src/engineering/local_exchange/studio_mdf_peer.py` above makes it 18. The floor is now the measured
 # population, so reverting any of those eighteen conversions fails here.
-SHARED_USERS = 18
+# Re-measured again the same day after the conversion recorded in the ledger comment above: routing
+# `src/engineering/simulation/tsn_linux.py` through `duplicate_key_rejector` makes the measured
+# population nineteen, so the floor rises with it and reverting that conversion also fails here.
+SHARED_USERS = 19
 
 # Distinct duplicate-key refusal wordings left in `src/`. Exact, in both directions.
 # 45 -> 47 on 2026-12-29, measured with `census()` rather than typed in lane rel6-l2-ledger
