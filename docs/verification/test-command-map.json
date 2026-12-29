@@ -1075,6 +1075,11 @@
       "specialized": 1,
       "suites": 1
     },
+    "tests/test_rt001_zephyr_audit_carrier.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_runtime_include_direction.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -4258,6 +4263,9 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-architecture.yml (module)"
     ],
+    "tests/test_rt001_zephyr_audit_carrier.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_runtime_include_direction.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -4472,11 +4480,11 @@
   "totals": {
     "ci_source_files": 138,
     "discovery_rules": 56,
-    "suites": 712,
-    "suites_only_in_aggregate_campaign": 294,
-    "suites_under_tests": 662,
+    "suites": 713,
+    "suites_only_in_aggregate_campaign": 295,
+    "suites_under_tests": 663,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 314
+    "suites_with_one_executor": 315
   },
   "uncovered_unexempt": []
 }

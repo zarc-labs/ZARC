@@ -1980,6 +1980,9 @@ ZARC-R3-VE-04,UNIT_SELECTOR,tests.local_exchange.test_recipient_review.Recipient
 ZARC-R3-VE-04,UNIT_SELECTOR,tests.local_exchange.test_recipient_decision.RecipientDecisionTests.test_even_valid_signature_cannot_record_product_acceptance,.github/workflows/native-review.yml
 ZARC-R3-VE-04,WORKFLOW_TEST_REF,tests/local_exchange/test_one_to_many.py,.github/workflows/verify-h1-candidate-rehearsal.yml
 ZARC-RT-001,CANDIDATE_TEST_PATH,src/runtime/core/zephyr/test_verify_execution_dependencies.py,.github/workflows/native-review.yml
+ZARC-RT-001,CANDIDATE_TEST_PATH,tests/test_rt001_zephyr_audit_carrier.py,.github/workflows/native-review.yml
+ZARC-RT-001,UNIT_SELECTOR,tests.test_rt001_zephyr_audit_carrier.Rt001AuditCarrierTests.test_the_carrier_is_not_vacuous_a_directory_without_the_suite_collects_nothing,.github/workflows/native-review.yml
+ZARC-RT-001,UNIT_SELECTOR,tests.test_rt001_zephyr_audit_carrier.Rt001AuditCarrierTests.test_the_tracked_rt001_suite_is_loaded_and_all_eight_cases_pass,.github/workflows/native-review.yml
 ZARC-RT-001,WORKFLOW_TEST_REF,src/runtime/core/zephyr/test_verify_execution_dependencies.py,.github/workflows/native-review.yml
 ZARC-RT-001,WORKFLOW_TEST_REF,src/runtime/core/zephyr/test_verify_execution_dependencies.py,.github/workflows/native-review.yml
 ZARC-RT-002,CANDIDATE_TEST_PATH,src/runtime/core/tests/test_core.c,.github/workflows/native-review.yml
