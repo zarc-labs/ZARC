@@ -60,7 +60,9 @@ class SomeIP(unittest.TestCase):
                 self.assertEqual(by_type[2][16:], request[16:])
                 peer.sendto(wire(0x1234, 1, 5, 2, 0, b'\0'*4, 77), service)
                 err, _ = peer.recvfrom(256)
-                self.assertEqual(err[14:], b'\x81\x08')
+                self.assertEqual(err[14:], b'\x81\x06')  # RESPONSE, E_WRONG_INTERFACE_VERSION
+                self.assertEqual(correlate_response(wire(0x1234, 1, 5, 2, 0, b'\0' * 4, 77), err),
+                                 {'ok': False, 'error': 'WRONG_INTERFACE_VERSION'})
                 time.sleep(1.15)
                 peer.sendto(request, service)
                 self.assertEqual(peer.recvfrom(256)[0][14], 128)
@@ -105,9 +107,18 @@ class SomeIP(unittest.TestCase):
             with self.assertRaises(ValueError):
                 correlate_response(q, bad)
         wrong = wire(0x1234, 1, 4, 2, 0, b'1234', 77)
+        right = wire(0x1234, 1, 4, 1, 0, b'123', 77)
         error = wire(0x1234, 1, 4, 1, 129, b'', 77)
-        error = error[:15] + bytes([8])
-        self.assertEqual(correlate_response(wrong, error)['error'], 'WRONG_INTERFACE_VERSION')
+        # Byte 15 is the ReturnCode: 0x06 is E_WRONG_INTERFACE_VERSION, 0x07 is E_MALFORMED_MESSAGE.
+        self.assertEqual(correlate_response(wrong, error[:15] + bytes([6]))['error'],
+                         'WRONG_INTERFACE_VERSION')
+        self.assertEqual(correlate_response(right, error[:15] + bytes([7]))['error'],
+                         'MALFORMED_MESSAGE')
+        # The codes those two labels used to carry, and each code on the request it does not
+        # belong to: 0x08 is E_WRONG_MESSAGE_TYPE and 0x09 is unassigned in the table.
+        for request, code in ((wrong, 7), (wrong, 8), (wrong, 9), (right, 6), (right, 8), (right, 9)):
+            with self.subTest(code=code), self.assertRaises(ValueError):
+                correlate_response(request, error[:15] + bytes([code]))
 
     def test_decoder_refuses_invalid_size_and_options(self):
         for data in (b'', b'x' * (MAX_PACKET + 1), wire(1, 1, 0, 1, 0, b'')):

@@ -284,9 +284,14 @@ def validate_record(record: Any, source: str) -> Authority:
     files = _parse_files(record)
     executed = _parse_paths(record, "executed_paths", files)
     documented = _parse_paths(record, "documented_paths", files)
-    unexecuted = sorted(set(executed) - set(record.get("executed_paths") or []))
-    if unexecuted:
-        raise RecordError(f"{source}: executed paths not vendored: {unexecuted[:4]}")
+    # "Executed paths not vendored" is what `_parse_paths` already refused by the time this line
+    # runs: it raises `<key>: N path(s) have no files row` for any entry of either leg that the
+    # record vendors no bytes for (authority.py `_parse_files`/`_parse_paths`), and that is what
+    # "not vendored" means for a record. The set-difference this site used to compute was
+    # `executed - record["executed_paths"]`, and `executed` is that same list sorted and checked,
+    # so it was empty for every input the function accepts and the branch could not fire. The
+    # guarantee is pinned where it is enforced, in `_parse_paths` and at
+    # `tests/test_oaif_canonical_core.py:298`; it is not restated here as an unreachable second copy.
 
     limits = record.get("limits")
     if not isinstance(limits, dict):

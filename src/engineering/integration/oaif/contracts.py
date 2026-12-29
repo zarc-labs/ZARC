@@ -65,6 +65,31 @@ def schema(kind: str) -> dict[str, Any]:
     return auth.schemas()[kind]
 
 
+def schema_registry(*, kinds: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """Alias-to-document map for the cross-file `$ref`s the vendored corpus actually uses.
+
+    `review-payload.schema.json` references `value.schema.json` whole; that reference is only
+    honest if it resolves to the digest-pinned bytes the authority record holds, so every alias
+    here comes from a carrier read through `authority.schema_carrier`. Nothing is fetched and no
+    path outside the pinned set is offered, which is what keeps a document-level reference from
+    becoming a way to validate against unverified bytes.
+    """
+    registry: dict[str, Any] = {}
+    record = auth.authority()
+    for relative in (kinds or SCHEMAS).values():
+        if relative not in record.files:
+            # The same filter `load_surface` applies: a kind the pinned record does not carry
+            # has no bytes to reference. A path that IS carried still runs the digest check, so
+            # a corrupt carrier stays loud instead of being dropped from the registry here.
+            continue
+        document = auth.schema_carrier(relative, auth=record)
+        if not isinstance(document, dict):
+            continue
+        for alias in filter(None, (relative, relative.rsplit("/", 1)[-1], document.get("$id"))):
+            registry.setdefault(str(alias), document)
+    return registry
+
+
 def example(relative: str) -> dict[str, Any]:
     """One vendored example document, parsed through the package's own read dialect."""
     if not relative.startswith("examples/"):
@@ -148,22 +173,31 @@ def validate_declaration(document: Any, *, kind: str | None = None,
     Only the interface grammar has semantics this package restates; the other kinds are checked
     structurally and say so, because advertising a semantic pass the code does not run is the
     failure this module exists to avoid.
+
+    Every return states the same key set, including `semantic_rules`: the paired Studio reader
+    (`studio/oaif5-admission-pair.mjs`, `DISPOSITION_KEYS`) reports an adverse verdict against
+    those keys, and a disposition that stops early has to say which rule layer it stopped at
+    (`NOT_REACHED`) rather than leave the reader to infer a meaning for an absent key.
     """
     try:
         resolved = kind or kind_of(document)
     except SurfaceError as exc:
         return {"status": "REFUSED", "reason": str(exc), "errors": [str(exc)], "findings": [],
-                "kind": None, "conformance_claim": "NONE", "partial_conformance": False}
+                "kind": None, "semantic_rules": "NOT_REACHED", "conformance_claim": "NONE",
+                "partial_conformance": False}
     try:
-        errors = list(validate(document, schema(resolved), location="$"))
+        errors = list(validate(document, schema(resolved), location="$",
+                               registry=schema_registry()))
     except ValidationError as exc:
         errors = list(exc.errors)
     except Exception as exc:
         return {"status": "REFUSED", "kind": resolved, "errors": [f"{type(exc).__name__}: {exc}"],
-                "findings": [], "conformance_claim": "NONE", "partial_conformance": False}
+                "findings": [], "semantic_rules": "NOT_REACHED", "conformance_claim": "NONE",
+                "partial_conformance": False}
     if errors:
         return {"status": "INVALID", "kind": resolved, "errors": errors, "findings": [],
-                "conformance_claim": "NONE", "partial_conformance": False}
+                "semantic_rules": "NOT_REACHED", "conformance_claim": "NONE",
+                "partial_conformance": False}
     if resolved != "interface":
         return {"status": "VALID_CANDIDATE", "kind": resolved, "errors": [], "findings": [],
                 "semantic_rules": "STRUCTURAL_ONLY", "conformance_claim": "NONE",
@@ -173,7 +207,8 @@ def validate_declaration(document: Any, *, kind: str | None = None,
         findings = interface_findings(document, table, allow_unadmitted=allow_unadmitted)
     except Exception as exc:
         return {"status": "REFUSED", "kind": resolved, "errors": [f"{type(exc).__name__}: {exc}"],
-                "findings": [], "conformance_claim": "NONE", "partial_conformance": False}
+                "findings": [], "semantic_rules": "NOT_REACHED", "conformance_claim": "NONE",
+                "partial_conformance": False}
     return {"status": "VALID_CANDIDATE" if not findings else "SEMANTIC_FINDINGS",
             "kind": resolved, "errors": [], "findings": list(findings),
             "semantic_rules": "oaif/contract.py interface obligations",
@@ -387,16 +422,24 @@ def candidate_comparison(surface: Mapping[str, Any], other: Mapping[str, Any]) -
     over the edition axes and authorization, not over file lists that can differ for reasons the
     release does not care about. A differing release or interface format is an incompatibility;
     so is a differing profile version, because that changes what a digest means.
+
+    An axis either side leaves out is not an agreement. Two reports that both omit everything used
+    to compare `compatible: True` -- the comparison passed vacuously on empty input, which is the
+    one result a negotiation facade must never print. A missing axis is named in `missing_axes`
+    and makes the pair incompatible, so the reader can tell "both say 6.0.0" from "neither said".
     """
     axes = ("release", "interface_format")
+    missing = [axis for axis in axes
+               if surface.get(axis) is None or other.get(axis) is None]
     mismatched = [axis for axis in axes
-                  if surface.get(axis) is not None and other.get(axis) is not None
-                  and surface.get(axis) != other.get(axis)]
+                  if axis not in missing and surface.get(axis) != other.get(axis)]
     left = (surface.get("profile") or {}).get("version")
     right = (other.get("profile") or {}).get("version")
+    missing_axes = missing + ([] if left is not None and right is not None else ["profile.version"])
     return {
-        "compatible": not mismatched and left == right,
+        "compatible": not mismatched and not missing_axes and left == right,
         "mismatched_axes": mismatched,
+        "missing_axes": missing_axes,
         "profile_version": {"left": left, "right": right},
         "left": {"release": surface.get("release"),
                  "commit": (surface.get("source") or {}).get("commit")},
@@ -428,4 +471,4 @@ def pin_authority() -> dict[str, Any]:
 
 __all__ = ["FORMAT_KINDS", "SCHEMAS", "SURFACE_SCHEMA", "SurfaceError", "admission_envelope",
            "candidate_comparison", "example", "kind_of", "load_surface", "pin_authority", "schema",
-           "surface_findings", "supported_members", "validate_declaration"]
+           "schema_registry", "surface_findings", "supported_members", "validate_declaration"]
