@@ -53,7 +53,9 @@ ECUs; it does not drive this four-ECU behavioural model.
 ## Architecture designer and ECU workbench
 
 Open the architecture designer within the live lab. Select vehicle use cases,
-additional devices and ECUs. Preview the generated controllers, required ports
+additional devices and ECUs. Assign peripheral connections to controllers.
+The designer adds a virtual CAN bridge when a device is moved away from its
+default functional controller. Preview the generated controllers, required ports
 and connections. Select a controller supplier and tune its gain and offset in
 the ECU workbench. Test a candidate against a sensor input, then install the
 validated architecture with ignition off. Start the lab and change installed
