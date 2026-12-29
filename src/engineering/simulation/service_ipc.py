@@ -457,7 +457,7 @@ class TCPAdapter(IncarnationClient):
 
 def zmq_dependencies():
     """Only the explicitly provisioned ZeroMQ peer version is admitted."""
-    if version('pyzmq') != '27.1.0':
+    if version('pyzmq') != '27.3.0':
         raise RuntimeError('unverified optional ZeroMQ dependency version')
     import zmq
     return zmq
