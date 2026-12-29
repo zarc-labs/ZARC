@@ -4,15 +4,19 @@
 of the ``zarc-engineering`` product version. Every other appearance either
 derives from it (``engineering.local_exchange.__version__``) or restates it for
 a human reader (README badge, SECURITY.md supported-versions row, CHANGELOG.md
-release heading). This gate fails closed when a site drifts, when the authority
-carries a pre-release suffix, or when a version sweep has disturbed the
-requirements baseline that shares the same number space.
+release heading, and the authored prose sentences swept by
+``AuthoredProseVersionTests``). This gate fails closed when a site drifts, when
+the authority carries a pre-release suffix, or when a version sweep has disturbed
+the requirements baseline that shares the same number space.
 
 It deliberately reads text rather than importing build tooling: the point is to
 catch an authored file that no longer matches the authority, not to prove that
-setuptools can build. The one exception is the portal leg at the end of this
-file, which renders the generated pages, because an edition-axis label can only
-be measured where it is published.
+setuptools can build. Three legs step outside pure text reading, each for a stated
+reason: the prose sweep enumerates its own surfaces with ``git ls-files`` so a newly
+authored sentence cannot dodge the gate by not being named, ``PublishedTagProseTests``
+runs the H0 CLI once to compare its derived value with the sentence that publishes it,
+and the portal leg at the end of this file renders the generated pages, because an
+edition-axis label can only be measured where it is published.
 """
 # SPDX-License-Identifier: Apache-2.0
 import contextlib
@@ -658,6 +662,209 @@ class PublishedReleaseIdentityTests(unittest.TestCase):
         for asset in self.record["published_release"]["assets"]:
             self.assertRegex(asset["sha256"], r"^[0-9a-f]{64}$")
             self.assertGreater(asset["size_bytes"], 0)
+
+
+class AuthoredProseVersionTests(unittest.TestCase):
+    """Prose restatements of the authority must follow it, not just the badge and the row.
+
+    Why this class exists (deep-review 2026-12-29, lane Z4, findings F-01 and F-06): the tests
+    above read three fixed shapes -- a README badge, a SECURITY.md table row, a CHANGELOG heading.
+    Five authored sentences that restate the same number in prose (`README.md` x2, `SECURITY.md`,
+    `docs/design/local-engineering/DD-008-development-environment.md` x2) carried the superseded
+    value ``4.0.0`` after the owner directive of 2026-12-27 moved the authority to ``6.0.0``, and
+    every one of them stayed green because no regex named them. Editing those sentences without
+    widening the gate would leave the same drift available to the next bump, so this class sweeps
+    the sentence *forms* over the tracked corpus instead of enumerating locations.
+
+    Scope rule, stated so that it can be argued with: the sweep covers live surfaces only. A path
+    is treated as dated history -- and therefore exempt, because this estate corrects history by
+    adding a dated sibling section rather than by rewriting it -- when it is ``CHANGELOG.md``,
+    lives under ``docs/governance/``, lives under ``docs/upstream/`` (an imported third-party
+    corpus with its own version namespace), or has a ``YYYY-MM-DD`` date in its file name. That
+    exemption is re-proven by ``test_dated_records_are_exempt_by_rule_not_by_accident``: a dated
+    record that *would* fail the live rule must be visible to the classifier, so the exemption
+    cannot double as a blind spot.
+    """
+
+    VER = r"[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}"
+    # The two nouns this repository uses for the product axis. Bare "version" is deliberately not
+    # a trigger: measured over the tracked corpus it also belongs to the Zephyr pin, the Renode and
+    # SDK pins, the OAIF canonicalisation profile and four extension specifications, none of which
+    # share the authority's number space.
+    TRIGGER = re.compile(
+        r"(?:(?P<name>zarc[-_]engineering)|(?P<noun>(?:product|software)\s+version))"
+        r"(?P<gap>[^\n.]{0,28}?)(?P<version>" + VER + r")",
+        re.IGNORECASE)
+
+    def tracked_markdown(self):
+        listing = subprocess.run(
+            ["git", "ls-files", "-z", "*.md"], cwd=str(ROOT),
+            capture_output=True, text=True, encoding="utf-8", timeout=120)
+        self.assertEqual(listing.returncode, 0, f"git ls-files failed: {listing.stderr[:200]}")
+        return [p for p in listing.stdout.split("\x00") if p]
+
+    def is_dated_record(self, rel: str) -> bool:
+        name = Path(rel).name
+        return (rel == "CHANGELOG.md" or rel.startswith("docs/governance/")
+                or rel.startswith("docs/upstream/") or "/audit-snapshots/" in f"/{rel}"
+                or re.search(r"\d{4}-\d{2}-\d{2}", name) is not None)
+
+    def claims(self, text: str):
+        """Prose (version, context) claims, minus distribution filenames and multi-token gaps."""
+        out = []
+        for match in self.TRIGGER.finditer(text):
+            if re.search(self.VER, match.group("gap")):
+                continue
+            tail = text[match.end():match.end() + 14]
+            if tail.startswith("-py") or tail.startswith(".whl") or tail.startswith("_"):
+                # `zarc_engineering-1.0.0-py3-none-any.whl` names a 1.0.0 release asset, it is not
+                # a restatement of the current authority.
+                continue
+            out.append((match.group("version"), text[max(0, match.start() - 40):match.end()]))
+        return out
+
+    def live_surfaces(self):
+        surfaces = {}
+        for rel in self.tracked_markdown():
+            if self.is_dated_record(rel):
+                continue
+            found = self.claims((ROOT / rel).read_text(encoding="utf-8", errors="replace"))
+            if found:
+                surfaces[rel] = found
+        return surfaces
+
+    def setUp(self):
+        self.declared = authority()
+
+    def test_every_live_prose_claim_equals_the_authority(self):
+        surfaces = self.live_surfaces()
+        self.assertGreaterEqual(
+            len(surfaces), 3,
+            "the prose sweep found almost nothing to check, so it is not guarding the surfaces "
+            f"it was written for: {sorted(surfaces)}")
+        strays = [f"{rel}: {version}" for rel, found in sorted(surfaces.items())
+                  for version, _ in found if version != self.declared]
+        self.assertEqual(
+            strays, [],
+            f"prose restates the product version as something other than the authority "
+            f"{self.declared}: {strays}")
+
+    def test_stale_prose_is_detected_not_tolerated(self):
+        # Negative control on a synthetic copy; nothing is written to the working tree. The three
+        # sentence forms the review found stale must each be seen by the classifier.
+        drifted = ("The packaging metadata declares the product version of the frozen engineering "
+                   "baseline: `zarc-engineering 4.0.0` in `pyproject.toml`. The software version "
+                   "(`zarc-engineering 4.0.0`) is independent. Another line prints the derived "
+                   "product version, currently `4.0.0`.")
+        self.assertEqual([v for v, _ in self.claims(drifted)], ["4.0.0", "4.0.0", "4.0.0"],
+                         drifted)
+        # Foreign-namespace sentences must not be swept in, or the gate decays into an exemption
+        # list maintained by whoever last edited a document.
+        self.assertEqual(self.claims("Requirements version 3.0.0 identifies the controlled set."), [])
+        self.assertEqual(self.claims("the environment pins version 4.26.0 for the schema package."), [])
+        self.assertEqual(
+            self.claims("among them `zarc_engineering-1.0.0-py3-none-any.whl`, an sdist"), [])
+
+    def test_dated_records_are_exempt_by_rule_not_by_accident(self):
+        dated_hits = {}
+        for rel in self.tracked_markdown():
+            if not self.is_dated_record(rel):
+                continue
+            for version, _ in self.claims(
+                    (ROOT / rel).read_text(encoding="utf-8", errors="replace")):
+                if version != self.declared:
+                    dated_hits.setdefault(rel, []).append(version)
+        self.assertTrue(
+            dated_hits,
+            "no dated record disagrees with the authority, so this leg no longer proves the "
+            "exemption is load-bearing; if the corpus has been swept, retire this assertion in "
+            "favour of a recorded fixture rather than widening the live sweep to history")
+
+    def test_surfaces_that_restate_the_authority_are_measurable(self):
+        # A vacuity guard for the sweep itself: the sentences the review named must still exist.
+        surfaces = self.live_surfaces()
+        for rel in ("README.md", "SECURITY.md",
+                    "docs/design/local-engineering/DD-008-development-environment.md"):
+            self.assertIn(rel, surfaces, f"{rel} no longer restates the product version in prose")
+        self.assertGreaterEqual(
+            len(surfaces["README.md"]), 2,
+            "README.md's two authority sentences collapsed into one")
+
+
+class PublishedTagProseTests(unittest.TestCase):
+    """The release-identity sentences must survive the owner actually tagging the version.
+
+    Deep-review 2026-12-29 (lane Z4, F-06) found `README.md:44` and the `SECURITY.md` support row
+    publishing "no tag ... is asserted by it" as current state. The owner directive of 2026-12-27
+    authorised a tag naming the declared version and one landed on 2026-12-29 -- measured with
+    `git ls-remote --tags origin 'refs/tags/v*'` (returns `v1.0.0` and `v6.0.0`) and
+    `git for-each-ref refs/tags` (the annotated tag object `d165d12e` peels to commit `53480e6b`,
+    an ancestor of `main`; `git tag -v v6.0.0` prints no signature) -- which made both sentences
+    false while every version test above stayed green. This class binds the negation-shaped claim
+    to the tag namespace recorded in `docs/governance/release-identity-2026-12-25.json`, which the
+    reconciliation class above already checks against `origin`.
+    """
+
+    RECORD = ROOT / "docs" / "governance" / "release-identity-2026-12-25.json"
+    SURFACES = ("README.md", "SECURITY.md")
+    NO_TAG = re.compile(r"no tag[^.\n]{0,60}?(?:is |are )?asserted", re.IGNORECASE)
+
+    def setUp(self):
+        self.declared = authority()
+        self.record = json.loads(self.RECORD.read_text(encoding="utf-8"))
+        self.tag_name = f"v{self.declared}"
+        self.tagged = self.tag_name in self.record["tag_namespace"]["release_tags"]
+
+    def bare_tag_lines(self, text: str):
+        """Lines naming the recorded tag without stating that it carries no signature/release."""
+        return [line.strip()[:120] for line in text.splitlines()
+                if self.tag_name in line
+                and "unsigned" not in line.lower()
+                and "no signature" not in line.lower()
+                and "records signing" not in line.lower()]
+
+    def test_no_tag_claim_matches_the_recorded_tag_namespace(self):
+        for rel in self.SURFACES:
+            stale = [line.strip()[:120] for line in read(ROOT / rel).splitlines()
+                     if self.NO_TAG.search(line)]
+            self.assertEqual(
+                stale if self.tagged else [], [],
+                f"{rel} still says the declared version has no tag, but "
+                f"release-identity-2026-12-25.json records {self.tag_name!r} in the tag namespace")
+            if not self.tagged:
+                self.assertTrue(
+                    stale, f"{rel} stopped stating the untagged position while the recorded tag "
+                           f"namespace still has no {self.tag_name!r}")
+
+    def test_a_recorded_tag_is_described_with_its_signature_state(self):
+        if not self.tagged:
+            # Nothing to require yet; the classifier is exercised either way by the control below,
+            # so this leg cannot be silently inert while the namespace moves.
+            return
+        for rel in self.SURFACES:
+            self.assertEqual(self.bare_tag_lines(read(ROOT / rel)), [],
+                             f"{rel} mentions {self.tag_name!r} without stating that the tag "
+                             "carries no signature, release or acceptance claim")
+
+    def test_signature_state_rule_fires_on_a_bare_mention(self):
+        # Negative control for the leg above, on a synthetic sentence so it runs whether or not
+        # the recorded namespace currently names the declared version.
+        self.assertEqual(
+            self.bare_tag_lines(f"The tag `{self.tag_name}` marks the accepted release."),
+            [f"The tag `{self.tag_name}` marks the accepted release."],
+            "the signature-state classifier stopped seeing a bare tag mention")
+        self.assertEqual(
+            self.bare_tag_lines(f"The unsigned annotated tag `{self.tag_name}` carries no release."),
+            [])
+
+    def test_cli_derived_version_still_matches_the_prose(self):
+        # DD-008 publishes the *derived* value ("currently `6.0.0`"), a second hand on the same
+        # clock; measure the CLI rather than trust the sentence.
+        run = subprocess.run(
+            ["python", "-B", "-m", "engineering.local_exchange", "--version"],
+            cwd=str(ROOT), capture_output=True, text=True, timeout=180)
+        self.assertEqual(run.returncode, 0, run.stderr[-400:])
+        self.assertEqual(run.stdout.strip().splitlines()[-1].strip(), self.declared)
 
 
 if __name__ == "__main__":
