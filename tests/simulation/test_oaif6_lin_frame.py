@@ -16,6 +16,8 @@ from engineering.integration.oaif.edition6_interop_ledger import (
 from engineering.platform import automotive_binding
 from engineering.simulation import lin as legacy_lin
 from engineering.simulation import oaif6_lin_frame as model
+from engineering.simulation.oaif6_lin_frame import (
+    decode_projection, encode_projection, round_trip, run_schedule, tuple_row)
 
 ROW_ID = "E6I-04-LIN"
 
@@ -527,6 +529,27 @@ class EditionSixTupleTests(unittest.TestCase):
             tuple_, factor=Decimal(5) / Decimal(18))), "UNIT_MISMATCH")
         carried = model.signal_from_tuple(tuple_)
         self.assertEqual((carried.unit, carried.factor), ("km/h", Decimal(1)))
+
+    def test_the_cited_symbols_are_the_ones_this_module_exports(self):
+        # The ledger cites round_trip for this row, so the names are imported directly and
+        # called by name here rather than only reached through the module alias.
+        self.assertIs(round_trip, model.round_trip)
+        self.assertIs(encode_projection, model.encode_projection)
+        self.assertIs(decode_projection, model.decode_projection)
+        self.assertIs(tuple_row, model.tuple_row)
+        self.assertIs(run_schedule, model.run_schedule)
+        crossing = tuple_row(self.row)
+        result = round_trip(crossing, 4660, checksum_mode="enhanced", data_length=2)
+        self.assertEqual(result["encoded"]["frame_hex"], "5511341257")
+        self.assertEqual(result["decoded"]["value"], 4660)
+        single = run_schedule((model.ScheduleEntry(name="lamp_command", slot_index=0,
+                                                  frame_id=5, data_length=1,
+                                                  checksum_mode="classic"),),
+                              (model.encode_frame(5, b"\x0f", "classic"),))
+        self.assertEqual(single[0]["payload"], b"\x0f")
+        self.assertEqual(decode_projection(crossing, bytes.fromhex("5511341257"),
+                                          checksum_mode="enhanced",
+                                          data_length=2)["meaning"], self.row["meaning"])
 
     def test_conversion_rule_is_not_exercised_because_the_row_states_unit_one(self):
         # LANGUAGE.md:40's 5/18 factor only applies between km/h and m/s. The LIN row states
