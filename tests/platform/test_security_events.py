@@ -45,6 +45,28 @@ class SecurityEventsTests(unittest.TestCase):
                     SecurityEvents(scope, retention, capacity=capacity)
         self.assertLessEqual(len(EVENT_CLASSES), MAX_CLASSES)
 
+    def test_single_class_scope_is_admitted_at_the_lower_bound(self):
+        """One approved class is a legal scope; the guard's minimum is asserted here.
+
+        Every other fixture in this file builds a scope of five or ten classes,
+        so `1 <= len(approved_classes)` was only ever exercised strictly above
+        its lower bound: tightening it to `1 <` left the suite green. The
+        complementary upper equality `len <= MAX_CLASSES` is not constructible
+        while `len(EVENT_CLASSES)` is below `MAX_CLASSES`, because a longer
+        scope trips the membership or duplicate guard first; the size relation
+        itself is asserted in
+        `test_scope_and_bound_construction_reject_unallocated_models`.
+        """
+        model = self.model(scope=("policy_violation",))
+        self.assertEqual(model.report()["scope"], ["policy_violation"])
+        self.assertEqual(model.record("policy_violation", 3), ("OK", 1))
+        self.assertEqual(model.record("authentication_denied", 4), ("UNKNOWN_CLASS", None))
+        self.assertEqual(model.report()["counts"]["recorded"], 1)
+        self.assertEqual(model.report()["counts"]["refused"], 1)
+        self.assertEqual([row["record"]["class"] for row in model.events()], ["policy_violation"])
+        other = self.model(scope=("authentication_denied",))
+        self.assertEqual(other.record("policy_violation", 1), ("UNKNOWN_CLASS", None))
+
     def test_unknown_class_refuses_without_changing_accounting(self):
         model = self.model()
         model.record("policy_violation", 0)
