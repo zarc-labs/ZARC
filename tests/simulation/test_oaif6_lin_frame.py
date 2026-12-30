@@ -38,6 +38,21 @@ def refusal_token(action) -> str:
     raise AssertionError("expected a LinRefusal and the call returned normally")
 
 
+def refusal_of(action) -> model.LinRefusal:
+    """Run `action`, insist it refused, and hand back the refusal so its operand text is readable.
+
+    The census predicate that counted a token as untested was textual, so a docstring that names a
+    token would have satisfied it. Nothing here is satisfied by a name: every case drives an input to
+    the guard and then reads the refusal, so a guard that stops firing fails the test and a guard that
+    swaps its token for a neighbour's fails the token assertion.
+    """
+    try:
+        action()
+    except model.LinRefusal as refusal:
+        return refusal
+    raise AssertionError("expected a LinRefusal and the call returned normally")
+
+
 class IdentifierParityTests(unittest.TestCase):
     def test_both_parity_laws_are_computed_separately(self):
         # Identifier 5 is 0b000101: P0 = ID0^ID1^ID2^ID4 = 1^0^1^0 = 0,
@@ -718,6 +733,97 @@ class NamingReconciliationTests(unittest.TestCase):
         self.assertTrue(report["refusals"], "the LIN register leg was expected to refuse")
         self.assertEqual(report["payload_hex"], "")
         self.assertEqual(model.TUPLE_DECLARED_LOSS, "schedule")
+
+
+class SignalGeometryRefusalTests(unittest.TestCase):
+    """The constructor guards on :class:`Signal`, one operand per case, token and text both read.
+
+    These five tokens -- ``SIGNAL_OFFSET_INVALID``, ``SIGNAL_SIGN_INVALID``, ``SCALE_NOT_A_NUMBER``,
+    ``SCALE_NOT_INVERTIBLE``, ``UNIT_TOKEN_INVALID`` -- sit next to each other in ``__post_init__`` and
+    none of them was named anywhere under ``tests/`` before this lane. Adjacent guards that refuse with
+    each other's tokens are exactly what a suite has to be able to tell apart, so each case asserts the
+    refusal text names its own operand as well as asserting the token.
+    """
+
+    def test_start_bit_outside_the_addressable_field_refuses_as_offset(self):
+        for start_bit in (-1, model.MAX_SIGNAL_BITS):
+            refusal = refusal_of(lambda start_bit=start_bit: model.Signal(
+                name="probe_field", start_bit=start_bit, bit_count=1))
+            self.assertEqual(refusal.reason, "SIGNAL_OFFSET_INVALID", f"start_bit {start_bit}")
+            self.assertIn("probe_field start_bit", refusal.where)
+        # The boundary the guard is drawn at, so a widened bound is caught and not praised.
+        self.assertEqual(model.Signal(name="probe_field", start_bit=model.MAX_SIGNAL_BITS - 1,
+                                     bit_count=1).high_bit, model.MAX_SIGNAL_BITS - 1)
+
+    def test_a_start_bit_that_is_not_an_int_refuses_rather_than_being_coerced(self):
+        # ``True`` is an int instance and a bool at the same time; bounded_int refuses it, which is
+        # the difference between a layout law and a coincidence of the type hierarchy.
+        for start_bit in (True, 0.0, "0"):
+            refusal = refusal_of(lambda start_bit=start_bit: model.Signal(
+                name="probe_field", start_bit=start_bit, bit_count=8))
+            self.assertEqual(refusal.reason, "SIGNAL_OFFSET_INVALID", repr(start_bit))
+            self.assertIn("probe_field start_bit", refusal.where)
+
+    def test_a_sign_that_is_not_a_bool_refuses_as_sign_not_as_width(self):
+        refusal = refusal_of(lambda: model.Signal(name="probe_field", start_bit=0, bit_count=8,
+                                                 signed=1))
+        self.assertEqual(refusal.reason, "SIGNAL_SIGN_INVALID")
+        self.assertIn("probe_field signed", refusal.where)
+        self.assertEqual(model.Signal(name="probe_field", start_bit=0, bit_count=8,
+                                     signed=False).signed, False)
+
+    def test_a_zero_factor_refuses_as_not_invertible(self):
+        # The factor is a legitimate finite Decimal, so the number guard lets it through and the
+        # inversion guard is the one that must fire; the two tokens are not interchangeable.
+        refusal = refusal_of(lambda: model.Signal(name="probe_field", start_bit=0, bit_count=8,
+                                                 factor=Decimal(0)))
+        self.assertEqual(refusal.reason, "SCALE_NOT_INVERTIBLE")
+        self.assertIn("probe_field factor", refusal.where)
+        self.assertIn("raw_from_physical", str(refusal))
+
+    def test_a_scaling_operand_that_is_not_a_decimal_refuses_as_not_a_number(self):
+        for field, value in (("factor", 0.5), ("offset", 0.5)):
+            refusal = refusal_of(lambda field=field, value=value: model.Signal(
+                name="probe_field", start_bit=0, bit_count=8, **{field: value}))
+            self.assertEqual(refusal.reason, "SCALE_NOT_A_NUMBER", field)
+            self.assertIn(f"probe_field {field}=", refusal.where)
+
+    def test_a_non_finite_decimal_scale_refuses_as_not_a_number(self):
+        # A Decimal that spells NaN or Infinity is the type the law wants and the value it does not:
+        # ``is_finite()`` is the half of the guard the float cases above never reach.
+        for field in ("factor", "offset"):
+            for value in (Decimal("NaN"), Decimal("Infinity")):
+                refusal = refusal_of(lambda field=field, value=value: model.Signal(
+                    name="probe_field", start_bit=0, bit_count=8, **{field: value}))
+                self.assertEqual(refusal.reason, "SCALE_NOT_A_NUMBER", f"{field} {value}")
+                self.assertIn(f"probe_field {field}=", refusal.where)
+
+    def test_a_physical_value_that_is_not_a_decimal_refuses_at_the_inversion_guard(self):
+        """The second ``SCALE_NOT_A_NUMBER`` site: :func:`raw_from_physical`, not the constructor."""
+        signal = model.Signal(name="probe_field", start_bit=0, bit_count=8,
+                              factor=Decimal("0.5"))
+        for physical in (1.5, "1.5", Decimal("NaN")):
+            refusal = refusal_of(lambda physical=physical: model.raw_from_physical(signal,
+                                                                                  physical))
+            self.assertEqual(refusal.reason, "SCALE_NOT_A_NUMBER", repr(physical))
+            self.assertIn("probe_field", refusal.where)
+            self.assertIn("physical value", refusal.where)
+
+    def test_a_unit_outside_the_bounded_token_form_refuses(self):
+        for unit in ("", "km/h s", "_" + "x" * 20, "1" * 33):
+            refusal = refusal_of(lambda unit=unit: model.Signal(name="probe_field", start_bit=0,
+                                                               bit_count=8, unit=unit))
+            self.assertEqual(refusal.reason, "UNIT_TOKEN_INVALID", repr(unit))
+            self.assertIn("probe_field unit", refusal.where)
+        self.assertEqual(model.Signal(name="probe_field", start_bit=0, bit_count=8,
+                                     unit="km/h").unit, "km/h")
+
+    def test_a_unit_that_is_not_a_string_refuses_before_the_token_form(self):
+        refusal = refusal_of(lambda: model.Signal(name="probe_field", start_bit=0, bit_count=8,
+                                                 unit=1))
+        self.assertEqual(refusal.reason, "UNIT_TOKEN_INVALID")
+        self.assertIn("probe_field unit", refusal.where)
+        self.assertEqual(model.UNIT_TOKEN.pattern, r"[A-Za-z0-9][A-Za-z0-9_./%-]{0,31}")
 
 
 if __name__ == "__main__":
