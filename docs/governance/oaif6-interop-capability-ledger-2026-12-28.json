@@ -1763,6 +1763,340 @@
       "evidence_basis": "the cited symbol's reachable body resolves the pinned tuple and is dereferenced in code by tests/simulation/test_oaif6_opcua_service.py"
     },
     {
+        "id": "E6I-S-AMQP-FWD",
+        "kind": "scoped_subset",
+        "target": "AMQP",
+        "edition": "1.0",
+        "selector": "vehicle/speed",
+        "member": "event",
+        "datatype": "uint16",
+        "unit": "1",
+        "meaning": "sample",
+        "direction": "out",
+        "semantics_claimed": "The pinned AMQP catalogue tuple is resolved through oaif6_binding_seam.amqp_row_for at call time and projected onto one value published over an in-process socket.socketpair(): the tuple, member, datatype, unit and meaning in the report are the register's, the named loss is the register's own delivery loss, and a tuple the register does not state refuses MAPPING_ROW_ABSENT before the framing layer is reached.",
+        "unit_convention": "Unit '1' with no conversion; the probe set is read from the register's declared units plus the endpoints of the ledger's PERMITTED_CONVERSIONS table rather than from a copied pair of unit strings.",
+        "required_preservation": [
+          "meaning"
+        ],
+        "permitted_loss": [
+          "delivery"
+        ],
+        "implementation": {
+          "path": "src/engineering/simulation/oaif6_amqp_session.py",
+          "line": 877,
+          "symbol": "edition6_exchange_for_tuple"
+        },
+        "reference_cases": [
+          "MAP-ALL",
+          "MAP-22-edition",
+          "MAP-22-loss",
+          "MAP-22-selector"
+        ],
+        "evidence_tier": "METADATA_PROJECTION",
+        "binding_surface": "REAL_IMPLEMENTATION",
+        "scope_limitation": "ZARC's own framing over a socket pair inside one process: no broker, server or independent peer is contacted, so delivery, routing and acknowledgement are NOT RUN, target behaviour is NOT_ESTABLISHED and native_protocol_support stays NOT_CONFERRED. The tier is METADATA_PROJECTION and not SYNTHETIC_EXCHANGE because this file delegates every octet to src/engineering/simulation/oaif6_amqp_frames.py and the census derives an encoder only from the cited file's own reachable body.",
+        "external_owner": "AMQP Working Group 0-9-1; broker qualification external.",
+        "added_by": "interop wave D lane amqp-fmi 2026-12-30",
+        "evidence_basis": "tests/simulation/test_oaif6_binding_seam.py imports oaif6_amqp_session and calls edition6_exchange_for_tuple for the registered tuple, asserts MAPPING_ROW_ABSENT for an unregistered one, and rebinds the authority to a register with that row removed to show the refusal tracks the register"
+      },
+    {
+        "id": "E6I-S-ASYNCAPI-FWD",
+        "kind": "scoped_subset",
+        "target": "AsyncAPI",
+        "edition": "3.0.0",
+        "selector": "vehicle/speed",
+        "member": "event",
+        "datatype": "uint16",
+        "unit": "1",
+        "meaning": "sample",
+        "direction": "out",
+        "semantics_claimed": "The pinned AsyncAPI tuple is resolved through the same register seam and carried out and back: :func:`round_trip` projects the channel document from the register's row, encodes it, decodes it and re-extracts the tuple, then compares the extracted fields against the row the register supplied, so the claim is that the tuple survives its own document and no more. An unregistered tuple refuses before the channel document is formed.",
+        "unit_convention": "Unit '1' carried verbatim from the register row; the channel document is ZARC's structural artifact and performs no unit conversion, so the 5/18 conversion law is not exercised here.",
+        "required_preservation": [
+          "meaning"
+        ],
+        "permitted_loss": [
+          "delivery"
+        ],
+        "implementation": {
+          "path": "src/engineering/integration/oaif/edition6_document_projection.py",
+          "line": 704,
+          "symbol": "round_trip"
+        },
+        "reference_cases": [
+          "MAP-ALL",
+          "MAP-13-edition",
+          "MAP-13-loss",
+          "MAP-13-selector"
+        ],
+        "evidence_tier": "METADATA_PROJECTION",
+        "binding_surface": "REAL_IMPLEMENTATION",
+        "scope_limitation": "No broker, AsyncAPI validator or client library is contacted; the channel document is ZARC's own structural artifact, so publication, subscription and acknowledgement are NOT RUN and target behaviour is NOT_ESTABLISHED. The register's own declared loss for this tuple is delivery, and nothing in this module restores it: the row is a metadata projection over one tuple, not evidence of AMQP- or MQTT-side interoperability. LANGUAGE.md:46 confers no native protocol support, and an inverse row is not admissible for this target.",
+        "external_owner": "AsyncAPI Initiative + OAIF maintainers.",
+        "added_by": "interop wave D lane document 2026-12-30",
+        "evidence_basis": "tests/engineering_services/test_edition6_document_projection.py imports the module and dereferences round_trip, and WaveDRegisterBindingTests runs the register-binding arms for both document kinds, including the patched-register control that deletes the tuple's row and expects REGISTER_TUPLE_ABSENT, then expects the same call to resolve when the row is restored."
+      },
+    {
+        "id": "E6I-S-DOIP-FWD",
+        "kind": "scoped_subset",
+        "target": "DoIP",
+        "edition": "ISO 13400-2:2019",
+        "selector": "1234",
+        "member": "operation",
+        "datatype": "uint16",
+        "unit": "1",
+        "meaning": "sample",
+        "direction": "out",
+        "semantics_claimed": "Placeholder: the pinned Edition 6 invoke operation for a DoIP entity, framed by this lane as its own uint16 selector inside opaque diagnostic user data; meaning 'sample', no physical quantity.",
+        "unit_convention": "Unit '1' placeholder carried verbatim from the register row; no conversion is performed, so the 5/18 rule is not exercised by this row.",
+        "required_preservation": [
+          "meaning"
+        ],
+        "permitted_loss": [
+          "routing"
+        ],
+        "implementation": {
+          "path": "src/engineering/simulation/oaif6_doip_binding.py",
+          "line": 176,
+          "symbol": "encode_keyed_diagnostic"
+        },
+        "reference_cases": [
+          "MAP-ALL",
+          "MAP-09-edition",
+          "MAP-09-loss",
+          "MAP-09-selector"
+        ],
+        "evidence_tier": "SYNTHETIC_EXCHANGE",
+        "binding_surface": "REAL_IMPLEMENTATION",
+        "scope_limitation": "In-process only: the keyed leg resolves (target, edition, selector) against the pinned Edition 6 register through a bound ledger authority at call time and refuses EDITION6_TUPLE_UNREGISTERED when the register carries no row for it, but both wire ends are ZARC codec over two local kernel sockets. No ISO 13400 stack, gateway, ECU or tester parsed these octets: independent-parser verification NOT RUN, target behaviour NOT_ESTABLISHED, no conformance claim. member and unit never appear on the wire (no DoIP header field carries them) and are record metadata only; the row's declared loss routing is what a real gateway would have to restore and nothing here restores it.",
+        "external_owner": "ISO 13400 + OAIF maintainers; any real DoIP stack, gateway or tester is external.",
+        "added_by": "interop wave D lane doip 2026-12-30",
+        "evidence_basis": ""
+      },
+    {
+        "id": "E6I-S-FMI-FWD",
+        "kind": "scoped_subset",
+        "target": "FMI",
+        "edition": "3.0.2",
+        "selector": "Speed",
+        "member": "property",
+        "datatype": "uint16",
+        "unit": "1",
+        "meaning": "sample",
+        "direction": "out",
+        "semantics_claimed": "The pinned FMI catalogue tuple is resolved through oaif6_binding_seam.fmi_row_for at call time, authored as an FMI 2.0 ScalarVariable plus Unit entry, written to bytes and parsed back, and verified against the register's own mandatory set; an unregistered tuple refuses MAPPING_ROW_ABSENT before the descriptor tree is built, and a tuple whose member is not a property refuses MEMBER_UNSUPPORTED.",
+        "unit_convention": "Unit '1' with no conversion, carried as a declared Unit element because FMI 2.0 gives an Integer variable no unit attribute; the register's loss list is what the projection acknowledges.",
+        "required_preservation": [
+          "meaning"
+        ],
+        "permitted_loss": [
+          "clock",
+          "signedness"
+        ],
+        "implementation": {
+          "path": "src/engineering/simulation/oaif6_fmi_description.py",
+          "line": 971,
+          "symbol": "edition6_projection_for_tuple"
+        },
+        "reference_cases": [
+          "MAP-ALL",
+          "MAP-15-edition",
+          "MAP-15-loss",
+          "MAP-15-selector"
+        ],
+        "evidence_tier": "METADATA_PROJECTION",
+        "binding_surface": "REAL_IMPLEMENTATION",
+        "scope_limitation": "Descriptor metadata only. No FMI toolchain, co-simulation host or FMU was involved: instantiation and solver execution are NOT RUN, target behaviour is NOT_ESTABLISHED, the register's clock loss is material and undischarged, and mapping acceptance confers no native protocol support (LANGUAGE.md:46). 'signedness' is this projection's own declared loss on top of the register's 'clock' (oaif6_fmi_description.py:252 PROJECTION_LOSSES), listed separately for that reason.",
+        "external_owner": "Modelica Association FMI + OAIF maintainers.",
+        "added_by": "interop wave D lane amqp-fmi 2026-12-30",
+        "evidence_basis": "tests/simulation/test_oaif6_binding_seam.py imports oaif6_fmi_description and calls edition6_projection_for_tuple for (FMI, 3.0.2, Speed), asserts MAPPING_ROW_ABSENT for an absent selector and MEMBER_UNSUPPORTED for the AMQP tuple"
+      },
+    {
+        "id": "E6I-S-LIN-FWD",
+        "kind": "scoped_subset",
+        "target": "LIN",
+        "edition": "2.2A",
+        "selector": "17:0:16",
+        "member": "property",
+        "datatype": "uint16",
+        "unit": "1",
+        "meaning": "sample",
+        "direction": "out",
+        "semantics_claimed": "An Edition 6 LIN tuple is resolved from the pinned register at call time and the register's own member/datatype/unit/meaning/loss/mandatory values are what a projected frame carries; a triple the register does not carry refuses with LIN_TUPLE_UNREGISTERED before any byte is written, and the register's corpus row is cross-checked against the ledger's catalogue row for the same triple (REGISTER_LEDGER_DISAGREEMENT).",
+        "unit_convention": "Unit '1' carried verbatim from the register row with no conversion performed on this route, so the ledger's conversion table is not exercised by this row.",
+        "required_preservation": [
+          "meaning"
+        ],
+        "permitted_loss": [
+          "schedule"
+        ],
+        "implementation": {
+          "path": "src/engineering/simulation/oaif6_lin_projection.py",
+          "line": 216,
+          "symbol": "registered_round_trip"
+        },
+        "reference_cases": [
+          "MAP-ALL",
+          "MAP-04-edition",
+          "MAP-04-loss",
+          "MAP-04-selector"
+        ],
+        "evidence_tier": "METADATA_PROJECTION",
+        "binding_surface": "REAL_IMPLEMENTATION",
+        "scope_limitation": "Byte-level model only: sync field 0x55, protected-identifier parity, SUM_MOD_256 checksum law, little bit order declared as a ZARC convention because the pinned row declares none. No LIN master, transceiver, schedule or electrical layer is involved and no frame is delivered to a target, so bus behaviour is NOT RUN and target behaviour is NOT_ESTABLISHED; observed_on is NONE_SYNTHETIC_INPUT_NOT_OBSERVED_ON_ANY_TARGET. Covers the single tuple the catalogue carries (17:0:16); a second LIN row would extend it without a code change. The register must be bound by the caller (bind_mapping_register); unbound, every registered_* entry point refuses MAPPING_REGISTER_UNBOUND.",
+        "external_owner": "LIN Consortium and OAIF maintainers own the target rule; ZARC owns the register seam graded here.",
+        "added_by": "interop wave D lane lin 2026-12-30",
+        "evidence_basis": ""
+      },
+    {
+        "id": "E6I-S-OPENAPI-FWD",
+        "kind": "scoped_subset",
+        "target": "OpenAPI",
+        "edition": "3.1.0",
+        "selector": "/vehicle/speed",
+        "member": "operation",
+        "datatype": "uint16",
+        "unit": "1",
+        "meaning": "sample",
+        "direction": "out",
+        "semantics_claimed": "One Edition 6 tuple in, one self-validating document out: :func:`project_document` first asks the pinned register through :func:`document_binding`, and the root version, the emitter, the validator and the re-extractor all come from the row the register names rather than from a constant this module keeps. The row claims that resolution-plus-projection round trip on the single registered OpenAPI tuple -- emit, encode, re-parse, re-extract -- and no validator behaviour: a tuple the register does not hold refuses REGISTER_TUPLE_ABSENT before a document exists that could carry the claim.",
+        "unit_convention": "Unit '1' carried verbatim from the register row into the document's tuple extensions, with no scaling applied anywhere on this route, so the ledger's conversion table is not exercised by this row.",
+        "required_preservation": [
+          "meaning"
+        ],
+        "permitted_loss": [
+          "authorization"
+        ],
+        "implementation": {
+          "path": "src/engineering/integration/oaif/edition6_document_projection.py",
+          "line": 235,
+          "symbol": "project_document"
+        },
+        "reference_cases": [
+          "MAP-ALL",
+          "MAP-27-edition",
+          "MAP-27-loss",
+          "MAP-27-selector"
+        ],
+        "evidence_tier": "METADATA_PROJECTION",
+        "binding_surface": "REAL_IMPLEMENTATION",
+        "scope_limitation": "The document is emitted, encoded, re-parsed and re-extracted inside this repository only; no OpenAPI validator, gateway or code generator was opened, so toolchain interoperability is NOT RUN and target behaviour is NOT_ESTABLISHED. LANGUAGE.md:46 confers no native protocol support on resolving the row, and acceptance stays NOT RUN. The route covers the one OpenAPI tuple the Edition 6 catalogue carries; a second tuple would need the register to declare it, not a change here.",
+        "external_owner": "OpenAPI Initiative + OAIF maintainers.",
+        "added_by": "interop wave D lane document 2026-12-30",
+        "evidence_basis": "tests/engineering_services/test_edition6_document_projection.py imports the module and dereferences project_document: WaveDRegisterBindingTests asserts the resolved row is the register's own, that an unregistered tuple refuses REGISTER_TUPLE_ABSENT through both document_binding and project_document, and -- the non-vacuity arm -- that deleting the row from a patched register makes the identical call refuse while it resolves again once the row returns."
+      },
+    {
+        "id": "E6I-S-PROTOBUF-FWD",
+        "kind": "scoped_subset",
+        "target": "Protobuf",
+        "edition": "proto3",
+        "selector": "123",
+        "member": "field",
+        "datatype": "uint32",
+        "unit": "1",
+        "meaning": "sample",
+        "direction": "out",
+        "semantics_claimed": "The pinned Protobuf catalogue tuple (edition proto3, selector '123', member 'field', datatype uint32, unit '1', meaning 'sample') is resolved against the Edition 6 register inside the codec, encoded as a one-field varint message, and decoded back to the same value; the unit is reported absent from the wire because the resolved row itself declares that loss.",
+        "unit_convention": "Unit '1' with no conversion, read from the resolved register row; the codec refuses a value that is not exactly representable in the row's declared uint32 domain and never scales the sample.",
+        "required_preservation": [
+          "meaning"
+        ],
+        "permitted_loss": [
+          "unit"
+        ],
+        "implementation": {
+          "path": "src/engineering/simulation/oaif6_protobuf_wire.py",
+          "line": 776,
+          "symbol": "edition6_protobuf_exchange"
+        },
+        "reference_cases": [
+          "MAP-ALL",
+          "MAP-31-edition",
+          "MAP-31-loss",
+          "MAP-31-selector"
+        ],
+        "evidence_tier": "SYNTHETIC_EXCHANGE",
+        "binding_surface": "REAL_IMPLEMENTATION",
+        "scope_limitation": "In-process varint encode/decode over bytes with the tuple resolved against the digest-pinned Edition 6 register at call time; the field table is ZARC's own profile of the row, not a protoc- or .proto-validated descriptor, so no upstream implementation has confirmed the framing, unknown-field retention or reserved-range behaviour, wire interoperability is NOT RUN and protobuf conformance is NOT_ESTABLISHED. SYNTHETIC_EXCHANGE is the measured ceiling of the citation: resolves and encodes are both reachable from the symbol, substrate is false because no socket is opened, and neither test module is in a verify-priority-batch group, so VIRTUAL_WIRE_EVIDENCE is not claimable.",
+        "external_owner": "Protocol Buffers + OAIF maintainers.",
+        "added_by": "interop wave D lane protobuf-sparkplug 2026-12-30",
+        "evidence_basis": "the cited symbol resolves the tuple through ledger.catalogue_rows() at oaif6_protobuf_wire.py:726 and is dereferenced in code by tests/simulation/test_oaif6_protobuf_wire.py, which asserts the register-agreement of the resolved row, the MAPPING_ROW_ABSENT refusal of an unregistered tuple, a positive control on the same call shape, and a live-register patch test proving the row is not copied into the module"
+      },
+    {
+        "id": "E6I-S-SPARKPLUG-B",
+        "kind": "scoped_subset",
+        "target": "Sparkplug",
+        "edition": "3.0.0",
+        "selector": "vehicle/speed",
+        "member": "event",
+        "datatype": "uint16",
+        "unit": "1",
+        "meaning": "sample",
+        "direction": "out",
+        "semantics_claimed": "The pinned Sparkplug catalogue tuple (edition 3.0.0, selector 'vehicle/speed', member 'event', datatype uint16, unit '1', meaning 'sample') is resolved against the Edition 6 register inside the payload codec, carried as a named/aliased Metric in an encoded payload, decoded back to the same value, and paired with the module's own spBv1.0 topic grammar and session-sequence law.",
+        "unit_convention": "Unit '1' with no conversion, read from the resolved register row; a Metric has no unit slot in this codec, so the unit is reported off the wire (unit_on_wire: false) and conversion_law records that the only implicit Edition 6 conversion is km/h to m/s at 5/18, which this pair is not.",
+        "required_preservation": [
+          "meaning"
+        ],
+        "permitted_loss": [
+          "session"
+        ],
+        "implementation": {
+          "path": "src/engineering/simulation/oaif6_sparkplug_b.py",
+          "line": 762,
+          "symbol": "edition6_sparkplug_exchange"
+        },
+        "reference_cases": [
+          "MAP-ALL",
+          "MAP-21-edition",
+          "MAP-21-loss",
+          "MAP-21-selector"
+        ],
+        "evidence_tier": "METADATA_PROJECTION",
+        "binding_surface": "REAL_IMPLEMENTATION",
+        "scope_limitation": "In-process payload and topic codec only: no MQTT packet is framed here, no broker is contacted, and no birth/death exchange with a foreign host is observed, so delivery, session state and Sparkplug acceptance are NOT RUN and conformance is NOT_ESTABLISHED. METADATA_PROJECTION is the measured ceiling: the citation resolves the tuple, but the varint writer that turns the payload into bytes lives in oaif6_protobuf_wire.py and reachable() stops at the file edge, so encodes is false and no socket makes substrate false.",
+        "external_owner": "Eclipse MQTT Sparkplug + OAIF maintainers; broker qualification external.",
+        "added_by": "interop wave D lane protobuf-sparkplug 2026-12-30",
+        "evidence_basis": "the cited symbol resolves the tuple through ledger.catalogue_rows() at oaif6_sparkplug_b.py:714 and is dereferenced in code by tests/simulation/test_oaif6_sparkplug_b.py, which asserts the resolved row equals the register entry, the MAPPING_ROW_ABSENT refusal before a payload is built, a positive control on the same call shape, a live-register patch test, and byte-boundary cuts of the encoded payload"
+      },
+    {
+        "id": "E6I-S-UDS-FWD",
+        "kind": "scoped_subset",
+        "target": "UDS",
+        "edition": "ISO 14229-1:2020",
+        "selector": "1234",
+        "member": "property",
+        "datatype": "uint16",
+        "unit": "1",
+        "meaning": "sample",
+        "direction": "out",
+        "semantics_claimed": "The pinned UDS catalogue tuple (edition ISO 14229-1:2020, selector 1234, member property, datatype uint16, unit 1, meaning sample) is resolved through that catalogue by the UDS leg and keyed onto diagnostic identifier 1234 (0x04D2, decimal spelling), then read back out of a 2-byte big-endian record: this row carries that placeholder meaning and that unitless convention and nothing more, because LANGUAGE.md:46 says mapping acceptance confers no native protocol support.",
+        "unit_convention": "Unit '1' placeholder with no conversion; the leg names it NOT_ADMISSIBLE rather than inventing a factor.",
+        "required_preservation": [
+          "meaning"
+        ],
+        "permitted_loss": [
+          "session"
+        ],
+        "implementation": {
+          "path": "src/engineering/simulation/oaif6_uds_transport.py",
+          "line": 469,
+          "symbol": "edition6_did_binding"
+        },
+        "reference_cases": [
+          "MAP-ALL",
+          "MAP-08-edition",
+          "MAP-08-loss",
+          "MAP-08-selector"
+        ],
+        "evidence_tier": "METADATA_PROJECTION",
+        "binding_surface": "REAL_IMPLEMENTATION",
+        "scope_limitation": "In-process only; both wire ends are ZARC code. No ECU, diagnostic tool or bus is contacted, so delivery is NOT RUN and value provenance NOT_ESTABLISHED. The write leg refuses TARGET_READ_ONLY per LANGUAGE.md:48, so no inverse row is claimed. The tier is METADATA_PROJECTION because the cited entrypoint resolves the tuple from the pinned register but emits no byte encoder of its own.",
+        "external_owner": "ISO 14229 + OAIF maintainers; ECU diagnostic servers external.",
+        "added_by": "interop wave D lane uds 2026-12-30",
+        "evidence_basis": ""
+      },
+    {
       "id": "E6I-S-INVERSE-REFUSAL",
       "kind": "guard",
       "target": "any Edition 6 target other than VSS or KUKSA Vehicle.Speed",
@@ -1983,15 +2317,15 @@
     "That an agent reviewed this ledger: review_status is NOT_RECORDED and an agent review cannot satisfy a human review requirement."
   ],
   "summary": {
-    "rows_total": 56,
+    "rows_total": 65,
     "catalogue_rows": 32,
-    "scoped_subset_rows": 16,
+    "scoped_subset_rows": 25,
     "guard_rows": 3,
     "out_of_scope_rows": 3,
     "by_evidence_tier": {
       "DECLARATION": 32,
-      "SYNTHETIC_EXCHANGE": 9,
-      "METADATA_PROJECTION": 9,
+      "SYNTHETIC_EXCHANGE": 11,
+      "METADATA_PROJECTION": 16,
       "VIRTUAL_WIRE_EVIDENCE": 3,
       "NONE": 3
     },
@@ -1999,13 +2333,13 @@
       "DECLARATION_ONLY": 12,
       "ABSENT": 10,
       "FIXTURE_ONLY": 11,
-      "REAL_IMPLEMENTATION": 21,
+      "REAL_IMPLEMENTATION": 30,
       "EXTERNAL_BLOCKED": 2
     },
     "tier_note": "Every count in this block is recomputed from `rows` by the gate test; the gate refuses the record when any figure here disagrees with the derived value, so a stale summary cannot survive a row edit.",
     "kind_counts": {
       "catalogue": 32,
-      "scoped_subset": 16,
+      "scoped_subset": 25,
       "zarc_register_subset": 2,
       "guard": 3,
       "out_of_scope": 3
@@ -2013,7 +2347,7 @@
     "zarc_register_subset_rows": 2,
     "by_kind": {
       "catalogue": 32,
-      "scoped_subset": 16,
+      "scoped_subset": 25,
       "zarc_register_subset": 2,
       "guard": 3,
       "out_of_scope": 3
