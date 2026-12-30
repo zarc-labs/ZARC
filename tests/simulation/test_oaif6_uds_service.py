@@ -18,7 +18,7 @@ from engineering.simulation.oaif6_uds_service import (
     nrc_label, negative_response, parse_session_timing, positive_response,
 )
 from engineering.simulation.oaif6_uds_transport import (
-    FC_OVERFLOW, FC_WAIT, IsoTpReceiver, IsoTpSender, parse_flow_control,
+    FC_OVERFLOW, FC_WAIT, MAX_MESSAGE, IsoTpReceiver, IsoTpSender, parse_flow_control,
 )
 
 # The Edition 6 row keys the read leg. Its selector text is decimal, so the
@@ -747,6 +747,120 @@ class UdsServiceTableTests(unittest.TestCase):
             UdsEndpoint(records=(), dtc_records=((0x1FFFFFF, 0x00),))
         with self.assertRaises(UdsRefusal):
             endpoint.queue_pending(0x2F, 1)
+
+
+class RefusalPinMixin:
+    """Shared driver for the refusal-token pins.
+
+    ``pin`` is the whole point of these classes: it drives one guard with the
+    smallest input that reaches it, names the machine token on the refusal, and
+    then names the operand the detail cites, so a guard that keeps firing with a
+    swapped token or a blanked detail still fails here.
+    """
+
+    def pin(self, thunk, token, *needles, nrc="ANY"):
+        with self.assertRaises(UdsRefusal) as caught:
+            thunk()
+        error = caught.exception
+        self.assertEqual(error.reason, token)
+        text = str(error)
+        self.assertTrue(text.startswith(token + ":"), f"{token} detail lost its token prefix: {text}")
+        for needle in needles:
+            self.assertIn(needle, text, f"{token} detail must name {needle!r}: {text}")
+        if nrc != "ANY":
+            self.assertEqual(error.nrc, nrc)
+        return error
+
+
+class UdsConstructionRefusalPinTests(RefusalPinMixin, unittest.TestCase):
+    def test_negative_response_refuses_an_sid_above_one_byte(self):
+        self.pin(lambda: negative_response(0x100, 0x31), "SID_OUT_OF_DOMAIN", "256")
+
+    def test_positive_response_refuses_an_sid_above_one_byte(self):
+        self.pin(lambda: positive_response(0x1000), "SID_OUT_OF_DOMAIN", "4096")
+
+    def test_positive_response_refuses_a_sid_with_no_offset_identity(self):
+        # 0xC1 + 0x40 leaves the one-byte SID domain, so no positive identity exists.
+        self.pin(lambda: positive_response(0xC1), "SID_OUT_OF_DOMAIN", "0xC1", "below 0x100")
+
+    def test_build_request_refuses_an_sid_above_one_byte(self):
+        self.pin(lambda: build_request(256), "SID_OUT_OF_DOMAIN", "256")
+
+    def test_positive_response_refuses_a_non_bytes_body(self):
+        self.pin(lambda: positive_response(0x22, "6204d2"), "BODY_TYPE", "str", "not bytes")
+
+    def test_build_request_refuses_a_non_bytes_body(self):
+        self.pin(lambda: build_request(0x2E, body=bytearray(b"\x04\xd2\x01")), "BODY_TYPE",
+                 "bytearray", "not bytes")
+
+    def test_positive_response_refuses_a_body_above_the_transport_bound(self):
+        self.pin(lambda: positive_response(0x22, bytes(MAX_MESSAGE + 1)), "RESPONSE_TOO_LONG",
+                 f"{MAX_MESSAGE + 1} bytes", f"above the {MAX_MESSAGE}-byte bound")
+
+    def test_build_request_refuses_a_body_above_the_transport_bound(self):
+        self.pin(lambda: build_request(0x2E, body=bytes(MAX_MESSAGE + 1)), "REQUEST_TOO_LONG",
+                 f"{MAX_MESSAGE + 1} bytes", f"above the {MAX_MESSAGE}-byte bound")
+
+    def test_build_request_refuses_a_subfunction_that_is_not_an_int(self):
+        self.pin(lambda: build_request(0x10, "01"), "SUBFUNCTION_TYPE", "0x10", "'01'", nrc=0x12)
+
+    def test_build_request_refuses_a_subfunction_on_a_service_that_takes_none(self):
+        self.pin(lambda: build_request(0x22, 0x01), "SUBFUNCTION_TYPE",
+                 "0x22", "carries no sub-function", nrc=0x13)
+
+
+class UdsTimingLawRefusalPinTests(RefusalPinMixin, unittest.TestCase):
+    def test_p2_pair_refuses_a_value_above_the_two_byte_domain(self):
+        self.pin(lambda: P2Pair(70000, 80000), "TIMING_DOMAIN", "p2_max=70000", "1..65535")
+
+    def test_p2_pair_refuses_a_non_int_timing_value(self):
+        self.pin(lambda: P2Pair(50, "500"), "TIMING_DOMAIN", "p2_star_max='500'")
+
+    def test_within_p2_star_refuses_a_negative_elapsed_reading(self):
+        pair = P2Pair(50, 500)
+        self.pin(lambda: pair.within_p2_star(-1), "TIMING_DOMAIN", "elapsed -1", "non-negative")
+
+    def test_handle_refuses_a_negative_logical_tick(self):
+        endpoint = make_endpoint()
+        self.pin(lambda: endpoint.handle(b"\x10\x01", tick=-1), "TIMING_DOMAIN",
+                 "logical tick -1")
+
+    def test_queue_pending_refuses_a_negative_ready_at(self):
+        endpoint = make_endpoint()
+        self.pin(lambda: endpoint.queue_pending(0x11, -3), "TIMING_DOMAIN", "ready_at -3")
+
+    def test_endpoint_refuses_timing_that_is_not_a_pair(self):
+        self.pin(lambda: UdsEndpoint(timing=(50, 500)), "TIMING_TYPE", "tuple", "P2Pair")
+
+    def test_parse_session_timing_refuses_a_short_quad(self):
+        self.pin(lambda: parse_session_timing(b"\x50\x01\x00"), "TIMING_SHAPE",
+                 "3 bytes", "two 16-bit timing values")
+
+    def test_parse_session_timing_refuses_a_text_response(self):
+        self.pin(lambda: parse_session_timing("5001003201f4"), "TIMING_SHAPE", "? bytes")
+
+    def test_parse_session_timing_refuses_a_foreign_positive_sid(self):
+        self.pin(lambda: parse_session_timing(b"\x62\x01\x00\x32\x01\xf4"), "PCI_MISMATCH",
+                 "0x62", "session-control positive SID")
+
+    def test_parse_session_timing_refuses_an_undefined_session_code(self):
+        self.pin(lambda: parse_session_timing(b"\x50\x04\x00\x32\x01\xf4"), "SESSION_UNKNOWN",
+                 "session 0x4", "does not define")
+
+    def test_parse_session_timing_refuses_a_zero_p2_inside_the_quad(self):
+        # The quad is decoded before it is validated, so a wire zero still lands on
+        # the P2Pair domain guard rather than being read as a real budget.
+        self.pin(lambda: parse_session_timing(b"\x50\x01\x00\x00\x01\xf4"), "TIMING_DOMAIN",
+                 "p2_max=0")
+
+
+class UdsStackOverflowTests(RefusalPinMixin, unittest.TestCase):
+    def test_stack_refuses_an_answer_above_the_transport_bound(self):
+        endpoint = make_endpoint()
+        endpoint.queue_pending(0x22, 1, final=bytes(MAX_MESSAGE))
+        stack = DiagnosticStack(endpoint, request_id=REQUEST_ID, response_id=RESPONSE_ID)
+        self.pin(lambda: stack.submit_frames([single_frame(b"\x22\x04\xd2")], tick=2),
+                 "RESPONSE_TOO_LONG", f"{MAX_MESSAGE + 1} bytes", "above the transport bound")
 
 
 if __name__ == "__main__":
