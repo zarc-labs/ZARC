@@ -31,6 +31,21 @@ prose it stranded, now followed through at every site that restates a pin.
   row or vocabulary entry was demoted, edited away or skipped to satisfy the gate, and no CI verdict is
   claimed: the leg that could raise a wire tier was dispatched, not concluded.
 
+  **Dated 2026-12-30: the sentence above that `verify-priority-batch.yml` is "the only leg that
+  provisions the `vcan-zarc` link" described this repository at the time it was written, and it is
+  superseded.** Three other legs call the same suites and were red at `6193a9aef472` precisely because
+  they never created the link: `native-review / Full Python discovery` (job 162909597055, `FAILED
+  (failures=8, errors=5, skipped=53)`), `studio-integration / regression` (job 162909599105, whose
+  `simulation.log` in artifact 18197255725 carries the same four tracebacks) and `verify-studio-journeys
+  / native / host`, which is the `host` job of `verify-vehicle-demonstrator.yml` reused at
+  `verify-studio-journeys.yml:93` (job 162909602359, `Ran 1106 tests in 31.056s` / `FAILED (errors=4,
+  skipped=62)`). Each of those three jobs now provisions and tears down `vcan-zarc` at mtu 72 the way
+  the batch leg does, so the wire-tier rows are exercised by four legs rather than one. The selector
+  rule itself is untouched: `ZARC_REQUIRE_ISOTP` stays set only in the batch leg, so the two modules the
+  sentence above describes still earn `VIRTUAL_WIRE_EVIDENCE` only there, and nothing was widened,
+  skipped or re-tiered to make the other three legs green. No CI verdict is claimed for this change
+  either; the next consolidated run is the instrument.
+
  ZARC's documentation, ownership
   registry and CI references still described the retired OAIF `0.1.0` candidate tree; these
   records make them describe OAIF **2.0.0 as a non-authorized review candidate** without
@@ -615,6 +630,74 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   reported when it concludes. `tests/test_release_version_consistency` and
   `test_version_authority_reconciliation`, the two suites that read this file, are 54 tests OK here. Nothing in
   this entry records a reviewer, an approval, or acceptance of the IPC design or of the Windows build claim.
+- **Dated 2026-12-30: the entry above did not repair the Windows leg, and the missing half is a second
+  switch.** Its claim was that `/std:c11` now reaches `cl.exe` "so the delivered portable body actually
+  compiles on the `windows-2025` packaging leg". Measured against the leg itself, it does not:
+  `verify-distribution-packaging / Relocated portable SDK release candidate (windows-2025)`, job
+  `162909598183` of Consolidated main verification `52643124811` at head `6193a9aef472`, MSVC 14.52.37025,
+  still fails at `vcruntime_c11_stdatomic.h(12,1): error C1189: #error: "C atomic support is not enabled"`
+  `[zarc_native.vcxproj]` on `src/runtime/core/src/ipc.c`. The CMP0128 reasoning above stands and
+  `81bf41bc2` did add the line; the diagnosis simply stopped at the first flag the header asked for. The
+  refusal is two independent gates read from the toolset copy of that header on the review host
+  (`VC/Tools/MSVC/14.51.36231/include/vcruntime_c11_stdatomic.h`): line 12 `#error "C atomic support is not
+  enabled"` under `#ifdef __STDC_NO_ATOMICS__`, then line 16 `#error "C atomics require C11 or later"` under
+  `#if __STDC_VERSION__ < 201112L`. `/std:c11` answers the second only, and the atomics gate is evaluated
+  first, which is why the message is identical on both sides of the earlier fix — measured as a pair rather
+  than inferred: run `52562739980` (head `a5f105dea0`, where
+  `git show a5f105dea0:src/runtime/core/CMakeLists.txt | grep -c C_COMPILER_ID:MSVC` returns `0`) and run
+  `52643124811` (head `6193a9aef472`, same command returns `1`) both die at line 12. The repair is the
+  companion switch, added as a second `target_compile_options(zarc_native PUBLIC
+  $<$<C_COMPILER_ID:MSVC>:/experimental:c11atomics>)` carrying the same compiler-id generator expression, so it
+  exports through `ZarcNativeTargets` to the SDK and package consumers, which all link `Zarc::native`
+  (`src/runtime/core/sdk/consumer/CMakeLists.txt:8,82`, `src/runtime/core/tests/package-consumer/CMakeLists.txt:14`).
+  Nothing was relaxed: no flag was removed, no leg was skipped, and the source was not touched — the ubuntu
+  sibling of the failing job was completed/success, which is what locates the defect in the MSVC command
+  line rather than in `ipc.c`. **Verification boundary:** unchanged from the entry this corrects. The leg
+  runs only from `main-verification.yml:49`, no pull-request check can show it, and no local build was
+  attempted, so the verdict for this change is the next consolidated run on `main`, reported when it
+  concludes and not before. This entry corrects a published outcome claim; it records no reviewer and no
+  approval, and the earlier entry's "Verification boundary" sentence — that its outcome was never observed —
+  remains true of that entry.
+
+- **Three pinned ledgers had gone stale against the tree, and each was repaired by the rule its own
+  tool states, dated 2026-12-30.** All three gates were red on `main` at `e4e6099c3` — measured in a
+  detached worktree at that commit, where `test_raise_message_census`, `test_identity_grammar_census`
+  and `test_runtime_include_direction` fail with the same assertions as here, so this is tree currency
+  and not a regression introduced by the work around it.
+  **Raise-message census:** recorded ceiling 273 against a measured reachable population of 274. The
+  274th site was enumerated, not guessed: the census was listed site by site with the module's own
+  `reachable_modules()` and `unactionable()` at `635af2681` (273) and at this branch (274), and the
+  single new row was `src/engineering/pipeline/generate_implementation_register.py:91`, the bare
+  message `unterminated CMake block` that arrived with `c93f3af18` ("wip(#1857): make compiled C
+  suites nameable as RTM unit selectors"). The ceiling was not moved. The message now names the line
+  the block opens at and the closer the reader has to add, which is the shape the module's own rule
+  treats as actionable (a colon, a quoted value, a remediation cue), and the population is 273 again —
+  equal to the number that was already recorded.
+  **Identity-grammar census:** 27 distinct grammars over 74 sites against a record of 26 over 73, and
+  20 unreviewed against 19. The newcomer is `[A-Za-z0-9_][A-Za-z0-9_.+-]*` at
+  `src/engineering/pipeline/generate_implementation_register.py:282` (`validated_ctest_selectors`),
+  from the same `c93f3af18`. It is entered in the register labelled `unreviewed` — the vocabulary's
+  honest label, "no record found; the divergence is a decision someone still has to make" — with its
+  origin commit, its site and the fact that it is the second unbounded grammar in the census, in the
+  style of the entry that already records `[A-Za-z0-9._/-]+`. No equality was loosened: the three
+  pinned counts still assert exact equality, and the test that refuses an unattributed grammar passes
+  because the grammar is now attributed rather than ignored.
+  **Runtime `#include` direction:** three pinned per-layer counts had drifted — `contract-api`
+  `contract_api` 99 → 100, `host-applications` 10 → 11, `host-test-harness` 110 → 111 — measured by
+  `python -m engineering.tooling.architecture.runtime_include_direction`, which printed `FAIL (308
+  sources, 520 includes)` with exactly those three `MODEL {"state": "class count drift", ...}` rows and
+  prints `PASS` now. The cause is the native log wire header arriving: `include/zarc/native_log_wire.h`
+  in `6546b6760`, included by `src/runtime/core/applications/p01-network/src/main.c:15` in `f0913b875`
+  and by `src/runtime/core/tests/test_core.c:3` in `b7a5d0e49`. The model file's own
+  `expect_classes_note` defines the correct action — "a change in one is a reviewable model diff, not a
+  silent drift" — and the diff is only the three counts: no layer's roots, forbidden classes,
+  forbidden reasons or exceptions changed, and none of the three new includes is a forbidden class in
+  its layer, which the same `--check` run would have reported as a `VIOLATION`.
+  **Verification boundary:** these are the repository's own instruments, run at this revision; the
+  verdict for the legs that host them is the next consolidated run on `main`. The remaining two
+  currency rows in that family — the skip budget and the assessment-pin drift ledger — are recorded in
+  their own entries rather than folded into this one. No reviewer, approval or acceptance is
+  recorded by this entry.
 
 ## [6.0.0] - 2026-12-29
 

@@ -117,6 +117,18 @@ DOCUMENTED = {
                          "explicit empty/./.. segment refusal. It is the only identity grammar in "
                          "this census with no length bound at all, which is the divergence no "
                          "record explains"),
+    "[A-Za-z0-9_][A-Za-z0-9_.+-]*": (1, "pipeline", "unreviewed",
+                                     "unbounded CTest selector name; entered with c93f3af18 'wip"
+                                     "(#1857): make compiled C suites nameable as RTM unit "
+                                     "selectors' at pipeline/generate_implementation_register.py"
+                                     ":282, where it guards the <name> half of a `ctest:<name>` "
+                                     "selector before the carrier lookup. Second grammar in this "
+                                     "census with no length bound at all (the first is "
+                                     "[A-Za-z0-9._/-]+ above), and the only one admitting '+'. "
+                                     "Neither the bound nor the class has a written record here: "
+                                     "CTest names are free-form `add_test(NAME <name>)` strings, "
+                                     "and this repository quotes no upstream rule for them, so "
+                                     "this is attributed rather than rationalised"),
     "[A-Za-z0-9_][A-Za-z0-9_.-]{0,14}": (1, "simulation", "unreviewed", "15-char domain token"),
     "[A-Za-z0-9_.-]{1,80}": (1, "simulation", "unreviewed", "80-char processor handle"),
     "[A-Za-z0-9_-]{1,32}": (1, "simulation", "unreviewed", "32-char receiver id"),
@@ -163,8 +175,13 @@ class IdentityGrammarCensusTests(unittest.TestCase):
         self.assertEqual(stale, [], f"grammars recorded but no longer used: {stale}")
 
     def test_the_recorded_population_cannot_regrow_silently(self):
-        self.assertEqual(len(self.census), 26, f"distinct identity grammars: {sorted(self.census)}")
-        self.assertEqual(sum(len(s) for s in self.census.values()), 73,
+        # 26 -> 27 and 73 -> 74 on 2026-12-30, recorded rather than smoothed over: one grammar
+        # joined the tree with c93f3af18 (#1857, the C-suite selector work) at
+        # pipeline/generate_implementation_register.py:282. It is attributed `unreviewed` above, so
+        # the count moved because a real validator arrived, not because a bound was relaxed. The
+        # equalities stay exact -- this assertion still refuses any unrecorded movement.
+        self.assertEqual(len(self.census), 27, f"distinct identity grammars: {sorted(self.census)}")
+        self.assertEqual(sum(len(s) for s in self.census.values()), 74,
                          "identity validator sites moved without a census update")
         for grammar, (sites, _packages, rationale, note) in DOCUMENTED.items():
             self.assertIn(rationale, RATIONALES, grammar)
@@ -191,7 +208,10 @@ class IdentityGrammarCensusTests(unittest.TestCase):
         # defines as "no record found; the divergence is a decision someone still has to make".
         # The alternative was to call them documented and hold the figure at 16; that would have
         # been a fabricated rationale, which is the thing this census exists to prevent.
-        self.assertEqual(len(unreviewed), 19,
+        # 19 -> 20 on 2026-12-30 for the same reason and with the same honesty: the CTest selector
+        # grammar from c93f3af18 has no written bound or class either, so it is labelled unreviewed
+        # instead of inventing a rationale to keep the figure still.
+        self.assertEqual(len(unreviewed), 20,
                          f"identity grammars still without a written rationale changed: {unreviewed}")
 
 

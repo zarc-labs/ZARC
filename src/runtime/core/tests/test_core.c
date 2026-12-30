@@ -241,6 +241,20 @@ int zarc_core_test(void)
         CHECK(strstr(line,"\"sequenceHi\":1,\"sequenceLo\":2")!=NULL);
         CHECK(zarc_native_log_format(4,&log,tiny,sizeof tiny)==0 && tiny[0]=='\0');
         CHECK(zarc_native_log_format(0,&log,line,sizeof line)==0);
+        /* The documented minimum is the width of the widest frame the format can
+         * emit, so it is proved at the widest record rather than at the easy one:
+         * every uint32 field at its maximum digit count. */
+        struct zarc_record widest = {.epoch=4294967295u,.tick=4294967295u,
+            .service=4294967295u,.code=4294967295u,.value=4294967295u,
+            .sequence=18446744073709551615ull,.kind=ZARC_RECORD_LOG};
+        char fit[ZARC_NATIVE_LOG_MIN], short_[ZARC_NATIVE_LOG_MIN-1];
+        size_t n = zarc_native_log_format(4294967295u,&widest,fit,sizeof fit);
+        CHECK(n>0 && n+1<=sizeof fit && fit[n]=='\0');
+        CHECK(strstr(fit,"\"sequenceHi\":4294967295,\"sequenceLo\":4294967295")!=NULL);
+        /* One byte under the documented minimum the adapter says nothing rather
+         * than half a frame, and it must not leave a partial line behind. */
+        CHECK(zarc_native_log_format(4294967295u,&widest,short_,sizeof short_)==0
+              && short_[0]=='\0');
     }
     CORE_PROGRESS(codec_and_runtime);
     struct zarc_request r={1,1,50,0,7,1,200,11},decoded={0};
