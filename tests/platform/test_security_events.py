@@ -67,6 +67,21 @@ class SecurityEventsTests(unittest.TestCase):
         other = self.model(scope=("authentication_denied",))
         self.assertEqual(other.record("policy_violation", 1), ("UNKNOWN_CLASS", None))
 
+    def test_single_event_capacity_is_admitted_at_the_lower_bound(self):
+        """One slot is a legal buffer; the capacity guard's minimum is asserted here.
+
+        Fixtures here carry capacity four or MAX_EVENTS, so `1 <= capacity` was
+        exercised only strictly above its lower bound; tightening it to `1 <`
+        refuses the smallest admissible model and nothing in this suite said so.
+        """
+        model = self.model(capacity=1)
+        self.assertEqual(model.report()["capacity"], 1)
+        self.assertEqual(model.record("policy_violation", 1), ("OK", 1))
+        self.assertEqual(model.record("policy_violation", 2), ("FULL", None))
+        counts = model.report()["counts"]
+        self.assertEqual((counts["recorded"], counts["retained"], counts["dropped"]), (1, 1, 1))
+        self.assertEqual(model.report()["loss_report"]["verdict"], "INCOMPLETE")
+
     def test_unknown_class_refuses_without_changing_accounting(self):
         model = self.model()
         model.record("policy_violation", 0)
