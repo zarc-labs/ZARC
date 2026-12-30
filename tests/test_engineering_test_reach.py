@@ -18,7 +18,7 @@ file (basename starting with `test`, `.py`)
     import inside the tests tree can never land in `src/engineering`, so nothing is
     lost), or
   * contains the module stem as a bare word token -- which is what counts the
-    `python -m engineering.a.b` subprocess invocations and fixture path strings.
+    `-m <module>` subprocess invocations and the fixture path strings that name it.
 
 Honesty rule enforced below: this gate file is excluded from the text corpus, because
 its own docstring names would otherwise make modules textually "reached" by the very

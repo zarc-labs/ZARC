@@ -28,6 +28,7 @@ import re
 from typing import Any, Iterator
 
 from engineering.integration.oaif import edition6_interop_ledger as ledger
+from engineering.local_exchange.serialization import duplicate_key_rejector
 
 #: Refusal type for this module. Carries the ledger's `reason`/`missing_authority` shape unchanged, so a
 #: caller cannot tell a ledger refusal from a projection refusal by type alone and does not have to.
@@ -429,15 +430,26 @@ def encode_json(document: dict[str, Any]) -> bytes:
     return json.dumps(document, sort_keys=True, allow_nan=False, separators=(",", ":")).encode("utf-8")
 
 
-def unique_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    """JSON parse hook that refuses a duplicate member instead of keeping whichever came last."""
-    result: dict[str, Any] = {}
-    for key, value in pairs:
-        if key in result:
-            raise ProjectionRefusal("DUPLICATE_MEMBER", f"object member {key!r} appears twice in the "
-                                    "parsed document", "a JSON object naming each key once")
-        result[key] = value
-    return result
+def _refuse_repeated_key(condition: bool, detail: str) -> None:
+    """Adapt the shared rejector's guard to this module's typed refusal, reason token included.
+
+    `duplicate_key_rejector` takes the repository's `require(condition, detail)` guard shape; this
+    module refuses with `ProjectionRefusal` and its own token, so the guard is the seam that keeps the
+    typed refusal while the accumulation loop stays shared.
+    """
+    if not condition:
+        raise ProjectionRefusal("DUPLICATE_MEMBER", detail, "a JSON object naming each key once")
+
+
+#: JSON parse hook that refuses a duplicate member instead of keeping whichever came last. One
+#: implementation for the idiom, held by `engineering.local_exchange.serialization`; what this module
+#: contributes is the typed guard above, not a second copy of the accumulate-and-refuse loop. The
+#: refusal token, the message text and the raise-on-first-repeat order are unchanged from the local
+#: body this replaced, and `tests/engineering_services/test_edition6_document_projection.py` pins the
+#: token through `decode_document`.
+unique_pairs = duplicate_key_rejector(
+    lambda key: f"object member {key!r} appears twice in the parsed document",
+    guard=_refuse_repeated_key)
 
 
 def decode_document(raw: bytes) -> dict[str, Any]:
