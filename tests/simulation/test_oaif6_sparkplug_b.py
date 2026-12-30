@@ -190,6 +190,28 @@ class OAIF6SparkplugBTests(unittest.TestCase):
         self.assertEqual(decode_payload(payload_of([{"name": "m", "datatype": "Boolean",
                                                     "value": False}]))["metrics"][0]["value"], False)
 
+    def test_undeclared_metric_field_is_counted_and_never_silently_dropped(self):
+        # Hand-written, not encoded: 0a 01 6d name="m"; 20 06 datatype UInt16; 48 07 int_value=7; then
+        # 0xa0 0x01 = the varint tag for (20 << 3) | 0, a field number the Metric table does not
+        # declare, carrying 05. Framed as Payload.metrics (field 4, wire 2 -> 0x22) with length 0x0a,
+        # then Payload.seq (field 6, wire 0 -> 0x30) = 0. Ten octets of metric, twelve of payload.
+        literal = b"\x22\x0a\x0a\x01m\x20\x06\x48\x07\xa0\x01\x05\x30\x00"
+        parsed = decode_payload(literal)
+        self.assertEqual(parsed["metrics"][0],
+                         {"name": "m", "datatype": "UInt16", "value": 7, "unknown_fields": 1})
+        # The undeclared octet was seen by the Metric, not by the Payload, and the count says so.
+        self.assertEqual(parsed["unknown_fields"], 0)
+        self.assertEqual(parsed["seq"], 0)
+        # A field the Payload itself does not declare is counted at that level and leaves the
+        # declared value intact: 0x48 = (9 << 3) | 0, varint 1.
+        wider = decode_payload(literal + b"\x48\x01")
+        self.assertEqual(wider["unknown_fields"], 1)
+        self.assertEqual(wider["metrics"][0]["value"], 7)
+        # The count is not a licence to lose data quietly on the way back out: the decoded metric dict
+        # carries an "unknown_fields" key that the encoder does not accept as a metric key, so a
+        # caller who wants those bytes re-emitted has to go through the wire codec's reencode path.
+        self.assert_refusal("METRIC_KEYS", encode_payload, {"metrics": [parsed["metrics"][0]], "seq": 0})
+
     def test_session_birth_data_death_law(self):
         session = SparkplugSession()
         birth = payload_of([{"name": BDSEQ_METRIC, "datatype": "Int64", "value": 7}], seq=0)
