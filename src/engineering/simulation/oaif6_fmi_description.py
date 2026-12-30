@@ -52,6 +52,8 @@ from typing import Any
 import xml.etree.ElementTree as ET
 import zipfile
 
+from . import oaif6_binding_seam as binding_seam
+
 MAX_XML = 1024 * 1024
 MAX_ZIP = 32 * 1024 * 1024
 MAX_ENTRY = 8 * 1024 * 1024
@@ -966,7 +968,32 @@ def verify_tuple_projection(row: dict[str, Any], parsed: Any, *, variable_name: 
             "acceptance": "NOT RUN"}
 
 
+def edition6_projection_for_tuple(target: str, edition: str, selector: str, *,
+                                  value_reference: int = 7, start: Any = 0) -> dict[str, Any]:
+    """Project a tuple the register states onto an FMI 2.0 descriptor, or refuse before the tree forms.
+
+    The row is not an argument: :func:`.oaif6_binding_seam.fmi_row_for` resolves it through the pinned
+    register and the interoperability ledger, so an unregistered tuple refuses ``MAPPING_ROW_ABSENT`` rather
+    than binding to a remembered copy. The checked obligations and losses are the register's own.
+    """
+    resolved = binding_seam.fmi_row_for(target, edition, selector)
+    row = resolved["row"]
+    model = "ZarcE6TupleProjection"
+    tree = {"element": "fmiModelDescription", "fmi_version": "2.0", "model_name": model,
+            "guid": row["id"].lower(),
+            "UnitDefinitions": [{"element": "UnitDefinitions", "Unit": [tuple_unit_definition(row)]}],
+            "CoSimulation": [{"element": "CoSimulation", "model_identifier": model}],
+            "ModelVariables": [{"element": "ModelVariables", "ScalarVariable": [
+                tuple_variable(row, value_reference=value_reference, start=start)]}]}
+    losses = list(PROJECTION_LOSSES[EDITION6_FMI_TYPES[row["datatype"]][0]])
+    parsed = parse_model_description(serialize_model_description(tree))
+    report = verify_tuple_projection(row, parsed, variable_name=row["selector"], acknowledged_losses=losses)
+    return {**report, "tuple_resolved_through": "oaif6_binding_seam.fmi_row_for",
+            "register_mandatory": resolved["mandatory"], "declared_loss": resolved["declared_loss"],
+            "admission": resolved["admission"], "tuple_acceptance": resolved["acceptance"]}
+
+
 __all__ = ["FmiRefusal", "DESCRIPTOR", "CAUSALITY", "VARIABILITY", "EDITION6_FMI_TYPES",
            "parse_model_description", "serialize_model_description", "model_signature",
            "build_fmu_container", "read_fmu_container", "tuple_variable", "tuple_unit_definition",
-           "verify_tuple_projection", "sha256_hex"]
+           "verify_tuple_projection", "sha256_hex", "edition6_projection_for_tuple"]
