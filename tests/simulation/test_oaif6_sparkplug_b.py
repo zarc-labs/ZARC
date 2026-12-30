@@ -38,6 +38,26 @@ UNREGISTERED_TUPLES = (("Sparkplug", "3.0.0", "vehicle/other"), ("Sparkplug B", 
                        ("Sparkplug", "2.2", "vehicle/speed"))
 #: seq is one octet, so 256 admissible values: 0 through 255.
 SEQ_WRAP_VALUE = 256
+
+
+def register_admission(key):
+    """(strongest ledger row for a tuple, does the register admit it) -- read, not remembered.
+
+    Added 2026-12-30 (interoperability wave E integration). This file used to assert that both of its
+    registered tuples refuse admission. Interoperability wave D earned `E6I-S-SPARKPLUG-B` and
+    `E6I-S-PROTOBUF-FWD`, which made that constant a false claim about the register rather than a finding
+    about the payload codec, and it is the reason the consolidated `tests/simulation` leg went red. The
+    answer is derived from the rows now, so the exchange stays pinned to the register in either state and
+    a demotion is as visible as a promotion.
+    """
+    rows = [row for row in load_ledger()["rows"]
+            if (row["target"], row["edition"], row["selector"]) == key]
+    if not rows:
+        return None, False
+    best = max(rows, key=lambda row: edition6_interop_ledger.tier_rank(row["evidence_tier"]))
+    admits = edition6_interop_ledger.tier_rank(best["evidence_tier"]) >= \
+        edition6_interop_ledger.tier_rank("METADATA_PROJECTION")
+    return best, admits
 #: The carrier kind each Metric slot is declared with, transcribed from the field table.
 SLOT_KINDS = {"int_value": "uint32", "long_value": "uint64", "float_value": "float",
               "double_value": "double", "boolean_value": "bool", "string_value": "string",
@@ -388,10 +408,17 @@ class OAIF6SparkplugBTests(unittest.TestCase):
                 self.assertEqual(result["target_validated"], "NO_EXTERNAL_PARTY")
                 self.assertEqual(result["acceptance"], "NOT RUN")
                 self.assertEqual(result["transport"], "NOT RUN")
-                # Both tuples are still graded below SYNTHETIC_EXCHANGE, so the shared gate refuses them.
-                with self.assertRaises(InteropRefusal) as caught:
-                    require_admitted(target, edition, selector, "out")
-                self.assertEqual(caught.exception.reason, "INTEROP_UNSUPPORTED")
+                # The register's own answer for this tuple, derived rather than remembered: see
+                # register_admission. Both directions are exercised because both states are real.
+                best, admits = register_admission(tuple_)
+                self.assertIsNotNone(best, f"no ledger row carries {tuple_}")
+                if admits:
+                    self.assertEqual(require_admitted(target, edition, selector, "out")["id"],
+                                     best["id"])
+                else:
+                    with self.assertRaises(InteropRefusal) as caught:
+                        require_admitted(target, edition, selector, "out")
+                    self.assertEqual(caught.exception.reason, "INTEROP_UNSUPPORTED")
 
     def test_unregistered_tuple_refuses_before_a_payload_is_built(self):
         """A tuple the register does not declare is refused by name, and the refusal is not vacuous.

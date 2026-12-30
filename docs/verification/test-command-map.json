@@ -62,8 +62,8 @@
     },
     "tests/simulation": {
       "aggregate_only": 0,
-      "specialized": 202,
-      "suites": 202
+      "specialized": 207,
+      "suites": 207
     },
     "tests/test_acceptance_no_claim_ratchet.py": {
       "aggregate_only": 1,
@@ -3199,7 +3199,15 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
+    "tests/simulation/test_oaif6_can_frame.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
+    ],
     "tests/simulation/test_oaif6_dbc_codec.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
+    ],
+    "tests/simulation/test_oaif6_dds_topic.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
@@ -3208,6 +3216,10 @@
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
     "tests/simulation/test_oaif6_fmi_description.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
+    ],
+    "tests/simulation/test_oaif6_grpc_wire.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
@@ -3235,6 +3247,10 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
+    "tests/simulation/test_oaif6_shm_layout.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
+    ],
     "tests/simulation/test_oaif6_someip_diagnostics.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
@@ -3244,6 +3260,10 @@
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
     "tests/simulation/test_oaif6_sparkplug_b.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)",
+      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
+    ],
+    "tests/simulation/test_oaif6_tsn_schedule.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
@@ -4580,9 +4600,9 @@
   "totals": {
     "ci_source_files": 140,
     "discovery_rules": 56,
-    "suites": 735,
+    "suites": 740,
     "suites_only_in_aggregate_campaign": 298,
-    "suites_under_tests": 685,
+    "suites_under_tests": 690,
     "suites_with_no_executor": 1,
     "suites_with_one_executor": 318
   },

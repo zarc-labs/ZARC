@@ -106,7 +106,7 @@ LEDGER = {
         "it could not support, not by taking a new responsibility. The extraction this row owes is "
         "unchanged by either re-measurement."),
     "src/engineering/tooling/verification/oaif6_vendor.py": (
-        1013, "generation", "the only writer of the pinned OAIF 6.0.0 bytes and of the `authority.json` "
+        1018, "generation", "the only writer of the pinned OAIF 6.0.0 bytes and of the `authority.json` "
         "record its `--check` re-derives from the pinned commit, so its row-building is the artifact's "
         "shape: splitting the generator from the record it publishes would leave a consumer holding "
         "bytes nothing pinned. Re-measured 2026-12-28: the module crossed the boundary at f5046dd6, "
@@ -118,7 +118,15 @@ LEDGER = {
         "allowlist row that has stopped naming a real read. The table belongs beside the walk that "
         "compares it against the tree rather than in a new module the audit would have to import; the "
         "extraction this row now owes is that allowlist into claim data beside the corpus pin, the same "
-        "split recorded for check_terminology.py."),
+        "split recorded for check_terminology.py. Re-measured 2026-12-30: 1,013 -> 1,018, the five lines "
+        "being the sixteenth READER_ALLOWLIST entry (fifteen to sixteen) and its four continuation lines. "
+        "The entry records how src/engineering/simulation/oaif6_binding_seam.py reaches the Edition 6 "
+        "mapping register -- its docstring names the pinned path, it opens no corpus path and imports no "
+        "integration module, and the register arrives only as the module a caller binds -- so the "
+        "single-reader audit states a recorded expectation for the shape interoperability wave D "
+        "introduced instead of refusing a prose mention. No other table in the module moved; the audit "
+        "still refuses an allowlist row that stops naming a real read, which is the direction that "
+        "matters."),
 }
 
 

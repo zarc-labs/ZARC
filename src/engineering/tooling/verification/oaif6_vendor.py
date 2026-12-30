@@ -741,6 +741,11 @@ READER_ALLOWLIST: dict[str, str] = {
         "an unpinned path",
     "src/engineering/simulation/genesis_topology_identity.py": "reads the vendored Genesis contract "
         "via authority.artifact_bytes and refuses a byte count that moved off the pin",
+    "src/engineering/simulation/oaif6_binding_seam.py": "names the Edition 6 mapping register path in "
+        "its docstring only (the sentence explaining the hand-copied constants it replaces); it opens "
+        "no corpus path and imports no integration module, and the register reaches it solely as the "
+        "module a caller binds through bind_ledger_authority, which refuses a stand-in that cannot "
+        "answer the register's questions",
     "src/engineering/simulation/virtual_lab_surface.py": "names the contract path in its surface map "
         "and reads those bytes only through authority.artifact_bytes in `_read_pinned_json`; its other "
         "surface reads are ZARC records outside the corpus",
