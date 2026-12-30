@@ -10,11 +10,14 @@ here can be read as interoperability, deployment or target behavior, and none of
 from __future__ import annotations
 
 from decimal import Decimal
+import socket
 import struct
 import unittest
 from unittest.mock import patch
 
-from engineering.integration.oaif.edition6_interop_ledger import InteropRefusal
+from engineering.integration.oaif.edition6_interop_ledger import (
+    InteropRefusal, resolve_named_type, schema_primitive_type_names,
+)
 from engineering.simulation import oaif6_opcua_service as svc
 from engineering.simulation.oaif6_opcua_binary import (
     OpcuaRefusal, Cursor, decode_node_id, encode_node_id, minimal_node_id_encoding, node_id,
@@ -26,6 +29,15 @@ from engineering.simulation.oaif6_opcua_binary import (
 HEADER_HEX = "4d5347004330010000000200000003000000220000000000"
 #: 2000-01-01T00:00:00Z in UA ticks, from the epoch offset derived in the primitives suite.
 TICKS_2000 = 125_911_584_000_000_000
+
+#: Snapshots of the two decode seams the row-binding tests below deliberately misbehave. A preservation
+#: law is a tripwire: it only fires when the codec it watches is wrong, and no admissible input can make
+#: this codec wrong in one process. ``patch`` supplies that one state, the real functions are restored on
+#: exit, and every such test re-runs the honest path as a positive control -- so the assertion is that the
+#: guard fires *and* that the untouched round trip still holds. ``patch.object`` is already the technique
+#: this file uses for ``test_ceiling_reports_a_refused_tuple_without_inventing_an_admission``.
+_real_decode_zarc_sample = svc.decode_zarc_sample
+_real_decode_chunks = svc.decode_chunks
 
 
 class ChunkFraming(unittest.TestCase):
@@ -179,6 +191,25 @@ class ChunkFraming(unittest.TestCase):
         self.assertEqual(caught.exception.reason, "CHUNK_TAG_NOT_TERMINATED")
         self.assertIn("MSGX", str(caught.exception))
         self.assertIn("NUL", str(caught.exception))
+
+    def test_message_size_field_bound_is_unreachable_for_one_message(self):
+        """The arithmetic that makes ``MESSAGE_SIZE_OVERFLOW`` unreachable, pinned so the claim is checkable.
+
+        ``split_message`` bounds one body at ``MAX_MESSAGE_BYTES`` and every chunk carries at least one
+        payload byte, so the largest expressible declared size is ``(CHUNK_HEADER_BYTES + 1) *
+        MAX_MESSAGE_BYTES`` -- roughly 2.5e7, four orders under the UInt32 ceiling the guard at
+        ``oaif6_opcua_service.py:448`` tests. No caller input drives that branch.
+        """
+        worst = (svc.CHUNK_HEADER_BYTES + 1) * svc.MAX_MESSAGE_BYTES
+        self.assertLess(worst, 2**32)
+        # one payload byte per chunk is the worst case for the declared size, and it is linear in the body
+        self.assertEqual(len(svc.split_message(b"z" * 4096, 1)), 4096)
+        self.assertEqual(len(svc.split_message(b"z" * svc.MAX_MESSAGE_BYTES,
+                                               svc.MAX_MESSAGE_BYTES)), 1)
+        framed = svc.encode_chunks(b"z" * 2048, maximum_chunk=8)
+        self.assertEqual(framed["chunk_count"], 256)
+        self.assertEqual(framed["message_size"], svc.CHUNK_HEADER_BYTES * 256 + 2048)
+        self.assertLess(framed["message_size"], 2**32)
 
     def test_error_and_close_tags_are_single_chunk(self):
         framed = svc.encode_chunks(b"e" * 200, tag="ERR", maximum_chunk=64)
@@ -404,6 +435,21 @@ class ServiceStructures(unittest.TestCase):
             "timestamp": 0, "request_handle": 1, "service_result": 0, "service_diagnostics": None,
             "string_table": None}))["string_table"], None)
 
+    def test_boolean_byte_outside_zero_and_one_refuses(self):
+        """A Boolean field carries two legal bytes; anything else is corruption and names its field."""
+        base = svc.read_request(request_handle=1, node_ids=[node_id(2, 2)])
+        low = svc.encode_struct("read_request", base)
+        flipped = svc.encode_struct("read_request", dict(base, release_continuation_points=True))
+        index = next(i for i, (a, b) in enumerate(zip(low, flipped)) if a != b)
+        mutated = bytearray(low)
+        mutated[index] = 0x7F
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.decode_struct("read_request", bytes(mutated))
+        self.assertEqual(caught.exception.reason, "BOOLEAN_VALUE_INVALID")
+        self.assertIn("0x7f", str(caught.exception))
+        self.assertIn("release_continuation_points", str(caught.exception))
+        self.assertTrue(svc.decode_struct("read_request", bytes(flipped))["release_continuation_points"])
+
     def test_struct_field_laws(self):
         with self.assertRaises(OpcuaRefusal) as caught:
             svc.encode_struct("read_response", {"request_handle": 1, "service_result": 0})
@@ -525,6 +571,88 @@ class EditionSixRowBinding(unittest.TestCase):
         self.assertEqual(caught.exception.reason, "NAMESPACE_CONFLICT")
         svc.REGISTERED_NAMESPACES[2] = svc.ZARC_NAMESPACE_URI
 
+    def test_namespace_index_domain_refuses(self):
+        """A namespace index is a UInt16 and the caller's act of authority is bounded by it."""
+        for bad in (65536, -1, 2**32, "2", 2.0, None):
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.register_namespace(bad, "urn:zarc-labs:wave-b-probe")
+            self.assertEqual(caught.exception.reason, "NAMESPACE_OUT_OF_RANGE", repr(bad))
+            self.assertIn("0..65535", str(caught.exception))
+            self.assertIn(repr(bad) if bad != 2.0 else "2.0", str(caught.exception))
+        self.assertNotIn(65536, svc.REGISTERED_NAMESPACES)
+
+    def test_ledger_row_refuses_a_row_of_another_target(self):
+        """The row id this module binds is not a parameter a caller may slide onto another target."""
+        self.assertEqual(svc.ledger_row()["target"], "OPC UA")
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.ledger_row("E6I-01-SOME-IP")
+        self.assertEqual(caught.exception.reason, "LEDGER_ROW_TARGET")
+        self.assertIn("E6I-01-SOME-IP", str(caught.exception))
+        self.assertIn("SOME/IP", str(caught.exception))
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.ledger_row("E6I-99-DOES-NOT-EXIST")
+        self.assertEqual(caught.exception.reason, "LEDGER_ROW_UNRESOLVED")
+
+    def test_row_authority_reports_a_missing_authority_as_its_own_token(self):
+        """An InteropRefusal from any of the four pinned authorities is re-labelled, never leaked raw."""
+        row = svc.ledger_row()
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.row_authority({**row, "datatype": "NotAPrimitive"})
+        self.assertEqual(caught.exception.reason, "AUTHORITY_UNAVAILABLE")
+        self.assertIn("NotAPrimitive", str(caught.exception))
+        self.assertIn("TYPE_UNSUPPORTED", str(caught.exception))
+        self.assertIsInstance(caught.exception, OpcuaRefusal)
+        self.assertEqual(svc.row_authority(row)["ua_type"], "UInt16")
+
+    def test_row_authority_refuses_a_tuple_the_catalogue_does_not_declare(self):
+        """A ledger row whose (target, edition, selector) has no catalogue row is a claim about nothing."""
+        row = svc.ledger_row()
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.row_authority({**row, "selector": "ns=1;i=424242"})
+        self.assertEqual(caught.exception.reason, "ROW_TUPLE_UNDECLARED")
+        self.assertIn("ns=1;i=424242", str(caught.exception))
+        self.assertIn(row["target"], str(caught.exception))
+
+    def test_row_authority_refuses_when_the_catalogue_disagrees(self):
+        """Each of the four governed fields is re-derived; a ledger row that edits one refuses by name."""
+        row = svc.ledger_row()
+        for field, replacement in (("member", "other-member"), ("datatype", "float32"),
+                                   ("unit", "km/h"), ("meaning", "a meaning the edition never stated")):
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.row_authority({**row, field: replacement})
+            self.assertEqual(caught.exception.reason, "ROW_AUTHORITY_DISAGREES", field)
+            self.assertIn(field, str(caught.exception))
+            self.assertIn(replacement, str(caught.exception))
+
+    def test_identity_unit_conversion_is_exact_for_every_unit_spelling(self):
+        """Why ``UNIT_CONVERSION_INADMISSIBLE`` has no reachable false branch.
+
+        ``row_authority`` asks ``conversion_factor(row["unit"], row["unit"])`` -- identical operands -- and
+        the ledger returns the identity factor before consulting any conversion table, whatever the unit
+        string says. So the guard at ``oaif6_opcua_service.py:624`` cannot fire on any committed or
+        fabricated row; the live unit law is ``unit_factor`` refusing a *non*-identity pair, pinned by
+        ``test_unit_law``.
+        """
+        row = svc.ledger_row()
+        for unit in (row["unit"], "km/h", "bogus-unit", ""):
+            self.assertEqual(svc.unit_factor(unit, unit), Decimal(1))
+
+    def test_row_authority_resolves_datatypes_against_an_empty_contract(self):
+        """Why ``DATATYPE_NOT_PRIMITIVE`` has no reachable false branch either.
+
+        The authority call passes the empty contract ``{"types": []}`` (``oaif6_opcua_service.py:608``).
+        Against it, every name that resolves comes back with ``primitive`` equal to the name itself, and the
+        only shape that could return a different -- or null -- primitive is an ``@``-prefixed alias, which
+        cannot resolve without contract definitions and refuses earlier as ``AUTHORITY_UNAVAILABLE``.
+        """
+        for name in sorted(schema_primitive_type_names()):
+            self.assertEqual(resolve_named_type({"types": []}, name)["primitive"], name)
+        with self.assertRaises(InteropRefusal) as caught:
+            resolve_named_type({"types": []}, "@Sample")
+        self.assertEqual(caught.exception.reason, "TYPE_UNRESOLVED")
+        self.assertIn("@Sample", str(caught.exception))
+        self.assertEqual(svc.row_authority(svc.ledger_row())["datatype"], "uint16")
+
     def test_unit_law(self):
         row = svc.ledger_row()
         self.assertEqual(row["unit"], "1")
@@ -552,6 +680,118 @@ class EditionSixRowBinding(unittest.TestCase):
         self.assertEqual(exchange["request_id"], 11)
         self.assertEqual(exchange["secure_channel"], "NOT_IMPLEMENTED")
         self.assertEqual(exchange["acceptance"], "NOT RUN")
+
+    def test_row_datatype_outside_the_binding_profile_refuses(self):
+        """The binding profile is one type wide, and a row that names another refuses by name.
+
+        Both committed OPC UA rows are ``uint16``, so no ledger input reaches this guard: it is pinned
+        against a row authority that names a wider type, which is the only state in which the law is a
+        live check rather than a comment.
+        """
+        row = svc.ledger_row()
+        authority = dict(svc.row_authority(row), datatype="float32", ua_type="Float")
+        with patch.object(svc, "row_authority", return_value=authority):
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.project_row_sample(1)
+        self.assertEqual(caught.exception.reason, "ROW_TYPE_UNSUPPORTED")
+        self.assertIn("float32", str(caught.exception))
+        self.assertIn("Float", str(caught.exception))
+        self.assertIn(row["id"], str(caught.exception))
+        self.assertEqual(svc.project_row_sample(1)["ua_type"], "UInt16")
+
+    def test_decoded_quality_class_is_what_proves_the_quality(self):
+        """A decoder that returns the wrong severity class is caught, not trusted by the report."""
+        def misclassify(raw):
+            record = _real_decode_zarc_sample(raw)
+            status = dict(record["status"])
+            status["class"] = "bad"
+            record["status"] = status
+            return record
+
+        with patch.object(svc, "decode_zarc_sample", side_effect=misclassify):
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.project_row_sample(1, "valid")
+        self.assertEqual(caught.exception.reason, "QUALITY_NOT_PRESERVED")
+        self.assertIn("bad", str(caught.exception))
+        self.assertIn("valid", str(caught.exception))
+        self.assertEqual(svc.project_row_sample(1, "valid")["status_code"]["class"], "good")
+
+    def test_preservation_report_is_computed_and_a_lapse_refuses(self):
+        """The report is derived from the decoded bytes, so a codec that drops a fact cannot self-certify.
+
+        This is the load-bearing part of the row binding: an echoed report would let a projector that lost
+        the unit still print ``preservation: all True``, which is the over-claim shape README.md:19 forbids.
+        """
+        def lossy(raw):
+            record = _real_decode_zarc_sample(raw)
+            record["unit"] = "km/h"
+            record["meaning"] = {"locale": "zarc", "text": "dropped"}
+            return record
+
+        with patch.object(svc, "decode_zarc_sample", side_effect=lossy):
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.project_row_sample(4223)
+        self.assertEqual(caught.exception.reason, "PRESERVATION_INCOMPLETE")
+        self.assertIn("unit", str(caught.exception))
+        self.assertIn("meaning", str(caught.exception))
+        projection = svc.project_row_sample(4223)
+        self.assertTrue(all(projection["preservation"].values()))
+        self.assertEqual(projection["decoded"]["unit"], svc.ledger_row()["unit"])
+
+    def test_read_exchange_refuses_a_wrong_result_count(self):
+        """The chunked exchange is only a proof if it comes back with exactly the one result it sent."""
+        def doubled(chunks, *, maximum_chunk=svc.DEFAULT_MAXIMUM_CHUNK, body_struct=None):
+            out = _real_decode_chunks(chunks, maximum_chunk=maximum_chunk, body_struct=body_struct)
+            out["body"]["results"] = out["body"]["results"] * 2
+            return out
+
+        with patch.object(svc, "decode_chunks", side_effect=doubled):
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.project_row_read_exchange(4223, request_handle=3)
+        self.assertEqual(caught.exception.reason, "READ_RESULT_COUNT")
+        self.assertIn("2", str(caught.exception))
+        self.assertEqual(svc.project_row_read_exchange(4223, request_handle=3)["chunk_count"], 1)
+
+    def test_read_exchange_refuses_a_lost_value(self):
+        """A reassembled Read that returns no value is corruption; the guard names both sides."""
+        def emptied(chunks, *, maximum_chunk=svc.DEFAULT_MAXIMUM_CHUNK, body_struct=None):
+            out = _real_decode_chunks(chunks, maximum_chunk=maximum_chunk, body_struct=body_struct)
+            out["body"]["results"][0]["value"] = None
+            return out
+
+        with patch.object(svc, "decode_chunks", side_effect=emptied):
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.project_row_read_exchange(4223)
+        self.assertEqual(caught.exception.reason, "READ_VALUE_NOT_PRESERVED")
+        self.assertIn("4223", str(caught.exception))
+
+    def test_read_exchange_refuses_a_changed_severity(self):
+        """Framing may not move a value's quality class between the projection and the Read result."""
+        def degraded(chunks, *, maximum_chunk=svc.DEFAULT_MAXIMUM_CHUNK, body_struct=None):
+            out = _real_decode_chunks(chunks, maximum_chunk=maximum_chunk, body_struct=body_struct)
+            out["body"]["results"][0]["status"] = {"class": "uncertain"}
+            return out
+
+        with patch.object(svc, "decode_chunks", side_effect=degraded):
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.project_row_read_exchange(4223, "valid")
+        self.assertEqual(caught.exception.reason, "READ_QUALITY_NOT_PRESERVED")
+        self.assertIn("severity class", str(caught.exception))
+        self.assertEqual(svc.project_row_read_exchange(4223, "valid")["decoded_result"]["status"]["class"],
+                         "good")
+
+    def test_ceiling_reports_what_it_decided_and_under_which_label(self):
+        """The ceiling block is labelled, so a reader cannot take it for a fresh admission.
+
+        ``LEDGER_CEILING_AS_COMMITTED`` is the scope label of that report, not a refusal token; pinning the
+        literal here is what keeps the label from being quietly widened into something that reads as graded.
+        """
+        ceiling = svc.ledger_ceiling()
+        self.assertEqual(ceiling["scope"], "LEDGER_CEILING_AS_COMMITTED")
+        self.assertIn("bound row", ceiling["note"])
+        self.assertIn("normative admission", ceiling["note"])
+        self.assertEqual(ceiling["decided_on_row"], svc.ROW_ID)
+        self.assertEqual(ceiling["status"], "REFUSED")
 
     def test_ledger_still_holds_the_ceiling(self):
         ceiling = svc.ledger_ceiling()
@@ -609,6 +849,72 @@ class NodeIdDecodingBridge(unittest.TestCase):
         self.assertEqual(record["encoding"], "two_byte")
         self.assertTrue(report["minimal"])
         self.assertEqual(report["namespace_index_width"], "implicit_zero")
+
+
+class OctetSession(unittest.TestCase):
+    """The chunk framing read back off a byte pipe, which is all the transport this module claims.
+
+    Scope, stated because it is the limit of the claim: ``socket.socketpair()`` is an in-process octet
+    stream, not an OPC UA endpoint. Nothing here performs a handshake, and no secure channel, token
+    exchange or session exists -- ``decode_chunks`` says so in its own report.
+    """
+
+    @staticmethod
+    def _read_message(source: bytes, maximum_chunk: int) -> list:
+        """Cut a stream into messages using only the header fields, the way a reader must."""
+        chunks = []
+        offset = 0
+        while offset < len(source):
+            header = svc.parse_chunk_header(source[offset:offset + svc.CHUNK_HEADER_BYTES])
+            following = header["message_size"] - offset - svc.CHUNK_HEADER_BYTES
+            payload = (maximum_chunk if header["chunk_type"] == "A" else following)
+            chunks.append(source[offset:offset + svc.CHUNK_HEADER_BYTES + payload])
+            offset += svc.CHUNK_HEADER_BYTES + payload
+        return chunks
+
+    def test_stream_framing_round_trips_through_a_socketpair(self):
+        body = svc.encode_struct("read_response", svc.read_response(
+            request_handle=12, data_values=[{"status": 0, "source_timestamp": TICKS_2000,
+                                             "value": {"value": 4223, "type_name": "UInt16"}}]))
+        framed = svc.encode_chunks(body, channel_id=1, token_id=2, request_id=12, maximum_chunk=8)
+        writer, reader = socket.socketpair()
+        try:
+            writer.settimeout(5)
+            reader.settimeout(5)
+            for chunk in framed["chunks"]:
+                writer.sendall(chunk)
+            writer.shutdown(socket.SHUT_WR)
+            stream = bytearray()
+            while True:
+                piece = reader.recv(4096)
+                if not piece:
+                    break
+                stream += piece
+        finally:
+            writer.close()
+            reader.close()
+        stream = bytes(stream)
+        self.assertEqual(len(stream), framed["message_size"])
+        chunks = self._read_message(stream, 8)
+        self.assertEqual(chunks, framed["chunks"])
+        back = svc.decode_chunks(chunks, maximum_chunk=8, body_struct="read_response")
+        self.assertEqual(bytes.fromhex(back["body_hex"]), body)
+        self.assertEqual(back["body"]["results"][0]["value"]["value"], 4223)
+        self.assertEqual(back["body"]["results"][0]["status"]["class"], "good")
+        self.assertEqual((back["tag"], back["channel_id"], back["token_id"], back["request_id"]),
+                         ("MSG", 1, 2, 12))
+        self.assertEqual(back["chunk_count"], framed["chunk_count"])
+        self.assertEqual(back["secure_channel"], "NOT_IMPLEMENTED")
+
+    def test_a_message_cut_short_on_the_pipe_refuses(self):
+        """A half-delivered message is a refusal, not a short body: the size law is what catches it."""
+        framed = svc.encode_chunks(b"payload of some size", maximum_chunk=8)
+        truncated = b"".join(framed["chunks"])[:-1]
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.decode_chunks(self._read_message(truncated, 8), maximum_chunk=8)
+        self.assertEqual(caught.exception.reason, "CHUNK_SIZE_LIES")
+        self.assertIn(str(framed["message_size"]), str(caught.exception))
+        self.assertIn(str(framed["message_size"] - 1), str(caught.exception))
 
 
 if __name__ == "__main__":
