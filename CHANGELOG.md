@@ -15,6 +15,42 @@ prose it stranded, now followed through at every site that restates a pin.
 
 ### Added
 
+- **Edition 6 interoperability wave A: six scoped-subset ledger rows over twenty new codec modules,
+  dated 2026-12-30.** The owner directive of 2026-12-30 asked for the Edition 6 interoperability surface
+  to be implemented rather than declared. Measured against `b9269c6a261`, this branch adds 20 modules
+  under `src/engineering` and 19 under `tests/` (`git diff --name-status b9269c6a261 -- src tests |
+  grep -c '^A'`), spanning MQTT, DoIP, LIN, DBC, MDF 4.20, DDS-XTypes CDR, protobuf, Sparkplug B, AMQP
+  0-9-1, UDS, FMI model descriptions, the GraphQL SDL projection, OpenAPI/AsyncAPI document projection
+  and the OPC UA binary Variant subset, and records six of them as evidence in
+  `docs/governance/oaif6-interop-capability-ledger-2026-12-28.json`: `E6I-S-MQTT-FWD`, `E6I-S-DBC-FWD`
+  and `E6I-S-GRAPHQL-FWD` at METADATA_PROJECTION, `E6I-S-ASAM-MDF-FWD`, `E6I-S-DDS-XTYPES-FWD` and
+  `E6I-S-OPC-UA-FWD` at SYNTHETIC_EXCHANGE. Rows went *up* from 50 to 56 and the tier census to
+  `DECLARATION 32 / SYNTHETIC_EXCHANGE 9 / METADATA_PROJECTION 9 / VIRTUAL_WIRE_EVIDENCE 3 / NONE 3`,
+  which still satisfies the ledger's own dominance law (DECLARATION + NONE outrank the tiered
+  population). Every citation was written by measuring it: the row authoring script re-derives each
+  row's tier through the gate's own `derived_ceiling` and `executing_tests` and refuses to emit a row
+  the gate cannot reproduce, so the recorded line numbers are the declaration lines at the commit that
+  ships them.
+  No `kind: catalogue` row was promoted. The ledger caps every catalogue row at DECLARATION
+  (`tests/test_oaif6_interop_ledger.py:70` `CATALOGUE_CEILING`, refusing above it in `validate`), because
+  LANGUAGE.md:46 says mapping acceptance confers no native protocol support; the credit for real code
+  therefore lands in new scoped-subset rows beside them, and the ten falsified `scope_limitation`
+  sentences were corrected by dated clause rather than rewrite. Ten targets stay at DECLARATION with a
+  written reason -- UDS, DoIP, LIN, protobuf, Sparkplug, AMQP, OpenAPI, AsyncAPI, FMI and DDS 1.4 have
+  modules whose entrypoints do not resolve an Edition 6 mapping row, and the honest repair is to change
+  that code, not the tier field; the per-target cap is recorded in the ledger's
+  `implementation_wave_a_2026-12-30` block with the modules, line counts, test files and test methods
+  measured for each.
+  CORRECTION 2026-12-30 (integration): the 20/19 in the first sentence was measured before the 
+  integrator's three repair commits and its predicate was the unfiltered `grep -c '^A'` over `src tests`, which counts C and header files too. Re-measured on the integrated tree with a suffix filter -- `git diff --name-status b9269c6a261 -- src tests | grep '^A' | awk '{print $2}' | grep -cE '^src/engineering/.*\.py$'` gives 21, and the same predicate over `^tests/.*\.py$` gives 20, with 49 added rows in total across `src` and `tests`. The twenty-first `src/engineering` module is `src/engineering/simulation/oaif6_lin_projection.py`, created by the LIN split that this branch owes `tests/test_module_size_ledger.py`: the frame module had been carried from 871 to 909 lines by the identifier-domain repair and became the fifth member of the 900-1000 tier, whose bound the gate refuses to raise.
+  Two gate censuses in `tests/test_oaif6_interop_ledger.py` grew because the population grew, not because
+  a threshold moved: the tiered-src-cited census from 15 rows over 7 symbols to 21 over 13, and the
+  fail-closed-token census from 4 row ids to 11, each superset of the previous list and asserted to be
+  one. The refusal-surface class was rewritten from a transcribed list of five refusing tuples to a
+  derivation -- every one of the 32 catalogue tuples is asked live, and the assertion is that admission
+  agrees with the presence of a tiered row for that tuple, pinned at 11 admitting and 21 refusing so an
+  empty partition still fails.
+
 - **Edition 6 interoperability tiers now have to be earned by executed code, dated 2026-12-29.**
   `tests/test_oaif6_interop_ledger.py` graded what a cited function *does* and never asked whether
   anything *ran* it; a census on this revision found three rows above DECLARATION citing code no test
@@ -372,6 +408,23 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   30-minute bound, where its observed maximum of 14.7 minutes leaves headroom, and its 15-minute
   neighbour is `desktop-browser`, whose measured maximum is 0.7 minutes.
 ### Fixed
+
+- **Two projections that named one ledger row where the ledger now holds two, dated 2026-12-30.**
+  Interoperability wave A added a tiered row beside the catalogue row for six Edition 6 tuples, and two
+  modules that had been reading "the row for this tuple" through `assess(...)`/`require_admitted(...)`
+  silently changed meaning: `oaif6_xcdr_codec.admission_verdict` began reporting
+  `row_tier: SYNTHETIC_EXCHANGE` while the row it is keyed to (`E6I-06-DDS-XTYPES`) still says
+  DECLARATION, and `edition6_graphql_projection.project_pinned` began stamping
+  `ledger_row_id: E6I-S-GRAPHQL-FWD` where its test pinned `E6I-14-GRAPHQL`. Neither was a test bug to
+  paper over: an artifact that shows only the admitting row reads as a catalogue promotion, which is
+  exactly the inference LANGUAGE.md:46 forbids. Both now carry both rows -- the verdict gained
+  `authority_row_id`, `authority_tier` and `authority_binding_surface`, the projection gained
+  `authority_row_id` and `authority_evidence_tier` -- and `tests/simulation/test_oaif6_xcdr_codec.py` and
+  `tests/engineering_services/test_edition6_graphql_projection.py` assert the pair, including that the
+  authority tier stayed DECLARATION. Separately, `tests/simulation/test_oaif6_mqtt_transport.py` assumed
+  one ledger row per target (`expected one governance row for MQTT, found 2`, 10 tests) and now pins the
+  exact MQTT population `{E6I-28-MQTT, E6I-S-MQTT-FWD}` while selecting the authority by
+  `kind == "catalogue"`; the predicate was narrowed by kind, not loosened by count.
 
 - **A metadata lookup that proved a loss and then discarded it, dated 2026-12-29.** Rows
   `E6I-S-VSS-INV` and `E6I-S-KUKSA-INV` state that the reverse lookup returns "member, unit, meaning and
