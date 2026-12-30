@@ -215,7 +215,13 @@ MAX_SNAPSHOT_BYTES = 64 * 1024
 
 
 def _sync_directory(directory):
-    """Confirm directory synchronization after a successful host replacement."""
+    """Confirm directory synchronization after a successful host replacement.
+
+    POSIX only. Off POSIX there is no directory handle that can be fsynced, so this
+    confirms nothing: the digest returned by save_event_history then certifies the
+    replaced bytes and the file's own durability, not directory-entry durability on
+    that host. A caller needing the latter must run on a POSIX filesystem.
+    """
     if os.name != "posix":
         return
     fd = None
@@ -234,7 +240,9 @@ def save_event_history(manager, path, *, now):
 
     The caller owns the directory and must retain the returned digest separately.
     Atomic replacement and fsync are host filesystem operations, not proof of
-    physical ECU persistence or power-loss durability on a selected target.
+    physical ECU persistence or power-loss durability on a selected target; on a
+    non-POSIX host the directory sync is skipped entirely, so the digest attests
+    the replaced bytes only. See _sync_directory.
     """
     if type(manager) is not EventManager:
         raise ValueError("invalid event manager")
