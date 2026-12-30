@@ -439,16 +439,35 @@ publish_run() {
     # The run directory retains full source worktrees and ELF builds; only the
     # reports, logs and summaries are copied to a host bind mount.
     [[ -d "$PUBLISH" ]] || return 0
-    find "$PUBLISH" -mindepth 1 -delete 2>/dev/null ||
-        say "lab: warning: could not clear ${PUBLISH}"
+    # A failed clear is not cosmetic. The copy below is additive, so evidence from an earlier
+    # run survives into the directory `finish` advertises as this run's published copy, and the
+    # console cannot disagree about what ran.
+    if ! find "$PUBLISH" -mindepth 1 -delete; then
+        printf 'lab: could not clear %s before publishing\n' "$PUBLISH" >&2
+        return 1
+    fi
+    # The preamble carries pipefail, so either half of this pipeline failing fails the pipeline;
+    # the status is captured with `||` because a bare `local status; status=$?` would read the
+    # status of the declaration instead (measured while writing this guard).
+    local status=0
     tar -C "$RUN" --exclude=checkout --exclude=build --exclude='*.elf' \
         --no-same-owner --no-same-permissions -cf - . |
-        tar -C "$PUBLISH" --no-same-owner --no-same-permissions -xf -
+        tar -C "$PUBLISH" --no-same-owner --no-same-permissions -xf - || status=$?
+    if ((status != 0)); then
+        printf 'lab: publishing %s to %s failed (rc %s)\n' "$RUN" "$PUBLISH" "$status" >&2
+    fi
+    return "$status"
 }
 
 serve() {
     mkdir -p -- "$RUN" || die "cannot create the run directory ${RUN}"
-    [[ -f "$RUN/index.html" ]] || step_report
+    # The dashboard is the entire product of this mode. Measured before the guard was added: a
+    # `step_report` that exited 2 still let the banner print and the server start, so the
+    # container advertised two URLs into a directory with nothing rendered in it.
+    [[ -f "$RUN/index.html" ]] || step_report ||
+        die "cannot render the dashboard at ${RUN}/index.html; there is nothing to serve"
+    [[ -f "$RUN/index.html" ]] ||
+        die "the report step exited successfully without producing ${RUN}/index.html"
     say "Vehicle observation UI is maintained in ZARC-Studio; open the retained trace with its viewer on the host."
     say "dashboard       http://localhost:${PORTAL_PORT}/"
     say "portal          http://localhost:${PORTAL_PORT}/site/"
@@ -486,7 +505,15 @@ campaign() {
     run_steps "$@"
     local rc=0
     finish || rc=1
-    publish_run || true
+    # Retaining evidence inside the container is not delivery. `finish` prints ${PUBLISH} as the
+    # run's published copy, so a publication that failed has to reach the exit status; the
+    # `|| true` this replaces discarded it, which let a campaign exit 0 having published nothing.
+    local published=0
+    publish_run || published=$?
+    if ((published != 0)); then
+        printf 'lab: the steps ran but the evidence was not published to %s\n' "$PUBLISH" >&2
+        ((rc == 0)) && rc=1
+    fi
     exit "$rc"
 }
 
