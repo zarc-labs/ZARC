@@ -449,6 +449,10 @@ class ProjectionTests(unittest.TestCase):
         self.assertEqual(report["sample_stream"], bytes.fromhex("d204"))
         self.assertEqual(report["tiling_delta_ns"], 0)
         self.assertEqual(report["evidence_ceiling"], "SYNTHETIC_EXCHANGE")
+        # The ledger's own surface grade for shipped src/ code, taken from the eleven rows already at
+        # this tier, not a wider word this lane invented for itself.
+        self.assertEqual(report["binding_surface"], "REAL_IMPLEMENTATION")
+        self.assertEqual(report["fixture_status"], "SHIPPED_SRC_CODE_NOT_A_TEST_FIXTURE")
         self.assertEqual(report["admission"]["reason"], "INTEROP_UNSUPPORTED")
 
     def test_the_projection_refuses_a_schedule_that_does_not_tile(self):
