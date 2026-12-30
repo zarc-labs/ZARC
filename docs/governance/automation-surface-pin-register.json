@@ -64,7 +64,7 @@
     ".github/workflows/verify-staged-migration-peer.yml": "034a4ac50c6793f222fd7ab1c1378fb25c9e28825f401afd4513a1c5cbc0690e",
     ".github/workflows/verify-studio-integration.yml": "7d5a6f4665c5d274f03ecf98487ca1cb5fc2146926ee93f38db45351dc9153af",
     ".github/workflows/verify-studio-journeys.yml": "a1b2c3e82ac62f64730d92cd517bee7df0572fa1fae4d379422d75ee32523b4a",
-    ".github/workflows/verify-studio-paired-native.yml": "8b6be686ac26ac6087ee8d826a1f186756817f02d59189c1341073cb84739d7b",
+    ".github/workflows/verify-studio-paired-native.yml": "4738023d264d6474ebb493ca905e4843af8070271830894fc82a69f552fb861c",
     ".github/workflows/verify-studio-recordings.yml": "80c2d8d1d73f748dc61b2a5297f1320b467dd45f3e08fa3e038dba4a848415e5",
     ".github/workflows/verify-synchronized-simulation.yml": "bf31a0e007aa4dbbc2ecb6e4588b886f444cd53b61a644df8adebd5e38c3dbca",
     ".github/workflows/verify-tsn-taprio.yml": "8ab28e4749eabc73f755efe2f53b58311d0aadb49fc90c47720e129bd806b057",
