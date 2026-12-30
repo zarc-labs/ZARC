@@ -171,15 +171,17 @@ prose it stranded, now followed through at every site that restates a pin.
   `REAL_IMPLEMENTATION` now requires METADATA_PROJECTION or better, so the surface cannot be claimed at a
   tier that has not earned it. No budget, ceiling, catalogue row, admitted edge, selector or i18n ratchet was
   widened and no test was deleted, skipped, xfailed or noqa'd.
-- **Two stale-pin classes were repaired in the mechanism, not in the assertion.** Wave D's ledger rows
-  flipped five tuples from refusal to admission, and four suites still pinned `require_admitted` to refuse
-  them as constants; `ad5a9765d` makes the seam authority restorable and rebound in `setUp` (it was a
-  module-level singleton, so whichever suite ran last decided the other suites' authority) and `260d3491a`
-  replaces each hardcoded verdict with a derivation from the strongest live row for the tuple -- in both
-  directions, with a positive control that the compared row exists at all. Those pins therefore cannot go
-  stale a third time; the admit/refuse split over the 32 catalogue rows moved 20/12 to 25/7 by measurement,
-  the tiered-row census 30 to 35, its cited symbols 22 to 27, and the fail-closed projection id list 20 to
-  25 -- each with its predicate unchanged and a dated note saying so.
+- **Two stale-pin classes were repaired in the mechanism, not in the assertion.** Wave D's nine earned rows
+  made admission true for AMQP, FMI, OpenAPI, AsyncAPI, Protobuf and Sparkplug, while nine assertions across
+  five suites still pinned `require_admitted` to refuse them as constants -- false claims about the register,
+  not findings about any codec, and invisible to the pre-merge subset; `ad5a9765d` makes the seam authority
+  restorable and rebound in `setUp` (it was a module-level singleton, so whichever suite ran last decided the
+  other suites' authority) and `260d3491a` replaces each hardcoded verdict with a derivation from the
+  strongest live row for the tuple -- in both directions, with a positive control that the compared row
+  exists at all. Those pins therefore cannot go stale a third time; the admit/refuse split over the 32
+  catalogue rows moved 20/12 to 25/7 by measurement, the tiered-row census 30 to 35, its cited symbols 22 to
+  27, and the fail-closed projection id list 20 to 25 -- each with its predicate unchanged and a dated note
+  saying so.
 - **The wave record chain law is ancestry now.** Wave D compared a shared SHA prefix between consecutive
   waves, which cannot express a wave cut from a descendant of the previous head without naming it;
   `wave_chain_link` asks `git merge-base --is-ancestor <previous head> <this base>` and returns three
@@ -189,6 +191,29 @@ prose it stranded, now followed through at every site that restates a pin.
   The last one found a real gap in the census itself: `implementation_wave_a_2026-12-30` predates the lane
   schema -- it has `targets`, `tiers_after`, `method` and `not_claimed`, no `base`, `head` or file map -- so
   it is excluded by identity and that exclusion is recorded as a finding, not smoothed over.
+- **Two bookkeeping omissions that only full discovery could see.** Consolidated run `52740600446` on
+  `pre-main f3e325029` reported `verify-studio-integration / regression` and `verify-studio-journeys / native / host`
+  as silent exit-1 legs; the studio gate writes suite output to files, not stdout, so the reason is in the
+  uploaded artifact: `host_regression: FAIL` because `tests/simulation` discovery was `Ran 2209 tests /
+  FAILED (failures=7, skipped=46)` -- and those seven are the same stale-admission assertions listed above,
+  which is why both legs are green on this branch (locally: `Ran 2474 tests`, the only reds being
+  native-build and staged-migration fixtures this host cannot provision). Two families in the same run are
+  *not* that class, and both are omissions the interoperability waves made themselves:
+  `tests/test_component_ownership_registry_gate.py` (five failures) because the component detection pattern
+  `src/engineering/simulation/oaif*.py` matched seven tracked modules -- wave D's `oaif6_binding_seam.py` and
+  `oaif6_doip_binding.py` plus wave E's five codecs -- that the component ownership registry did not account
+  for, and `tests/test_e02_oaif_authority_reproducible.py` (one failure) because the seam's docstring names
+  the pinned Edition 6 mapping path and the single-reader audit deliberately does not distinguish prose from
+  code. Both are repaired by recording, not by relaxing: the registry gains a third revision-qualified claim
+  pinned at `3582b1664ea` -- the earliest revision whose tree holds all seven, following the shape waves A
+  and the LIN split already use, with the anchor arithmetic and the re-measurement commands written into the
+  component's `evidence` -- and `oaif6_vendor.py` gains the sixteenth `READER_ALLOWLIST` entry stating how
+  that seam reaches the register, which is the audit's own sanctioned accommodation and stays self-policing
+  because `reader_findings()` refuses an allowlist row that stops naming a real read. `tests/test_module_size_ledger.py`
+  then re-measures `oaif6_vendor.py` 1,013 to 1,018 for those five lines, under its exact-equality law that
+  makes lengthening as visible as shortening. Both modules are green here: `Ran 62 tests ... OK` and
+  `Ran 113 tests ... OK`.
+
 - **What wave E does not claim.** Dominance holds at exactly 35 declared (`DECLARATION 32 + NONE 3`) against
   35 earned, so there is *zero headroom*: the LIN METADATA_PROJECTION-to-SYNTHETIC_EXCHANGE upgrade is
   deferred on that arithmetic, not on the merits, and is written into `summary.dominance_note` as an owner
