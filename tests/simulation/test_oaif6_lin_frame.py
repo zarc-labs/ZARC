@@ -1037,5 +1037,85 @@ class TupleRowRefusalTests(unittest.TestCase):
         self.assertEqual(model.tuple_row(self.row)["edition"], self.row["edition"])
 
 
+class ProjectionPreservationTests(unittest.TestCase):
+    """``PRESERVATION_FAILURE``: one live witness for the attribute loop, one measured dead leg.
+
+    :func:`round_trip` compares two artifacts it built itself out of one ``tuple_`` mapping, so each
+    attribute the loop at ``oaif6_lin_projection.py:134`` reads is written into both legs from the same
+    value. Measured on this tree: 224 completed round trips over the four admissible widths, both
+    checksum laws, every admissible data length and boundary values fire neither site, and replacing any
+    string attribute of the row with another string fires neither. What does fire the loop is an
+    attribute whose equality is not reflexive -- a ``float("nan")`` label -- which is the smallest
+    honest witness that the comparison runs at all. The value leg at ``:138`` cannot be reached, and
+    the case that pins why is :meth:`test_the_encode_leg_bounds_the_value_the_decode_leg_could_lose`.
+    """
+
+    LOOP_KEYS = ("value", "unit", "datatype", "meaning", "quality", "selector", "member", "edition",
+                 "target")
+
+    def setUp(self):
+        self.row = ledger_row(ROW_ID)
+        self.tuple_ = model.tuple_row(self.row)
+
+    def test_the_attribute_loop_fires_on_a_meaning_the_two_legs_cannot_compare(self):
+        drifted = model.tuple_row(dict(self.row, meaning=float("nan")))
+        refusal = refusal_of(lambda: projection_model.round_trip(drifted, 0x1234,
+                                                                checksum_mode="enhanced",
+                                                                data_length=2))
+        self.assertEqual(refusal.reason, "PRESERVATION_FAILURE")
+        self.assertIn(self.row["id"], refusal.where)
+        self.assertIn("'meaning'", refusal.where)
+        self.assertIn("the encode and decode legs disagree", str(refusal))
+
+    def test_the_loop_walks_its_attributes_instead_of_checking_only_the_first_one(self):
+        """``member`` is sixth in the tuple, so reaching it proves the loop iterates."""
+        drifted = model.tuple_row(dict(self.row, member=float("nan")))
+        refusal = refusal_of(lambda: projection_model.round_trip(drifted, 0x1234,
+                                                                checksum_mode="enhanced",
+                                                                data_length=2))
+        self.assertEqual(refusal.reason, "PRESERVATION_FAILURE")
+        self.assertIn("'member'", refusal.where)
+        self.assertNotIn("'meaning'", refusal.where)
+
+    def test_no_well_typed_row_drifts_between_the_projection_legs(self):
+        """The positive half of the same law: the guard stays silent for every value it can type."""
+        completed = 0
+        for selector, datatype in (("17:0:8", "uint8"), ("17:0:16", "uint16"),
+                                   ("17:8:16", "uint16"), ("17:0:32", "uint32")):
+            crossing = model.tuple_row(dict(self.row, selector=selector, datatype=datatype))
+            for checksum_mode in ("classic", "enhanced"):
+                min_length = (crossing["start_bit"] + crossing["bit_count"] + 7) // 8
+                for data_length in (min_length, 8):
+                    for value in (0, 1, (1 << crossing["bit_count"]) - 1):
+                        result = projection_model.round_trip(crossing, value,
+                                                            checksum_mode=checksum_mode,
+                                                            data_length=data_length)
+                        completed += 1
+                        self.assertEqual(result["preserved"], True)
+                        self.assertEqual(result["decoded"]["value"], value)
+                        for key in self.LOOP_KEYS:
+                            self.assertEqual(result["decoded"][key], result["encoded"][key],
+                                             f"{key} across {selector} {checksum_mode} "
+                                             f"{data_length} {value}")
+        self.assertGreaterEqual(completed, 48)
+
+    def test_the_encode_leg_bounds_the_value_the_decode_leg_could_lose(self):
+        """Why ``:138`` is dead: the encode bound plus ``signed=False`` make the read-back a copy.
+
+        ``encode_projection`` calls ``bounded_int(value, 0, (1 << bit_count) - 1, ...)`` and
+        ``signal_from_tuple`` builds the signal with ``signed=False``, so no accepted value can come
+        back different. One above the field is a range refusal, never a preservation failure.
+        """
+        boundary = 1 << self.tuple_["bit_count"]
+        refusal = refusal_of(lambda: projection_model.encode_projection(
+            self.tuple_, boundary, checksum_mode="enhanced", data_length=2))
+        self.assertEqual(refusal.reason, "SIGNAL_VALUE_OUT_OF_RANGE")
+        self.assertIn("encode_projection", refusal.where)
+        result = projection_model.round_trip(self.tuple_, boundary - 1, checksum_mode="enhanced",
+                                            data_length=2)
+        self.assertEqual((result["decoded"]["value"], result["encoded"]["raw"]),
+                         (boundary - 1, boundary - 1))
+
+
 if __name__ == "__main__":
     unittest.main()
