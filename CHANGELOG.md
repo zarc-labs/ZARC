@@ -766,6 +766,33 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   the consolidated run, so the verdict for the eight cross-repo tests is that run, reported when it
   concludes and not before. This entry records no reviewer and no approval.
 
+- **A workflow edit has a fourth pin site, and this lane found it late, dated 2026-12-30.**
+  `docs/governance/automation-surface-pin-register.json` pins one SHA-256 per workflow on the reached
+  automation surface, derived transitively from `consolidated_call_jobs` of `main-verification.yml`, so a
+  step added to a reached workflow moves a recorded digest and the gate refuses the difference
+  (`IDENTITY_MISMATCH`, not a warning). Four of the nine commits in this campaign edited reached
+  workflows and all four are named by `--check` at their own digests:
+  `native-review.yml` `1c86ac3f…` → `2235071c…`, `verify-studio-integration.yml` `8b0b7e24…` →
+  `7d5a6f46…`, `verify-vehicle-demonstrator.yml` `d70ca24e…` → `54802cc2…` (the CAN FD provisioning and
+  teardown steps), and `verify-studio-paired-native.yml` `8b6be686…` → `4738023d…` (the one-colon
+  `PYTHONPATH` repair). `automation-surface-pins --write` re-publishes the four from committed bytes and
+  reports `register_changed: true` with the surface itself unmoved: **50 pinned workflows, 47 direct
+  calls of `main-verification.yml`, 3 nested** — before and after, which is the distinction between
+  recording new bytes and quietly redrawing the surface. `tests/test_automation_surface_pins.py` is 17
+  tests OK and `--check` exits 0 against this tree.
+  **What this entry is also recording is the miss.** The commit bodies in this campaign cited "the 97
+  workflow-shape tests pass", and that citation was true but incomplete as a safety claim: the
+  workflow-shape family is seven modules and does not include the surface-pin register, so a branch that
+  edited four reached workflows passed everything it named and was red on the gate that actually covers
+  workflow bytes. The gate set that was then run for this tree is the 40 currency, pin, register, ledger,
+  census, duplication, dispatch, budget and manifest modules together — **670 tests, and after this
+  re-pin `OK`, with these two failures as the only red rows in it** — plus the register and pin-drift
+  cascade this commit precedes, in the order the ordering law states: content, workflow re-pin,
+  pin-drift ledger, review register last. The register's own standing sentence is carried rather than
+  argued away: *a digest proves content integrity only; this surface is pinned, not reviewed.* No
+  workflow was reviewed for this register, nothing was re-tested, and no acceptance or readiness is
+  claimed.
+
 ## [6.0.0] - 2026-12-29
 
 The owner directive of 2026-12-27 names this release: "put a final 6.0.0 version of zarc and
