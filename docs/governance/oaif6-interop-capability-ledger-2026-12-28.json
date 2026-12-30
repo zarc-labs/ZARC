@@ -1672,7 +1672,7 @@
       ],
       "implementation": {
         "path": "src/engineering/simulation/oaif6_mdf_records.py",
-        "line": 717,
+        "line": 758,
         "symbol": "write_edition6_file"
       },
       "reference_cases": [
