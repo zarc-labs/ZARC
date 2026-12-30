@@ -221,8 +221,9 @@ class IsoTpReceiver:
     """Reassembles frames produced by the sender, checking every ordering law.
 
     ``fd`` is validated exactly as the sender validates it: an unvalidated flag would make a
-    receiver that believes it is reading CAN FD demand the 64-byte payload ABI and refuse an
-    honest classic frame with ``FRAME_SIZE`` instead of this module's own ``FD_TYPE``.
+    receiver that believes it is reading CAN FD demand the 72-byte FD frame ABI (a 64-byte
+    payload) and refuse an honest classic frame with ``FRAME_SIZE`` instead of this module's own
+    ``FD_TYPE``.
 
     A completed transfer is refused, never clipped: the last consecutive frame is zero-filled to
     the full data length by law, so trailing zero bytes are the codec's own padding and are
