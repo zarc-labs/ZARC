@@ -1672,7 +1672,7 @@
       ],
       "implementation": {
         "path": "src/engineering/simulation/oaif6_mdf_records.py",
-        "line": 700,
+        "line": 717,
         "symbol": "write_edition6_file"
       },
       "reference_cases": [
@@ -2024,7 +2024,7 @@
     "recorded": "2026-12-30",
     "campaign": "Edition 6 interoperability implementation wave A",
     "branch": "interop/oaif6-wave-a-2026-12-30",
-    "method": "Each row below was measured against this checkout with the gate's own helpers (`derived_ceiling`, `executing_tests`) at integration, not transcribed from a lane report. `strongest_citation` is the highest tier any declared symbol in that module can reproduce while a tracked test dereferences it; `null` means no symbol in the module reaches an Edition 6 mapping row, which caps the target at DECLARATION regardless of how much code exists.",
+    "method": "Each row below was measured against this checkout with the gate's own helpers (`derived_ceiling`, `executing_tests`) at integration, not transcribed from a lane report. Re-measured 2026-12-30 on the merged tree: the LIN, ASAM MDF and OPC UA entries moved because the integrator's three repair commits changed module lengths and added test methods (the LIN identifier-domain allocation, the MDF catalogue-row resolution, the OPC UA row-scoped ceiling), and the MDF row's `implementation.line` moved 700 -> 717 with the symbol it cites. The OPC UA service entry previously recorded `test_files: []` and `test_methods: 0` although `tests/simulation/test_oaif6_opcua_service.py` existed and was named by that same entry's `strongest_citation.tests`; it now records the file and its measured method count. Split of the same date: the LIN target lists two modules because commit f7156f9bb moved `encode_projection`, `decode_projection` and `round_trip` out of `oaif6_lin_frame.py` to keep the 900-1000-line tier at four, and both entries were re-measured after the move (805 and 143 lines). `strongest_citation` is the highest tier any declared symbol in that module can reproduce while a tracked test dereferences it; `null` means no symbol in the module reaches an Edition 6 mapping row, which caps the target at DECLARATION regardless of how much code exists.",
     "targets": {
       "MQTT": {
         "modules": [
@@ -2123,30 +2123,39 @@
         "modules": [
           {
             "path": "src/engineering/simulation/oaif6_lin_frame.py",
-            "lines": 871,
+            "lines": 805,
             "test_files": [
               "tests/simulation/test_oaif6_lin_frame.py"
             ],
-            "test_methods": 54,
+            "test_methods": 59,
             "strongest_citation": null
-          }
+          },
+          {
+            "path": "src/engineering/simulation/oaif6_lin_projection.py",
+            "lines": 143,
+            "test_files": [
+              "tests/simulation/test_oaif6_lin_frame.py"
+            ],
+            "test_methods": 59,
+            "strongest_citation": null,
+            "split_note": "Moved out of `oaif6_lin_frame.py` by commit f7156f9bb on 2026-12-30 under `tests/test_module_size_ledger.py`, which keeps the 900-1000-line tier at four modules; the integrator's LIN identifier-domain repair carried the frame module from 871 to 909 lines and made it the fifth. The seam is the one the file already had: `encode_projection`, `decode_projection` and `round_trip` are the tuple-facing layer, and the byte model stays behind. One-directional import, so no new package edge."}
         ],
         "ledger_rows": [],
         "capped_at": "DECLARATION",
-        "reason": "no declared symbol in src/engineering/simulation/oaif6_lin_frame.py reaches an Edition 6 mapping row through `catalogue_rows()`, `projections()`, `bundle_mapping_rows()`, `row_for()` or `_selector()`; the module takes the tuple from its caller, so the code is real and tested but the ledger cannot credit a projection it does not resolve"
+        "reason": "no declared symbol in src/engineering/simulation/oaif6_lin_frame.py, nor in the projection layer src/engineering/simulation/oaif6_lin_projection.py that was split out of it on 2026-12-30, reaches an Edition 6 mapping row through `catalogue_rows()`, `projections()`, `bundle_mapping_rows()`, `row_for()` or `_selector()`; the module takes the tuple from its caller, so the code is real and tested but the ledger cannot credit a projection it does not resolve"
       },
       "ASAM MDF": {
         "modules": [
           {
             "path": "src/engineering/simulation/oaif6_mdf_records.py",
-            "lines": 714,
+            "lines": 731,
             "test_files": [
               "tests/simulation/test_oaif6_mdf_records.py"
             ],
-            "test_methods": 51,
+            "test_methods": 56,
             "strongest_citation": {
               "symbol": "write_edition6_file",
-              "line": 700,
+              "line": 717,
               "tier": "SYNTHETIC_EXCHANGE",
               "tests": [
                 "tests/simulation/test_oaif6_mdf_records.py"
@@ -2159,7 +2168,7 @@
             "test_files": [
               "tests/simulation/test_oaif6_mdf_records.py"
             ],
-            "test_methods": 51,
+            "test_methods": 56,
             "strongest_citation": null
           }
         ],
@@ -2330,9 +2339,11 @@
         "modules": [
           {
             "path": "src/engineering/simulation/oaif6_opcua_service.py",
-            "lines": 815,
-            "test_files": [],
-            "test_methods": 0,
+            "lines": 845,
+            "test_files": [
+              "tests/simulation/test_oaif6_opcua_service.py"
+            ],
+            "test_methods": 31,
             "strongest_citation": {
               "symbol": "project_row_read_exchange",
               "line": 750,
@@ -2349,7 +2360,7 @@
               "tests/simulation/test_oaif6_opcua_binary.py",
               "tests/simulation/test_oaif6_opcua_service.py"
             ],
-            "test_methods": 67,
+            "test_methods": 69,
             "strongest_citation": null
           }
         ],

@@ -41,6 +41,8 @@ prose it stranded, now followed through at every site that restates a pin.
   that code, not the tier field; the per-target cap is recorded in the ledger's
   `implementation_wave_a_2026-12-30` block with the modules, line counts, test files and test methods
   measured for each.
+  CORRECTION 2026-12-30 (integration): the 20/19 in the first sentence was measured before the 
+  integrator's three repair commits and its predicate was the unfiltered `grep -c '^A'` over `src tests`, which counts C and header files too. Re-measured on the integrated tree with a suffix filter -- `git diff --name-status b9269c6a261 -- src tests | grep '^A' | awk '{print $2}' | grep -cE '^src/engineering/.*\.py$'` gives 21, and the same predicate over `^tests/.*\.py$` gives 20, with 49 added rows in total across `src` and `tests`. The twenty-first `src/engineering` module is `src/engineering/simulation/oaif6_lin_projection.py`, created by the LIN split that this branch owes `tests/test_module_size_ledger.py`: the frame module had been carried from 871 to 909 lines by the identifier-domain repair and became the fifth member of the 900-1000 tier, whose bound the gate refuses to raise.
   Two gate censuses in `tests/test_oaif6_interop_ledger.py` grew because the population grew, not because
   a threshold moved: the tiered-src-cited census from 15 rows over 7 symbols to 21 over 13, and the
   fail-closed-token census from 4 row ids to 11, each superset of the previous list and asserted to be
