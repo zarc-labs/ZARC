@@ -552,6 +552,35 @@ class AggregateVerificationTests(unittest.TestCase):
         for name in PREMERGE_GATES:
             self.assertNotIn(name, heavy, name)
 
+    def test_a_gate_provisioned_only_through_a_shared_script_is_still_heavy(self):
+        # The screen reads workflow *text*, so a routing refactor must not be able to make a
+        # package-installing gate look light. Measured defect: routing apt through
+        # `.github/scripts/apt-run.sh` removed the literal `apt-get` token from
+        # `terminology-check.yml` and `verify.yml`, and run 52697365436 step 20 failed on
+        # 'Check repository terminology' missing from the heavy set - i.e. the change that
+        # bounded a transport had quietly widened the pre-merge fast path.
+        carriers = []
+        for path in sorted(WORKFLOWS.glob("*.yml")):
+            source = path.read_text(encoding="utf-8")
+            if "apt-run.sh" in source or "install-native-host-tools.sh" in source:
+                carriers.append(path.name)
+                self.assertTrue(heavy_gate_findings(source),
+                                "%s provisions packages through a shared script but is not "
+                                "recognised as heavy" % path.name)
+        self.assertIn("terminology-check.yml", carriers, carriers)
+        self.assertIn("verify.yml", carriers, carriers)
+        # The wrapper token alone must carry the classification, not the other heuristics in
+        # the same file: `Check repository terminology` is heavy *only* because of it.
+        terminology = heavy_gate_findings(
+            (WORKFLOWS / GATE_WORKFLOWS["Check repository terminology"]).read_text(encoding="utf-8"))
+        self.assertEqual(terminology, ["apt-run.sh"], terminology)
+        # A gate whose sole provisioning line is the wrapper is refused on that line alone.
+        fixture = ("name: Synthetic\non: [workflow_call]\njobs:\n  build:\n    runs-on: ubuntu-latest\n"
+                   "    steps:\n      - uses: actions/checkout@v4\n"
+                   "      - run: bash \"$GITHUB_WORKSPACE/.github/scripts/apt-run.sh\" install -y jq\n")
+        self.assertEqual(heavy_gate_findings(fixture), ["apt-run.sh"],
+                         "a wrapper-only gate would be admitted to the pre-merge subset")
+
     def test_declaration_class_suites_run_on_the_pre_merge_fast_path(self):
         # Residual M14. A declaration document prints revision-bound digests for the object it
         # describes; amending that object leaves the document asserting an identity the revision

@@ -1,6 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 from pathlib import Path
+import os
 import re
+import subprocess
+import sys
+import tempfile
 import unittest
 
 class DependencySharedProvisioningTests(unittest.TestCase):
@@ -199,6 +203,218 @@ class DependencySharedProvisioningTests(unittest.TestCase):
                       (root / ".github" / "workflows" / "verify-score-native.yml")
                       .read_text(encoding="utf-8"),
                       "the pinned peer identity assertion must survive the wrapper")
+
+
+# Driven as one bash script so the stubs are made executable by the same shell that runs
+# them, and so all four behaviours are observed in one short process (every case is capped
+# at a 1s per-attempt ceiling and a 3s wall by the exported APT_RUN_* values).
+_APT_WRAPPER_DRIVER = r"""
+set -uo pipefail
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT
+
+printf '#!/usr/bin/env bash\nsleep 30\n' > "$dir/stall"
+cat > "$dir/answer" <<'STUB'
+#!/usr/bin/env bash
+echo $(( $(cat "$CNT") + 1 )) > "$CNT"
+echo "E: Unable to locate package zarc-not-a-real-package" >&2
+exit 100
+STUB
+cat > "$dir/flaky" <<'STUB'
+#!/usr/bin/env bash
+n=$(( $(cat "$CNT") + 1 )); echo "$n" > "$CNT"
+if [ "$n" -lt 2 ]; then
+  echo "E: Temporary failure resolving 'archive.ubuntu.com'" >&2
+  exit 100
+fi
+exit 0
+STUB
+mkdir -p "$dir/bin"
+cat > "$dir/bin/apt-get" <<'STUB'
+#!/usr/bin/env bash
+echo "apt-get-args: $*"
+exit 0
+STUB
+chmod +x "$dir/stall" "$dir/answer" "$dir/flaky" "$dir/bin/apt-get"
+
+export APT_RUN_RETRY_DELAY=0 APT_RUN_ATTEMPTS=2 APT_RUN_ATTEMPT_TIMEOUT=1 APT_RUN_DEADLINE=3
+
+start=$SECONDS
+APT_RUN_TRANSPORT="$dir/stall" bash "$1" update >"$dir/stall.out" 2>"$dir/stall.err"
+echo "stall rc=$? seconds=$((SECONDS - start))"
+tail -1 "$dir/stall.err"
+
+echo 0 > "$dir/count"
+CNT="$dir/count" APT_RUN_TRANSPORT="$dir/answer" bash "$1" install -y zarc-not-a-real-package \
+  >"$dir/answer.err" 2>&1
+echo "answer rc=$? calls=$(cat "$dir/count")"
+tail -1 "$dir/answer.err"
+
+echo 0 > "$dir/count"
+CNT="$dir/count" APT_RUN_TRANSPORT="$dir/flaky" bash "$1" install -y cmake >"$dir/flaky.err" 2>&1
+echo "flaky rc=$? calls=$(cat "$dir/count")"
+tail -1 "$dir/flaky.err"
+
+echo 0 > "$dir/count"
+out=$(cd "$dir" && APT_RUN_TRANSPORT= PATH="$dir/bin:$PATH" bash "$1" update 2>&1)
+echo "root rc=$? $out"
+
+bash "$1" >/dev/null 2>&1
+echo "usage rc=$?"
+"""
+
+
+class DependencySharedAptTransportTests(unittest.TestCase):
+    """The apt layer of CI provisioning is network transport like git and west, and the
+    2026-12-30 consolidation showed it was the last unguarded one."""
+
+    def wrapper_text(self):
+        root = Path(__file__).resolve().parents[1]
+        wrapper = root / ".github" / "scripts" / "apt-run.sh"
+        self.assertTrue(wrapper.exists(), "the shared bounded apt wrapper vanished")
+        return wrapper.read_text(encoding="utf-8")
+
+    def test_wrapper_bounds_each_attempt_and_the_whole_step(self):
+        text = self.wrapper_text()
+        self.assertIn("set -euo pipefail", text)
+        for knob in ("APT_RUN_ATTEMPTS", "APT_RUN_ATTEMPT_TIMEOUT", "APT_RUN_DEADLINE",
+                     "APT_RUN_RETRY_DELAY", "APT_RUN_HTTP_TIMEOUT", "APT_RUN_HTTP_RETRIES"):
+            self.assertIn(knob, text, f"{knob} must stay a capped, overridable knob")
+        self.assertIn("timeout --preserve-status --kill-after=10", text,
+                      "each attempt needs a wall: Acquire::Retries cannot interrupt a "
+                      "socket that connects and then stalls")
+        self.assertIn("Acquire::Retries=", text)
+        self.assertIn("Acquire::http::Timeout=", text)
+        self.assertIn("failed after", text, "the last failure must be reported, not swallowed")
+        self.assertIn("not retried", text,
+                      "apt's 'Unable to locate package' is an answer about the request")
+        # The measured defect: an unset transport keeps sudo, an explicitly empty one runs
+        # apt-get directly (the container-build case). ":-" would collapse both to sudo.
+        self.assertIn('runner="${APT_RUN_TRANSPORT-sudo}"', text)
+        self.assertIn('${prefix[@]+"${prefix[@]}"} apt-get', text,
+                      "the empty-prefix case must not become an empty argv[0]")
+
+    def test_no_ci_step_calls_apt_get_without_the_wrapper(self):
+        # The class guard, in the style of the git-transport guard: apt is not allowed bare
+        # anywhere in the workflow or script surface. Comments are skipped because apt-run.sh
+        # and the installer document the failure using the very command they bound.
+        #
+        # docker/dockerfile is deliberately outside this guard, not overlooked: its apt runs
+        # inside `docker build`, where a stall fails the image-build step of its own leg
+        # instead of eating a verification leg's bound, and routing it needs the wrapper
+        # COPYed ahead of that layer, which changes the published image content. That is
+        # tracked as residue rather than folded into this change silently.
+        root = Path(__file__).resolve().parents[1]
+        bare = []
+        sources = sorted(list((root / ".github" / "workflows").glob("*.yml"))
+                         + list((root / ".github" / "scripts").glob("*.sh")))
+        for source in sources:
+            if source.name == "apt-run.sh":
+                continue
+            for line in source.read_text(encoding="utf-8").splitlines():
+                stripped = line.strip()
+                if stripped.startswith("#"):
+                    continue
+                if re.search(r"\bapt-get\s+(?:update|install)\b", stripped):
+                    bare.append(f"{source.name}: {stripped[:100]}")
+        self.assertEqual(bare, [], "these CI steps call apt-get without the bounded wrapper")
+
+        # And every former site must actually reach the wrapper, not merely have lost its line.
+        calls = 0
+        for source in sources:
+            calls += len(re.findall(r"apt-run\.sh[\"']?\s+(?:update|install)\b",
+                                    source.read_text(encoding="utf-8")))
+        self.assertGreaterEqual(calls, 20,
+                                "the shared installer plus the nine provisioning workflows "
+                                "must all route through the wrapper")
+
+    def test_retry_budget_fits_inside_the_tightest_calling_job_bound(self):
+        # The bound is what failed on 2026-12-30: the leg's own 20-minute ceiling was consumed
+        # by one unbounded step. A retry budget that can outlive its job is the same defect
+        # wearing a cap, so the default wall is pinned against the callers, not asserted by hand.
+        root = Path(__file__).resolve().parents[1]
+        text = self.wrapper_text()
+        deadline = int(re.search(r"APT_RUN_DEADLINE:-?(\d+)", text).group(1))
+        bounds = []
+        for workflow in sorted((root / ".github" / "workflows").glob("*.yml")):
+            job_bound = None
+            in_job_with_wrapper = False
+            for line in workflow.read_text(encoding="utf-8").splitlines():
+                if re.match(r"^  [A-Za-z0-9_-]+:\s*$", line):
+                    if in_job_with_wrapper and job_bound is not None:
+                        bounds.append(job_bound)
+                    in_job_with_wrapper = False
+                    job_bound = None
+                if "apt-run.sh" in line:
+                    in_job_with_wrapper = True
+                m = re.match(r"^    timeout-minutes:\s*(\d+)", line)
+                if m and not in_job_with_wrapper:
+                    job_bound = int(m.group(1))
+                    in_job_with_wrapper = False
+                elif m and in_job_with_wrapper and job_bound is None:
+                    job_bound = int(m.group(1))
+            if in_job_with_wrapper and job_bound is not None:
+                bounds.append(job_bound)
+        self.assertTrue(bounds, "no job declares a bound around an apt-run.sh caller")
+        tightest = min(bounds) * 60
+        # Defaults: every caller is a 15-minute job or larger, so the wall may use at most
+        # half of the tightest one and the leg must still have its provisioning ahead of it.
+        self.assertLessEqual(deadline, tightest // 2,
+                             f"the {deadline}s apt wall exceeds half of the tightest calling "
+                             f"job bound ({tightest}s); raise the bound too, do not just retry")
+
+    @unittest.skipUnless(sys.platform.startswith("linux"),
+                         "the wrapper provisions Ubuntu runners; its stubs need coreutils "
+                         "timeout, mktemp and a POSIX exec bit")
+    def test_wrapper_bounds_a_stalled_mirror_and_passes_definitive_answers_through(self):
+        root = Path(__file__).resolve().parents[1]
+        wrapper = root / ".github" / "scripts" / "apt-run.sh"
+        with tempfile.NamedTemporaryFile("w", suffix=".sh", delete=False,
+                                         encoding="utf-8") as handle:
+            handle.write(_APT_WRAPPER_DRIVER)
+            driver = handle.name
+        try:
+            proc = subprocess.run(["bash", driver, str(wrapper)],
+                                  capture_output=True, text=True, timeout=120)
+        finally:
+            os.unlink(driver)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        lines = [line.strip() for line in proc.stdout.splitlines()]
+
+        def find(prefix):
+            hits = [line for line in lines if line.startswith(prefix)]
+            self.assertEqual(len(hits), 1, f"expected exactly one {prefix!r} line in {lines}")
+            return hits[0]
+
+        stall = find("stall rc=")
+        fields = dict(token.split("=", 1) for token in stall.split()[1:])
+        self.assertEqual(fields["rc"], "1", "a stalled mirror must fail the step, not the job")
+        # The unbounded form ran 19m49s here; the capped form must finish inside its own wall.
+        self.assertLessEqual(int(fields["seconds"]), 12, stall)
+        self.assertIn("failed after 2 attempts", lines[lines.index(stall) + 1])
+
+        answer = find("answer rc=")
+        fields = dict(token.split("=", 1) for token in answer.split()[1:])
+        self.assertEqual(fields["rc"], "100", "apt's exit code must reach the caller intact")
+        self.assertEqual(fields["calls"], "1",
+                         "an unresolvable package name must not be retried three times")
+        self.assertIn("not retried", lines[lines.index(answer) + 1])
+
+        flaky = find("flaky rc=")
+        fields = dict(token.split("=", 1) for token in flaky.split()[1:])
+        self.assertEqual(fields["rc"], "0", "a transient mirror failure must recover")
+        self.assertEqual(fields["calls"], "2", "the retry must actually re-issue the request")
+        self.assertIn("succeeded on attempt 2", lines[lines.index(flaky) + 1])
+
+        root_case = find("root rc=")
+        self.assertIn("rc=0", root_case)
+        self.assertIn("Acquire::Retries=3", root_case)
+        self.assertNotIn("sudo", root_case.split("apt-get-args:")[0],
+                         "an explicitly empty transport must not re-add sudo")
+        self.assertIn("apt-get-args: -o Acquire::http::Timeout=", root_case)
+
+        self.assertEqual(find("usage rc=").split("=", 1)[1], "2",
+                         "calling the wrapper with no subcommand is a usage error")
 
 
 if __name__ == "__main__":

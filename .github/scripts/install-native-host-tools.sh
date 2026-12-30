@@ -11,7 +11,11 @@ case "${1:-renode}" in
   virtual-runtime) packages=(pkg-config libusb-1.0-0-dev libudev-dev cmake ninja-build gperf device-tree-compiler python3-venv gcc g++ gcc-multilib g++-multilib make file) ;;
   *) echo "Unknown native host profile" >&2; exit 2 ;;
 esac
-sudo apt-get update
+# Bounded transport: the 2026-12-30 cancellation of "verify-renode-peripherals /
+# peripheral (io, gpio integrated watchdog)" at run 52682245390 was an unguarded
+# `apt-get update` stalling for 19m49s on one runner's mirror list, which consumed
+# that leg's whole job bound. See apt-run.sh for the recipe and its limits.
+bash "$(dirname "$0")/apt-run.sh" update
 # Audit finding M-22, apt layer. The authority for these packages is the runner
 # image revision the run executes on, not a hash: `ubuntu-24.04` is a moving tag,
 # so hard-coding apt versions here would go red on the next image refresh instead
@@ -24,7 +28,7 @@ authority="${RUNNER_TEMP:?runner temporary directory required}/native-host-apt-a
   printf 'image\t%s\t%s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}"
   apt-cache policy "${packages[@]}"
 } > "${authority}"
-sudo apt-get install -y "${packages[@]}"
+bash "$(dirname "$0")/apt-run.sh" install -y "${packages[@]}"
 dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' | sort > "${RUNNER_TEMP:?runner temporary directory required}/native-host-packages.tsv"
 # Make the record durable inside the run instead of leaving it in a temporary
 # directory: the step summary carries the selected profile, the image revision and

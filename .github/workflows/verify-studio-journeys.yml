@@ -17,7 +17,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - run: sudo apt-get update && sudo apt-get install -y xvfb xauth python3-tk poppler-utils
+      - run: bash .github/scripts/apt-run.sh update && bash .github/scripts/apt-run.sh install -y xvfb xauth python3-tk poppler-utils
       - run: xvfb-run -a /usr/bin/python3 -m unittest tests.local_exchange.test_studio_recording_gui -v
       - run: python3 -m engineering publication build-requirements-site --output build/requirements-site
       - run: python3 -m unittest tests.test_studio_portal_link -v
