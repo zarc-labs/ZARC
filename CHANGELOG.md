@@ -140,6 +140,142 @@ prose it stranded, now followed through at every site that restates a pin.
   `generate_test_command_map --check` (734 suites, 56 rules) each answered *already current*, so no no-op
   regeneration commit was made.
 
+- **Edition 6 interoperability wave E: five tuples that refused a leg before now admit one, dated
+  2026-12-30.** Five lanes (`can`, `dds`, `grpc`, `shm`, `tsn`), each cut from the pre-main tip
+  `f3e325029769` and merged `--no-ff` onto `interop/wavee-integration-2026-12-30`. Against
+  `origin/pre-main`: 13 commits, `16 files changed, 6425 insertions(+), 30 deletions(-)`, ten of them
+  additions (`git diff --name-status origin/pre-main...HEAD | grep -c '^A'`). Five modules under
+  `src/engineering/simulation/` and their five test modules: an Edition 6 classic-CAN frame codec
+  (`oaif6_can_frame.py`), the CDR/XCDR v1 encoder the `E6I-05-DDS` tuple never had (`oaif6_dds_topic.py`),
+  a gRPC wire layer that resolves its own Edition 6 tuple instead of importing one (`oaif6_grpc_wire.py`),
+  an OAIF-style shared-memory stream layout keyed to `E6I-29` (`oaif6_shm_layout.py`) and a modelled
+  802.1Qbv gate control list for `E6I-30` (`oaif6_tsn_schedule.py`). Test methods in the sixteen touched
+  files move 297 to 567 and the `tests/simulation/test_oaif6_*.py` series moves 1,073 to 1,343, both under
+  the repository's own predicate `re.findall(r'def (test_[a-z0-9_]+)', blob)` counted per committed blob.
+  Five scoped-subset rows were ledgered -- `E6I-S-CAN-FRAME`, `E6I-S-DDS-FWD`, `E6I-S-GRPC-FWD`,
+  `E6I-S-SHM-LAYOUT`, `E6I-S-TSN-GCL` -- all at SYNTHETIC_EXCHANGE over `binding_surface:
+  REAL_IMPLEMENTATION`, taking `summary.rows_total` 65 to 70, `scoped_subset_rows` 25 to 30,
+  `SYNTHETIC_EXCHANGE` 11 to 16 and `REAL_IMPLEMENTATION` 30 to 35. The ledger is 193,872 bytes on pre-main
+  and 218,785 here.
+
+- **Every tier in wave E was bought from the gate, not from a lane report.** The row authoring script
+  re-derives each citation line by walking the AST of the blob at the commit that ships it, re-derives
+  `methods_after` and `src_files.lines` the way `WaveRecordCurrencyTest` does, and pulls member, datatype,
+  unit, meaning, direction, permitted loss and required preservation out of the catalogue row for the same
+  tuple rather than restating them; it refuses to write a file whose serialization it cannot reproduce from
+  a row already in it. Three gates that were red before any row existed went green on the code, not on the
+  numbers: the `simulation -> integration` import-edge count (the new modules reach the register through the
+  injected seam authority, so the edge count is satisfied by construction rather than raised), the tier
+  ceiling law (each row's citation is a declaration line a tracked test dereferences), and `e3d4d5b31`,
+  which grades `binding_surface` for this tier the way the ledger already grades it elsewhere --
+  `REAL_IMPLEMENTATION` now requires METADATA_PROJECTION or better, so the surface cannot be claimed at a
+  tier that has not earned it. No budget, ceiling, catalogue row, admitted edge, selector or i18n ratchet was
+  widened and no test was deleted, skipped, xfailed or noqa'd.
+- **Two stale-pin classes were repaired in the mechanism, not in the assertion.** Wave D's nine earned rows
+  made admission true for AMQP, FMI, OpenAPI, AsyncAPI, Protobuf and Sparkplug, while nine assertions across
+  five suites still pinned `require_admitted` to refuse them as constants -- false claims about the register,
+  not findings about any codec, and invisible to the pre-merge subset; `ad5a9765d` makes the seam authority
+  restorable and rebound in `setUp` (it was a module-level singleton, so whichever suite ran last decided the
+  other suites' authority) and `260d3491a` replaces each hardcoded verdict with a derivation from the
+  strongest live row for the tuple -- in both directions, with a positive control that the compared row
+  exists at all. Those pins therefore cannot go stale a third time; the admit/refuse split over the 32
+  catalogue rows moved 20/12 to 25/7 by measurement, the tiered-row census 30 to 35, its cited symbols 22 to
+  27, and the fail-closed projection id list 20 to 25 -- each with its predicate unchanged and a dated note
+  saying so.
+- **The wave record chain law is ancestry now.** Wave D compared a shared SHA prefix between consecutive
+  waves, which cannot express a wave cut from a descendant of the previous head without naming it;
+  `wave_chain_link` asks `git merge-base --is-ancestor <previous head> <this base>` and returns three
+  answers, so an unreadable revision is reported as a measurement failure rather than a pass. Four new
+  controls bind it: a base cut from an earlier revision goes red by name, an all-zero SHA is a measurement
+  failure, a wrong wave E count goes red, and a dated wave block that no `WAVE_KEYS` entry reads goes red.
+  The last one found a real gap in the census itself: `implementation_wave_a_2026-12-30` predates the lane
+  schema -- it has `targets`, `tiers_after`, `method` and `not_claimed`, no `base`, `head` or file map -- so
+  it is excluded by identity and that exclusion is recorded as a finding, not smoothed over.
+- **Two bookkeeping omissions that only full discovery could see.** Consolidated run `52740600446` on
+  `pre-main f3e325029` reported `verify-studio-integration / regression` and `verify-studio-journeys / native / host`
+  as silent exit-1 legs; the studio gate writes suite output to files, not stdout, so the reason is in the
+  uploaded artifact: `host_regression: FAIL` because `tests/simulation` discovery was `Ran 2209 tests /
+  FAILED (failures=7, skipped=46)` -- and those seven are the same stale-admission assertions listed above,
+  which is why both legs are green on this branch (locally: `Ran 2474 tests`, the only reds being
+  native-build and staged-migration fixtures this host cannot provision). Two families in the same run are
+  *not* that class, and both are omissions the interoperability waves made themselves:
+  `tests/test_component_ownership_registry_gate.py` (five failures) because the component detection pattern
+  `src/engineering/simulation/oaif*.py` matched seven tracked modules -- wave D's `oaif6_binding_seam.py` and
+  `oaif6_doip_binding.py` plus wave E's five codecs -- that the component ownership registry did not account
+  for, and `tests/test_e02_oaif_authority_reproducible.py` (one failure) because the seam's docstring names
+  the pinned Edition 6 mapping path and the single-reader audit deliberately does not distinguish prose from
+  code. Both are repaired by recording, not by relaxing: the registry gains a third revision-qualified claim
+  pinned at `3582b1664ea` -- the earliest revision whose tree holds all seven, following the shape waves A
+  and the LIN split already use, with the anchor arithmetic and the re-measurement commands written into the
+  component's `evidence` -- and `oaif6_vendor.py` gains the sixteenth `READER_ALLOWLIST` entry stating how
+  that seam reaches the register, which is the audit's own sanctioned accommodation and stays self-policing
+  because `reader_findings()` refuses an allowlist row that stops naming a real read. `tests/test_module_size_ledger.py`
+  then re-measures `oaif6_vendor.py` 1,013 to 1,018 for those five lines, under its exact-equality law that
+  makes lengthening as visible as shortening. Both modules are green here: `Ran 62 tests ... OK` and
+  `Ran 113 tests ... OK`.
+
+- **What wave E does not claim.** Dominance holds at exactly 35 declared (`DECLARATION 32 + NONE 3`) against
+  35 earned, so there is *zero headroom*: the LIN METADATA_PROJECTION-to-SYNTHETIC_EXCHANGE upgrade is
+  deferred on that arithmetic, not on the merits, and is written into `summary.dominance_note` as an owner
+  decision about growing the Edition 6 catalogue. No row claims a peer, broker, ECU, master or HIL rig saw a
+  byte: each states delivery as NOT RUN, target behaviour as NOT_ESTABLISHED, `observed_on` as
+  `NONE_SYNTHETIC_INPUT_NOT_OBSERVED_ON_ANY_TARGET`, `native_protocol_support` as NOT_CONFERRED, and its own
+  declared loss -- CAN identity, DDS acknowledgement, gRPC deadline, SHM `ownership`, TSN schedule. The
+  three VIRTUAL_WIRE_EVIDENCE rows are untouched, so the `GROUPS` selector law was never engaged. In the
+  record, `head` is the lane tip `3582b1664ea`, not the final tree: the rows, the summary regeneration, the
+  re-measured censuses and this entry land after it, which is why `methods_after` reads 268 there while the
+  live series reads 270, and why the record's `uncited_modules` lists all five modules -- at that revision
+  the citing rows did not exist yet. No §30 baseline state, `approval.json`, `contract/edition6` register,
+  requirement text, package manifest or release tag was touched.
+
+- **Edition 6 interoperability wave D: nine rows whose citations are register reads, and the census that
+  moved with them, dated 2026-12-30.** Six lanes (`uds`, `protobuf-sparkplug`, `document`, `doip`, `lin`,
+  `amqp-fmi`), each branched from the wave C head `5df100ad05f2` and merged `--no-ff` onto the integration
+  branch. Against `origin/pre-main 3ea522afc54`: 17 commits, `22 files changed, 3320 insertions(+),
+  351 deletions(-)`, three of them additions (`src/engineering/simulation/oaif6_binding_seam.py`,
+  `src/engineering/simulation/oaif6_doip_binding.py`, `tests/simulation/test_oaif6_binding_seam.py`) --
+  wave D is depth over the modules wave A landed, plus two seams extracted so a codec could resolve a tuple
+  without adding an import edge. Test methods in `tests/simulation/test_oaif6_*.py` move 1,012 to 1,073
+  (counted per committed blob with `grep -cE "^[[:space:]]*def test_"`), and in the nine files the wave
+  touched, 618 to 687 under the repository's own predicate `re.findall(r'def (test_[a-z0-9_]+)', blob)`.
+  Nine scoped-subset rows were ledgered -- `E6I-S-UDS-FWD`, `E6I-S-LIN-FWD`, `E6I-S-AMQP-FWD`,
+  `E6I-S-FMI-FWD`, `E6I-S-OPENAPI-FWD`, `E6I-S-ASYNCAPI-FWD`, `E6I-S-SPARKPLUG-B` at METADATA_PROJECTION
+  and `E6I-S-DOIP-FWD`, `E6I-S-PROTOBUF-FWD` at SYNTHETIC_EXCHANGE -- taking `summary.rows_total` 56 to 65,
+  `scoped_subset_rows` 16 to 25, `METADATA_PROJECTION` 9 to 16, `SYNTHETIC_EXCHANGE` 9 to 11 and
+  `REAL_IMPLEMENTATION` 21 to 30. The ledger is 159,518 bytes on pre-main and 193,872 here. Dominance holds:
+  32 DECLARATION plus 3 NONE still outrank the 30 tiered rows, and no `kind: catalogue` row moved tier --
+  `CATALOGUE_CEILING` refuses that, so the credit lands beside the catalogue rows, never inside them.
+- **The tiers were bought with a register read, not a recited tuple.** Each of the nine entry points resolves
+  its `(target, edition, selector)` through the pinned Edition 6 mapping register at call time and refuses an
+  unregistered tuple before it writes a byte, which is what `RESOLVES_ROW` looks for; `probe-seam.py`
+  falsifies it independently rather than trusting the lane report -- rebinding the authority to a copy with
+  the row deleted flips `edition6_exchange_for_tuple` and `edition6_projection_for_tuple` to
+  `MAPPING_ROW_ABSENT`, and a hollow stand-in is refused `AUTHORITY_CAPABILITY_ABSENT`. Because the
+  layering census pins `simulation -> integration` at exactly 8 import statements, the seams take the
+  authority by injection (`bind_ledger_authority`) on the `oaif6_xcdr_codec` precedent: the edge count is
+  satisfied by construction rather than raised, which is the only direction these gates may move.
+- **A wave record is now reusable instead of copyable.** `WaveRecordCurrencyTest` addressed waves B and C by
+  literal key, so wave D's honest test additions read as wave C's documentation defects (a stale
+  `uncited_modules` derived against the live tree) -- the laws now iterate `WAVE_KEYS`, derive each record's
+  own uncited census from the ledger blob at *its* head, and keep a monotone live arm. All 56 tests in
+  `tests/test_oaif6_interop_ledger.py` are green with the wave D record present, and the generalisation is
+  shown to bind it: five single-field mutations go red by name (inflated after-count, live tree below the
+  published count, a moved tier, an emptied uncited census, a lane file dropped from the map).
+- **Three censuses were re-measured, none was relaxed.** `test_projection_rows_declare_unmet_obligations_in_fail_closed_tokens`
+  kept its predicate and grew from eleven ids to twenty; two lanes had written their disclaimer as `NOT_RUN`
+  with an underscore, so the AMQP and FMI sentences and `E6I-S-LIN-FWD` were re-worded to carry the canonical
+  tokens *inside the row* rather than the selector being widened to accept a near-synonym. The tiered-row
+  census went 21 to 30 and its cited symbols 12 to 22. The live admit/refuse split over the 32 catalogue rows
+  went 11/21 to 20/12, and `test_catalogue_only_targets_refuse_and_name_the_missing_authority`'s one-sided
+  floor of 20 refusals -- which a correct post-wave-D ledger cannot meet -- was replaced by a derived
+  complement equality plus an exact pin to the measured 12, which is loud about shrinkage *and* growth where
+  the bound was silent about growth. No test was deleted, skipped, xfailed or noqa'd, and no budget, ceiling
+  or admitted edge was widened.
+- **What wave D does not claim.** No row was earned a `VIRTUAL_WIRE_EVIDENCE` tier and none moved above
+  SYNTHETIC_EXCHANGE: no peer implementation, broker, ECU, FMU, master or HIL rig was contacted, so every row
+  states delivery as NOT RUN and target behaviour as NOT_ESTABLISHED, and `native_protocol_support` stays
+  NOT_CONFERRED. The three wire rows are unchanged by this wave. No `contract/edition6` register, schema,
+  catalogue row, §30 baseline, `approval.json` or requirement text was touched, and no release identity moved.
 - **Edition 6 interoperability tiers now have to be earned by executed code, dated 2026-12-29.**
   `tests/test_oaif6_interop_ledger.py` graded what a cited function *does* and never asked whether
   anything *ran* it; a census on this revision found three rows above DECLARATION citing code no test

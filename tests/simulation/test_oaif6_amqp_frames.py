@@ -11,6 +11,7 @@ import hashlib
 import socket
 import unittest
 
+from engineering.simulation import oaif6_binding_seam as binding_seam
 from engineering.simulation.oaif6_amqp_frames import (
     DEFAULT_CHANNEL_MAX, DEFAULT_FRAME_MAX, FRAME_BODY, FRAME_END, FRAME_HEADER, FRAME_HEARTBEAT, FRAME_METHOD,
     FRAME_OVERHEAD, PROTOCOL_HEADER, TABLE_KEY_LIMIT, AmqpRefusal, FrameReader, chunk_body,
@@ -22,10 +23,18 @@ from engineering.simulation.oaif6_amqp_session import (
     Link, NOT_RUN, Router, Session, bind_edition6_row, edition6_body, edition6_exchange, edition6_record,
     topic_matches,
 )
+from engineering.integration.oaif import edition6_interop_ledger as ledger_module
 from engineering.integration.oaif.edition6_interop_ledger import (
     InteropRefusal, catalogue_rows, conversion_factor, load_ledger, require_admitted,
     schema_target_vocabulary,
 )
+
+# The Edition 6 binding reads the register through this seam. The seam reaches the ledger as a bound
+# authority rather than a static ``simulation -> integration`` import, because the generated layering
+# register documents eight such statements and a lane may not republish it. The authority handed over is
+# the real ledger module, so every row, obligation set and unit law below is the register's own reading
+# and not a table this file remembers.
+binding_seam.bind_ledger_authority(ledger_module)
 
 ROW_ID = "E6I-22-AMQP"
 #: The ledger's own row for this target, read at test time so no tuple is restated here.
@@ -36,6 +45,39 @@ def ledger_row():
     """The one catalogue row this lane is keyed to, or the test says the ledger moved."""
     assert len(LEDGER_ROW) == 1, f"ledger carries {len(LEDGER_ROW)} rows named {ROW_ID}"
     return LEDGER_ROW[0]
+
+
+def admission_truth(key):
+    """(rows, strongest row, admitted?) for a tuple, read from the committed register at call time.
+
+    Rewritten 2026-12-30 (interoperability wave E integration). This file pinned "this tuple refuses
+    today" as a constant; the orchestrator's row edits in interoperability waves D and E made that
+    false without any capability changing, which is why nine consolidated legs went red on `pre-main`.
+    Deriving the expectation keeps both directions observable -- a promotion and a silent demotion both
+    surface here -- and names the winning row id and tier, which the constant could not speak about.
+    """
+    rows = [row for row in load_ledger()["rows"]
+            if (row["target"], row["edition"], row["selector"]) == key]
+    if not rows:
+        return [], None, False
+    best = max(rows, key=lambda row: ledger_module.tier_rank(row["evidence_tier"]))
+    return rows, best, ledger_module.tier_rank(best["evidence_tier"]) >= \
+        ledger_module.tier_rank("METADATA_PROJECTION")
+
+
+def unadmitted_catalogue_tuples():
+    """Every ledger tuple whose strongest row is still below the admission floor, sorted.
+
+    Chosen from the rows rather than named here, so a refusal-text assertion cannot rot the way a
+    hardcoded tuple did. If a future wave tiers everything this returns empty and the caller fails by
+    name instead of passing vacuously.
+    """
+    floor = ledger_module.tier_rank("METADATA_PROJECTION")
+    strongest: dict = {}
+    for row in load_ledger()["rows"]:
+        key = (row["target"], row["edition"], row["selector"])
+        strongest[key] = max(ledger_module.tier_rank(row["evidence_tier"]), strongest.get(key, -1))
+    return sorted(key for key, rank in strongest.items() if rank < floor)
 
 
 def fake_row(**over):
@@ -1219,10 +1261,32 @@ class Edition6RowTests(unittest.TestCase):
             bind_edition6_row(row, factor_for="not callable")
         self.assertEqual(caught.exception.reason, "ARG_TYPE")
 
-    def test_the_ledger_still_grades_this_target_as_unprojectable(self):
+    def test_admission_agrees_with_the_tier_the_register_states(self):
+        """Both halves pinned: this tuple's answer follows the rows, and the refusal wording stays tested.
+
+        Renamed 2026-12-30 (interoperability wave E integration) from
+        `test_the_ledger_still_grades_this_target_as_unprojectable`. That name described a register state,
+        not a codec property, and `E6I-S-AMQP-FWD` changed the state: the tuple now admits, so the
+        assertion was a stale claim rather than a defect. The expectation is derived from the rows, and
+        the two LANGUAGE.md:46 / README.md:19 sentences the lane cared about are asserted against a tuple
+        the register genuinely has not tiered, so no assertion was dropped and nothing was weakened.
+        """
         record = ledger_row()
+        key = (record["target"], record["edition"], record["selector"])
+        rows, best, admits = admission_truth(key)
+        self.assertTrue(rows, f"no ledger row carries {key}, so neither branch below is exercised")
+        if admits:
+            self.assertEqual(require_admitted(*key)["id"], best["id"])
+            self.assertEqual(require_admitted(*key)["evidence_tier"], best["evidence_tier"])
+        else:
+            with self.assertRaises(InteropRefusal) as caught:
+                require_admitted(*key)
+            self.assertEqual(caught.exception.reason, "INTEROP_UNSUPPORTED")
+        below = unadmitted_catalogue_tuples()
+        self.assertTrue(below, "every ledger tuple is tiered, so the refusal wording has no subject left")
+        absent = below[0]
         with self.assertRaises(InteropRefusal) as caught:
-            require_admitted(record["target"], record["edition"], record["selector"])
+            require_admitted(*absent)
         self.assertEqual(caught.exception.reason, "INTEROP_UNSUPPORTED")
         self.assertIn("native protocol support", str(caught.exception))
         self.assertIn("serialization and transport", str(caught.exception))

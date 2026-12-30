@@ -651,16 +651,36 @@ class Edition6InteropLedgerTest(unittest.TestCase):
         `E6I-28-MQTT`, whose dated correction states that no broker is contacted. The count grew while
         the predicate stayed identical -- this is a census growth, not a relaxed threshold: no row was
         removed, and no token moved out of a row into prose the gate cannot attribute.
+
+        Re-measured again 2026-12-30 (interoperability wave D) as the twenty ids below. The predicate was
+        not touched; nine rows joined on their own merits, and two of them (AMQP, FMI) plus `E6I-S-LIN-FWD`
+        were re-worded so each states its own unmet obligation in the canonical spaced tokens rather than
+        a near-synonym -- a stronger disclaimer inside the row, never a wider selector in the gate. The
+        census is reproducible with the loop below; it is pinned to the list, so a disclaimer that leaves a
+        row still fails here by name.
+
+        Re-measured 2026-12-30 (interoperability wave E) as twenty-five ids: the five rows that wave E added
+        (CAN frame, DDS topic, gRPC wire, SHM layout, TSN gate control list) each carry their own disclaimer,
+        and each quotes the exact token its module publishes -- NOT_RUN_REGISTER_READ_NO_BUS_CONTACTED,
+        DDS_DISCOVERY_AND_RTPS_DELIVERY NOT RUN, NOT_RUN_ENCODED_IN_PROCESS_NO_RPC_EXECUTED,
+        NOT_RUN_LAYOUT_ENCODED_IN_PROCESS_NO_PEER_ATTACHED and NOT RUN_SCHEDULE_MODELLED_ONLY_NO_TC_NO_INTERFACE
+        -- so the row states the limit instead of the record narrating it. The predicate in the loop below is
+        byte-identical to the one wave D left; only the census grew.
         """
         text = LEDGER_PATH.read_text(encoding="utf-8")
         self.assertIn("NOT RUN", text, "the ledger carries no fail-closed NOT RUN token at all")
         self.assertIn("NOT_ESTABLISHED", text)
         carrying = sorted(row["id"] for row in self.record["rows"]
                           if "NOT RUN" in json.dumps(row) or "NOT_ESTABLISHED" in json.dumps(row))
-        self.assertEqual(carrying, ["E6I-28-MQTT", "E6I-S-ASAM-MDF-FWD", "E6I-S-DBC-FWD",
-                                    "E6I-S-DDS-XTYPES-FWD", "E6I-S-GRAPHQL-FWD", "E6I-S-KUKSA-FWD",
-                                    "E6I-S-MQTT-FWD", "E6I-S-OPC-UA-FWD", "E6I-S-VSS-FWD",
-                                    "E6I-S-VSS-INV", "E6I-X-UPSTREAM-BENCH"],
+        self.assertEqual(carrying, ["E6I-28-MQTT", "E6I-S-AMQP-FWD", "E6I-S-ASAM-MDF-FWD",
+                                    "E6I-S-ASYNCAPI-FWD", "E6I-S-CAN-FRAME", "E6I-S-DBC-FWD",
+                                    "E6I-S-DDS-FWD", "E6I-S-DDS-XTYPES-FWD", "E6I-S-DOIP-FWD",
+                                    "E6I-S-FMI-FWD", "E6I-S-GRAPHQL-FWD", "E6I-S-GRPC-FWD",
+                                    "E6I-S-KUKSA-FWD", "E6I-S-LIN-FWD", "E6I-S-MQTT-FWD",
+                                    "E6I-S-OPC-UA-FWD", "E6I-S-OPENAPI-FWD", "E6I-S-PROTOBUF-FWD",
+                                    "E6I-S-SHM-LAYOUT", "E6I-S-SPARKPLUG-B", "E6I-S-TSN-GCL",
+                                    "E6I-S-UDS-FWD", "E6I-S-VSS-FWD", "E6I-S-VSS-INV",
+                                    "E6I-X-UPSTREAM-BENCH"],
                          "the fail-closed tokens no longer sit in the rows that earned a tier; "
                          "a disclaimer moved into prose the gate cannot attribute")
 
@@ -916,12 +936,28 @@ class TierMustBeEarnedByExecutionTest(unittest.TestCase):
         # 15 at the revision this class was written, re-measured 2026-12-30 as 21: interoperability
         # wave A added six tiered rows whose citations sit under src/, and the list of cited symbols
         # grew by the six they dereference. Growth in both, never a substitution.
-        self.assertEqual(len(self.tiered), 21, f"expected the 21 tiered src-cited rows, saw {len(self.tiered)}")
+        # Re-measured the same day again as 30, and the symbol census from 12 names to 22: wave D added
+        # nine rows (seven METADATA_PROJECTION, two SYNTHETIC_EXCHANGE), each citing the entry point its
+        # executed test actually dereferences. Measured with the same predicate this class uses, not
+        # transcribed; both lists grew, and `test_a_symbol_no_test_reaches_goes_red` still proves the
+        # execution arm refuses a symbol nobody calls.
+        # Re-measured 2026-12-30 (interoperability wave E) as 35 rows and 27 symbols: wave E added five
+        # SYNTHETIC_EXCHANGE rows (CAN frame, DDS topic, gRPC wire, SHM layout, TSN gate control list), each
+        # citing the encoder its executed test dereferences. The predicate -- tier above DECLARATION and a
+        # citation under src/ -- is byte-identical to the one above; only the census moved, and it moved by
+        # exactly the rows this wave earned.
+        self.assertEqual(len(self.tiered), 35, f"expected the 35 tiered src-cited rows, saw {len(self.tiered)}")
         self.assertEqual(sorted({row["implementation"]["symbol"] for row in self.tiered}),
-                         ["compose", "dbc_exchange", "exchange_local", "exchange_virtual", "mapping",
-                          "project", "project_pinned", "project_row_read_exchange", "project_speed",
-                          "read_event_publish", "require_admitted", "reverse_lookup",
-                          "write_edition6_file"])
+                         ["compose", "dbc_exchange", "edition6_did_binding", "edition6_exchange_for_tuple",
+                          "edition6_grpc_exchange", "edition6_projection_for_tuple",
+                          "edition6_protobuf_exchange", "edition6_schedule_for_tuple",
+                          "edition6_sparkplug_exchange", "encode_frame_for_tuple", "encode_keyed_diagnostic",
+                          "encode_speed_sample",
+                          "exchange_local",
+                          "exchange_virtual", "mapping", "project", "project_document", "project_pinned",
+                          "project_row_read_exchange", "project_speed", "read_event_publish",
+                          "registered_round_trip", "require_admitted", "reverse_lookup", "round_trip",
+                          "stream_layout_for_tuple", "write_edition6_file"])
 
     def test_every_tiered_row_is_reached_by_a_test(self) -> None:
         unexecuted = [(row["id"], row["evidence_tier"], row["implementation"]["symbol"])
@@ -1103,10 +1139,20 @@ class Edition6InteropRefusalSurfaceTest(unittest.TestCase):
         from "silently dropped from the test", so the split is now derived from the rows and the
         assertion is that the derivation and the live surface agree for every one of the 32 catalogue
         tuples. The counts stay pinned so an empty partition still fails.
+
+        Re-measured 2026-12-30 (interoperability wave D) as the 20/12 split below: nine more catalogue
+        tuples moved from refusal to admission, and each admitted tuple is still checked against the row
+        that earns it and its tier in the loops that follow. The split was counted by running the live
+        surface over the ledger's catalogue rows, not by hand.
+
+        Re-measured 2026-12-30 (interoperability wave E) as the 25/7 split below: the CAN, DDS, gRPC, SHM
+        and TSN catalogue tuples each earned a SYNTHETIC_EXCHANGE row, which clears the admission floor.
+        The predicate is untouched -- the live surface is still run over all 32 catalogue tuples and both
+        partitions are still derived from the rows -- so this is census growth, not a widened threshold.
         """
         admit, refuse = self._classify()
         admissible = self._admissible_tuples()
-        self.assertEqual((len(admit), len(refuse)), (11, 21),
+        self.assertEqual((len(admit), len(refuse)), (25, 7),
                          f"the admitted/refusing split moved: admitted "
                          f"{sorted(a for a, _ in admit)}")
         self.assertEqual(len(admit) + len(refuse), len(self.catalogue),
@@ -1129,7 +1175,24 @@ class Edition6InteropRefusalSurfaceTest(unittest.TestCase):
     def test_catalogue_only_targets_refuse_and_name_the_missing_authority(self) -> None:
         """Every refusing tuple must name the rule and the gap, not merely decline."""
         _, refuse = self._classify()
-        self.assertGreaterEqual(len(refuse), 20, "the refusing partition went vacuously small")
+        admissible = self._admissible_tuples()
+        # Measured 2026-12-30 (deep review) as a floor of 20; interoperability wave D made that number
+        # unmeetable by a *correct* ledger, because nine more catalogue tuples earned a tier and the
+        # truthful census is 12. Lowering the bound alone would have been a relaxation, so the anti-vacuity
+        # it existed for is now structural and exact rather than one-sided: the refusing ids must be
+        # derivable from the rows -- an empty partition can only satisfy that if every tuple is tiered, and
+        # the partition-sum law in test_the_surface_partitions_the_catalogue_and_the_split_is_derivable
+        # pins that arithmetic -- and the count is pinned to the measured census, so a tuple that quietly
+        # leaves this test's view is as loud as one that leaves the ledger. Growth is loud too.
+        self.assertEqual([cid for cid, _ in refuse],
+                         [row["id"] for row in self.catalogue
+                          if (row["target"], row["edition"], row["selector"]) not in admissible],
+                         "the surface refused a different set than the rows support: the partition is no "
+                         "longer derived from the ledger")
+        self.assertEqual(len(refuse), 7,
+                         "the refusing partition no longer matches the wave E census of 2026-12-30 "
+                         "(25 admitted, 7 refusing, measured by running the live surface over all 32 "
+                         "catalogue tuples); re-derive it from the rows before touching this number")
         for catalog_id, caught in refuse:
             with self.subTest(catalog=catalog_id):
                 message = str(caught)
@@ -1361,6 +1424,12 @@ class Edition6InteropRefusalSurfaceTest(unittest.TestCase):
 
 WAVE_B_KEY = "test_hardening_wave_b_2026-12-30"
 WAVE_C_KEY = "implementation_wave_c_2026-12-30"
+WAVE_D_KEY = "implementation_wave_d_2026-12-30"
+WAVE_E_KEY = "implementation_wave_e_2026-12-30"
+# Added 2026-12-30 (interoperability wave E). Joining the tuple, rather than being checked by an adjacent
+# copy, is what makes this record falsifiable by the same instrument as waves B, C and D.
+WAVE_KEYS = (WAVE_B_KEY, WAVE_C_KEY, WAVE_D_KEY, WAVE_E_KEY)
+WAVE_LABELS = {WAVE_B_KEY: "wave B", WAVE_C_KEY: "wave C", WAVE_D_KEY: "wave D", WAVE_E_KEY: "wave E"}
 WAVE_METHOD = re.compile(r"def (test_[a-z0-9_]+)")
 
 
@@ -1382,6 +1451,46 @@ def wave_live_methods(rel: str):
     return None if not path.is_file() else wave_test_methods(path.read_text(encoding="utf-8"))
 
 
+def wave_cited_paths(rev: str) -> set[str] | None:
+    """The `src/` paths the ledger cited at `rev`, read from that revision's own ledger blob.
+
+    None when the object is unreachable, which the caller must report rather than treat as "cited nothing".
+    A wave record's `uncited_modules` is a claim about the revision the wave committed, so it can only be
+    re-derived against the rows that existed then -- the same mistake `methods_after` made before
+    `count_basis_dated_2026-12-30`, and the reason a later wave's honest row addition read as a defect.
+    """
+    blob = wave_blob(rev, "docs/governance/oaif6-interop-capability-ledger-2026-12-28.json")
+    if blob is None:
+        return None
+    try:
+        rows = json.loads(blob)["rows"]
+    except (json.JSONDecodeError, KeyError, TypeError):
+        return None
+    return {(r.get("implementation") or {}).get("path") for r in rows if r.get("implementation")} - {None}
+
+
+def wave_chain_link(prev_head: str, base: str):
+    """Measure whether a wave's base continues the previous wave's head.
+
+    Rewritten 2026-12-30 (interoperability wave E). The law used to be a shared SHA prefix, which only ever
+    held while a wave was cut from the exact commit the previous wave landed on. Wave E is cut from the
+    pre-main tip, which descends from wave D's head ``407370873e72`` without naming it, so the prefix test
+    would have refused an honest record and invited the wrong repair -- editing the recorded base until it
+    matched. Ancestry is the claim the prefix was standing in for, and it subsumes the prefix case: every
+    commit that shares a prefix with another is its descendant or its ancestor. Measured with
+    ``git merge-base --is-ancestor <previous head> <this base>`` (rc 0 ancestor, rc 1 not, anything else an
+    object this clone cannot read). Returns True, False or None, and None is reported as a measurement
+    failure by the caller rather than folded into "does not continue".
+    """
+    proc = subprocess.run(["git", "merge-base", "--is-ancestor", prev_head, base], cwd=REPO,
+                          capture_output=True, text=True, timeout=120)
+    if proc.returncode == 0:
+        return True
+    if proc.returncode == 1:
+        return False
+    return None
+
+
 def wave_record_findings(record: dict, live_counts: dict | None = None) -> list[str]:
     """Every way the wave records can disagree with the tree, returned as data instead of raised.
 
@@ -1393,44 +1502,74 @@ def wave_record_findings(record: dict, live_counts: dict | None = None) -> list[
     if not b or not c:
         return [f"missing wave record(s): {[k for k in (WAVE_B_KEY, WAVE_C_KEY) if not record.get(k)]}"]
     base = c["base"]
-    head = c.get("head")
     overrides = dict(live_counts or {})
+    ordered = [(WAVE_LABELS[k], record[k]) for k in WAVE_KEYS if isinstance(record.get(k), dict)]
+    # A record that names its lanes is one this instrument can reconcile file-by-file. Wave B predates the
+    # lane table, so it is carried by law 3 (its counts reproduce at wave C's base) and by the chain law.
+    laneled = [(label, rec) for label, rec in ordered if rec.get("lanes")]
 
-    lane_tests = {f for lane in c["lanes"].values() for f in lane["test_files"]}
-    lane_src = {f for lane in c["lanes"].values() for f in lane["src_files"]}
+    def lane_files(rec: dict, half: str) -> set[str]:
+        return {f for lane in rec["lanes"].values() for f in lane[half]}
 
-    # 1. wave C's after-counts are a claim about the revision wave C committed, so they are re-derived from
-    #    that revision's blobs and not from a tree that later waves keep editing; and the live tree may only
-    #    grow past them, because a wave that removes another wave's test methods has to be visible.
-    if not head:
-        findings.append("the wave-C record pins no head revision, so its after-counts cannot be re-derived")
-    for rel, row in sorted(c["test_files"].items()):
-        if head:
-            blob = wave_blob(head, rel)
-            if blob is None:
-                findings.append(f"{rel}: no blob at wave C head {head[:9]}, so wave C's count for it "
-                                f"cannot be re-derived")
-            else:
-                got = wave_test_methods(blob)
-                if got != row["methods_after"]:
-                    findings.append(f"{rel}: wave C records methods_after {row['methods_after']}, "
-                                    f"{head[:9]} carries {got}")
-        live = overrides[rel] if rel in overrides else wave_live_methods(rel)
-        if live is None:
-            findings.append(f"{rel}: recorded in the wave-C map, absent from the working tree")
-        elif live < row["methods_after"]:
-            findings.append(f"{rel}: the working tree has {live} methods where wave C published "
-                            f"{row['methods_after']} -- wave C's tests were removed")
-    for rel in sorted(lane_tests - set(c["test_files"])):
-        findings.append(f"{rel}: a lane's own file list names it, but the wave-C test_files map omits it")
-    for rel in sorted(set(c["test_files"]) - lane_tests):
-        findings.append(f"{rel}: in the wave-C map, but no lane's file list admits editing it")
+    # 1. an after-count is a claim about the revision the wave committed, so it re-derives from that revision's
+    #    blobs; and the live tree may only grow past it, because a wave that removes another wave's test
+    #    methods has to stay visible. Run over every lane-bearing record, so wave E cannot repeat the mistake
+    #    that made wave D's honest test additions read as wave C documentation defects.
+    for label, rec in laneled:
+        rh = rec.get("head")
+        if not rh:
+            findings.append(f"the {label} record pins no head revision, so its after-counts cannot be "
+                            f"re-derived from an object that cannot drift")
+        for rel, row in sorted(rec["test_files"].items()):
+            if rh:
+                blob = wave_blob(rh, rel)
+                if blob is None:
+                    findings.append(f"{rel}: no blob at {label} head {rh[:9]}, so {label}'s count for it "
+                                    f"cannot be re-derived")
+                else:
+                    got = wave_test_methods(blob)
+                    if got != row["methods_after"]:
+                        findings.append(f"{rel}: {label} records methods_after {row['methods_after']}, "
+                                        f"{rh[:9]} carries {got}")
+            live = overrides[rel] if rel in overrides else wave_live_methods(rel)
+            if live is None:
+                findings.append(f"{rel}: recorded in the {label} map, absent from the working tree")
+            elif live < row["methods_after"]:
+                findings.append(f"{rel}: the working tree has {live} methods where {label} published "
+                                f"{row['methods_after']} -- {label}'s tests were removed")
+        lane_tests = lane_files(rec, "test_files")
+        lane_src = lane_files(rec, "src_files")
+        for rel in sorted(lane_tests - set(rec["test_files"])):
+            findings.append(f"{rel}: a lane's own file list names it, but the {label} test_files map omits it")
+        for rel in sorted(set(rec["test_files"]) - lane_tests):
+            findings.append(f"{rel}: in the {label} map, but no lane's file list admits editing it")
+        for rel in sorted(lane_src - set(rec.get("src_files", {}))):
+            findings.append(f"{rel}: a lane's own file list names it, but the {label} src_files map omits it")
+        for rel in sorted(set(rec.get("src_files", {})) - lane_src):
+            findings.append(f"{rel}: in the {label} src_files map, but no lane's file list admits editing it")
 
-    # 2. the chain: what wave B left is what wave C says it found.
-    for rel, row in sorted(c["test_files"].items()):
-        if rel in b["test_files"] and row["methods_before"] != b["test_files"][rel]["methods_after"]:
-            findings.append(f"{rel}: wave C records {row['methods_before']} methods before its own work, "
-                            f"where wave B published {b['test_files'][rel]['methods_after']}")
+    # 2. the chain: what the previous wave published is what the next wave says it found, and the next wave is
+    #    cut from the revision the previous one committed (or a descendant of it), never from an earlier
+    #    ancestor. Rewritten 2026-12-30 (interoperability wave E) from a shared-SHA-prefix test to ancestry:
+    #    wave E is cut from the pre-main tip, which descends from wave D's head without sharing its prefix, so
+    #    the old test refused a true record. The prefix case still passes, because a prefix match implies
+    #    ancestry here; an unreadable object is a measurement failure, not a "no".
+    for (pl, prev), (label, rec) in zip(ordered, ordered[1:]):
+        if prev.get("head") and rec.get("base"):
+            chain = wave_chain_link(prev["head"], rec["base"])
+            if chain is False:
+                findings.append(f"{label}: base {rec['base'][:9]} is not a descendant of {pl}, whose head is "
+                                f"{prev['head'][:9]} -- the wave was cut from an earlier revision than the "
+                                f"one it claims to continue")
+            elif chain is None:
+                findings.append(f"{label}: cannot measure whether base {rec['base'][:9]} continues {pl} "
+                                f"{prev['head'][:9]}: git merge-base --is-ancestor returned neither yes nor "
+                                f"no, so an object is unreachable from this clone")
+        for rel, row in sorted(rec.get("test_files", {}).items()):
+            link = prev.get("test_files", {}).get(rel)
+            if link and row["methods_before"] != link["methods_after"]:
+                findings.append(f"{rel}: {label} records {row['methods_before']} methods before its own work, "
+                                f"where {pl} published {link['methods_after']}")
 
     # 3. wave B's published counts reproduce at the revision wave C was cut from.
     for rel, row in sorted(b["test_files"].items()):
@@ -1444,38 +1583,61 @@ def wave_record_findings(record: dict, live_counts: dict | None = None) -> list[
                             f"{base[:9]} carries {got}")
 
     # 4. totals are derived from their own maps, never typed beside them.
-    after = sum(v["methods_after"] for v in c["test_files"].values())
-    before = sum(v["methods_before"] or 0 for v in c["test_files"].values())
-    t = c["totals"]
-    if t["methods_after"] != after:
-        findings.append(f"totals.methods_after is {t['methods_after']}, the map sums to {after}")
-    if t["methods_before"] != before:
-        findings.append(f"totals.methods_before is {t['methods_before']}, the map sums to {before}")
-    if t["methods_added"] != after - before:
-        findings.append(f"totals.methods_added is {t['methods_added']}, the maps differ by {after - before}")
-    if t["test_files"] != len(c["test_files"]) or t["src_modules"] != len(c["src_files"]):
-        findings.append(f"totals file counts are {t['test_files']}/{t['src_modules']}, the maps hold "
-                        f"{len(c['test_files'])}/{len(c['src_files'])}")
-    if t["files_touched"] != len(c["test_files"]) + len(c["src_files"]):
-        findings.append("totals.files_touched does not equal the wave-C maps' own union")
-    if set(lane_src) != set(c["src_files"]):
-        findings.append("the lane table and the wave-C src_files map name different modules")
+    for label, rec in ordered:
+        t, tf = rec.get("totals"), rec.get("test_files")
+        if not t or not tf:
+            continue
+        after = sum(v["methods_after"] for v in tf.values())
+        before = sum(v["methods_before"] or 0 for v in tf.values())
+        if t.get("methods_after") != after:
+            findings.append(f"{label} totals.methods_after is {t.get('methods_after')}, the map sums to {after}")
+        if t.get("methods_before") != before:
+            findings.append(f"{label} totals.methods_before is {t.get('methods_before')}, the map sums to "
+                            f"{before}")
+        if "methods_added" in t and t["methods_added"] != after - before:
+            findings.append(f"{label} totals.methods_added is {t['methods_added']}, the maps differ by "
+                            f"{after - before}")
+        if "test_files" in t and t["test_files"] != len(tf):
+            findings.append(f"{label} totals.test_files is {t['test_files']}, the map holds {len(tf)}")
+        if "src_modules" in t and t["src_modules"] != len(rec.get("src_files", {})):
+            findings.append(f"{label} totals.src_modules is {t['src_modules']}, the map holds "
+                            f"{len(rec.get('src_files', {}))}")
+        if "files_touched" in t and t["files_touched"] != len(tf) + len(rec.get("src_files", {})):
+            findings.append(f"{label} totals.files_touched does not equal the record's own maps' union")
+        if rec.get("lanes") and lane_files(rec, "src_files") != set(rec.get("src_files", {})):
+            findings.append(f"the lane table and the {label} src_files map name different modules")
 
-    # 5. the uncited census: which hardened modules no row cites. Lawful (a DECLARATION row owes no
-    #    citation) and worth pinning, so the day a citation is added the record has to move with it.
-    cited = {(r.get("implementation") or {}).get("path") for r in record["rows"] if r.get("implementation")}
-    cited.discard(None)
-    expect = sorted(lane_src - cited)
-    if expect != sorted(c["uncited_modules"]):
-        findings.append(f"uncited_modules is stale: the tree says {expect}, the record says "
-                        f"{sorted(c['uncited_modules'])}")
-    for cite in c["row_citations"]:
-        row = next((r for r in record["rows"] if r["id"] == cite["row"]), None)
-        if row is None or (row.get("implementation") or {}).get("path") != cite["path"]:
-            findings.append(f"{cite['row']}: the wave-C record cites a row whose implementation moved")
-        elif row.get("evidence_tier") != cite["tier"]:
-            findings.append(f"{cite['row']}: recorded tier {cite['tier']}, the ledger says "
-                            f"{row.get('evidence_tier')} -- a tier moved without a wave record saying so")
+    # 5. the uncited census: which hardened modules no row cited. Lawful (a DECLARATION row owes no citation)
+    #    and worth pinning -- but as a claim about the wave's own revision. Rows a later wave adds can only
+    #    shrink the set; a module that leaves it gained a citation, and one that joins it had one deleted.
+    live_cited = {(r.get("implementation") or {}).get("path") for r in record["rows"]
+                  if r.get("implementation")} - {None}
+    for label, rec in laneled:
+        recorded = sorted(rec.get("uncited_modules", []))
+        rh = rec.get("head")
+        if not rh:
+            continue
+        cited_at = wave_cited_paths(rh)
+        if cited_at is None:
+            findings.append(f"{label}: the ledger blob at {rh[:9]} is unreadable, so its uncited census "
+                            f"cannot be re-derived")
+            continue
+        expect = sorted(lane_files(rec, "src_files") - cited_at)
+        if expect != recorded:
+            findings.append(f"uncited_modules is stale at {rh[:9]}: that revision says {expect}, the record "
+                            f"says {recorded}")
+        lost = sorted(p for p in lane_files(rec, "src_files") - set(recorded) if p not in live_cited)
+        if lost:
+            findings.append(f"{label}: {lost} were cited at {rh[:9]} and no row cites them now -- a citation "
+                            f"was deleted without a record saying so")
+    for label, rec in laneled:
+        for cite in rec.get("row_citations", []):
+            row = next((r for r in record["rows"] if r["id"] == cite["row"]), None)
+            if row is None or (row.get("implementation") or {}).get("path") != cite["path"]:
+                findings.append(f"{cite['row']}: the {label} record cites a row whose implementation moved")
+            elif row.get("evidence_tier") != cite["tier"]:
+                findings.append(f"{cite['row']}: recorded tier {cite['tier']}, the ledger says "
+                                f"{row.get('evidence_tier')} -- a tier moved without a wave record saying so")
     return findings
 
 
@@ -1554,6 +1716,54 @@ class WaveRecordCurrencyTest(unittest.TestCase):
                 "evidence_tier", "VIRTUAL_WIRE_EVIDENCE" if cite["tier"] != "VIRTUAL_WIRE_EVIDENCE"
                 else "METADATA_PROJECTION")))
         self.assertTrue(any("tier" in f for f in findings), findings)
+
+    def test_a_base_cut_from_an_earlier_revision_goes_red(self) -> None:
+        """The chain law stays a law after the ancestry rewrite, not a formality.
+
+        Added 2026-12-30 (interoperability wave E). Wave E's base is a descendant of wave D's head rather
+        than a SHA-prefix continuation of it, which is what forced the rewrite; this control proves the
+        rewritten law still refuses a wave that claims to continue something it was not cut from. Wave D's
+        own base is the counterexample: it is an ancestor of wave D's head, so pointing wave E at it is not
+        ancestry, and the finding must name wave D.
+        """
+        findings = wave_record_findings(self.mutated(
+            lambda r: r[WAVE_E_KEY].update(base=r[WAVE_D_KEY]["base"])))
+        self.assertTrue(any("is not a descendant of wave D" in f for f in findings), findings)
+
+    def test_an_unreadable_revision_is_a_measurement_failure_not_a_pass(self) -> None:
+        """A base git cannot read must not silently satisfy the chain law."""
+        findings = wave_record_findings(self.mutated(
+            lambda r: r[WAVE_E_KEY].update(base="0000000000000000000000000000000000000000")))
+        self.assertTrue(any("cannot measure whether base" in f for f in findings), findings)
+
+    def test_a_wrong_wave_e_count_goes_red(self) -> None:
+        """Wave E is checked by this instrument, so a false number in its record is refusable."""
+        rel = sorted(self.record[WAVE_E_KEY]["test_files"])[0]
+        findings = wave_record_findings(self.mutated(
+            lambda r: r[WAVE_E_KEY]["test_files"][rel].update(methods_after=0)))
+        self.assertTrue(any(rel in f and "wave E" in f for f in findings), findings)
+
+    def test_a_wave_record_nobody_reads_goes_red(self) -> None:
+        """Every dated wave block in the ledger must be inside WAVE_KEYS.
+
+        Added 2026-12-30 (interoperability wave E). Waves B, C and D each arrived with a record and an
+        instrument written for it; nothing anywhere said that the next wave has to join the tuple. That is
+        the silent-failure shape this law exists to close: a record outside WAVE_KEYS is an unchecked claim,
+        and the suite stays green while it rots. The census reads the ledger's own top-level keys, so a wave
+        F that forgets to join goes red here rather than in review.
+        """
+        dated = {key for key in self.record
+                 if re.match(r"^(implementation|test_hardening)_wave_[a-z]_2026-12-30$", key)}
+        # Wave A is excluded by identity, not by a looser pattern, and the exclusion is a finding rather than
+        # a pass: `implementation_wave_a_2026-12-30` predates the lane schema (it carries `targets` with
+        # per-module `lines`, `test_methods` and a `strongest_citation`, and pins no `base`, `head` or
+        # `test_files` map), so none of the five laws above can read it and its module censuses are
+        # re-derived by nothing. Naming it here keeps that invisible in exactly one place, and a wave F that
+        # joins the ledger without joining WAVE_KEYS still goes red on the set comparison.
+        self.assertEqual(dated - set(WAVE_KEYS), {"implementation_wave_a_2026-12-30"},
+                         "the ledger carries an unaccounted wave record this instrument never reads")
+        self.assertEqual(set(WAVE_KEYS) - dated, set(),
+                         "WAVE_KEYS names a record the ledger no longer carries")
 
 
 if __name__ == "__main__":

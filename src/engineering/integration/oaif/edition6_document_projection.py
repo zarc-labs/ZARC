@@ -749,9 +749,13 @@ def admission_state(target: str, edition: str, selector: str, *,
                     direction: str = "out") -> dict[str, Any]:
     """What the ledger itself says about admitting this projection, measured rather than asserted.
 
-    :func:`ledger.require_admitted` grades from the committed register, whose two document rows still say
-    `DECLARATION` with a `binding_surface` of `ABSENT`, so it refuses today. That refusal is the honest
-    current state of the register; this module surfaces it instead of claiming to have changed it.
+    :func:`ledger.require_admitted` grades from the committed register. Corrected 2026-12-30
+    (interoperability wave E integration): when this function was written its two document rows said
+    `DECLARATION` with a `binding_surface` of `ABSENT`, so the honest answer was a refusal, and
+    interoperability wave D earned `E6I-S-OPENAPI-FWD` and `E6I-S-ASYNCAPI-FWD` at
+    `METADATA_PROJECTION` with `REAL_IMPLEMENTATION` surfaces. The function is unchanged by that: it
+    reports whichever state the register holds, including the winning row's tier and surface when the
+    tuple is admitted, and it never manufactures either.
     """
     try:
         row = ledger.require_admitted(target, edition, selector, direction)
