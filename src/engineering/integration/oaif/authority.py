@@ -200,7 +200,7 @@ def _hex(value: Any, width: int) -> bool:
 def _checked_path(value: Any, where: str) -> str:
     if not isinstance(value, str) or not value:
         raise RecordError(f"{where}: path must be a non-empty string")
-    if value.startswith("/") or ".." in value.split("/") or "\\" in value or ":" in value:
+    if any(part in {"", ".", ".."} for part in value.split("/")) or "\\" in value or ":" in value or "\x00" in value:
         raise RecordError(f"{where}: path must be a relative POSIX path inside the corpus: {value!r}")
     return value
 
