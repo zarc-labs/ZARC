@@ -147,8 +147,8 @@
         "vendor_sdk": "a reference application may target Zephyr or the host OS, not a middleware SDK"
       },
       "expect_classes": {
-        "contract_api": 11,
-        "zephyr": 16,
+        "contract_api": 12,
+        "zephyr": 18,
         "vendor_sdk": 0
       }
     },

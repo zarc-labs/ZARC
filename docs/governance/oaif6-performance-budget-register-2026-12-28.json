@@ -64,7 +64,7 @@
     },
     "named_in_workflows": [
       {
-        "citation": ".github/workflows/native-review.yml:192",
+        "citation": ".github/workflows/native-review.yml:194",
         "text": "tests.platform.test_resource_high_water",
         "note": "step named Execute the complete resource high-water regression module"
       },
@@ -201,7 +201,7 @@
       "oracle_class": "PINNED_SPECIFICATION",
       "budget_schema": "zarc.resource-high-water (reconcile signature)",
       "budget_instance": "ABSENT",
-      "hosted_command": ".github/workflows/native-review.yml:192 (runs tests.platform.test_resource_high_water; it exercises the reconciliation logic, not a target build size)",
+      "hosted_command": ".github/workflows/native-review.yml:194 (runs tests.platform.test_resource_high_water; it exercises the reconciliation logic, not a target build size)",
       "evidence_tier": "HARNESS_HOSTED",
       "execution": "NOT RUN",
       "approval": "NOT RECORDED",
@@ -364,7 +364,7 @@
       "oracle_class": "CALLER_DECLARED_APPROVAL_REFERENCED",
       "budget_schema": "zarc.resource-high-water",
       "budget_instance": "ABSENT",
-      "hosted_command": ".github/workflows/native-review.yml:192",
+      "hosted_command": ".github/workflows/native-review.yml:194",
       "evidence_tier": "HARNESS_HOSTED",
       "execution": "NOT RUN",
       "approval": "NOT RECORDED"

@@ -182,11 +182,13 @@ class HostedStepBinding(unittest.TestCase):
     def test_a_step_renumbered_by_one_line_is_caught_where_the_text_moved(self):
         clone = copy.deepcopy(load_performance())
         step = clone["measured_hosted_wiring"]["named_in_workflows"][0]
-        # The recorded suite really is run at native-review.yml:192; pointing the same text one line up
-        # lands on the step's `- name:` header, which is exactly the drift a bare path:line check misses.
-        step["citation"] = ".github/workflows/native-review.yml:191"
+        # The recorded suite really is run at native-review.yml:194 (the step header sits on 193, the
+        # line one above, after the CAN FD fixture provisioning moved this block down two lines on
+        # 2026-12-30); pointing the same text one line up lands on that `- name:` header, which is
+        # exactly the drift a bare path:line check misses.
+        step["citation"] = ".github/workflows/native-review.yml:193"
         findings = bind_performance(clone)
-        self.assertTrue(any("not on line 191" in text for text in findings), findings)
+        self.assertTrue(any("not on line 193" in text for text in findings), findings)
 
     def test_the_discovery_root_must_still_be_the_aggregate_campaign(self):
         clone = copy.deepcopy(load_performance())
@@ -440,7 +442,8 @@ class TotalDocumentLoading(unittest.TestCase):
                 load_document(path)
 
     def test_a_digest_pin_is_honoured_and_a_mismatch_is_fatal(self):
-        raw = io.open(ROOT / PERFORMANCE_REL, "rb").read()
+        with io.open(ROOT / PERFORMANCE_REL, "rb") as handle:
+            raw = handle.read()
         pin = hashlib.sha256(raw).hexdigest()
         self.assertEqual(load_document(ROOT / PERFORMANCE_REL, expected_sha256=pin)["schema"],
                          "zarc.oaif6-performance-budget-register/1")
