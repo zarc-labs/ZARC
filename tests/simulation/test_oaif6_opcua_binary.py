@@ -32,6 +32,41 @@ def uint16_array_variant(dimension_count, dimensions):
     body += b"".join(struct.pack("<i", d) for d in dimensions)
     return bytes([0x05 | 0x80 | 0x40]) + body
 
+#: The shapes the ExpandedNodeId mask law is about. ``encode_expanded_node_id`` refuses to write a server
+#: index on the two forms that carry no UInt32 namespace, so those bytes never come from this codec -- but a
+#: peer may still send them. ``frame_expanded`` reproduces that function's byte layout *without* its
+#: server-index guard, which is exactly what a non-conforming peer's message looks like; the accepted shapes
+#: are asserted byte-identical to the encoder's own output, so the helper cannot drift from the layout.
+URI_TEXT = "urn:zarc-labs:oaif6:synthetic"
+SERVER_INDEX = 3
+HAS_URI = 0x80
+HAS_SERVER = 0x40
+NO_UINT32_NAMESPACE_FORMS = ("two_byte", "four_byte")
+EXPANDED_FORM_SAMPLES = (
+    ("two_byte", node_id(0, 5)), ("four_byte", node_id(2, 300)), ("numeric", node_id(1, 65792)),
+    ("string", node_id(2, "Zarc.Sample", "string")),
+    ("guid", node_id(3, "00112233-4455-6677-8899-aabbccddeeff", "guid")),
+    ("opaque", node_id(4, b"\x01\x02", "opaque")))
+
+
+def frame_expanded(inner, with_uri, with_server):
+    """ExpandedNodeId bytes for one NodeId record and mask-bit pair, built without the module's guard."""
+    body = encode_node_id(inner)
+    mask = (HAS_URI if with_uri else 0) | (HAS_SERVER if with_server else 0)
+    tail = (encode_string(URI_TEXT) if with_uri else b"")
+    tail += struct.pack("<I", SERVER_INDEX) if with_server else b""
+    return bytes([body[0] | mask]) + body[1:] + tail
+
+
+def refusal_token(call):
+    """The machine token a call refuses with, or ``None`` when it accepts the input."""
+    try:
+        call()
+    except OpcuaRefusal as error:
+        return error.reason
+    return None
+
+
 #: A hand-computed instant: 2000-01-01T00:00:00Z is 946684800 Unix seconds, and the epoch offset between
 #: 1601-01-01 and 1970-01-01 is 369 years x 365 days + 89 leap days = 134774 days = 116444736000000000
 #: 100-nanosecond ticks. Adding 946684800 x 10^7 gives the value asserted below.
@@ -487,6 +522,69 @@ class ExpandedNodeIdRefusals(RefusalTokenPin):
     def test_server_index_must_be_a_uint32(self):
         self.pin("SERVER_INDEX_OUT_OF_RANGE", "server index -1",
                  lambda: encode_expanded_node_id({"node_id": node_id(1, 65792), "server_index": -1}))
+
+
+class ExpandedNodeIdMaskSymmetry(RefusalTokenPin):
+    """The decode-side half of the server-index form law stated by ``encode_expanded_node_id``.
+
+    The module says a server index is offered only on the forms carrying a UInt32 namespace and that "both
+    refuse a server index instead of silently dropping it". Wave B measured that the decode side could not
+    refuse anything: its guard's ``id_type == "numeric"`` disjunct holds for every tag that survives the
+    NodeId body decode, so a sweep of all 256 first bytes produced zero ``EXPANDED_NODE_ID_MASK`` while
+    0x40, 0x41 and 0xC0 decoded with a server index this codec refuses to emit. These pins give the guard a
+    firing input and pin the symmetry in both directions.
+    """
+
+    def test_server_bit_on_the_two_byte_form_refuses(self):
+        self.pin("EXPANDED_NODE_ID_MASK", "byte 0x40 sets the server-index bit on the two-byte",
+                 lambda: decode_expanded_node_id(Cursor(frame_expanded(node_id(0, 5), False, True))))
+
+    def test_server_bit_on_the_four_byte_form_refuses(self):
+        self.pin("EXPANDED_NODE_ID_MASK", "byte 0x41 sets the server-index bit on the four-byte",
+                 lambda: decode_expanded_node_id(Cursor(frame_expanded(node_id(2, 300), False, True))))
+
+    def test_both_mask_bits_on_the_two_byte_form_refuse(self):
+        """0xC0 is the shape wave B named: a numeric identifier coming back with server_index = 3."""
+        self.pin("EXPANDED_NODE_ID_MASK", "byte 0xc0 sets the server-index bit on the two-byte",
+                 lambda: decode_expanded_node_id(Cursor(frame_expanded(node_id(0, 5), True, True))))
+
+    def test_the_uri_bit_alone_still_decodes_on_every_form(self):
+        """Not a widening: the encoder offers the namespace URI on all six forms, so the decoder keeps it."""
+        for label, inner in EXPANDED_FORM_SAMPLES:
+            decoded = decode_expanded_node_id(Cursor(frame_expanded(inner, True, False)))
+            self.assertEqual(decoded["namespace_uri"], URI_TEXT, label)
+            self.assertIsNone(decoded["server_index"], label)
+
+    def test_the_server_bit_still_decodes_on_the_uint32_namespace_forms(self):
+        """The repair is targeted, not blunt: numeric, string, guid and opaque still ride with a server."""
+        for label, inner in EXPANDED_FORM_SAMPLES[2:]:
+            decoded = decode_expanded_node_id(Cursor(frame_expanded(inner, False, True)))
+            self.assertEqual(decoded["server_index"], SERVER_INDEX, label)
+
+    def test_the_decoder_refuses_exactly_the_shapes_the_encoder_refuses(self):
+        """Twenty-four shapes: six minimal forms x the URI bit x the server bit, driven on both sides."""
+        refused = []
+        for label, inner in EXPANDED_FORM_SAMPLES:
+            for uri_bit in (False, True):
+                for server_bit in (False, True):
+                    record = {"node_id": inner}
+                    if uri_bit:
+                        record["namespace_uri"] = URI_TEXT
+                    if server_bit:
+                        record["server_index"] = SERVER_INDEX
+                    shape = f"{label} uri={uri_bit} server={server_bit}"
+                    narrow = server_bit and label in NO_UINT32_NAMESPACE_FORMS
+                    if narrow:
+                        refused.append(shape)
+                    self.assertEqual(refusal_token(lambda: encode_expanded_node_id(record)),
+                                     "SERVER_INDEX_FORM_UNSUPPORTED" if narrow else None, shape)
+                    self.assertEqual(refusal_token(lambda: decode_expanded_node_id(
+                        Cursor(frame_expanded(inner, uri_bit, server_bit)))),
+                        "EXPANDED_NODE_ID_MASK" if narrow else None, shape)
+                    if not narrow:
+                        self.assertEqual(encode_expanded_node_id(record),
+                                         frame_expanded(inner, uri_bit, server_bit), shape)
+        self.assertEqual(4, len(refused), f"the mask law fired on {refused}, not the four narrow shapes")
 
 
 class DateTimeDomainRefusals(RefusalTokenPin):
