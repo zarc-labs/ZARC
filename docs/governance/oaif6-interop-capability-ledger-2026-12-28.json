@@ -1561,7 +1561,7 @@
       ],
       "implementation": {
         "path": "src/engineering/simulation/oaif6_mqtt_transport.py",
-        "line": 929,
+        "line": 936,
         "symbol": "read_event_publish"
       },
       "reference_cases": [
