@@ -826,5 +826,112 @@ class SignalGeometryRefusalTests(unittest.TestCase):
         self.assertEqual(model.UNIT_TOKEN.pattern, r"[A-Za-z0-9][A-Za-z0-9_./%-]{0,31}")
 
 
+class _DuckEntry:
+    """Something that walks like a schedule row: has ``name`` and ``slot_index``, is not one.
+
+    :func:`validate_schedule` guards on ``isinstance`` rather than on attribute access, so the live
+    witness for ``SCHEDULE_ENTRY_INVALID`` has to be an object the later code in the same function
+    could happily read. A string would satisfy the guard's refusal without proving the check.
+    """
+
+    def __init__(self, name: str, slot_index: int) -> None:
+        self.name = name
+        self.slot_index = slot_index
+        self.frame_id = 17
+        self.data_length = 1
+        self.checksum_mode = "classic"
+        self.kind = "unconditional"
+        self.layout = ()
+        self.idle_data = b""
+
+
+class ScheduleLayerRefusalTests(unittest.TestCase):
+    """The schedule-table guards the census counted as never named under ``tests/``.
+
+    Four tokens, each reached by the smallest table that drives it, and each read for the operand it
+    names as well as the token: ``SCHEDULE_ENTRY_NAME_INVALID``, ``SCHEDULE_SLOT_INVALID``,
+    ``SCHEDULE_ENTRY_INVALID``, ``SCHEDULE_ENTRY_DUPLICATE``.
+    """
+
+    def setUp(self):
+        self.entry = model.ScheduleEntry(name="door_status", slot_index=0, frame_id=17,
+                                        data_length=2, checksum_mode="classic")
+
+    def test_schedule_entry_name_outside_the_identifier_form_refuses(self):
+        for name in ("Door_Status", "1door", "", "door status"):
+            refusal = refusal_of(lambda name=name: model.ScheduleEntry(
+                name=name, slot_index=0, frame_id=17, data_length=2))
+            self.assertEqual(refusal.reason, "SCHEDULE_ENTRY_NAME_INVALID", repr(name))
+            self.assertIn("schedule entry name", refusal.where)
+            self.assertIn("snake_case", str(refusal))
+        # The bound the shared identifier pattern actually draws, so a widened pattern is caught.
+        self.assertEqual(model.ScheduleEntry(name="d" * 64, slot_index=0, frame_id=17,
+                                           data_length=1).name, "d" * 64)
+        self.assertEqual(refusal_of(lambda: model.ScheduleEntry(name="d" * 65, slot_index=0,
+                                                              frame_id=17,
+                                                              data_length=1)).reason,
+                         "SCHEDULE_ENTRY_NAME_INVALID")
+
+    def test_slot_index_outside_the_table_bound_refuses_as_slot_not_as_shape(self):
+        for slot_index in (-1, model.MAX_SCHEDULE_ENTRIES):
+            refusal = refusal_of(lambda slot_index=slot_index: model.ScheduleEntry(
+                name="door_status", slot_index=slot_index, frame_id=17, data_length=2))
+            self.assertEqual(refusal.reason, "SCHEDULE_SLOT_INVALID", slot_index)
+            self.assertIn("door_status slot_index", refusal.where)
+        self.assertEqual(model.ScheduleEntry(name="door_status",
+                                           slot_index=model.MAX_SCHEDULE_ENTRIES - 1,
+                                           frame_id=17, data_length=2).slot_index,
+                         model.MAX_SCHEDULE_ENTRIES - 1)
+
+    def test_a_slot_index_that_is_not_an_exact_int_refuses(self):
+        # ``True`` sits inside 0..1023 for an ``int`` comparison; only the exact-type test refuses it,
+        # and a slot that silently means "position 1" is a schedule the reader cannot audit.
+        for slot_index in (True, 0.0, "0"):
+            refusal = refusal_of(lambda slot_index=slot_index: model.ScheduleEntry(
+                name="door_status", slot_index=slot_index, frame_id=17, data_length=2))
+            self.assertEqual(refusal.reason, "SCHEDULE_SLOT_INVALID", repr(slot_index))
+            self.assertIn("slot_index", refusal.where)
+
+    def test_a_table_holding_something_that_is_not_an_entry_refuses(self):
+        for intruder in (_DuckEntry("door_status", 1), {"name": "lamp", "slot_index": 1}, None):
+            table = (self.entry, intruder)
+            refusal = refusal_of(lambda table=table: model.validate_schedule(table))
+            self.assertEqual(refusal.reason, "SCHEDULE_ENTRY_INVALID", repr(intruder))
+            self.assertIn("schedule table", refusal.where)
+            self.assertIn("ScheduleEntry", str(refusal))
+
+    def test_the_executor_refuses_a_foreign_row_before_it_counts_replies(self):
+        """``run_schedule`` reaches ``SCHEDULE_ENTRY_INVALID`` through its own call to the validator."""
+        refusal = refusal_of(lambda: model.run_schedule((self.entry, _DuckEntry("door_status", 1)),
+                                                       (None, None)))
+        self.assertEqual(refusal.reason, "SCHEDULE_ENTRY_INVALID")
+        self.assertIn("schedule table", refusal.where)
+
+    def test_two_rows_with_one_name_refuse_the_table(self):
+        twin = model.ScheduleEntry(name="door_status", slot_index=1, frame_id=5, data_length=1)
+        refusal = refusal_of(lambda: model.validate_schedule((self.entry, twin)))
+        self.assertEqual(refusal.reason, "SCHEDULE_ENTRY_DUPLICATE")
+        self.assertIn("door_status", refusal.where)
+        self.assertIn("repeated entry name", str(refusal))
+
+    def test_a_repeated_name_and_a_repeated_slot_are_different_refusals(self):
+        """The two table-level laws are adjacent in ``validate_schedule`` and must not swap tokens."""
+        same_name = (self.entry, model.ScheduleEntry(name="door_status", slot_index=1, frame_id=5,
+                                                   data_length=1))
+        same_slot = (self.entry, model.ScheduleEntry(name="lamp_command", slot_index=0, frame_id=5,
+                                                   data_length=1))
+        self.assertEqual(refusal_of(lambda: model.validate_schedule(same_name)).reason,
+                         "SCHEDULE_ENTRY_DUPLICATE")
+        self.assertEqual(refusal_of(lambda: model.validate_schedule(same_slot)).reason,
+                         "SCHEDULE_COLLISION")
+
+    def test_a_duplicate_entry_name_survives_to_refuse_the_execution_pass_too(self):
+        twin = model.ScheduleEntry(name="door_status", slot_index=7, frame_id=34, data_length=1,
+                                  checksum_mode="enhanced")
+        refusal = refusal_of(lambda: model.run_schedule((self.entry, twin), (None, None)))
+        self.assertEqual(refusal.reason, "SCHEDULE_ENTRY_DUPLICATE")
+        self.assertIn("schedule entry names", refusal.where)
+
+
 if __name__ == "__main__":
     unittest.main()
