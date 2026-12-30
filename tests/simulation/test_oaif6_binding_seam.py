@@ -37,6 +37,27 @@ AMQP_TUPLE = ("AMQP", "1.0", "vehicle/speed")
 FMI_TUPLE = ("FMI", "3.0.2", "Speed")
 #: A triple no Edition 6 bundle states, so the refusal path is about the register and not about spelling.
 ABSENT_TUPLE = ("AMQP", "1.0", "vehicle/not_in_any_register")
+#: The tier from which the shared admission gate stops refusing, read from the ledger's own vocabulary.
+ADMISSION_FLOOR = "METADATA_PROJECTION"
+
+
+def register_admission(key):
+    """What the committed register implies about a tuple: its rows, the strongest one, and the floor answer.
+
+    Rewritten 2026-12-30 (interoperability wave E integration). This file asserted "the tuple refuses
+    today" as a constant. That was true the day the lane wrote it and false the moment the
+    orchestrator's ledger edit moved the row: interoperability wave D promoted nine tuples and wave E
+    promotes five more, and the nine red consolidated legs on `pre-main` were this staleness, not nine
+    lost bindings. The answer is now derived from the rows the register carries and compared in both
+    directions, so a promotion and a silent demotion both surface here. Nothing was removed: the derived
+    form also pins the winning row id and tier, which the constant could not speak about at all.
+    """
+    rows = [row for row in load_ledger()["rows"]
+            if (row["target"], row["edition"], row["selector"]) == key]
+    best = max(rows, key=lambda row: ledger_module.tier_rank(row["evidence_tier"])) if rows else None
+    admits = best is not None and ledger_module.tier_rank(best["evidence_tier"]) >= \
+        ledger_module.tier_rank(ADMISSION_FLOOR)
+    return rows, best, admits
 
 
 def amqp_guard(condition, reason, detail):
@@ -149,10 +170,18 @@ class TupleResolutionTests(unittest.TestCase):
         self.assertEqual(binding["acceptance"], seam.NOT_RUN)
         self.assertEqual(binding["native_protocol_support"], "NOT_CONFERRED")
         self.assertEqual(binding["scope"], "REGISTER_ROW_RESOLUTION_ONLY_NO_TARGET_CONTACTED")
-        # LANGUAGE.md:46: resolving the row is not admitting the tuple, so the ledger's own refusal is
-        # carried through rather than being upgraded to a pass by this seam.
-        self.assertFalse(binding["admission"]["admitted"])
-        self.assertEqual(binding["admission"]["reason"], "INTEROP_UNSUPPORTED")
+        # LANGUAGE.md:46: resolving the row is not admitting the tuple, so the ledger's own answer is
+        # carried through rather than being upgraded to a pass by this seam -- and the answer is read out
+        # of the rows instead of remembered here, which is what register_admission is for.
+        rows, best, admits = register_admission(key)
+        self.assertTrue(rows, f"no ledger row carries {key}: the derivation below would be vacuous")
+        self.assertEqual(binding["admission"]["admitted"], admits)
+        if admits:
+            self.assertIsNone(binding["admission"]["reason"])
+            self.assertEqual(binding["admission"]["row_id"], best["id"])
+            self.assertEqual(binding["admission"]["evidence_tier"], best["evidence_tier"])
+        else:
+            self.assertEqual(binding["admission"]["reason"], "INTEROP_UNSUPPORTED")
 
     def test_the_amqp_tuple_resolves_to_the_register_row(self):
         binding = seam.amqp_row_for(*AMQP_TUPLE)
@@ -279,7 +308,16 @@ class FmiEntrypointTests(unittest.TestCase):
         self.assertEqual(report["instantiation"], "NOT RUN")
         self.assertEqual(report["solver_execution"], "NOT RUN")
         self.assertEqual(report["native_protocol_support"], "NOT_CONFERRED")
-        self.assertEqual(report["admission"]["reason"], "INTEROP_UNSUPPORTED")
+        # Rewritten 2026-12-30 (interoperability wave E integration): the lane pinned a refusal this FMI
+        # tuple no longer earns, because wave D's E6I-S-FMI-FWD row tiered it. The report's admission half
+        # must equal the register's own answer in either state, so the derivation replaces the constant.
+        rows, best, admits = register_admission(FMI_TUPLE)
+        self.assertTrue(rows, f"no ledger row carries {FMI_TUPLE}, so the check below is vacuous")
+        self.assertEqual(report["admission"]["admitted"], admits)
+        self.assertEqual(report["admission"]["reason"], None if admits else "INTEROP_UNSUPPORTED")
+        if admits:
+            self.assertEqual(report["admission"]["row_id"], best["id"])
+            self.assertEqual(report["admission"]["evidence_tier"], best["evidence_tier"])
 
     def test_an_unregistered_tuple_refuses_before_the_descriptor_is_built(self):
         caught = refusal(edition6_projection_for_tuple, "FMI", "3.0.2", "Absent")

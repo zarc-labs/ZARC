@@ -520,12 +520,27 @@ class OAIF6ProtobufWireTests(unittest.TestCase):
         # The one admissible conversion exists and is exact, which is why it is not invented here.
         self.assertEqual(conversion_factor("km/h", "m/s"), Decimal(5) / Decimal(18))
 
-    def test_admission_still_refuses_until_the_ledger_row_moves(self):
-        # Measured, not assumed: the row is graded DECLARATION today, so the shared admission gate
-        # refuses. This codec does not promote it; the orchestrator's ledger edit does, if at all.
-        with self.assertRaises(InteropRefusal) as caught:
-            require_admitted("Protobuf", "proto3", "123", "out")
-        self.assertEqual(caught.exception.reason, "INTEROP_UNSUPPORTED")
+    def test_admission_follows_the_ledger_row_that_moved(self):
+        """Rewritten 2026-12-30 (interoperability wave E integration) from a refusal pin.
+
+        The lane named this `test_admission_still_refuses_until_the_ledger_row_moves` and said in its own
+        comment that the orchestrator's ledger edit, not this codec, would move it. Wave D earned
+        `E6I-S-PROTOBUF-FWD` at SYNTHETIC_EXCHANGE, so the row moved and the pinned refusal became a
+        false statement about the register. The expectation now derives from the committed rows: this
+        codec still promotes nothing, and the gate still goes red if the register and the surface disagree.
+        """
+        rows = [row for row in edition6_interop_ledger.load_ledger()["rows"]
+                if (row["target"], row["edition"], row["selector"]) == REGISTERED_TUPLE]
+        self.assertTrue(rows, f"no ledger row carries {REGISTERED_TUPLE}, so neither branch is exercised")
+        best = max(rows, key=lambda row: edition6_interop_ledger.tier_rank(row["evidence_tier"]))
+        admits = edition6_interop_ledger.tier_rank(best["evidence_tier"]) >= \
+            edition6_interop_ledger.tier_rank("METADATA_PROJECTION")
+        if admits:
+            self.assertEqual(require_admitted(*REGISTERED_TUPLE, "out")["id"], best["id"])
+        else:
+            with self.assertRaises(InteropRefusal) as caught:
+                require_admitted(*REGISTERED_TUPLE, "out")
+            self.assertEqual(caught.exception.reason, "INTEROP_UNSUPPORTED")
 
     def test_reencode_message_refuses_a_value_that_is_not_a_decode_result(self):
         # The lossless path needs the retained unknown fields and only a DecodedMessage carries them:

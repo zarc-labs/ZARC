@@ -600,6 +600,29 @@ class RegisterResolutionTests(unittest.TestCase):
         self.assertEqual(refusal(resolve_grpc_row, *REGISTERED_TUPLE).reason,
                          "ROW_DISAGREES_WITH_REGISTER")
 
+    def test_the_admission_half_agrees_with_the_register(self):
+        """Every wave E tuple's verdict is the register's, read at call time rather than remembered here.
+
+        Added 2026-12-30 (interoperability wave E integration) because the row this module earns moves
+        admission: the binding must carry the register's answer, and a constant asserting either state
+        would go stale the next time the ledger moves. Same law as the CAN and DDS suites.
+        """
+        rows = [row for row in ledger_module.load_ledger()["rows"]
+                if (row["target"], row["edition"], row["selector"]) == REGISTERED_TUPLE]
+        self.assertTrue(rows, f"no ledger row carries {REGISTERED_TUPLE}")
+        best = max(rows, key=lambda row: ledger_module.tier_rank(row["evidence_tier"]))
+        admits = ledger_module.tier_rank(best["evidence_tier"]) >= \
+            ledger_module.tier_rank("METADATA_PROJECTION")
+        admission = resolve_grpc_row(*REGISTERED_TUPLE)["admission"]
+        self.assertEqual(admission["admitted"], admits)
+        self.assertEqual(admission["native_protocol_support"], "NOT_CONFERRED")
+        if admits:
+            self.assertIsNone(admission["reason"])
+            self.assertEqual(admission["row_id"], best["id"])
+            self.assertEqual(admission["evidence_tier"], best["evidence_tier"])
+        else:
+            self.assertEqual(admission["reason"], "INTEROP_UNSUPPORTED")
+
     def test_an_unbound_seam_refuses_before_it_reads_anything(self):
         binding_seam.unbind_ledger_authority()
         self.assertEqual(refusal(edition6_grpc_exchange, 137).reason, "LEDGER_SEAM_UNBOUND")

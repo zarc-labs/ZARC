@@ -37,6 +37,24 @@ OPENAPI_ROW = ("OpenAPI", "3.1.0", "/vehicle/speed")
 ASYNCAPI_ROW = ("AsyncAPI", "3.0.0", "vehicle/speed")
 
 
+def register_admission(key):
+    """(strongest ledger row for a tuple, does the register admit it), read from the committed register.
+
+    Added 2026-12-30 (interoperability wave E integration). The reconciliation tests below pinned "the
+    ledger refuses these two tuples today" as constants; interoperability wave D earned
+    `E6I-S-OPENAPI-FWD` and `E6I-S-ASYNCAPI-FWD`, so the constants were the reason the consolidated
+    engineering-services leg went red on `pre-main`, not a lost binding. Deriving the answer keeps both
+    directions honest -- a promotion and a silent demotion both surface -- and names the winning row,
+    which the constant could not speak about.
+    """
+    rows = [row for row in ledger.load_ledger()["rows"]
+            if (row["target"], row["edition"], row["selector"]) == key]
+    if not rows:
+        return None, False
+    best = max(rows, key=lambda row: ledger.tier_rank(row["evidence_tier"]))
+    return best, ledger.tier_rank(best["evidence_tier"]) >= ledger.tier_rank("METADATA_PROJECTION")
+
+
 def corpus_tuple(target: str) -> tuple[str, str, str]:
     """The exact (target, edition, selector) the pinned catalogue declares for a document target.
 
@@ -715,21 +733,44 @@ class RefusalTests(unittest.TestCase):
 
 
 class LedgerReconciliationTests(unittest.TestCase):
-    def test_the_ledger_still_refuses_admission_for_both_rows_today(self):
-        for target in (OPENAPI_TARGET, ASYNCAPI_TARGET):
-            state = admission_state(*corpus_tuple(target))
-            self.assertFalse(state["admitted"], target)
-            self.assertEqual(state["reason"], "INTEROP_UNSUPPORTED", target)
-            self.assertTrue(state["document_emitted_by_this_module"], target)
+    """What the projector may claim, reconciled against the register in either state.
 
-    def test_require_admitted_and_projection_disagree_on_purpose(self):
-        # The projector emits; the register has not been re-graded. A test that made these two agree
-        # would be a test that this lane had already edited the ledger, which it must not do.
+    Both tests here used to assert that the ledger refuses admission for the two document tuples. That
+    was a claim about the register's grading, and interoperability wave D re-graded it, which is exactly
+    the edit the lane said it must not make itself. Rewritten 2026-12-30 (interoperability wave E
+    integration) so the assertions describe the relationship instead of a moment: no assertion was
+    dropped and nothing was widened -- the derived form also pins the winning row's tier and surface.
+    """
+
+    def test_admission_state_agrees_with_the_tier_the_register_holds(self):
+        for target in (OPENAPI_TARGET, ASYNCAPI_TARGET):
+            key = corpus_tuple(target)
+            best, admits = register_admission(key)
+            self.assertIsNotNone(best, f"{key}: no ledger row, so neither branch below is exercised")
+            state = admission_state(*key)
+            self.assertEqual(state["admitted"], admits, target)
+            self.assertTrue(state["document_emitted_by_this_module"], target)
+            if admits:
+                self.assertEqual(state["evidence_tier"], best["evidence_tier"], target)
+                self.assertEqual(state["binding_surface"], best["binding_surface"], target)
+            else:
+                self.assertEqual(state["reason"], "INTEROP_UNSUPPORTED", target)
+
+    def test_projection_and_admission_cannot_disagree_about_a_tier(self):
+        # The projector emits its own provenance tier; the register states the row's tier. Before wave D
+        # these two differed on purpose, and the test pinned that gap. Now the law is that they may not:
+        # a document that claims above the row it projects is the defect this catches either way.
         document = project_document(*OPENAPI_ROW)
         state = admission_state(*OPENAPI_ROW)
         self.assertEqual(validate_openapi(document), [])
-        self.assertEqual(document["info"]["x-oaif-provenance"]["tier"], "METADATA_PROJECTION")
-        self.assertEqual(state["reason"], "INTEROP_UNSUPPORTED")
+        emitted = document["info"]["x-oaif-provenance"]["tier"]
+        best, admits = register_admission(OPENAPI_ROW)
+        self.assertIsNotNone(best, f"no ledger row carries {OPENAPI_ROW}")
+        self.assertEqual(state["admitted"], admits)
+        if admits:
+            self.assertEqual(emitted, best["evidence_tier"])
+        else:
+            self.assertEqual(state["reason"], "INTEROP_UNSUPPORTED")
 
     def test_projection_is_keyed_to_the_row_not_to_a_hardcoded_copy(self):
         row = ledger.catalogue_rows()[ASYNCAPI_ROW]

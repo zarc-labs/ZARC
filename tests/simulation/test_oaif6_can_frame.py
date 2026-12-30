@@ -166,12 +166,25 @@ class RowResolutionTests(SeamAuthorityTests):
 
     def test_the_admission_half_reports_the_base_state_rather_than_a_wish(self):
         admission = resolve_can_row()["admission"]
-        self.assertIn(admission["admitted"], (True, False))
+        # Rewritten 2026-12-30 (interoperability wave E integration). This began as a tolerant pin:
+        # ``assertIn(admitted, (True, False))`` cannot fail, and the branch below only ever ran the refusal
+        # arm. The wave E CAN row makes admission true, so the assertion is now derived from the committed
+        # rows and the admitted arm -- which names the row and tier the report must carry -- is the one that
+        # runs. Strengthening, not retuning: a register the report disagrees with goes red either way.
+        rows = [row for row in ledger_module.load_ledger()["rows"]
+                if (row["target"], row["edition"], row["selector"]) == CAN_TUPLE]
+        self.assertTrue(rows, f"no ledger row carries {CAN_TUPLE}, so the comparison below is vacuous")
+        best = max(rows, key=lambda row: ledger_module.tier_rank(row["evidence_tier"]))
+        admits = ledger_module.tier_rank(best["evidence_tier"]) >= \
+            ledger_module.tier_rank("METADATA_PROJECTION")
+        self.assertEqual(admission["admitted"], admits)
         self.assertEqual(admission["native_protocol_support"], NOT_CONFERRED)
-        if not admission["admitted"]:
+        if admits:
+            self.assertIsNone(admission["reason"])
+            self.assertEqual(admission["row_id"], best["id"])
+            self.assertEqual(admission["evidence_tier"], best["evidence_tier"])
+        else:
             self.assertEqual(admission["reason"], "INTEROP_UNSUPPORTED")
-        self.assertEqual(admission["row_id"] if admission["admitted"] else None,
-                         None if not admission["admitted"] else ROW_ID)
 
     def test_a_tuple_the_register_never_declared_refuses_by_name(self):
         absent = ("CAN", "OAIF CAN subset 1", "999:0:16")

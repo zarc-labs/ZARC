@@ -47,6 +47,39 @@ def ledger_row():
     return LEDGER_ROW[0]
 
 
+def admission_truth(key):
+    """(rows, strongest row, admitted?) for a tuple, read from the committed register at call time.
+
+    Rewritten 2026-12-30 (interoperability wave E integration). This file pinned "this tuple refuses
+    today" as a constant; the orchestrator's row edits in interoperability waves D and E made that
+    false without any capability changing, which is why nine consolidated legs went red on `pre-main`.
+    Deriving the expectation keeps both directions observable -- a promotion and a silent demotion both
+    surface here -- and names the winning row id and tier, which the constant could not speak about.
+    """
+    rows = [row for row in load_ledger()["rows"]
+            if (row["target"], row["edition"], row["selector"]) == key]
+    if not rows:
+        return [], None, False
+    best = max(rows, key=lambda row: ledger_module.tier_rank(row["evidence_tier"]))
+    return rows, best, ledger_module.tier_rank(best["evidence_tier"]) >= \
+        ledger_module.tier_rank("METADATA_PROJECTION")
+
+
+def unadmitted_catalogue_tuples():
+    """Every ledger tuple whose strongest row is still below the admission floor, sorted.
+
+    Chosen from the rows rather than named here, so a refusal-text assertion cannot rot the way a
+    hardcoded tuple did. If a future wave tiers everything this returns empty and the caller fails by
+    name instead of passing vacuously.
+    """
+    floor = ledger_module.tier_rank("METADATA_PROJECTION")
+    strongest: dict = {}
+    for row in load_ledger()["rows"]:
+        key = (row["target"], row["edition"], row["selector"])
+        strongest[key] = max(ledger_module.tier_rank(row["evidence_tier"]), strongest.get(key, -1))
+    return sorted(key for key, rank in strongest.items() if rank < floor)
+
+
 def fake_row(**over):
     """A copy of the ledger row with one field bent, for the refusal paths only."""
     row = dict(ledger_row())
@@ -1228,10 +1261,32 @@ class Edition6RowTests(unittest.TestCase):
             bind_edition6_row(row, factor_for="not callable")
         self.assertEqual(caught.exception.reason, "ARG_TYPE")
 
-    def test_the_ledger_still_grades_this_target_as_unprojectable(self):
+    def test_admission_agrees_with_the_tier_the_register_states(self):
+        """Both halves pinned: this tuple's answer follows the rows, and the refusal wording stays tested.
+
+        Renamed 2026-12-30 (interoperability wave E integration) from
+        `test_the_ledger_still_grades_this_target_as_unprojectable`. That name described a register state,
+        not a codec property, and `E6I-S-AMQP-FWD` changed the state: the tuple now admits, so the
+        assertion was a stale claim rather than a defect. The expectation is derived from the rows, and
+        the two LANGUAGE.md:46 / README.md:19 sentences the lane cared about are asserted against a tuple
+        the register genuinely has not tiered, so no assertion was dropped and nothing was weakened.
+        """
         record = ledger_row()
+        key = (record["target"], record["edition"], record["selector"])
+        rows, best, admits = admission_truth(key)
+        self.assertTrue(rows, f"no ledger row carries {key}, so neither branch below is exercised")
+        if admits:
+            self.assertEqual(require_admitted(*key)["id"], best["id"])
+            self.assertEqual(require_admitted(*key)["evidence_tier"], best["evidence_tier"])
+        else:
+            with self.assertRaises(InteropRefusal) as caught:
+                require_admitted(*key)
+            self.assertEqual(caught.exception.reason, "INTEROP_UNSUPPORTED")
+        below = unadmitted_catalogue_tuples()
+        self.assertTrue(below, "every ledger tuple is tiered, so the refusal wording has no subject left")
+        absent = below[0]
         with self.assertRaises(InteropRefusal) as caught:
-            require_admitted(record["target"], record["edition"], record["selector"])
+            require_admitted(*absent)
         self.assertEqual(caught.exception.reason, "INTEROP_UNSUPPORTED")
         self.assertIn("native protocol support", str(caught.exception))
         self.assertIn("serialization and transport", str(caught.exception))

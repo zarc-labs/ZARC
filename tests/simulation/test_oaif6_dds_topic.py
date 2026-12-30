@@ -158,9 +158,23 @@ class RegisterResolutionTests(unittest.TestCase):
 
     def test_the_admission_verdict_is_the_ledgers_own_and_never_upgraded_here(self):
         admission = dds.topic_descriptor()["admission"]
-        self.assertIn("admitted", admission)
-        self.assertIsInstance(admission["admitted"], bool)
-        if not admission["admitted"]:
+        # Rewritten 2026-12-30 (interoperability wave E integration). `assertIn("admitted", ...)` plus
+        # `assertIsInstance(..., bool)` could not fail, and the refusal arm was the only one that ever ran,
+        # so this pinned nothing about the register once the wave E DDS row landed. The verdict is now
+        # compared against the strongest row the committed ledger holds, in whichever state that is.
+        key = dds.registered_tuple(dds.ROW_ID)
+        rows = [row for row in ledger_module.load_ledger()["rows"]
+                if (row["target"], row["edition"], row["selector"]) == key]
+        self.assertTrue(rows, f"no ledger row carries {key}, so the comparison below is vacuous")
+        best = max(rows, key=lambda row: ledger_module.tier_rank(row["evidence_tier"]))
+        admits = ledger_module.tier_rank(best["evidence_tier"]) >= \
+            ledger_module.tier_rank("METADATA_PROJECTION")
+        self.assertEqual(admission["admitted"], admits)
+        if admits:
+            self.assertIsNone(admission["reason"])
+            self.assertEqual(admission["row_id"], best["id"])
+            self.assertEqual(admission["evidence_tier"], best["evidence_tier"])
+        else:
             self.assertTrue(admission["reason"], "an unadmitted tuple must name the ledger's own reason")
         self.assertEqual(admission["native_protocol_support"], "NOT_CONFERRED")
 

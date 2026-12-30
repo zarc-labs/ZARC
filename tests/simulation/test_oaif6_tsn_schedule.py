@@ -88,6 +88,24 @@ def without_row(record):
     return record
 
 
+def register_admission(key):
+    """(strongest ledger row for a tuple, does the register admit it) -- read from the committed rows.
+
+    Added 2026-12-30 (interoperability wave E integration). This file pinned that the TSN tuple refuses
+    admission, which was the register's state the day the lane wrote it and is the state the
+    orchestrator's own row edit exists to change: the wave E TSN row is what this module earns. Deriving
+    the answer means the assertion still fails if the register and the report disagree in either
+    direction, and it names the row the admission is keyed to, which a refusal constant could not.
+    """
+    rows = [row for row in load_ledger()["rows"]
+            if (row["target"], row["edition"], row["selector"]) == key]
+    if not rows:
+        return None, False
+    best = max(rows, key=lambda row: ledger_module.tier_rank(row["evidence_tier"]))
+    return best, ledger_module.tier_rank(best["evidence_tier"]) >= \
+        ledger_module.tier_rank("METADATA_PROJECTION")
+
+
 def with_row_field(name, value, record):
     """The committed ledger with one field of this lane's row changed."""
     for row in record["rows"]:
@@ -453,7 +471,18 @@ class ProjectionTests(unittest.TestCase):
         # this tier, not a wider word this lane invented for itself.
         self.assertEqual(report["binding_surface"], "REAL_IMPLEMENTATION")
         self.assertEqual(report["fixture_status"], "SHIPPED_SRC_CODE_NOT_A_TEST_FIXTURE")
-        self.assertEqual(report["admission"]["reason"], "INTEROP_UNSUPPORTED")
+        # Rewritten 2026-12-30 (interoperability wave E integration): this asserted a refusal constant
+        # that the wave's own row exists to retire. The report's admission half must equal the register's
+        # answer, and the row it names must be the strongest one the ledger holds for the tuple.
+        best, admits = register_admission(TSN_TUPLE)
+        self.assertIsNotNone(best, f"no ledger row carries {TSN_TUPLE}")
+        self.assertEqual(report["admission"]["admitted"], admits)
+        if admits:
+            self.assertIsNone(report["admission"]["reason"])
+            self.assertEqual(report["admission"]["row_id"], best["id"])
+            self.assertEqual(report["admission"]["evidence_tier"], best["evidence_tier"])
+        else:
+            self.assertEqual(report["admission"]["reason"], "INTEROP_UNSUPPORTED")
 
     def test_the_projection_refuses_a_schedule_that_does_not_tile(self):
         caught = refusal(edition6_schedule_for_tuple, *TSN_TUPLE, (gate_entry(1, 4000),),

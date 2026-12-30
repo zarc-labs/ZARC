@@ -75,6 +75,30 @@ class RegisterKeyTests(unittest.TestCase):
         self.assertEqual(binding["native_protocol_support"], "NOT_CONFERRED")
         self.assertEqual(binding["cross_process_delivery"], "NOT_RUN")
 
+    def test_the_admission_half_is_the_registers_own_answer(self):
+        """Added 2026-12-30 (interoperability wave E integration).
+
+        The row this module earns moves SHM from refusing to admitting, so the binding's admission half is
+        compared against the strongest ledger row for the tuple instead of against a constant either side
+        could outlive. The layout itself stays byte-pinned by the tests below; this only pins whose verdict
+        the report carries.
+        """
+        rows = [row for row in ledger_module.load_ledger()["rows"]
+                if (row["target"], row["edition"], row["selector"]) == SHM_TUPLE]
+        self.assertTrue(rows, f"no ledger row carries {SHM_TUPLE}, so the comparison is vacuous")
+        best = max(rows, key=lambda row: ledger_module.tier_rank(row["evidence_tier"]))
+        admits = ledger_module.tier_rank(best["evidence_tier"]) >= \
+            ledger_module.tier_rank("METADATA_PROJECTION")
+        admission = stream_layout_for_tuple(*SHM_TUPLE, element_count=4)["admission"]
+        self.assertEqual(admission["admitted"], admits)
+        self.assertEqual(admission["native_protocol_support"], "NOT_CONFERRED")
+        if admits:
+            self.assertIsNone(admission["reason"])
+            self.assertEqual(admission["row_id"], best["id"])
+            self.assertEqual(admission["evidence_tier"], best["evidence_tier"])
+        else:
+            self.assertEqual(admission["reason"], "INTEROP_UNSUPPORTED")
+
     def test_the_header_template_is_the_documented_bytes(self):
         binding = stream_layout_for_tuple(*SHM_TUPLE, element_count=8)
         self.assertEqual(bytes(binding["header_template"]), expect_header(8))
