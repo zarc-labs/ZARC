@@ -82,6 +82,64 @@ prose it stranded, now followed through at every site that restates a pin.
   old one. The ledger gained a `test_hardening_wave_b_2026-12-30` block carrying the counts above with the
   predicate that produced each, and its `tiers_after` is read from the wave-A block rather than restated.
 
+- **Edition 6 interoperability wave C: eighteen modules hardened to real codecs, and the instrument that
+  keeps a wave record from rotting, dated 2026-12-30.** Eleven lanes (`mqtt`, `lin`, `uds-transport`,
+  `uds-service`, `doip`, `opcua-binary`, `protobuf-sparkplug`, `amqp-fmi`, `document`, `mdf`,
+  `opcua-service`), each branched from `148d06254` and merged `--no-ff` onto the wave-B tip so lane commits
+  stay inspectable; the serial integration loop reported 11 of 11 CLEAN with zero conflicts outside the
+  tree-bound register, so it never halted. Against `origin/pre-main 093f45804`: 65 commits, `39 files
+  changed, 6699 insertions(+), 176 deletions(-)`, and exactly one file is an addition
+  (`tests/simulation/test_oaif6_uds_transport.py`) -- wave A landed the modules, this wave is depth, not
+  file count. Test methods in the fifteen files wave C touched moved 941 to 1,051 under the repository's own
+  predicate `re.findall(r'def (test_[a-z0-9_]+)', blob)`, and over the whole interop simulation surface
+  (`tests/simulation/test_oaif6_*.py`, counted per committed blob with `grep -cE "^[[:space:]]*def test_"`)
+  pre-main's 599 becomes 1,012 here.
+  Two cross-campaign collisions were repaired rather than budgeted: PR #1894's `SocketPairPortabilityTests`
+  refused the mqtt lane's explicit `socket.socketpair(socket.AF_INET, ...)` at
+  `tests/simulation/test_oaif6_mqtt_transport.py:645` (now the family-less form every sibling fixture uses,
+  and that module then ran `Ran 51 tests OK` on a Windows host, which is a portability confirmation rather
+  than a Linux-only green), and one ledger citation drifted -- `E6I-S-MQTT-FWD` / `read_event_publish`
+  moved 929 to 936 because the lane inserted lines above the symbol the citation names.
+- **A wave record is now a claim the tree answers.** Wave A's and wave B's records sat in the ledger with
+  nothing reading them (`grep -rn "test_hardening_wave_b_2026-12-30" tests/` returned no hits), so a count in
+  either could stop being true and the suite would stay green. `implementation_wave_c_2026-12-30` is
+  published additively (+308 lines, ledger 148,206 to 159,518 bytes, nothing rewritten) and is derived from
+  git objects by `zonal-lab/interop-2026-12-30/wave-c-record.py` -- `methods_before` through
+  `git show 148d06254:<path>`, `methods_after` from the committed blob at HEAD -- and the writer aborts
+  unless its lane table reconciles with `git diff --name-only origin/pre-main..HEAD`, so a touched file
+  cannot be omitted. `WaveRecordCurrencyTest` (+174 lines, 9 tests, of which 7 are mutation controls) then
+  enforces five laws as exact equality: the after-counts equal the disk census, the map and the lane table
+  name the same files, the chain law `waveC[file].methods_before == waveB[file].methods_after` holds for
+  every shared file, wave B's published counts reproduce at `148d06254` (all 15 files, re-checked at the
+  wave-B head `312000851` too, zero mismatches), and the totals derive from their maps instead of being
+  typed beside them. It also refuses a tier that moved in `rows` without a wave record saying so.
+  `tests.test_oaif6_interop_ledger` went 45 to 54 tests.
+- **The residue wave C records instead of hiding.** Four ledger rows carry a wave-C citation and fourteen
+  hardened modules are cited by **no** row, which is lawful at the DECLARATION tier -- a catalogue row is
+  capped there by `CATALOGUE_CEILING` because LANGUAGE.md:46 says mapping acceptance confers no native
+  protocol support -- so the exact set is pinned in `uncited_modules` rather than left as prose, and the day
+  a citation is added the validator forces the record to move. Separately, the sixteen unmerged wave-A-era
+  `interop/*-2026-12-30` heads were adjudicated rather than assumed stale: every file each created exists on
+  `origin/pre-main` (zero `ABSENT` rows), pre-main's test-method count is `>=` the lane's for all nine
+  differing test files, and the three source files that read longer on a lane head are accounted for --
+  `graphql`'s 995-line monolith and `mdf`'s 980-line module were split into the two-module shape pre-main
+  carries, and the LIN lane's `decode_projection`, `encode_projection`, `round_trip` were moved into
+  `src/engineering/simulation/oaif6_lin_projection.py` rather than lost, which closes the LIN byte-divergence
+  item opened the same day.
+- **What wave C does not claim.** No row's `evidence_tier`, status, decision value, selector or ceiling moved,
+  no schema, catalogue row or generated artifact was widened, and acceptance remains NOT RUN; the record's own
+  `not_claimed` field states that a census of what code does is not a verdict on whether it conforms. Gates as
+  measured on `7ad471d83`: the sixteen-module union
+  (`test_review_register_currency`, `test_skip_budget`, `test_tooling_layout`, `test_module_size_ledger`,
+  `test_automation_surface_pins`, `test_package_layering`, `test_generate_test_command_map`,
+  `test_acceptance_no_claim_ratchet`, `test_terminology_inventory`, `test_assessment_pin_verification`,
+  `test_assessment_identities`, `test_assessment_reconciliation`, `test_oaif6_interop_ledger`,
+  `test_header_status_surface`, `test_overview_claims`, `test_portal_claims`) reports `Ran 373 tests` / `OK`
+  with zero failures, errors or skips, and three generators were confirmed current rather than assumed --
+  `package_layering --check` (21 edges over 7 packages), `automation_surface_pins --check` (50 workflows) and
+  `generate_test_command_map --check` (734 suites, 56 rules) each answered *already current*, so no no-op
+  regeneration commit was made.
+
 - **Edition 6 interoperability tiers now have to be earned by executed code, dated 2026-12-29.**
   `tests/test_oaif6_interop_ledger.py` graded what a cited function *does* and never asked whether
   anything *ran* it; a census on this revision found three rows above DECLARATION citing code no test
