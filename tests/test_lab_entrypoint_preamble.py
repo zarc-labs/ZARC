@@ -16,7 +16,9 @@ step's own `&&` chain, and the cases below inject a real failure to prove which 
 
 The injection uses a regular file where a directory must be, so `mkdir -p` fails with ENOTDIR
 for every user including root: a permission-based injection would silently pass on a runner
-that executes as root.
+that executes as root. The two PATH-shadowing cases use a different mechanism, and that one has
+its own host trap -- see `write_stub`, which is why the stubs are made executable and each case
+names the stub's own output as the price of believing the injection happened.
 """
 from __future__ import annotations
 
@@ -68,6 +70,37 @@ def run_lab(bash, out, repo, mode="doctor"):
                           capture_output=True, text=True, timeout=300)
 
 
+def bash_path(path):
+    """The form this bash reports for `path`.
+
+    Git Bash hands Windows temp directories through as `C:\\...`, which `tar -C` refuses while
+    `mkdir` and `[[ -d ]]` accept, so a publication control written that way fails on the host
+    and not in the script. Resolving through bash keeps the value POSIX on Linux too.
+    """
+    done = subprocess.run([BASH, "-c", 'cd "$1" && pwd', "bash-path", str(path)],
+                          capture_output=True, text=True, check=True)
+    return done.stdout.strip()
+
+
+def write_stub(bin_dir, name, body):
+    """Put an *executable* PATH stub named `name` in `bin_dir` and return its path.
+
+    The mode bit is the load-bearing part, not cosmetics. bash's PATH search skips a candidate
+    it cannot exec and keeps looking, so a stub written without the bit is passed over and the
+    real program runs -- the injection then never happens and the guard under test reports
+    nothing because it was never exercised. Measured in CI: consolidated run 52664436144, job
+    162980458631, where the `tar` stub below was created 0644 and ignored, so `publish_run`
+    published successfully with the real `tar` and the "was not published" claim could not
+    appear. Git Bash honours a shebang without the bit, which is why the same case is green on
+    this host and red on Linux -- precisely the permission-dependent-injection trap this module's
+    header says the `mkdir`-based cases were written with a regular file to avoid.
+    """
+    path = bin_dir / name
+    path.write_text("#!/bin/sh\n" + body, encoding="utf-8")
+    path.chmod(0o755)
+    return path
+
+
 @unittest.skipUnless(BASH, "bash is not usable on this host")
 class LabEntrypointPreparationTests(unittest.TestCase):
     def setUp(self):
@@ -116,6 +149,76 @@ class LabEntrypointPreparationTests(unittest.TestCase):
         self.assertNotIn("set -euo pipefail", text)
         self.assertIn('    "$@" 2>&1 | tee -a "$log"\n    rc=${PIPESTATUS[0]}', text)
         self.assertIn("OBSERVATIONS=(completion)", text)
+
+    def test_a_failed_publication_reaches_the_run_verdict(self):
+        # `finish` advertises ${PUBLISH} as the run's published copy. With a discarded
+        # publication status a campaign exited 0 having written nothing there, so the console and
+        # the evidence disagreed -- the one thing the file header promises cannot happen. The
+        # injection shadows `tar` on PATH; the step verdict itself is not what is under test, so
+        # the claim is the named publication failure on stderr, backed by the two facts that make
+        # the message mean something: the stub ran, and nothing reached the published copy.
+        out = self.base / "pub-out"
+        published = self.base / "published"
+        published.mkdir()
+        out.mkdir()
+        bin_dir = self.base / "stub-bin"
+        bin_dir.mkdir()
+        stub = write_stub(bin_dir, "tar",
+                          'echo "stub tar: simulated read-only mount" >&2\nexit 2\n')
+        env = dict(os.environ, LAB_REPO=bash_path(self.repo), LAB_OUT=bash_path(out),
+                   LAB_PUBLISH=bash_path(published),
+                   PATH=f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
+        done = subprocess.run([BASH, str(ENTRYPOINT), "doctor"], cwd=str(ROOT), env=env,
+                              capture_output=True, text=True, timeout=300)
+        self.assertIn("stub tar: simulated read-only mount", done.stderr,
+                      "the tar stub never executed, so the publication path below proves nothing")
+        self.assertIn("was not published", done.stderr, done.stdout + done.stderr)
+        self.assertEqual(list(published.iterdir()), [],
+                         "the guard fired on a run that published anyway, or the stub did not "
+                         "shadow the real tar")
+        self.assertNotEqual(done.returncode, 0, "a campaign that published nothing exited 0")
+        self.assertTrue(stub.is_file())
+
+    def test_an_ordinary_publication_still_delivers_and_does_not_complain(self):
+        # Positive control for the case above: with the real `tar`, the same run must copy the
+        # ledger out and stay silent about publication, or the guard would be unconditional.
+        out = self.base / "good-out"
+        published = self.base / "good-published"
+        published.mkdir()
+        out.mkdir()
+        env = dict(os.environ, LAB_REPO=bash_path(self.repo), LAB_OUT=bash_path(out),
+                   LAB_PUBLISH=bash_path(published))
+        done = subprocess.run([BASH, str(ENTRYPOINT), "doctor"], cwd=str(ROOT), env=env,
+                              capture_output=True, text=True, timeout=300)
+        self.assertNotIn("was not published", done.stderr)
+        self.assertTrue((published / "steps.tsv").is_file(),
+                        "the control run did not publish anything, so it proves nothing")
+
+    def test_serve_refuses_to_advertise_an_unrenderable_dashboard(self):
+        # The dashboard is the whole product of `lab serve`. Measured before this guard: with
+        # `[[ -f "$RUN/index.html" ]] || step_report` the report step exited 2, the banner still
+        # printed two URLs, and the container served an empty directory.
+        out = self.base / "serve-out"
+        bin_dir = self.base / "serve-bin"
+        bin_dir.mkdir()
+        stub = write_stub(bin_dir, "python3",
+                          'echo "stub python3: no lab_report.py here" >&2\nexit 2\n')
+        env = dict(os.environ, LAB_REPO=str(self.repo), LAB_OUT=str(out),
+                   LAB_PUBLISH=str(self.base / "serve-published"),
+                   PATH=f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
+        done = subprocess.run([BASH, str(ENTRYPOINT), "serve"], cwd=str(ROOT), env=env,
+                              capture_output=True, text=True, timeout=300)
+        # Same reason as the tar case: without the exec bit the stub is skipped and the refusal
+        # arrives from the missing /lab path instead, which is a real failure but not the injected
+        # one. Naming the stub keeps this test about the guard rather than about the host.
+        self.assertIn("stub python3: no lab_report.py here", done.stderr,
+                      "the python3 stub never executed, so the refusal below is not the injected "
+                      "one: " + done.stderr)
+        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+        self.assertIn("nothing to serve", done.stderr)
+        self.assertNotIn("dashboard       http://", done.stdout,
+                         "serve advertised a dashboard URL it could not render")
+        self.assertTrue(stub.is_file())
 
 
 if __name__ == "__main__":

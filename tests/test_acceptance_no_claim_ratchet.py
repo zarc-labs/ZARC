@@ -29,6 +29,7 @@ does not recompute to.
 """
 # SPDX-License-Identifier: Apache-2.0
 import contextlib
+import hashlib
 import io
 import json
 import re
@@ -165,8 +166,19 @@ class AcceptanceDerivationTests(unittest.TestCase):
 
 
 class LedgerInvariantTests(unittest.TestCase):
-    def derived(self, content):
-        return entry(content, content["trace"]["rows"], REVISION, "unittest")
+    def derived(self, content, record_path=None):
+        """A row in the shape `load_ledger` requires: `entry()` plus the record digest.
+
+        `entry()` deliberately does not emit `record_sha256` -- the CLI's append path adds it
+        from the record file (execution_ledger.py:211), which is why `ENTRY_KEYS` names "entry()
+        plus the append path's record_sha256". A fixture built from `entry()` alone therefore
+        fails the missing-field check before any invariant below is reached, and the refusal it
+        appears to pin is a shape error rather than the one its name claims.
+        """
+        row = entry(content, content["trace"]["rows"], REVISION, "unittest")
+        row["record_sha256"] = (record_sha256(record_path) if record_path is not None else
+                                hashlib.sha256(canonical(content).encode("utf-8")).hexdigest())
+        return row
 
     def bound(self, content, **overrides):
         """A row shaped the way the append path shapes one: `entry()` plus the digest half.
@@ -202,17 +214,19 @@ class LedgerInvariantTests(unittest.TestCase):
                 self.assertEqual(self.derived(content)["acceptance"], ACCEPTANCE_VALUE)
 
     def test_an_entry_claiming_acceptance_is_refused(self):
-        accepted = self.bound(record("FAIL"), acceptance="ACCEPTED")
-        with self.assertRaises(ValueError) as caught:
-            load_ledger(self.ledger([accepted]))
-        self.assertIn("acceptance", str(caught.exception))
+        with self.assertRaises(ValueError) as raised:
+            load_ledger(self.ledger([dict(self.derived(record("FAIL")),
+                                          acceptance="ACCEPTED")]))
+        # Named, not merely raised: before this fixture carried record_sha256 the refusal came
+        # from the missing-field check and this assertion held for an unrelated reason.
+        self.assertIn("claims acceptance", str(raised.exception))
 
     def test_an_entry_reporting_a_pass_it_does_not_recompute_to_is_refused(self):
-        flattering = self.bound(record("FAIL"), outcome="PASS",
-                                declared_verdict="PASS", recomputed_verdict="FAIL")
-        with self.assertRaises(ValueError) as caught:
+        flattering = dict(self.derived(record("FAIL")), outcome="PASS",
+                          declared_verdict="PASS", recomputed_verdict="FAIL")
+        with self.assertRaises(ValueError) as raised:
             load_ledger(self.ledger([flattering]))
-        self.assertIn("recompute", str(caught.exception))
+        self.assertIn("does not recompute to PASS", str(raised.exception))
         self.assertEqual(self.derived(record("FAIL"))["outcome"], "FAIL")
 
     def test_the_ledger_refuses_duplicate_and_disordered_entries(self):
@@ -233,11 +247,17 @@ class LedgerInvariantTests(unittest.TestCase):
                 self.assertIn(named, str(caught.exception))
 
     def test_an_unbound_row_is_refused_by_shape_before_any_named_law(self):
-        # The positive control for `bound`. A row that skips the digest half is refused for its shape at
-        # execution_ledger.py:129, which runs before the acceptance law at :144 -- so a fixture built
-        # from `derived()` alone reports a refusal that has nothing to do with the law its name claims.
-        # This case pins that ordering instead of leaving it to be rediscovered as a green suite.
-        unbound = dict(self.derived(record("FAIL")), acceptance="ACCEPTED")
+        """The positive control for `derived`: without the digest half, no named law is reached.
+
+        execution_ledger.py:129 refuses a row missing a derived field, and that runs before the
+        acceptance law at :144. So a fixture that claims a law while omitting record_sha256 is
+        satisfied by a shape error instead, and the suite would stay green with the real invariant
+        deleted. `derived()` now supplies the digest the way the append path does, which is what the
+        acceptance and recompute cases need; this case takes it back out to state the ordering.
+        """
+        row = self.derived(record("FAIL"))
+        del row["record_sha256"]
+        unbound = dict(row, acceptance="ACCEPTED")
         with self.assertRaises(ValueError) as caught:
             load_ledger(self.ledger([unbound]))
         self.assertIn("missing derived fields", str(caught.exception))
@@ -259,20 +279,26 @@ class LedgerInvariantTests(unittest.TestCase):
         content = record("FAIL")
         self.assertEqual(canonical(self.derived(content)),
                          canonical(self.derived(deepcopy(content))))
-        tampered = self.bound(content, selectors_not_passing=0)
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        ledger = Path(directory.name, "ledger.json")
-        ledger.write_text(render_ledger([tampered]), encoding="utf-8")
         path = Path(directory.name, "unit-execution.json")
         path.write_text(json.dumps(content), encoding="utf-8")
-        # The control that keeps this a mismatch test: the committed row is bound to the very bytes the
-        # CLI is about to read, so the only thing that can differ is the field this case tampered.
-        self.assertEqual(tampered["record_sha256"], record_sha256(path))
+        ledger = Path(directory.name, "ledger.json")
+        # Bound to these exact bytes, so the tampered field below is the only thing that can differ.
+        faithful = self.derived(content, path)
+        tampered = dict(faithful, selectors_not_passing=0)
+        self.assertNotEqual(canonical(faithful), canonical(tampered))
+        command = ["--record", str(path), "--ledger", str(ledger), "--commit", REVISION,
+                   "--provenance", "unittest", "--check"]
+        ledger.write_text(render_ledger([faithful]), encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            clean = ledger_main(command)
+        self.assertEqual(clean, 0, "an untampered committed row must reproduce, or the "
+                                   "mismatch below proves nothing about the tampering")
+        ledger.write_text(render_ledger([tampered]), encoding="utf-8")
         err = io.StringIO()
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
-            status = ledger_main(["--record", str(path), "--ledger", str(ledger),
-                                  "--commit", REVISION, "--check"])
+            status = ledger_main(command)
         self.assertEqual(status, 1)
         self.assertIn("mismatch", err.getvalue())
 

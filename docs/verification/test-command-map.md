@@ -8,13 +8,13 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 732 |
-| of those, under `tests/` | 682 |
+| `test_*.py` files in the tree | 714 |
+| of those, under `tests/` | 664 |
 | discovery rules declared in CI sources | 56 |
-| suites reached by exactly one command | 317 |
-| suites whose only command is the aggregate Python campaign | 297 |
+| suites reached by exactly one command | 316 |
+| suites whose only command is the aggregate Python campaign | 296 |
 | suites with no CI command | 1 |
-| CI source files parsed | 138 |
+| CI source files parsed | 139 |
 
 ## How discovery is rooted
 
@@ -36,10 +36,10 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `simulation/virtual-lab` | 31 | 19 | 0 |
 | `src/engineering` | 1 | 0 | 0 |
 | `src/runtime` | 3 | 1 | 0 |
-| `tests/engineering_services` | 62 | 62 | 0 |
-| `tests/local_exchange` | 49 | 49 | 0 |
+| `tests/engineering_services` | 60 | 60 | 0 |
+| `tests/local_exchange` | 48 | 48 | 0 |
 | `tests/platform` | 102 | 8 | 94 |
-| `tests/simulation` | 200 | 200 | 0 |
+| `tests/simulation` | 186 | 186 | 0 |
 | `tests/test_acceptance_no_claim_ratchet.py` | 1 | 0 | 1 |
 | `tests/test_acceptance_verdict.py` | 1 | 0 | 1 |
 | `tests/test_action_pin_consistency.py` | 1 | 1 | 0 |
@@ -129,6 +129,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_dependency_source_identity.py` | 1 | 0 | 1 |
 | `tests/test_detailed_design_trace.py` | 1 | 0 | 1 |
 | `tests/test_distribution_packaging.py` | 1 | 1 | 0 |
+| `tests/test_docs_citation_integrity.py` | 1 | 0 | 1 |
 | `tests/test_duplicate_key_rejector_ledger.py` | 1 | 0 | 1 |
 | `tests/test_duplication_baseline_gate.py` | 1 | 0 | 1 |
 | `tests/test_duplication_review.py` | 1 | 0 | 1 |
@@ -146,7 +147,6 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_edition6_responsibility_map.py` | 1 | 0 | 1 |
 | `tests/test_edition6_reverse_lookup.py` | 1 | 0 | 1 |
 | `tests/test_edition6_timing_boundary.py` | 1 | 0 | 1 |
-| `tests/test_engineering_test_reach.py` | 1 | 0 | 1 |
 | `tests/test_execution_benchmark_report.py` | 1 | 0 | 1 |
 | `tests/test_execution_evidence.py` | 1 | 0 | 1 |
 | `tests/test_execution_ledger.py` | 1 | 0 | 1 |
@@ -190,7 +190,6 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_merge_assessment_batches.py` | 1 | 0 | 1 |
 | `tests/test_migration_references.py` | 1 | 1 | 0 |
 | `tests/test_model_scope_gate.py` | 1 | 0 | 1 |
-| `tests/test_module_forward.py` | 1 | 0 | 1 |
 | `tests/test_module_size_ledger.py` | 1 | 0 | 1 |
 | `tests/test_native_evidence.py` | 1 | 1 | 0 |
 | `tests/test_native_sdk_surface.py` | 1 | 1 | 0 |

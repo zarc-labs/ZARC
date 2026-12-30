@@ -47,13 +47,13 @@
     },
     "tests/engineering_services": {
       "aggregate_only": 0,
-      "specialized": 62,
-      "suites": 62
+      "specialized": 60,
+      "suites": 60
     },
     "tests/local_exchange": {
       "aggregate_only": 0,
-      "specialized": 49,
-      "suites": 49
+      "specialized": 48,
+      "suites": 48
     },
     "tests/platform": {
       "aggregate_only": 94,
@@ -62,8 +62,8 @@
     },
     "tests/simulation": {
       "aggregate_only": 0,
-      "specialized": 200,
-      "suites": 200
+      "specialized": 186,
+      "suites": 186
     },
     "tests/test_acceptance_no_claim_ratchet.py": {
       "aggregate_only": 1,
@@ -510,6 +510,11 @@
       "specialized": 1,
       "suites": 1
     },
+    "tests/test_docs_citation_integrity.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_duplicate_key_rejector_ledger.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -591,11 +596,6 @@
       "suites": 1
     },
     "tests/test_edition6_timing_boundary.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
-      "suites": 1
-    },
-    "tests/test_engineering_test_reach.py": {
       "aggregate_only": 1,
       "specialized": 0,
       "suites": 1
@@ -811,11 +811,6 @@
       "suites": 1
     },
     "tests/test_model_scope_gate.py": {
-      "aggregate_only": 1,
-      "specialized": 0,
-      "suites": 1
-    },
-    "tests/test_module_forward.py": {
       "aggregate_only": 1,
       "specialized": 0,
       "suites": 1
@@ -2142,14 +2137,6 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
     ],
-    "tests/engineering_services/test_edition6_document_projection.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
-    ],
-    "tests/engineering_services/test_edition6_graphql_projection.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-engineering-services.yml (unittest-discover)"
-    ],
     "tests/engineering_services/test_edition6_inverse_leg_coverage.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-engineering-services.yml (unittest-discover)"
@@ -2416,10 +2403,6 @@
       ".github/workflows/verify-local-engineering.yml (unittest-discover)"
     ],
     "tests/local_exchange/test_remote_disclosure.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-local-engineering.yml (unittest-discover)"
-    ],
-    "tests/local_exchange/test_replay_schema.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-local-engineering.yml (unittest-discover)"
     ],
@@ -3178,10 +3161,6 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
-    "tests/simulation/test_oaif6_amqp_frames.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
-    ],
     "tests/simulation/test_oaif6_can_binding.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
@@ -3190,59 +3169,11 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
-    "tests/simulation/test_oaif6_dbc_codec.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
-    ],
-    "tests/simulation/test_oaif6_doip_transport.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
-    ],
-    "tests/simulation/test_oaif6_fmi_description.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
-    ],
-    "tests/simulation/test_oaif6_lin_frame.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
-    ],
-    "tests/simulation/test_oaif6_mdf_records.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
-    ],
-    "tests/simulation/test_oaif6_mqtt_transport.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
-    ],
-    "tests/simulation/test_oaif6_opcua_binary.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
-    ],
-    "tests/simulation/test_oaif6_opcua_service.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
-    ],
-    "tests/simulation/test_oaif6_protobuf_wire.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
-    ],
     "tests/simulation/test_oaif6_someip_diagnostics.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
     "tests/simulation/test_oaif6_someip_diagnostics_exchange.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
-    ],
-    "tests/simulation/test_oaif6_sparkplug_b.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
-    ],
-    "tests/simulation/test_oaif6_uds_service.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
-    ],
-    "tests/simulation/test_oaif6_xcdr_codec.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
@@ -3460,10 +3391,6 @@
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
     "tests/simulation/test_service_native.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)",
-      ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
-    ],
-    "tests/simulation/test_service_native_cdr.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-vehicle-demonstrator.yml (unittest-discover)"
     ],
@@ -3964,6 +3891,9 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-distribution-packaging.yml (module)"
     ],
+    "tests/test_docs_citation_integrity.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_duplicate_key_rejector_ledger.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -4015,9 +3945,6 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_edition6_timing_boundary.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
-    ],
-    "tests/test_engineering_test_reach.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_execution_benchmark_report.py": [
@@ -4159,9 +4086,6 @@
       ".github/workflows/verify-repository-inventory.yml (module)"
     ],
     "tests/test_model_scope_gate.py": [
-      ".github/scripts/full-python-campaign.sh (unittest-discover)"
-    ],
-    "tests/test_module_forward.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
     "tests/test_module_size_ledger.py": [
@@ -4562,13 +4486,13 @@
     ]
   },
   "totals": {
-    "ci_source_files": 138,
+    "ci_source_files": 139,
     "discovery_rules": 56,
-    "suites": 732,
-    "suites_only_in_aggregate_campaign": 297,
-    "suites_under_tests": 682,
+    "suites": 714,
+    "suites_only_in_aggregate_campaign": 296,
+    "suites_under_tests": 664,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 317
+    "suites_with_one_executor": 316
   },
   "uncovered_unexempt": []
 }

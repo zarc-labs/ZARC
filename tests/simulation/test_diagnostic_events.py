@@ -2,12 +2,13 @@
 # SPDX-License-Identifier: Apache-2.0
 import json
 from pathlib import Path
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 from engineering.simulation.diagnostic_events import (
-    EventManager, EventPolicy, MAX_COUNT, MAX_SNAPSHOT_BYTES,
-    load_event_history, save_event_history,
+    EventManager, EventPolicy, MAX_COUNT, MAX_EVENTS, MAX_SNAPSHOT_BYTES, MAX_TIME,
+    _sync_directory, load_event_history, save_event_history,
 )
 
 
@@ -160,6 +161,86 @@ class DiagnosticEventsTests(unittest.TestCase):
             self.manager.observe(4)
             digest = save_event_history(self.manager, path, now=4)
             self.assertEqual(EventManager._digest(json.loads(path.read_text())), digest)
+
+    def test_history_owner_endpoint_and_destination_are_refused(self):
+        # None of these guards was exercised before: dropping the manager type check,
+        # the fingerprint shape, the missing-file refusal or the destination refusal all
+        # left the suite green.
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "history.json"
+            with self.subTest(owner="save"), self.assertRaisesRegex(ValueError, "invalid event manager"):
+                save_event_history(object(), path, now=1)
+            with self.subTest(owner="load"), self.assertRaisesRegex(ValueError, "invalid event manager"):
+                load_event_history(object(), path, "0" * 64, now=1)
+            with self.assertRaisesRegex(ValueError, "trusted history fingerprint"):
+                load_event_history(self.manager, path, "nope", now=1)
+            with self.assertRaisesRegex(ValueError, "history unavailable"):
+                load_event_history(self.manager, path, "0" * 64, now=1)
+            self.assertFalse(path.exists())
+            self.sample(1, True)
+            self.sample(2, True)
+            digest = save_event_history(self.manager, path, now=3)
+            self.manager.reset(4)
+            with self.assertRaisesRegex(ValueError, "invalid history destination"):
+                save_event_history(self.manager, root, now=4)
+            self.assertEqual(load_event_history(self.manager, path, digest, now=4)
+                             ["events"][self.code]["occurrences"], 1)
+
+    @unittest.skipIf(sys.platform == "win32", "POSIX symlink required")
+    def test_symlinked_history_endpoint_is_refused(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "history.json"
+            self.sample(1, True)
+            self.sample(2, True)
+            digest = save_event_history(self.manager, path, now=3)
+            alias = root / "alias.json"
+            alias.symlink_to(path)
+            self.manager.reset(4)
+            with self.assertRaisesRegex(ValueError, "invalid history destination"):
+                save_event_history(self.manager, alias, now=4)
+            with self.assertRaisesRegex(ValueError, "history unavailable"):
+                load_event_history(self.manager, alias, digest, now=4)
+            self.assertEqual(json.loads(path.read_bytes())["fixture_time_ms"], 3)
+
+    def test_directory_durability_is_posix_only(self):
+        # Pin the declared limitation instead of leaving it implied: off POSIX the helper
+        # confirms nothing and must not touch a handle, on POSIX a failed sync is a refusal.
+        with patch("os.name", "nt"), patch("os.open",
+                                           side_effect=AssertionError("no handle off POSIX")):
+            _sync_directory("unused")
+        with patch("os.name", "posix"), patch("os.open", side_effect=OSError("fixture")):
+            with self.assertRaisesRegex(ValueError, "durability"):
+                _sync_directory("unused")
+
+    def test_snapshot_budget_is_a_forward_guard(self):
+        # Measured: the largest record this fixture can build sits well inside the budget,
+        # so the save-side refusal cannot fire while MAX_EVENTS bounds the inventory. If a
+        # future change widens either bound, this assertion is what forces the revisit.
+        codes = ["FIXTURE_%02d" % index + "A" * 46 for index in range(MAX_EVENTS)]
+        manager = EventManager([EventPolicy(code, 1, 1, 1, 10) for code in codes],
+                               {("F%03d" % index): codes[:8] for index in range(MAX_EVENTS)})
+        for index, code in enumerate(codes):
+            manager.sample(code, now=2 * index + 1, failed=True, measurement=MAX_TIME)
+            manager.sample(code, now=2 * index + 2, failed=False, measurement=MAX_TIME)
+        raw = json.dumps(manager.snapshot(2 * MAX_EVENTS + 3)["record"], sort_keys=True,
+                         separators=(",", ":"), allow_nan=False).encode("utf-8")
+        self.assertLess(len(raw), MAX_SNAPSHOT_BYTES // 4)
+        # The branch is live even though the threshold is not reachable at these bounds:
+        # tighten the budget and the refusal fires before the directory is touched, so the
+        # retained file and the directory contents both stay exactly as they were.
+        with TemporaryDirectory() as root:
+            history = Path(root) / "history.json"
+            digest = save_event_history(manager, history, now=2 * MAX_EVENTS + 3)
+            before = history.read_bytes()
+            self.assertEqual(len(before), len(raw))
+            with patch("engineering.simulation.diagnostic_events.MAX_SNAPSHOT_BYTES", len(raw) - 1):
+                with self.assertRaisesRegex(ValueError, "storage budget"):
+                    save_event_history(manager, history, now=2 * MAX_EVENTS + 3)
+            self.assertEqual(history.read_bytes(), before)
+            self.assertEqual([item.name for item in Path(root).iterdir()], ["history.json"])
+            self.assertEqual(digest, manager.snapshot(2 * MAX_EVENTS + 3)["sha256"])
 
     def test_occurrence_counter_saturates_across_episodes(self):
         manager = EventManager([EventPolicy(self.code, 1, 1, 1, 10)], {})

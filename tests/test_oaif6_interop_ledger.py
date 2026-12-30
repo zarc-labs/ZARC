@@ -1282,6 +1282,47 @@ class Edition6InteropRefusalSurfaceTest(unittest.TestCase):
                 self.assertIn("CONVERSION_UNSUPPORTED", str(caught.exception))
                 self.assertIn("refuses all other implicit conversions", str(caught.exception))
 
+    def test_an_asynchronous_operation_on_a_synchronous_target_refuses(self) -> None:
+        """LANGUAGE.md:48 -- SOME/IP, gRPC, OpenAPI and AUTOSAR Adaptive operations are synchronous."""
+        self.assertEqual(set(self.surface.SYNCHRONOUS_OPERATION_TARGETS),
+                         {"SOME/IP", "gRPC", "OpenAPI", "AUTOSAR Adaptive"})
+        row = {"target": "gRPC", "edition": "proto3", "selector": "/vehicle/speed",
+               "member": "operation", "unit": "1", "meaning": "sample", "loss": [], "mandatory": []}
+        base = {"name": "operation", "kind": "operation", "type": "uint16", "unit": "1",
+                "meaning": "sample", "quality": ["valid"]}
+        # The three states that must not refuse: sync declared, no call block at all, and a
+        # non-operation kind. Only a declared asynchronous mode contradicts the edition.
+        for accepted in ({"mode": "sync"}, None, {}):
+            member = dict(base) if accepted is None else dict(base, call=accepted)
+            self.surface.assert_operation_mode(row, member, "gRPC proto3 /vehicle/speed")
+        for mode in ("async", "oneway", "client-stream", "server-stream", "duplex"):
+            with self.subTest(mode=mode):
+                with self.assertRaises(self.surface.InteropRefusal) as caught:
+                    self.surface.assert_operation_mode(
+                        row, dict(base, call={"mode": mode}), "gRPC proto3 /vehicle/speed")
+                self.assertIn("OPERATION_MODE_CONTRADICTS_EDITION", str(caught.exception))
+                self.assertIn("LANGUAGE.md:48", str(caught.exception))
+        # A property, not an operation, is outside the sentence.
+        self.surface.assert_operation_mode(row, dict(base, kind="property", call={"mode": "async"}),
+                                           "gRPC proto3 /vehicle/speed")
+        # And the rule belongs to those four targets only: an async operation elsewhere is the
+        # provider's business, not an edition contradiction.
+        self.surface.assert_operation_mode(dict(row, target="DDS"),
+                                           dict(base, call={"mode": "async"}), "DDS proto3 /speed")
+
+    def test_the_projection_route_applies_the_synchronous_operation_rule(self) -> None:
+        # The named guard has to sit on the path a projection actually travels, or the constant is a
+        # comment. preserve_declaration is that path; without the wiring every refusal above is
+        # reachable only by calling the helper directly.
+        row = {"target": "OpenAPI", "edition": "3.1.0", "selector": "/vehicle/speed",
+               "member": "operation", "unit": "1", "meaning": "sample", "loss": [], "mandatory": []}
+        member = {"name": "operation", "kind": "operation", "type": "uint16", "unit": "1",
+                  "meaning": "sample", "quality": ["valid"], "range": None,
+                  "call": {"mode": "server-stream"}}
+        with self.assertRaises(self.surface.InteropRefusal) as caught:
+            self.surface.preserve_declaration({}, row, member, value=7, quality="valid")
+        self.assertIn("OPERATION_MODE_CONTRADICTS_EDITION", str(caught.exception))
+
     def test_frame_selector_domains_are_the_ones_the_edition_states(self) -> None:
         check = self.surface.check_frame_selector
         check("CAN FD", "2047:0:64")

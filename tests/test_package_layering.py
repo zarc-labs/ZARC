@@ -449,9 +449,14 @@ class WebsiteCyclePairTests(unittest.TestCase):
     ROW = re.compile(r"^\|\s*`([a-z_]+)`\s*->\s*`([a-z_]+)`\s*\|\s*(\d+)\s*\|\s*([^|]+)\|")
 
     def absolute_imports(self, root, prefix):
-        """(path, line, module) for each absolute import of `prefix` under `root`."""
+        """(path, line, module) for each absolute import of `prefix` under `root`.
+
+        `root` is the directory to walk and is taken as given, so the control leg in
+        ``test_the_measurer_notices_an_added_edge`` can point this same function at a synthetic
+        tree instead of writing its own copy of the rule.
+        """
         found = []
-        for path in sorted((ROOT / root).rglob("*.py")):
+        for path in sorted(Path(root).rglob("*.py")):
             tree = ast.parse(path.read_text(encoding="utf-8"))
             for node in ast.walk(tree):
                 if isinstance(node, ast.ImportFrom):
@@ -464,8 +469,10 @@ class WebsiteCyclePairTests(unittest.TestCase):
         return found
 
     def measured(self):
-        return {("engineering", "website"): self.absolute_imports("src/engineering", "website"),
-                ("website", "engineering"): self.absolute_imports("src/website", "engineering")}
+        return {("engineering", "website"): self.absolute_imports(ROOT / "src/engineering",
+                                                                  "website"),
+                ("website", "engineering"): self.absolute_imports(ROOT / "src/website",
+                                                                  "engineering")}
 
     def published(self):
         """{(source, target): (count, sorted file basenames)} from the section 1.1 table."""
@@ -511,17 +518,27 @@ class WebsiteCyclePairTests(unittest.TestCase):
                          "the model carries a website edge that section 1.1 duplicates")
 
     def test_the_measurer_notices_an_added_edge(self):
+        """Negative control: the counting function is the one this class publishes with.
+
+        This leg used to re-implement the AST walk inline against a tree it had just written, so
+        it compared a private copy of the rule to its own fixture: it stayed green when
+        ``package_layering.import_targets`` was neutralised (it never calls it) and green when
+        ``self.absolute_imports`` -- the only measurer ``measured()`` uses -- was broken. Pointing
+        the control at ``absolute_imports`` makes a measurer breach fail here instead of silently
+        moving the published section 1.1 counts.
+        """
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             target = root / "src" / "website" / "addition.py"
             target.parent.mkdir(parents=True)
             target.write_text("import engineering.tooling.catalog\n", encoding="utf-8")
-            found = []
-            for path in sorted((root / "src").rglob("*.py")):
-                for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-                    if isinstance(node, ast.Import) and node.names[0].name.split(".")[0] == "engineering":
-                        found.append((path, node.lineno, node.names[0].name))
-            self.assertEqual(found, [(target, 1, "engineering.tooling.catalog")])
+            self.assertEqual(self.absolute_imports(root / "src" / "website", "engineering"),
+                             [(target, 1, "engineering.tooling.catalog")],
+                             "the measurer this class publishes with did not notice the added edge")
+            # A prefix that is not the requested one must not be counted, or the control would
+            # pass on a measurer that returns everything.
+            self.assertEqual(self.absolute_imports(root / "src" / "website", "website"), [],
+                             "the measurer counted an import of a different prefix")
 
 
 class RootModuleEdgeTests(unittest.TestCase):
@@ -638,16 +655,35 @@ class RootModuleEdgeTests(unittest.TestCase):
         self.assertIn("### 1.2 Root modules outside the census", section,
                       "§1.2 was removed while the census still exempts root files")
         block = section.split("### 1.2", 1)[1].split("## 2.", 1)[0]
+        # Row-wise, not substring-wise. The three independent `assertIn(x, block)` calls this leg
+        # used to make could not fail on the two breaches that matter here: §1.2's `__main__.py`
+        # row could state line 5 instead of line 3 (the digit 3 survives in the `35-40` row and in
+        # the prose), and the `cli.py` 94 row could document `from .services import __version__`
+        # instead of `from .local_exchange import __version__` ("local_exchange" is named twice in
+        # the paragraph below the table). Both left this leg green. Parsing the table means a row
+        # has to carry the file, the line and the target together.
+        rows = re.findall(
+            r"^\|\s*`src/engineering/([^`]+)`\s*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|",
+            block, re.MULTILINE)
+        self.assertTrue(rows, "§1.2 no longer parses as a root-module table, so every assertion "
+                              "below would pass on an empty row set")
         for name, line, dotted in sorted(self.ROOT_IMPORTS):
             if not dotted.startswith("engineering"):
                 continue
+            documented = "." + dotted.split("engineering.", 1)[1]
             with self.subTest(module=name, line=line):
-                self.assertIn(name, block)
-                self.assertIn(str(line), block)
-                self.assertIn(dotted.split("engineering.", 1)[1], block)
+                self.assertTrue(any(source == name and cell == str(line) and documented in imports
+                                    for source, cell, imports in rows),
+                                f"no §1.2 row carries `src/engineering/{name}` at line {line} "
+                                f"importing {dotted}; parsed rows: {rows}")
         for name, line, package in sorted(self.ROOT_PACKAGE_EDGES):
             self.assertIn(f"`{package}`", block,
                           f"the root->`{package}` edge is no longer named in §1.2")
+            with self.subTest(module=name, line=line, package=package):
+                self.assertTrue(any(source == name and cell == str(line)
+                                    and f".{package}" in imports
+                                    for source, cell, imports in rows),
+                                f"the root->`{package}` edge is not documented on its own row")
 
     def test_a_second_root_edge_is_reported_not_tolerated(self):
         """Negative control: the check must fail if a root module reaches an undocumented package."""

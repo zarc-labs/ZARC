@@ -105,6 +105,39 @@ class MemoryPlacementTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "evidence reference"):
             self.admit(plan)
 
+    def test_adjacent_and_maximal_extents_are_the_declared_boundaries(self):
+        """The half-open extent rule is graded at its three equalities.
+
+        `disjoint` admits a region that abuts an existing one from above
+        (`b <= start`) and from below (`end <= a`), and `extent` admits a bank
+        whose last address is the unsigned-64 maximum (`length <= U64 -
+        address`). Tightening any of the three equalities to a strict
+        inequality turns a legal allocation into a refusal, so each is
+        exercised with the one-byte-past case asserted as a refusal beside it.
+        """
+        flags = {"cacheable": False, "executable": False, "writable": True,
+                 "dma_protected": True, "integrity": True}
+        bank = {"kind": "ram", "flags": dict(flags), "protection": "mpu", "available": True,
+                "startup_dependency": None, "bandwidth_bps": 1000, "endurance_writes": 100}
+        top = (1 << 64) - 1
+        plan = fixture()
+        plan["banks"].append(dict(bank, id="above", address=4352, bytes=256))
+        plan["banks"].append(dict(bank, id="below", address=3840, bytes=256))
+        plan["banks"].append(dict(bank, id="top", address=top - 256, bytes=256))
+        admitted = self.admit(plan)
+        self.assertEqual(admitted["declaration_admission"], "PASS_SCOPED")
+        self.assertEqual([row["id"] for row in admitted["placements"]], ["buffer"])
+        for change, reason in (
+                (lambda b: b.update(id="above", address=4351, bytes=256), "overlapping extent"),
+                (lambda b: b.update(id="below", address=3841, bytes=256), "overlapping extent"),
+                (lambda b: b.update(id="top", address=top - 256, bytes=257), "invalid address extent")):
+            plan = fixture()
+            plan["banks"].append(dict(bank))
+            change(plan["banks"][-1])
+            with self.subTest(reason=reason):
+                with self.assertRaisesRegex(ValueError, reason):
+                    self.admit(plan)
+
 
 if __name__ == "__main__":
     unittest.main()

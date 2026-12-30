@@ -12,8 +12,10 @@ Three properties make it usable as a gate rather than a comment:
   upstream adds and ZARC has not assigned shows up in :func:`unassigned_sections` and fails an
   authored case. The map cannot be complete by forgetting a row.
 * **Every citation is verified against the source it names.** :func:`verify_citations` opens each
-  file, checks the line number is inside it and checks the named symbol is declared at or before it.
-  A fabricated or stale anchor is a refusal, not a plausible sentence.
+  file and checks the named symbol is declared there as a top-level ``class`` or ``def``. The line the
+  published map prints is not stored in the table at all: :func:`resolve_anchor` recomputes it from the
+  file on every read, so there is no line number for the map to get wrong. A fabricated or stale anchor
+  is a refusal, not a plausible sentence.
 * **Absence is a value, not a blank.** A concept with no implementation is recorded as
   ``NONE_EXISTS`` with an explicit capability disposition. That is a correct outcome and is stated as
   one, which is what makes ``no placeholder success`` checkable instead of aspirational.
@@ -23,11 +25,12 @@ data model. Where a boundary already exists it is named and reused -- the generi
 section reader at ``edition6_timing_boundary.py:271`` is the extension point for sections that have
 no consumer yet, precisely so nobody builds a parallel one.
 
-Host-side versus target-side is recorded per row because the mandate's prose conflates them. Measured
-at this revision: ``src/runtime/core/`` holds 387 tracked files and is the C/Zephyr target runtime,
-not a Python package; the Python service surface lives under ``src/engineering/``. Both axes appear
-below so a reader can tell a host projection from a target-side guarantee, and a row that has no
-target-side counterpart says so instead of implying one.
+Host-side versus target-side is recorded per row because the mandate's prose conflates them. The
+target-side census in :func:`runtime_file_count` is counted from the tree at read time rather than
+restated from a prose measurement, for the same reason the line numbers are: a written-in figure is
+correct on the day it is typed and reads perfectly forever afterwards. The Python service surface
+lives under ``src/engineering/``. Both axes appear below so a reader can tell a host projection from a
+target-side guarantee, and a row that has no target-side counterpart says so instead of implying one.
 """
 from __future__ import annotations
 
@@ -339,6 +342,31 @@ def resolve_anchor(row: dict) -> int | None:
     return None
 
 
+#: The target-side runtime tree the matrix names as the counterpart to the Python host surface.
+TARGET_RUNTIME_DIR = "src/runtime/core"
+TARGET_RUNTIME_PATH = REPO / TARGET_RUNTIME_DIR
+
+
+def runtime_file_count(tree: pathlib.Path = TARGET_RUNTIME_PATH) -> int:
+    """How many files the named tree holds, counted at read time.
+
+    Defaults to the target-side runtime, and takes the tree as an argument so a caller (or the
+    authored case) can point it somewhere else and watch the answer move.
+
+    Deliberately a working-tree count, not a git-index count: this package ships in a wheel with no
+    ``git`` and no ``.git``, and a figure that cannot be re-derived by every consumer is the same
+    invention as a figure typed into prose. The earlier revision published the literal ``387`` taken
+    from ``docs/governance/oaif6-candidate-surface-guide-2026-12-28.md:43``, which measured the tree at
+    *that* revision; the tree this module reads has grown since and the number was never re-taken.
+
+    A missing tree is a ``ValueError``, not a zero: reporting an empty census for a directory the map
+    names as the target-side runtime would be the silent default this module exists to refuse.
+    """
+    if not tree.is_dir():
+        raise ValueError(f"{tree}: the tree this census names does not exist")
+    return sum(1 for path in tree.rglob("*") if path.is_file())
+
+
 def matrix() -> dict:
     """The whole map, with its own soundness state, for a consumer that must not trust it blindly."""
     findings = verify_citations()
@@ -362,7 +390,9 @@ def matrix() -> dict:
         "citation_findings": findings,
         "verified": not findings and not unassigned,
         "runtime_split": {
-            "target_side": {"path": "src/runtime/core/", "tracked_files": 387,
+            "target_side": {"path": TARGET_RUNTIME_DIR + "/", "files_at_read_time": runtime_file_count(),
+                            "count_basis": "working-tree files under the named path at read time,"
+                                           " not the git index",
                             "kind": "C/Zephyr embedded runtime core, not a Python package"},
             "host_side": {"path": "src/engineering/",
                           "kind": "Python realization and service surface"},
@@ -379,6 +409,6 @@ def matrix() -> dict:
 
 
 __all__ = ["REPO", "SCHEMA_PATH", "SCHEMA_ARTIFACT", "DISPOSITIONS", "AXES", "RULES",
-           "RESPONSIBILITIES",
+           "TARGET_RUNTIME_DIR", "RESPONSIBILITIES",
            "PROVIDER_DISPOSITIONS", "schema_sections", "unassigned_sections",
-           "verify_citations", "resolve_anchor", "matrix"]
+           "verify_citations", "resolve_anchor", "runtime_file_count", "matrix"]

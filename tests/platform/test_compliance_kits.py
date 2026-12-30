@@ -7,6 +7,7 @@ import unittest
 from engineering.platform.compliance_kits import (
     CATEGORIES,
     JURISDICTIONS,
+    MAX_TEXT,
     category_of,
     kit_of,
     validate_kit,
@@ -168,6 +169,28 @@ class ComplianceKitTests(unittest.TestCase):
                 with self.assertRaises(ValueError) as ctx:
                     validate_kit(kit(**changes))
                 self.assertIn("release" if "release" in changes else "scope", str(ctx.exception))
+
+    def test_label_bounds_admit_one_character_and_exactly_max_text(self):
+        """`label` is inclusive at both ends: 1 character and MAX_TEXT characters.
+
+        Every other fixture here carries multi-hundred-character prose, so the
+        minimum was only ever exercised from below ("" refused) and the maximum
+        from above. Tightening `1 <= len(value)` to `1 < len(value)` — which
+        refuses a single-character owner role, topic or evidence statement —
+        left this suite green, and so did loosening the upper bound.
+        """
+        tight = kit(rows=[row("PRIVACY: an obligation area", topic="x",
+                              owner_role="y", evidence="z" * MAX_TEXT)])
+        verdict = validate_kit(tight)
+        self.assertEqual(verdict["row_count"], 1)
+        self.assertEqual(verdict["jurisdiction"], "EU")
+        for changes, reason in (({"evidence": "z" * (MAX_TEXT + 1)}, "evidence statement malformed"),
+                                ({"topic": ""}, "topic unlabeled"),
+                                ({"clause_area": "PRIVACY: x" + " " * 0 + "  "}, "clause area")):
+            bad = kit(rows=[row("PRIVACY: an obligation area", **changes)])
+            with self.subTest(reason=reason):
+                with self.assertRaisesRegex(ValueError, reason):
+                    validate_kit(bad)
 
     def test_record_envelope_must_declare_provenance_and_bounds(self):
         self.assertEqual(sorted(kit_of(record())), sorted(kit()))

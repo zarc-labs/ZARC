@@ -156,7 +156,7 @@ No package may import a package that is absent from the table. There is no wildc
 ### 3.1 The runtime include direction is gated by a separate census
 
 `python -m engineering architecture runtime-include-direction --check` parses every `#include`
-directive in `src/runtime/` (301 C/C++ sources, 495 non-standard-library directives measured at
+directive in `src/runtime/` (308 C/C++ sources, 520 non-standard-library directives measured at
 this revision), classifies each one by spelling, assigns each file to a layer by path, and
 compares the result with the declared model in
 [runtime-include-layers.json](runtime-include-layers.json). `tests/test_runtime_include_direction.py`

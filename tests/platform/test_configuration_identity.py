@@ -6,7 +6,8 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from engineering.local_exchange.serialization import sha256_object
-from engineering.platform.configuration_identity import STAGES, main, reconcile_identities
+from engineering.platform.configuration_identity import (MAX_COMPONENTS, STAGES, main,
+                                                         reconcile_identities)
 
 
 class ConfigurationIdentityTests(unittest.TestCase):
@@ -52,6 +53,31 @@ class ConfigurationIdentityTests(unittest.TestCase):
         self.assertEqual({f["code"] for f in result["findings"]},
                          {"IDENTITY_MISMATCH", "UNEXPECTED_COMPONENT"})
         self.assertEqual(result["stages"][-1]["observation"]["image_sha256"], "c"*64)
+
+    def test_component_inventory_at_and_above_the_declared_maximum(self):
+        """The component bound is inclusive: MAX_COMPONENTS admit, one more refuses.
+
+        Every fixture in this file allocates a single component, so
+        `_components` was only ever exercised far below its ceiling; tightening
+        `len(value) <= MAX_COMPONENTS` to a strict `<` — which refuses a legal
+        full inventory as "invalid component inventory" — kept this suite green.
+        """
+        for count, refuses in ((MAX_COMPONENTS, False), (MAX_COMPONENTS + 1, True)):
+            with self.subTest(count=count):
+                self.setUp()
+                comps = {f"c{n:03d}": f"{n % 16:01x}" * 64 for n in range(count)}
+                for stage in STAGES:
+                    self.plan["controllers"][0]["stages"][stage]["components"] = deepcopy(comps)
+                for row in self.evidence["records"]:
+                    row["components"] = deepcopy(comps)
+                if refuses:
+                    with self.assertRaisesRegex(ValueError, "component inventory"):
+                        self.check()
+                else:
+                    report = self.check()
+                    self.assertEqual(report["result"], "MATCH")
+                    self.assertEqual(report["findings"], [])
+                    self.assertEqual(len(report["stages"][0]["expected"]["components"]), count)
 
     def test_absent_and_unexpected_controller(self):
         self.evidence["records"] = [dict(self.evidence["records"][-1], controller="unknown")]
