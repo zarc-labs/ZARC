@@ -43,15 +43,40 @@ ARG RENODE_SHA256=ac94177678f0ad8f76f0a95bb1b8ad666b448d9a71545b1a06c80b3a847f8d
 ARG SOURCE_DATE_EPOCH=0
 
 # 1. Host packages required by Zephyr, Renode, QEMU and the repository tools.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
-        build-essential gcc g++ gcc-multilib g++-multilib \
-        cmake ninja-build gperf ccache device-tree-compiler pkg-config \
-        python3 python3-venv python3-pip python3-dev \
-        git curl wget ca-certificates xz-utils bzip2 unzip \
-        libsdl2-2.0-0 libglib2.0-0t64 libicu74 libusb-1.0-0-dev libudev-dev \
-        socat iproute2 net-tools procps less jq openssh-client \
-        poppler-utils file make \
+#
+#    The transport is the repository's own bounded wrapper, the same script every CI
+#    provisioning leg calls (.github/scripts/apt-run.sh), COPYed ahead of this layer.
+#    Bare `apt-get` has no http timeout and no retries, so the failure mode measured at
+#    consolidated run 52682245390 - an index fetch that printed nothing for 19m49s until
+#    the runner cancelled the leg - is not CI-only. In a local `docker build` it has no
+#    ceiling at all: the layer simply never finishes and no error is ever produced.
+#
+#    APT_RUN_TRANSPORT="" is required, not cosmetic: this layer runs as root and
+#    ubuntu:24.04 ships no sudo, so the wrapper's default prefix would abort the build.
+#
+#    Ceiling arithmetic, stated because the numbers are not a budget claim: the leg that
+#    builds this image declares `timeout-minutes: 25` and its own comment records a
+#    measured worst of 650 s over 10 observations for the whole job
+#    (.github/workflows/verify-distribution-packaging.yml:553). The apt step's share of
+#    that 650 s was not measured separately (this campaign does not build locally), so the
+#    walls below are sized to fail a degraded mirror quickly rather than to describe a
+#    healthy one: 420 s cumulative for the index fetch and 600 s for the install, i.e. a
+#    worst-case 1,020 s of bounded apt against a 1,500 s job wall. A healthy install does
+#    not approach 600 s, and one that does is on a mirror this wrapper exists to escape.
+#    Nothing about the result is made softer: if the packages still cannot be installed the
+#    layer fails, with the last attempt's output printed.
+COPY --chmod=0755 .github/scripts/apt-run.sh /opt/provision/apt-run.sh
+RUN export APT_RUN_TRANSPORT="" \
+    && bash /opt/provision/apt-run.sh update \
+    && APT_RUN_ATTEMPT_TIMEOUT=300 APT_RUN_DEADLINE=600 \
+         bash /opt/provision/apt-run.sh install -y --no-install-recommends \
+            build-essential gcc g++ gcc-multilib g++-multilib \
+            cmake ninja-build gperf ccache device-tree-compiler pkg-config \
+            python3 python3-venv python3-pip python3-dev \
+            git curl wget ca-certificates xz-utils bzip2 unzip \
+            libsdl2-2.0-0 libglib2.0-0t64 libicu74 libusb-1.0-0-dev libudev-dev \
+            socat iproute2 net-tools procps less jq openssh-client \
+            poppler-utils file make \
     && rm -rf /var/lib/apt/lists/*
 
 # 2. Python toolchain: west, the pinned CMake, and Renode's Robot dependencies
