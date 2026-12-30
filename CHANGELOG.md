@@ -409,6 +409,48 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   neighbour is `desktop-browser`, whose measured maximum is 0.7 minutes.
 ### Fixed
 
+- **A socket pair only the writing host could create, two git probes that could hang, and one
+  sentence that named the policy term it was disclaiming, dated 2026-12-30.** Consolidated run
+  `52702000573` at `main 44be878e1c82` was red in seven substantive legs for six causes; three of
+  those legs came from the two causes below, and the full attribution -- including why
+  `verify-studio-integration` fails while printing nothing -- is in
+  `zonal-lab/fullpass-2026-12-29/tmp/ATTRIB-TERMINOLOGY-STUDIOINTEGRATION.md`.
+  (1) `tests/simulation/test_oaif6_mqtt_transport.py:570` created its pair as
+  `socket.socketpair(socket.AF_INET, socket.SOCK_STREAM)`. Linux implements `socketpair(2)` for
+  AF_UNIX only, so the six streaming tests errored with `OSError: [Errno 95] Operation not supported`
+  in `verify-studio-journeys / native / host` (job `163103418709`), again in `native-review` (job
+  `163103416563`), and a third time inside `verify-studio-integration`, whose gate prints nothing and
+  ends at `return int(status != "PASS")` over the suite logs it collects (artifact `18220795908`:
+  `simulation 1`). The family-less call -- which is what every other socket-pair test in this
+  repository already uses and what this file's own docstring claims -- is a real kernel stream socket
+  on both hosts. Measured here before the change: `hasattr(socket, "AF_UNIX")` is false on this
+  Windows host and the family-less pair returns `family == 2`, an emulated loopback pair, which is
+  precisely why the lane that wrote it saw green. A parsed census over `tests/` now refuses any
+  `socketpair` call that passes a family or a type, and the detector is asserted against the quoted
+  pre-fix form so that a zero is a measurement; an AST walk rather than a text scan is deliberate,
+  because a text scan matches the control's own string.
+  (2) `src/engineering/tooling/verification/automation_surface_pins.py` started `git cat-file` and
+  `git rev-parse` through bare `subprocess.run`, the class `PRD-333` bounds with
+  `engineering.tooling.run_bounded`; both now use the helper at its 120 s default, and a timeout
+  raises `SurfacePinRefusal` instead of being read as "no committed blob" (which would invent a
+  divergence) or as "no divergence" (which would invent a clean). `tests/test_tooling_layout.py`
+  measures exactly this set: before the change the AST census reported
+  `tooling/verification/automation_surface_pins.py: 2` against a ledger with no such key, and after it
+  the ledger and the measurement are identical.
+  (3) `src/engineering/integration/oaif/edition6_document_projection.py:22` disclaimed being a
+  harness for conformance in the exact two-word spelling the terminology policy reserves, which is the
+  `action: review` row whose preferred term is "Test Framework". That was the run's only gating
+  finding: the 65,785 context-review `UNRESOLVED` dispositions are not in `GATING_ACTIONS`, so they do
+  not decide the exit code and never did. The sentence now states the same fact without the phrase,
+  and this entry avoids it for the same reason.
+  Six perturbations prove the new assertions can fail, each file restored and hash-checked: the
+  AF_INET form returns (both guard tests red), the parsed detector is neutered (its own control test
+  red), one bare `subprocess.run` returns (`BoundedProcessTests` red), a stalled probe reads as clean
+  (`SurfacePinRefusal not raised` red), a stalled blob read returns `None` (same test red), and the
+  structural pin is relaxed to count one probe (red). `Ran 40 tests OK` over
+  `tests.test_automation_surface_pins` and `tests.test_tooling_layout`, and `Ran 33 tests OK` over
+  `tests.simulation.test_oaif6_mqtt_transport`, on this host.
+
 - **Two projections that named one ledger row where the ledger now holds two, dated 2026-12-30.**
   Interoperability wave A added a tiered row beside the catalogue row for six Edition 6 tuples, and two
   modules that had been reading "the row for this tuple" through `assess(...)`/`require_admitted(...)`
