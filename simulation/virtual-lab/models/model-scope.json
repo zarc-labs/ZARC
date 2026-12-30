@@ -23,6 +23,7 @@
         "simulation/renode/p01_plant.py",
         "simulation/renode/verify_p01_plant.py",
         "simulation/virtual-lab/target-boot/vehicle_campaign.py",
+        "simulation/virtual-lab/verification/p01_replay.py",
         "src/engineering/simulation/p01_demo.py",
         "src/engineering/simulation/p01_interactive.py",
         "src/engineering/simulation/p01_project.py"
@@ -49,7 +50,7 @@
         "simulation/virtual-lab/target-boot/README.md"
       ],
       "in_tree_dependents": [],
-      "note": "Reached by path only: p01_demo.py, p01_project.py and simulation/renode/p01_interactive_driver.py each resolve vehicle-plant/p01_thermal.py and execute it with runpy.run_path, and p01_interactive.py names that path in its file inventory; none is a package import of this model layer. Fixed logical STEP_MS, no clock."
+      "note": "Reached by path only: p01_demo.py, p01_project.py and simulation/renode/p01_interactive_driver.py each resolve vehicle-plant/p01_thermal.py and execute it with runpy.run_path, and p01_interactive.py names that path in its file inventory; none is a package import of this model layer. simulation/virtual-lab/verification/p01_replay.py goes one step further and executes the model file it resolves (importlib.util.spec_from_file_location + module_from_spec + exec_module under the name p01_thermal_replay) so its replay expectations are read from the plant rather than restated as a table; recorded 2026-12-30 for a98b29ff8. Fixed logical STEP_MS, no clock."
     },
     {
       "path": "peripherals",

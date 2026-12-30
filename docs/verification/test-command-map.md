@@ -14,7 +14,7 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 | suites reached by exactly one command | 315 |
 | suites whose only command is the aggregate Python campaign | 295 |
 | suites with no CI command | 1 |
-| CI source files parsed | 138 |
+| CI source files parsed | 139 |
 
 ## How discovery is rooted
 

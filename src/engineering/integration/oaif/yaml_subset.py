@@ -18,8 +18,8 @@ examples use the empty `{}` form); plain, single-quoted and double-quoted
 scalars; whole-line and trailing comments; and `true`, `false`, `null` and
 canonical integer tokens as the only implicit interpretations.
 
-Refused: tabs in indentation, anchors, aliases, explicit tags, directives,
-multiple documents, duplicate keys, non-string mapping keys, block scalars
+Refused: tabs anywhere outside a quoted scalar or a comment, anchors, aliases, explicit tags,
+directives, multiple documents, duplicate keys, non-string mapping keys, block scalars
 (`|`, `>`), multi-line plain scalars, flow collections spanning lines, explicit
 `? key` entries, merge keys, decimal and exponent numeric tokens, non-finite
 numeric tokens, integer tokens outside +/- (2^53-1) and documents past the
@@ -51,13 +51,17 @@ DOUBLE_ESCAPES = {
 
 
 #: The `specification/core.md:24` obligations this module's own wording refuses, named with
-#: the refusal codes of the designated read-dialect authority
-#: (`engineering.integration.oaif.source`). The package rederives the dialect on
-#: purpose, so it must not be routed through that module; carrying the same clause and code
-#: is what lets `tests/test_oaif200_read_dialect_differential.py` compare the two verdicts
-#: case for case instead of only comparing that both raised. Where the two disagree about
-#: which obligation an input violates, the difference is left visible and recorded as a
-#: declared divergence there; nothing here invents a code the authority does not use.
+#: the refusal codes this package attaches to them. They were aligned to a separate designated
+#: read-dialect authority, and that alignment no longer exists: the module was
+#: `engineering.integration.oaif_candidate.source` (not the `...oaif.source` this text used to
+#: name, which never existed at that path) and it was deleted at e93bdceb5, and the differential
+#: suite `tests/test_oaif200_read_dialect_differential.py` that fed the same vectors to both
+#: readers was deleted at 0ed7ebc20. So nothing compares these verdicts against a second
+#: implementation any more, and this table must not be read as an echo of an authority. What
+#: remains is narrower and is the only claim made here:
+#: `tests/test_oaif_yaml_subset_dialect.py` asserts that each message below carries exactly this
+#: code together with the `DIALECT_CLAUSE` citation, so loosening, rewording or reclassifying one
+#: turns that suite red. Nothing here invents a code the table does not use.
 DIALECT_CLAUSE = "core.md:24"
 SOURCE_REFUSAL_CODES = (
     ("duplicate key", "duplicate-member"),
@@ -163,6 +167,40 @@ def _strip_comment(text: str) -> str:
     return text.rstrip(" ")
 
 
+def _refuse_stray_tabs(text: str, number: int) -> None:
+    """Refuse every tab outside a quoted scalar, which is every tab the reference refuses.
+
+    `yaml.scan.Scanner.scan_to_next_token` steps over a space and nothing else, so PyYAML under
+    `BaseLoader` answers "found character TAB that cannot start any token" for `a:`+TAB+`b`,
+    `-`+TAB+`1`, `a: b`+TAB, `a: [1,`+TAB+`2]` and a tab-only blank line, and admits a tab only inside
+    a quoted scalar or inside comment prose. Before this guard existed the module refused the
+    indentation position alone and *valued* the rest: a document of `a:` / two-space `b:`+TAB+`c`
+    came back as `{"a": "b:`+TAB+`c"}` — a parsed document with a canonical digest, where the pinned
+    reference has no document at all. That is the false PASS this parser exists to prevent, and it is
+    why the whole content line is scanned rather than only its leading indentation.
+
+    `text` arrives with any trailing comment already removed by :func:`_strip_comment`, which walks the
+    same quote state, so a tab inside comment prose is never seen here and stays admitted. The
+    quotation marks and tab characters are spelled out in words above because a literal tab inside
+    this docstring would be exactly the byte this function refuses to admit.
+    """
+    quote = None
+    escaped = False
+    for char in text:
+        if quote:
+            if escaped:
+                escaped = False
+            elif quote == '"' and char == "\\":
+                escaped = True
+            elif char == quote:
+                quote = None
+            continue
+        if char in "'\"":
+            quote = char
+        elif char == "\t":
+            fail("source", f"line {number}: a tab is not admitted separation outside a quoted scalar")
+
+
 def _logical_lines(text: str) -> list[_Line]:
     lines: list[_Line] = []
     for number, raw in enumerate(text.replace("\r\n", "\n").replace("\r", "\n").split("\n"), 1):
@@ -173,6 +211,7 @@ def _logical_lines(text: str) -> list[_Line]:
         content = _strip_comment(body)
         if not content:
             continue
+        _refuse_stray_tabs(content, number)
         if content.startswith("%"):
             fail("source", f"line {number}: YAML directives are not supported")
         if content == "...":

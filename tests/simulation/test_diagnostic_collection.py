@@ -73,6 +73,46 @@ class DiagnosticCollectionTests(unittest.TestCase):
             collect({}, self.allocation, allocation_sha256=sha256_object(self.allocation),
                     clocks=self.clocks, clocks_sha256="0"*64)
 
+    def collect_with(self, captures):
+        return collect(captures, self.allocation,
+                       allocation_sha256=sha256_object(self.allocation),
+                       clocks=self.clocks, clocks_sha256=sha256_object(self.clocks))
+
+    def test_truncation_and_source_mismatch_refuse_on_their_own(self):
+        # The case above asserts bare ValueErrors, so a sibling guard covers for a deleted
+        # one: removing either refusal below left the module green. Isolate each input so the
+        # message has to come from the guard it names.
+        truncated = dict(self.captures)
+        truncated["sensor"] = {"data": self.captures["sensor"]["data"][:-1], "lost": 0}
+        with self.assertRaisesRegex(ValueError, "truncated capture"):
+            self.collect_with(truncated)
+        swapped = dict(self.captures)
+        swapped["sensor"] = {"data": self.captures["gateway"]["data"], "lost": 0}
+        with self.assertRaisesRegex(ValueError, "capture source mismatch"):
+            self.collect_with(swapped)
+
+    def test_inventory_bounds_are_refused_before_any_record_is_read(self):
+        # The 256 and 4096 in collect() are bare literals, unnamed and unhunted by the suite:
+        # deleting the whole guard left the module green. Pin both edges, and show 4096 clocks
+        # is inside the bound by letting it fail the next check instead.
+        with self.assertRaisesRegex(ValueError, "invalid collection or calibration"):
+            self.collect_with({"s%03d" % index: {"data": b"", "lost": 0}
+                               for index in range(257)})
+        inside = [dict(self.clocks[0], epoch="boot%d" % index) for index in range(4096)]
+        with self.assertRaisesRegex(ValueError, "invalid collection or calibration"):
+            collect(self.captures, self.allocation, allocation_sha256="0" * 64,
+                    clocks=inside + [dict(inside[0], epoch="extra")], clocks_sha256="0" * 64)
+        with self.assertRaisesRegex(ValueError, "clock calibration identity mismatch"):
+            collect(self.captures, self.allocation, allocation_sha256="0" * 64,
+                    clocks=inside, clocks_sha256="0" * 64)
+        oversized = {"g%05d" % index: ["sensor"] for index in range(4097)}
+        with self.assertRaisesRegex(ValueError, "correlation allocation budget"):
+            collect(self.captures, oversized, allocation_sha256=sha256_object(oversized),
+                    clocks=self.clocks, clocks_sha256=sha256_object(self.clocks))
+        with self.assertRaisesRegex(ValueError, "correlation allocation budget"):
+            collect(self.captures, {}, allocation_sha256=sha256_object({}),
+                    clocks=self.clocks, clocks_sha256=sha256_object(self.clocks))
+
     def test_reference_domain_and_epoch_must_match(self):
         for field, value in (("reference_domain", "another-clock"), ("reference_epoch", "run-2")):
             with self.subTest(field=field):
@@ -169,6 +209,15 @@ class ControlBudgetTests(unittest.TestCase):
             with self.subTest(allocation=allocation):
                 with self.assertRaises(ValueError):
                     self.evaluate(allocation=allocation)
+
+    def test_allocation_group_count_is_pinned(self):
+        # The suite crossed the per-group source ceiling (33 > MAX_GROUP_SOURCES) but never
+        # the group-count ceiling, so deleting `1 <= len(allocation) <= 4096` left it green.
+        with self.assertRaisesRegex(ValueError, "correlation allocation budget"):
+            self.evaluate(allocation={"g%05d" % index: ["sensor"] for index in range(4097)})
+        report = self.evaluate(allocation={"g%05d" % index: ["sensor"] for index in range(4096)})
+        self.assertEqual(report["measured"]["allocated_spans"], 4096)
+        self.assertIn("max_spans", report["exceeded"])
 
 
 if __name__ == "__main__":

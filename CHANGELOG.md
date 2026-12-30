@@ -699,6 +699,48 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   their own entries rather than folded into this one. No reviewer, approval or acceptance is
   recorded by this entry.
 
+- **The skip budget was re-recorded as a ledger act at this tree, with five guards enumerated, dated
+  2026-12-30.** `src/engineering/tooling/quality/skip-budget.json` held `SKIP_CONDITION: 120` and
+  `SKIP_CALL: 81` while the suite declared 125 and 80, so `tests/test_skip_budget.py` failed two
+  assertions here: the exact-equality one (`AssertionError: {... 'SKIP_CALL': 81, 'SKIP_CONDITION': 120
+  ...} != {... 'SKIP_CALL': 80, 'SKIP_CONDITION': 125 ...}`) and the bounds one (`declared SKIP_CONDITION:
+  125 declared exceeds the budgeted ceiling 120`). The file's `policy` is the constraint -- "a ceiling may
+  fall and may not rise; adding a skip means recording why it is unavoidable here, never editing this file
+  to match a new skip" -- so the record was written first and the numbers re-published from
+  `python -m engineering quality skip-budget --bootstrap` rather than typed, in the shape the nine existing
+  `recorded_additions` entries already use. Which five sites, enumerated by diffing the per-file census
+  over the 63 test files that moved since the recorded revision `8d5adbc821`, and they are four up plus one
+  down, not five up: `tests/test_md_d1_runtime_hardening.py` 12 -> 14 (`OrphanModuleRegressionPairTests`
+  `:757`, `:764`, added by `3c94fbb71` to make the Python gate the executor of two orphan C suites),
+  `tests/simulation/test_oaif6_can_binding_virtual.py` absent -> 2 (`LiveVcanExchangeTests` `:465`, `:484`,
+  added by `adb92222b`), `tests/simulation/test_diagnostic_events.py` 0 -> 1 (`:190`,
+  `skipIf(sys.platform == "win32", "POSIX symlink required")`, added by `5e30a79b1`), and
+  `tests/test_b06_os_profile_validation.py` 1 -> 0 `SKIP_CALL`, booked as its own retirement because
+  `9ae44a4c5` replaced the runtime skip with a committed-fixture validation. `files_with_skips` 117 -> 118
+  and `declared_total` 204 -> 208 follow from the same diff; `measurement` moves exactly two groups, `CC`
+  12 -> 14 and `sys.platform == 'win32' 14 -> 15`, and the other ten are unchanged. **Read before
+  admitted, not after:** on this host `OrphanModuleRegressionPairTests` runs 4 tests, OK, skipped=0, so
+  those guards do not fire and the tests execute, while `LiveVcanExchangeTests` runs 2 tests, OK
+  (skipped=2) with the reason naming the failed probes -- and those two are the cases this same fold
+  provisions an interface for on Linux runners, so the entry books declared skips that the next
+  consolidated run should turn into executions. `measurement_revision` and `measured_at` are
+  `0de2062445a1c2d322fd66c5ea6f009c9e49bb43`, the tree the census was taken over, which is what the
+  revision-archiving assertion checks rather than the working copy. **This is the one place in the fold
+  where a recorded ceiling rose**, and it rose by the mechanism the file itself prescribes, with every
+  site named and no skip, guard or assertion added, widened or removed to buy green: `test_skip_budget`
+  runs 11 tests, OK here, and `--check` answers PASS with `findings: []`. No product-state skip was
+  admitted; all five are toolchain or kernel capability, the two families the policy names. No reviewer,
+  approval or acceptance is recorded by this entry.
+- **Both skip-budget acts are in this history, dated 2026-12-30 (reconciliation).** The campaign that
+  landed the same fixes on `main` as PR #1882 recorded `SKIP_CONDITION 120 -> 124` against the `main` base,
+  and this branch recorded `120 -> 125` against `pre-main`, because `pre-main` also carries `5e30a79b1`,
+  whose `skipIf(sys.platform == "win32", "POSIX symlink required")` at
+  `tests/simulation/test_diagnostic_events.py:190` is the fifth site. Absorbing `main` keeps both
+  `recorded_additions` entries -- neither act is rewritten or rationalised away -- and the committed
+  `declared` block is re-derived from `python -m engineering quality skip-budget --bootstrap` over the
+  merged tree, so the census is what the gate asserts rather than either citation. The numbers the two
+  entries publish differ by exactly one site and one file, and that difference is the whole of their
+  disagreement.
 - **The skip budget was re-recorded as a ledger act, with the four new guards enumerated, dated
   2026-12-30.** `src/engineering/tooling/quality/skip-budget.json` held `SKIP_CONDITION: 120` while the
   suite declared 124, so both `test_skip_budget` assertions failed: the ceiling-equals-census one and

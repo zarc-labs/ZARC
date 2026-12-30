@@ -72,8 +72,8 @@ LEDGER_SCHEMA = "zarc.oaif6-interop-capability-ledger/1"
 FRAME_SELECTOR_LIMITS = {"CAN": (2047, 64), "CAN FD": (2047, 512),
                          "DBC": (2047, 64), "LIN": (59, 64)}
 
-#: Targets whose operation members are synchronous per LANGUAGE.md:48. A row naming one of these with
-#: an asynchronous call mode contradicts the edition, so it refuses rather than projects.
+#: Targets LANGUAGE.md:48 declares synchronous. Enforced by :func:`assert_operation_mode`, reached
+#: from :func:`preserve_declaration` through :func:`assert_projection_admits_member` at the end here.
 SYNCHRONOUS_OPERATION_TARGETS = frozenset({"SOME/IP", "gRPC", "OpenAPI", "AUTOSAR Adaptive"})
 
 #: Targets LANGUAGE.md:48 declares read-only, so an inverse write claim about them is a refusal.
@@ -305,7 +305,7 @@ def preserve_declaration(contract: dict[str, Any], row: dict[str, Any], member: 
     merely that something passed. Every check refuses with the rule it enforces.
     """
     where = f"{row.get('target')} {row.get('edition')} {row.get('selector')}"
-    assert_no_mandatory_loss(row, where)
+    assert_projection_admits_member(row, member, where)
     if row.get("unit") != member.get("unit"):
         raise InteropRefusal("UNIT_NOT_PRESERVED",
                              f"{where}: mapping unit {row.get('unit')!r} but member unit "
@@ -520,8 +520,58 @@ def supported_projection_targets(ledger: dict[str, Any] | None = None) -> list[s
                    and r["kind"] in ("scoped_subset", "guard", "zarc_register_subset")})
 
 
+#: Both guards below are defined after their only caller. That placement is not an accident of
+#: drafting: `docs/governance/oaif6-interop-capability-ledger-2026-12-28.json` pins
+#: `E6I-S-UNSUPPORTED-REFUSAL` to `edition6_interop_ledger.py:459 require_admitted`, an owner-gated
+#: row this lane must not rewrite, and inserting lines above it would move the declaration out from
+#: under its own citation and fail the ledger for a reason that has nothing to do with the claim.
+def assert_operation_mode(row: dict[str, Any], member: dict[str, Any], where: str) -> None:
+    """Refuse an asynchronous operation on a target the edition declares synchronous.
+
+    LANGUAGE.md:48 states it flatly: "SOME/IP, gRPC, OpenAPI and AUTOSAR Adaptive operations are
+    synchronous." `bundle.schema.json` `$defs.member.call.mode` admits six spellings -- sync, async,
+    oneway, client-stream, server-stream, duplex -- so an operation carrying any of the last five
+    under one of those four targets is a declaration the edition contradicts, not a variant ZARC is
+    free to project.
+
+    Two deliberate non-refusals keep this from asserting a rule the pinned contract does not carry.
+    `$defs.member` lists `required` as name, kind, type, unit, meaning and access -- `call` is not
+    required -- so an operation that declares no call block contradicts nothing and passes. And the
+    guard keys on `kind == "operation"`, because the sentence is about operations; a property, event
+    or stream on the same target keeps its own rules.
+    """
+    if row.get("target") not in SYNCHRONOUS_OPERATION_TARGETS or member.get("kind") != "operation":
+        return
+    call = member.get("call")
+    mode = call.get("mode") if isinstance(call, dict) else None
+    if mode is None or mode == "sync":
+        return
+    raise InteropRefusal(
+        "OPERATION_MODE_CONTRADICTS_EDITION",
+        f"{where}: member {member.get('name')!r} declares call.mode {mode!r} on "
+        f"{row.get('target')}, but LANGUAGE.md:48 states SOME/IP, gRPC, OpenAPI and AUTOSAR Adaptive "
+        "operations are synchronous; projecting this row would report an exchange the edition says "
+        "cannot happen",
+        f"a {row.get('target')} rule permitting an asynchronous operation, which Edition 6 does not "
+        "carry")
+
+
+def assert_projection_admits_member(row: dict[str, Any], member: dict[str, Any],
+                                    where: str) -> None:
+    """Every rule the row and the member must satisfy together before a preservation report exists.
+
+    :func:`assert_no_mandatory_loss` reads the row alone, so it stays callable on its own. This is the
+    point where the row's target and the member's own declaration are both in hand, which is what the
+    synchronous-operation sentence needs.
+    """
+    assert_no_mandatory_loss(row, where)
+    assert_operation_mode(row, member, where)
+
+
 __all__ = ["InteropRefusal", "TIER_ORDER", "SURFACE_ORDER", "PROJECTED_BUNDLES", "assess",
-           "assert_no_mandatory_loss", "bundle_mapping_rows", "catalogue_rows", "check_frame_selector", "conversion_factor", "implementation_present",
+           "assert_no_mandatory_loss", "assert_operation_mode",
+           "assert_projection_admits_member",
+           "bundle_mapping_rows", "catalogue_rows", "check_frame_selector", "conversion_factor", "implementation_present",
            "load_ledger", "preserve_declaration", "require_admitted", "resolve_named_type",
            "schema_primitive_type_names", "schema_target_vocabulary", "supported_projection_targets",
            "tier_rank", "LEDGER_RELPATH", "LEDGER_SCHEMA"]

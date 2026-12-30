@@ -225,6 +225,22 @@ class VirtualCanGateTests(unittest.TestCase):
         # ZARC_REQUIRE_ISOTP=1; refusing it keeps the pre-withdrawal contract.
         self.assertIn("sudo modprobe can-isotp\n", whole(load("verify-priority-batch.yml")))
 
+    def test_every_gate_that_loads_can_isotp_refuses_a_failed_load(self):
+        # Same rule, now over every loader in the estate. Two of the three carried
+        # `sudo modprobe can-isotp || true` while their own comments declared the fixture
+        # mandatory: in `native-review.yml` the gap was real, because nothing there sets
+        # ZARC_REQUIRE_ISOTP, so an unmaskable ISO-TP module left the selector self-skipping
+        # and the job green. Measured with a stub returning 1: masked the step exited 0,
+        # unmasked it exited 1.
+        gates = [p.name for p in (ROOT / ".github" / "workflows").glob("*.yml")
+                 if "modprobe can-isotp" in p.read_text(encoding="utf-8")]
+        self.assertEqual(len(gates), 3, f"the ISO-TP loader set moved: {sorted(gates)}")
+        for name in gates:
+            with self.subTest(gate=name):
+                self.assertIn("sudo modprobe can-isotp\n", whole(load(name)),
+                              f"{name} masks the kernel ISO-TP module load, so the bus can be "
+                              "absent and the gate still reports green")
+
 
 class VacuousGuardTests(unittest.TestCase):
     def test_every_inventory_guard_refuses_an_empty_selection(self):
