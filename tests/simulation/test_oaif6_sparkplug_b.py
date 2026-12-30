@@ -11,8 +11,9 @@ import unittest
 from unittest import mock
 
 import engineering.simulation.oaif6_sparkplug_b as sparkplug_module
+from engineering.integration.oaif import edition6_interop_ledger
 from engineering.integration.oaif.edition6_interop_ledger import (
-    InteropRefusal, require_admitted,
+    InteropRefusal, catalogue_rows, load_ledger, require_admitted,
 )
 from engineering.simulation.oaif6_protobuf_wire import WireRefusal
 from engineering.simulation.oaif6_sparkplug_b import (
@@ -20,12 +21,21 @@ from engineering.simulation.oaif6_sparkplug_b import (
     METRIC_SCHEMA, MESSAGE_TYPES,
     NODE_MESSAGE_TYPES,
     PAYLOAD_SCHEMA, SparkplugSession, decode_metric, decode_payload, decode_topic,
-    edition6_sparkplug_exchange, encode_metric, encode_payload, encode_topic, ledger_row,
-    metric_value_encode, nested_metric_decode, parse_topic, sparkplug_metric_for,
+    edition6_sparkplug_exchange, encode_metric, encode_payload, encode_topic,
+    metric_value_encode, nested_metric_decode, parse_topic, register_mapping_row, sparkplug_metric_for,
 )
 
 GROUP, NODE, DEVICE = "Factory1", "plc1", "pump1"
 DEVICE_SPEED = "vehicle/speed"
+#: The (target, edition, selector) tuples the pinned Edition 6 register declares and whose datatypes
+#: this payload can carry. Transcribed from ``contract/edition6/mappings.json`` (measured 2026-12-30) and
+#: re-checked against the corpus in every test below, so a corpus edit turns these red instead of
+#: quietly making them vacuous.
+REGISTERED_TUPLES = (("Sparkplug", "3.0.0", "vehicle/speed"), ("Protobuf", "proto3", "123"))
+#: Plausible spellings the register does not declare, including the payload family's other name for the
+#: target: the catalogue spells it ``Sparkplug``, so ``Sparkplug B`` is absent, not a synonym.
+UNREGISTERED_TUPLES = (("Sparkplug", "3.0.0", "vehicle/other"), ("Sparkplug B", "3.0.0", "vehicle/speed"),
+                       ("Sparkplug", "2.2", "vehicle/speed"))
 #: seq is one octet, so 256 admissible values: 0 through 255.
 SEQ_WRAP_VALUE = 256
 #: The carrier kind each Metric slot is declared with, transcribed from the field table.
@@ -328,44 +338,141 @@ class OAIF6SparkplugBTests(unittest.TestCase):
         self.assert_refusal("SEQ_GAP", session.note_publish, topic,
                             payload_of([{"name": "m", "datatype": "UInt16", "value": 1}], seq=0))
 
-    def test_edition6_rows_survive_the_exchange(self):
-        for row_id in ("E6I-21-SPARKPLUG", "E6I-31-PROTOBUF"):
-            row = ledger_row(row_id)
-            self.assertEqual(row["id"], row_id)
-            self.assertIsNone(row["implementation"])
-            topic = encode_topic(GROUP, "DDATA", NODE, DEVICE)
-            value = 123 if row["datatype"] == "uint32" else 45
-            result = edition6_sparkplug_exchange(topic, row, value, alias=1, seq=0)
-            # value -> protobuf bytes -> parsed value -> metric name, with the unit on the record.
-            self.assertTrue(result["round_trip"], str(result))
-            self.assertEqual(result["reparsed_value"], value)
-            self.assertEqual(result["metric_name"], row["selector"])
-            self.assertEqual(result["metric_alias"], 1)
-            self.assertEqual(result["selector"], row["selector"])
-            self.assertEqual(result["member"], row["member"])
-            self.assertEqual(result["datatype"], row["datatype"])
-            self.assertEqual(result["meaning"], row["meaning"])
-            self.assertEqual(result["unit"], row["unit"])
-            self.assertFalse(result["unit_on_wire"])
-            self.assertEqual(result["declared_loss"], list(row["permitted_loss"]))
-            self.assertEqual(result["topic_parts"]["message_type"], "DDATA")
-            self.assertEqual(result["conversion_law"]["identity_factor"], "1")
-            self.assertEqual(result["conversion_law"]["row_unit_to_km_per_h"], "CONVERSION_UNSUPPORTED")
-            self.assertEqual(result["conversion_law"]["km_per_h_to_m_per_s"],
-                             "0.2777777777777777777777777778")
-            self.assertEqual(result["scope"],
-                             "SPARKPLUG_B_PAYLOAD_AND_TOPIC_CODEC_INPROCESS_NO_MQTT_TRANSPORT")
-            self.assertEqual(result["target_validated"], "NO_EXTERNAL_PARTY")
-            self.assertEqual(result["acceptance"], "NOT RUN")
-            self.assertEqual(result["transport"], "NOT RUN")
-            # Both rows are still graded below SYNTHETIC_EXCHANGE, so the shared gate refuses them.
-            with self.subTest(row=row_id):
+    def test_edition6_tuples_resolve_in_the_register_and_survive_the_exchange(self):
+        """The payload carries the row the pinned register declares for the tuple, not a caller's row.
+
+        Wave D replaced ``ledger_row``: this codec used to look a ledger row up by a hand-copied id and
+        then encode whatever mapping its caller handed it. Both tuples below are read out of
+        ``contract/edition6/mappings.json`` through ``catalogue_rows()`` and compared with the row the
+        module resolved, so the claim is anchored to the corpus rather than to a table in this file.
+        """
+        rows = catalogue_rows()
+        document_rows = {r["target"]: r for r in load_ledger()["rows"] if r["kind"] == "catalogue"}
+        for tuple_ in REGISTERED_TUPLES:
+            with self.subTest(tuple=tuple_):
+                target, edition, selector = tuple_
+                self.assertIn(tuple_, rows, "the pinned Edition 6 register no longer declares this tuple, "
+                                           "so the exchange below must refuse rather than be asserted")
+                row = register_mapping_row(*tuple_)
+                self.assertEqual(row, rows[tuple_])
+                self.assertEqual((row["target"], row["edition"], row["selector"]), tuple_)
+                # The ledger's own catalogue row for the same target states the same tuple and datatype.
+                catalog = document_rows[target]
+                self.assertEqual((catalog["edition"], catalog["selector"], catalog["datatype"]),
+                                 (edition, selector, row["datatype"]))
+                self.assertIsNone(catalog["implementation"])
+                topic = encode_topic(GROUP, "DDATA", NODE, DEVICE)
+                value = 123 if row["datatype"] == "uint32" else 45
+                result = edition6_sparkplug_exchange(topic, *tuple_, value, alias=1, seq=0)
+                # value -> protobuf bytes -> parsed value -> metric name, with the unit on the record.
+                self.assertTrue(result["round_trip"], str(result))
+                self.assertEqual(result["reparsed_value"], value)
+                self.assertEqual(result["metric_name"], selector)
+                self.assertEqual(result["metric_alias"], 1)
+                self.assertEqual(result["register_key"], [target, edition, selector])
+                self.assertEqual(result["mapping_source"], "contract/edition6/mappings.json")
+                self.assertEqual(result["selector"], row["selector"])
+                self.assertEqual(result["member"], row["member"])
+                self.assertEqual(result["datatype"], row["datatype"])
+                self.assertEqual(result["meaning"], row["meaning"])
+                self.assertEqual(result["unit"], row["unit"])
+                self.assertFalse(result["unit_on_wire"])
+                self.assertEqual(result["declared_loss"], list(row["loss"]))
+                self.assertEqual(result["topic_parts"]["message_type"], "DDATA")
+                self.assertEqual(result["conversion_law"]["identity_factor"], "1")
+                self.assertEqual(result["conversion_law"]["row_unit_to_km_per_h"], "CONVERSION_UNSUPPORTED")
+                self.assertEqual(result["conversion_law"]["km_per_h_to_m_per_s"],
+                                 "0.2777777777777777777777777778")
+                self.assertEqual(result["scope"],
+                                 "SPARKPLUG_B_PAYLOAD_AND_TOPIC_CODEC_INPROCESS_NO_MQTT_TRANSPORT")
+                self.assertEqual(result["target_validated"], "NO_EXTERNAL_PARTY")
+                self.assertEqual(result["acceptance"], "NOT RUN")
+                self.assertEqual(result["transport"], "NOT RUN")
+                # Both tuples are still graded below SYNTHETIC_EXCHANGE, so the shared gate refuses them.
                 with self.assertRaises(InteropRefusal) as caught:
-                    require_admitted(row["target"], row["edition"], row["selector"], "out")
+                    require_admitted(target, edition, selector, "out")
                 self.assertEqual(caught.exception.reason, "INTEROP_UNSUPPORTED")
 
+    def test_unregistered_tuple_refuses_before_a_payload_is_built(self):
+        """A tuple the register does not declare is refused by name, and the refusal is not vacuous.
+
+        ``("Sparkplug", "3.0.0", "vehicle/other")`` is the same target and edition with an unregistered
+        selector, and ``("Sparkplug B", ...)`` is the payload family's other spelling -- the register
+        calls the target ``Sparkplug``, so guessing the name is exactly the mistake this guards. The
+        positive control at the end runs the same call with the registered tuple.
+        """
+        rows = catalogue_rows()
+        for tuple_ in UNREGISTERED_TUPLES:
+            with self.subTest(tuple=tuple_):
+                self.assertNotIn(tuple_, rows, f"{tuple_} is registered now, so the refusal asserted here "
+                                               f"would be a stale expectation rather than a control")
+                topic = encode_topic(GROUP, "DDATA", NODE, DEVICE)
+                error = self.assert_refusal_names("MAPPING_ROW_ABSENT", [repr(part) for part in tuple_],
+                                                  edition6_sparkplug_exchange, topic, *tuple_, 45)
+                self.assertIn("no mapping row", error.detail)
+        self.assertTrue(edition6_sparkplug_exchange(encode_topic(GROUP, "DDATA", NODE, DEVICE),
+                                                    *REGISTERED_TUPLES[0], 45)["round_trip"])
+
+    def test_a_handed_row_is_refused_because_the_register_is_the_only_authority(self):
+        """The pre-wave-D call shape passed a mapping where the tuple belongs: that is a refusal, not a
+        compatibility route, or a caller could keep supplying its own authority."""
+        handed = {"target": "Sparkplug", "edition": "3.0.0", "selector": "vehicle/speed",
+                  "datatype": "uint16", "unit": "1"}
+        error = self.assert_refusal_names("MAPPING_TUPLE_TYPE", ["target", "dict"],
+                                          register_mapping_row, handed, "3.0.0", "vehicle/speed")
+        self.assertEqual(error.expectation, "a non-empty str")
+        self.assertIn("never from a pre-supplied row", error.detail)
+
+    def test_the_register_read_is_live_rather_than_a_table_of_its_own(self):
+        """Cut the register out and the codec loses the tuple: proof the row is not copied into the module.
+
+        The second limb is a corpus that cannot be read: a module that fell back to a remembered row
+        would keep emitting payloads, and the honest answer is a refusal naming the missing authority.
+        """
+        with mock.patch.object(edition6_interop_ledger, "catalogue_rows",
+                               lambda: {("Other", "1", "1"): {"target": "Other"}}):
+            self.assert_refusal_names("MAPPING_ROW_ABSENT", ["'Sparkplug'"], edition6_sparkplug_exchange,
+                                      encode_topic(GROUP, "DDATA", NODE, DEVICE), *REGISTERED_TUPLES[0],
+                                      45)
+
+        def refuse_corpus():
+            raise edition6_interop_ledger.InteropRefusal("CORPUS_UNREADABLE", "pinned bytes are gone",
+                                                         "the digest-pinned Edition 6 corpus")
+        with mock.patch.object(edition6_interop_ledger, "catalogue_rows", refuse_corpus):
+            error = self.assert_refusal_names("MAPPING_REGISTER_UNREADABLE", ["pinned bytes are gone"],
+                                              register_mapping_row, *REGISTERED_TUPLES[0])
+            self.assertEqual(error.expectation, "the digest-pinned contract/edition6/mappings.json corpus")
+        with mock.patch.object(sparkplug_module, "LEDGER_DATATYPES", {}):
+            self.assert_refusal("LEDGER_DATATYPE_UNMAPPED", edition6_sparkplug_exchange,
+                                encode_topic(GROUP, "DDATA", NODE, DEVICE), *REGISTERED_TUPLES[0], 45)
+        self.assertEqual(register_mapping_row(*REGISTERED_TUPLES[0])["datatype"], "uint16")
+
+    def test_edition6_payload_bytes_refuse_at_every_field_boundary(self):
+        """Wave C's lesson for this family, applied to the payload the Edition 6 exchange writes.
+
+        ``22 15 0a 0d .. 30 00`` is field 4 (a length-delimited metric) declaring 21 octets, then field 6
+        (``seq``) as a varint. Cutting after the tag, inside the length header, inside the nested metric
+        name and after the whole message are four different statements, and only the last two are legal
+        reads of what the encoder wrote: a half-read metric must refuse, never come back as a short one.
+        """
+        result = edition6_sparkplug_exchange(encode_topic(GROUP, "DDATA", NODE, DEVICE),
+                                             *REGISTERED_TUPLES[0], 45, alias=1, seq=0)
+        raw = bytes.fromhex(result["wire_hex"])
+        self.assertEqual(raw[:2], b"\x22\x15")
+        self.assertEqual(decode_payload(raw)["metrics"][0]["value"], 45)
+        # One octet is a tag whose continuation bit is still set: truncated, not a one-byte message.
+        self.assert_refusal("VARINT_TRUNCATED", decode_payload, raw[:1])
+        # The metric declares 21 octets and only 3 remain: the declared length outruns the buffer.
+        self.assert_refusal("LENGTH_EXCEEDS_BUFFER", decode_payload, raw[:5])
+        # The nested metric's own name field cut mid-length-header, seen from the payload boundary.
+        self.assert_refusal("LENGTH_EXCEEDS_BUFFER", decode_metric, raw[2:8])
+        # A seq that arrives without its varint is a truncated field, not a payload with no seq.
+        self.assert_refusal("VARINT_TRUNCATED", decode_payload, raw[:-1])
+        self.assertEqual(decode_payload(raw)["seq"], 0)
+        self.assertEqual(result["wire_len"], len(raw))
+
     def test_sparkplug_metric_carries_the_row_tuple(self):
-        row = ledger_row("E6I-21-SPARKPLUG")
+        row = register_mapping_row(*REGISTERED_TUPLES[0])
         metric = sparkplug_metric_for(row, 45, alias=2, timestamp=1)
         self.assertEqual(metric["name"], row["selector"])
         self.assertEqual(metric["datatype"], "UInt16")
@@ -378,7 +485,8 @@ class OAIF6SparkplugBTests(unittest.TestCase):
                                                                              "datatype": "int128",
                                                                              "unit": "1"}, 1)
         self.assert_refusal("LEDGER_ROW_FIELDS", sparkplug_metric_for, {"selector": "s"}, 1)
-        self.assert_refusal("LEDGER_ROW_UNRESOLVED", ledger_row, "E6I-00-NOPE")
+        self.assert_refusal("MAPPING_ROW_ABSENT", register_mapping_row, "E6I-00-NOPE", "3.0.0",
+                            "vehicle/speed")
 
     def test_metric_field_range_guard_refuses_a_negative_alias(self):
         # alias is field 2 on the wire and uint64 in the table, so a negative Python int has no

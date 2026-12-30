@@ -23,16 +23,18 @@ Sparkplug B hosts". The ledger's tier law caps an in-process encode at SYNTHETIC
 semantics below (alias tables, ``seq``/``bd_seq`` continuity, birth-before-data) are exercised against a
 ZARC-side state machine, not a counterparty.
 
-Edition 6 keying: rows ``E6I-21-SPARKPLUG`` and ``E6I-31-PROTOBUF`` are read at call time through
-``engineering.integration.oaif.edition6_interop_ledger.load_ledger`` -- see :func:`ledger_row` -- so the
-selector, member, datatype and unit come from the register rather than from memory.
+Edition 6 keying: the tuple :func:`edition6_sparkplug_exchange` carries is resolved against the pinned
+mapping register at call time -- :func:`register_mapping_row` reads
+``engineering.integration.oaif.edition6_interop_ledger.catalogue_rows()`` and refuses
+``MAPPING_ROW_ABSENT`` when the catalogue declares no row for it. No tuple table is kept here and a row
+handed in by a caller is no longer accepted as authority for itself.
 """
 from __future__ import annotations
 
 import re
 
 from engineering.simulation.oaif6_protobuf_wire import (
-    DecodedMessage, encode_message, decode_message, require, schema_from_table,
+    DecodedMessage, encode_message, decode_message, require, WireRefusal, schema_from_table,
 )
 
 #: The one namespace prefix this grammar accepts.
@@ -690,15 +692,46 @@ class SparkplugSession:
 # --------------------------------------------------------------------------- Edition 6 binding
 
 
-def ledger_row(row_id):
-    """One Edition 6 row by id, read live through the ledger module."""
-    from engineering.integration.oaif.edition6_interop_ledger import load_ledger
+def register_mapping_row(target, edition, selector):
+    """The pinned Edition 6 mapping row for one ``(target, edition, selector)`` tuple, or a refusal.
 
-    record = load_ledger()
-    matches = [r for r in record["rows"] if r.get("id") == row_id]
-    require(len(matches) == 1, "LEDGER_ROW_UNRESOLVED",
-            f"the ledger carries {len(matches)} rows with id {row_id}", "exactly one")
-    return matches[0]
+    Wave D replaced this module's private read here. ``ledger_row`` used to filter the ledger *document*
+    for a hand-copied row id and the entrypoint below encoded whatever mapping its caller supplied, so
+    nothing checked the tuple against the authority the rest of the repository treats as pinned. Now the
+    selector, member, datatype and unit come out of the digest-pinned Edition 6 catalogue: a tuple the
+    register does not declare refuses with ``MAPPING_ROW_ABSENT`` before a payload is built, and a row
+    whose mandatory obligations intersect its declared loss refuses with the ledger's own
+    ``MANDATORY_LOSS``. This is also the only honest route for a target whose ledger row is graded
+    ``binding_surface: ABSENT``: the claim recorded here is about the register, not about a host binding.
+    """
+    from engineering.integration.oaif import edition6_interop_ledger as ledger
+
+    for name, part in (("target", target), ("edition", edition), ("selector", selector)):
+        require(type(part) is str and part != "", "MAPPING_TUPLE_TYPE",
+                f"the mapping {name} is {type(part).__name__} {part!r}; a row is resolved from a tuple of "
+                f"strings, never from a pre-supplied row", "a non-empty str")
+    try:
+        rows = ledger.catalogue_rows()
+    except ledger.InteropRefusal as error:
+        raise WireRefusal("MAPPING_REGISTER_UNREADABLE",
+                          f"the pinned Edition 6 catalogue cannot be read, so no tuple can be resolved "
+                          f"against it: {error}",
+                          "the digest-pinned contract/edition6/mappings.json corpus") from error
+    key = (target, edition, selector)
+    row = rows.get(key)
+    require(row is not None, "MAPPING_ROW_ABSENT",
+            f"the pinned Edition 6 register declares no mapping row for {key}, so this codec will not "
+            f"emit a payload for it", "a (target, edition, selector) the Edition 6 catalogue declares")
+    require((row.get("target"), row.get("edition"), row.get("selector")) == key, "MAPPING_ROW_DRIFT",
+            f"the register row filed under {key} spells its own tuple "
+            f"{(row.get('target'), row.get('edition'), row.get('selector'))!r}",
+            "a row whose target, edition and selector are the tuple it is keyed by")
+    try:
+        ledger.assert_no_mandatory_loss(row, f"{key[0]} {key[1]} {key[2]}")
+    except ledger.InteropRefusal as error:
+        raise WireRefusal("MANDATORY_LOSS", str(error),
+                          "a register row whose mandatory and loss sets do not intersect") from error
+    return row
 
 
 def sparkplug_metric_for(row, value, *, name=None, alias=None, timestamp=None):
@@ -726,15 +759,20 @@ def sparkplug_metric_for(row, value, *, name=None, alias=None, timestamp=None):
     return metric
 
 
-def edition6_sparkplug_exchange(topic, row, value, *, alias=None, seq=0, timestamp=None):
-    """value -> payload wire bytes -> parsed value -> metric name, with the row's unit on the record.
+def edition6_sparkplug_exchange(topic, target, edition, selector, value, *, alias=None, seq=0,
+                                timestamp=None):
+    """Resolve the tuple in the register, then value -> payload bytes -> parsed value and its unit.
+
+    The caller hands a tuple, not a row: :func:`register_mapping_row` is what produces the Edition 6
+    mapping this payload carries, and a tuple the register does not declare refuses with
+    ``MAPPING_ROW_ABSENT`` before a metric is built.
 
     A Sparkplug B metric has no unit slot, so the unit is carried in the ZARC-side ``unit`` field of the
-    result and reported as ``unit_on_wire: False``. Both rows named here also declare the loss themselves
-    -- ``E6I-31-PROTOBUF`` lists ``unit`` as a permitted loss, and ``E6I-21-SPARKPLUG`` states its unit
-    ``1`` is a placeholder from which no conversion is admissible -- so the conversion law is exercised
-    on its identity branch only and never invented for a pair Edition 6 does not convert.
+    result and reported as ``unit_on_wire: False``. The resolved row states its own loss, so the
+    conversion law is exercised on its identity branch only and never invented for a pair Edition 6 does
+    not convert.
     """
+    row = register_mapping_row(target, edition, selector)
     metric = sparkplug_metric_for(row, value, alias=alias, timestamp=timestamp)
     payload = {"metrics": [metric], "seq": seq}
     if timestamp is not None:
@@ -746,7 +784,9 @@ def edition6_sparkplug_exchange(topic, row, value, *, alias=None, seq=0, timesta
     parts = parse_topic(topic)
     conversion = conversion_law(row)
     return {"schema": "zarc.oaif6-sparkplug-b/1", "topic": topic, "topic_parts": parts,
-            "row_id": row.get("id"), "selector": row["selector"], "member": row.get("member"),
+            "register_key": [row["target"], row["edition"], row["selector"]],
+            "mapping_source": "contract/edition6/mappings.json",
+            "selector": row["selector"], "member": row.get("member"),
             "datatype": row["datatype"], "unit": row["unit"], "meaning": row.get("meaning"),
             "metric_name": resolved.get("name"), "metric_alias": resolved.get("alias"),
             "metric_datatype": resolved.get("datatype"), "wire_hex": raw.hex(), "wire_len": len(raw),

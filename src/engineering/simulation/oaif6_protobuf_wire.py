@@ -22,9 +22,12 @@ Refusal law. Malformed, truncated, out-of-range or reserved input raises :class:
 carries a machine-readable ``token``. No ``struct.error``, ``UnicodeDecodeError`` or ``IndexError`` is
 allowed to escape the codec.
 
-Edition 6 keying: row ``E6I-31-PROTOBUF`` is resolved at call time through
-``engineering.integration.oaif.edition6_interop_ledger`` (:func:`ledger_protobuf_row`); the selector,
-member, datatype and unit are never hardcoded from memory.
+Edition 6 keying: the tuple :func:`edition6_protobuf_exchange` binds is resolved against the pinned
+mapping register at call time -- :func:`register_mapping_row` reads
+``engineering.integration.oaif.edition6_interop_ledger.catalogue_rows()`` and refuses
+``MAPPING_ROW_ABSENT`` when the catalogue declares no row for it. The selector, member, datatype and
+unit are read out of that resolved row; no tuple table is kept here, and a row handed in by a caller is
+no longer accepted as authority for itself.
 """
 from __future__ import annotations
 
@@ -698,15 +701,49 @@ def _decode_element(item, buffer, cursor, end, body):
 # --------------------------------------------------------------------------- Edition 6 binding
 
 
-def ledger_protobuf_row():
-    """The ``E6I-31-PROTOBUF`` row, read live through the ledger module rather than restated here."""
-    from engineering.integration.oaif.edition6_interop_ledger import load_ledger
+#: The Edition 6 catalogue target whose tuple this codec binds, spelled as the register spells it.
+REGISTER_TARGET = "Protobuf"
 
-    record = load_ledger()
-    matches = [r for r in record["rows"] if r.get("id") == "E6I-31-PROTOBUF"]
-    require(len(matches) == 1, "LEDGER_ROW_UNRESOLVED",
-            f"the ledger carries {len(matches)} rows with id E6I-31-PROTOBUF", "exactly one")
-    return matches[0]
+
+def register_mapping_row(target, edition, selector):
+    """The pinned Edition 6 mapping row for one ``(target, edition, selector)`` tuple, or a refusal.
+
+    This replaces the private read this module kept until wave D: ``ledger_protobuf_row`` filtered the
+    ledger *document* for a hand-copied row id, and the entrypoint below then encoded whatever mapping
+    its caller handed it, so the tuple travelling on the wire was the caller's assertion. The register
+    is the only source now: the row's ``selector``, ``member``, ``datatype`` and ``unit`` are read out of
+    the digest-pinned Edition 6 catalogue, a tuple the catalogue does not declare refuses with
+    ``MAPPING_ROW_ABSENT`` before an octet is written, and a row whose mandatory and lost obligations
+    intersect refuses with the ledger's own ``MANDATORY_LOSS`` rather than being encoded as if admitted.
+    """
+    from engineering.integration.oaif import edition6_interop_ledger as ledger
+
+    for name, part in (("target", target), ("edition", edition), ("selector", selector)):
+        require(type(part) is str and part != "", "MAPPING_TUPLE_TYPE",
+                f"the mapping {name} is {type(part).__name__} {part!r}; a row is resolved from a tuple of "
+                f"strings, never from a pre-supplied row", "a non-empty str")
+    try:
+        rows = ledger.catalogue_rows()
+    except ledger.InteropRefusal as error:
+        raise WireRefusal("MAPPING_REGISTER_UNREADABLE",
+                          f"the pinned Edition 6 catalogue cannot be read, so no tuple can be resolved "
+                          f"against it: {error}",
+                          "the digest-pinned contract/edition6/mappings.json corpus") from error
+    key = (target, edition, selector)
+    row = rows.get(key)
+    require(row is not None, "MAPPING_ROW_ABSENT",
+            f"the pinned Edition 6 register declares no mapping row for {key}, so this codec will not "
+            f"encode it", f"a (target, edition, selector) the Edition 6 catalogue declares")
+    require((row.get("target"), row.get("edition"), row.get("selector")) == key, "MAPPING_ROW_DRIFT",
+            f"the register row filed under {key} spells its own tuple "
+            f"{(row.get('target'), row.get('edition'), row.get('selector'))!r}",
+            "a row whose target, edition and selector are the tuple it is keyed by")
+    try:
+        ledger.assert_no_mandatory_loss(row, f"{key[0]} {key[1]} {key[2]}")
+    except ledger.InteropRefusal as error:
+        raise WireRefusal("MANDATORY_LOSS", str(error),
+                          "a register row whose mandatory and loss sets do not intersect") from error
+    return row
 
 
 def protobuf_schema_for(row):
@@ -720,7 +757,7 @@ def protobuf_schema_for(row):
     for key in ("target", "edition", "selector", "member", "datatype", "unit"):
         require(key in row and type(row[key]) is str, "LEDGER_ROW_FIELDS", f"row lacks a str {key!r}",
                 "a row naming target, edition, selector, member, datatype and unit")
-    require(row["target"] == "Protobuf", "TARGET_MISMATCH", f"row target {row['target']!r}",
+    require(row["target"] == REGISTER_TARGET, "TARGET_MISMATCH", f"row target {row['target']!r}",
             "the Protobuf catalogue row")
     require(row["datatype"] in VARINT_WIDTHS, "DATATYPE_UNSUPPORTED",
             f"row datatype {row['datatype']!r}", "an integer datatype this row-binding spells")
@@ -736,12 +773,17 @@ def protobuf_schema_for(row):
                              [(row["member"], int(number), row["datatype"])])
 
 
-def edition6_protobuf_exchange(row, value):
-    """value -> wire bytes -> parsed value -> field identity, naming the row's declared loss.
+def edition6_protobuf_exchange(target, edition, selector, value):
+    """Resolve the tuple in the register, then value -> wire bytes -> parsed value and its loss.
 
-    The unit is reported as *not* carried because the row's own ``permitted_loss`` says so; this
-    function does not pretend a faithful encode recovers it.
+    The caller hands a tuple, not a row: :func:`register_mapping_row` is what turns it into the Edition 6
+    mapping this codec binds, and a tuple the register does not declare refuses with
+    ``MAPPING_ROW_ABSENT`` here instead of producing bytes for a mapping nobody admitted.
+
+    The unit is reported as *not* carried because the resolved row's own ``loss`` says so; this function
+    does not pretend a faithful encode recovers it.
     """
+    row = register_mapping_row(target, edition, selector)
     schema = protobuf_schema_for(row)
     member = schema.fields[0].name
     as_int_value = value
@@ -756,5 +798,6 @@ def edition6_protobuf_exchange(row, value):
             "reparsed": decoded.values[member], "round_trip": decoded.values[member] == as_int_value,
             "unknown_retained": len(decoded.unknown), "unit": row["unit"], "unit_on_wire": False,
             "declared_loss": list(loss), "meaning": row["meaning"],
+            "mapping_source": "contract/edition6/mappings.json",
             "scope": "PROTOBUF_WIRE_CODEC_ZARC_PROFILE_NOT_PROTOC_VALIDATED",
             "acceptance": "NOT RUN", "transport": "NOT RUN"}
