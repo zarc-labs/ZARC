@@ -53,7 +53,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # Extensions a prose citation may legitimately point into.
 TARGET_EXT = ("yml", "yaml", "py", "json", "toml", "csv", "md", "txt", "c", "h", "cpp", "hpp",
-              "in", "cfg", "pyi", "rs", "go", "java", "mmd", "html", "scss", "sh", "toml")
+              "in", "cfg", "pyi", "rs", "go", "java", "mmd", "html", "scss", "sh")
 CITATION = re.compile(r"(?P<path>[A-Za-z0-9_.\-/]+\.(?:" + "|".join(sorted(set(TARGET_EXT))) + r"))"
                       r":(?P<lines>[0-9]+(?:[,\-][0-9]+)*)")
 # A line that is only a key with no value, optionally opening a block scalar. It states that a block
@@ -91,9 +91,8 @@ def resolve(rel_path: str, doc_dir: str, tracked: set[str],
     """Tracked files a cited path could mean: repo-root form, installed-module form, document-relative
     form, or a basename that is unique in the repository."""
     found: list[str] = []
-    for base in ("", "src/", doc_dir + "/"):
-        cand = rel_path if not base else (base if base.endswith("/") else base + "/") + rel_path
-        cand = re.sub(r"^\./", "", cand.replace("\\", "/"))
+    for prefix in ("", "src/", doc_dir + "/"):
+        cand = re.sub(r"^\./", "", (prefix + rel_path).replace("\\", "/"))
         if cand in tracked and cand not in found:
             found.append(cand)
     hits = by_base.get(Path(rel_path).name, [])
