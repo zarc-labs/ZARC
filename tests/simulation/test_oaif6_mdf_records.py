@@ -5,6 +5,12 @@ Every byte expectation below is computed by hand in the test, not by calling the
 codec is pinned rather than self-consistent. Nothing here opens a socket or runs ASAM tooling: the
 only reader of these bytes is ZARC's own reader, which is exactly why the evidence tier of the
 binding stays at a synthetic exchange.
+
+The subset is two modules since the size census: :mod:`engineering.simulation.oaif6_mdf_record_data`
+holds the record data layer (channel spec, sample law, bit layout, record codec, refusal surface)
+and :mod:`engineering.simulation.oaif6_mdf_records` holds the block chain, the reader and the
+Edition 6 binding. Names are imported from where they now live; ``mdf.`` and ``mdfdata.`` attribute
+accesses reach the private block-shape tables on their own side of the seam.
 """
 from __future__ import annotations
 
@@ -16,14 +22,17 @@ import unittest
 from pathlib import Path
 
 from engineering.simulation.oaif6_mdf_records import (
-    CC_SIZE, CG_SIZE, CN_SIZE, DG_SIZE, DTYPE_BOOL, DTYPE_DOUBLE, DTYPE_FLOAT, DTYPE_INT,
-    DTYPE_TEXT, DTYPE_UINT, HEADER_SIZE, ID_SIZE, LAW_AFFINE, LAW_IDENTITY, MAX_BYTES,
-    SUPPORTED_VERSIONS, bind_edition6_channel, channel_spec, edition6_tuple, pack_record,
-    physical_value, raw_for_physical, read_file, serialize_document, plan_document, unpack_record,
+    CC_SIZE, CG_SIZE, CN_SIZE, DG_SIZE, HEADER_SIZE, ID_SIZE, MAX_BYTES, SUPPORTED_VERSIONS,
+    bind_edition6_channel, edition6_tuple, plan_document, read_file, serialize_document,
     write_edition6_file, write_file,
 )
+from engineering.simulation.oaif6_mdf_record_data import (
+    DTYPE_BOOL, DTYPE_DOUBLE, DTYPE_FLOAT, DTYPE_INT, DTYPE_TEXT, DTYPE_UINT, LAW_AFFINE,
+    LAW_IDENTITY, MDFRefusal, channel_spec, pack_record, physical_value, raw_for_physical,
+    unpack_record,
+)
 from engineering.simulation import oaif6_mdf_records as mdf
-from engineering.simulation.oaif6_mdf_records import MDFRefusal
+from engineering.simulation import oaif6_mdf_record_data as mdfdata
 
 #: uint16 0x1234 little-endian at bit 0 is the bytes 34 12, big-endian is 12 34.
 UINT16_LITTLE = b"\x34\x12"
@@ -60,6 +69,12 @@ class BlockShapeTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<64s", block, 148)[0].rstrip(b"\x00"), b"1")
         self.assertEqual(struct.unpack_from("<H", block, 216)[0], 16)
         self.assertEqual(block[219], DTYPE_UINT)
+        # The seam is one codec, not two: the block emitter builds from the data half's own
+        # channel-spec function and the data half's own refusal type.
+        self.assertIs(mdf.channel_spec, mdfdata.channel_spec)
+        self.assertIs(mdf.MDFRefusal, mdfdata.MDFRefusal)
+        self.assertTrue(mdfdata.pack_record.__module__.endswith("oaif6_mdf_record_data"))
+        self.assertTrue(mdf.serialize_document.__module__.endswith("oaif6_mdf_records"))
 
 
 class PackTests(unittest.TestCase):
@@ -83,7 +98,7 @@ class PackTests(unittest.TestCase):
         self.assertEqual(pack_record([channel_spec("M", DTYPE_INT, 8, [-128])], 0, 1), b"\x80")
 
     def test_big_endian_places_the_most_significant_byte_first(self):
-        spec = channel_spec("B", DTYPE_UINT, 16, [0x1234], byte_order=mdf.BYTE_ORDER_BIG)
+        spec = channel_spec("B", DTYPE_UINT, 16, [0x1234], byte_order=mdfdata.BYTE_ORDER_BIG)
         spec["bit_offset"] = 0
         self.assertEqual(pack_record([spec], 0, 2), UINT16_BIG)
         self.assertNotEqual(pack_record([spec], 0, 2), UINT16_LITTLE)
@@ -182,7 +197,7 @@ class RoundTripTests(unittest.TestCase):
 
     def test_bit_layout_matches_the_hand_computed_table(self):
         copies = [dict(c, bit_offset=0) for c in self.channels]
-        extent = mdf.assign_offsets(copies)
+        extent = mdfdata.assign_offsets(copies)
         self.assertEqual({c["name"]: (c["bit_offset"], c["bit_count"]) for c in copies}, HAND_LAYOUT)
         self.assertEqual(extent, 176)
         self.assertEqual((extent + 7) // 8, 22)
@@ -423,7 +438,7 @@ class RefusalTests(unittest.TestCase):
     def test_unit_string_conflict_between_channel_and_conversion_block(self):
         read = read_file(self.path)
         cc_at = struct.unpack_from("<Q", self.clean, read["block_map"]["cn"][0] + 36)[0]
-        self.patch(cc_at + 12, mdf._fixed("km/h", mdf.UNIT_LIMIT, "unit"))
+        self.patch(cc_at + 12, mdf._fixed("km/h", mdfdata.UNIT_LIMIT, "unit"))
         self.assert_refusal("UNIT_CONFLICT")
 
     def test_tx_unit_text_conflicts_with_the_inline_unit(self):
@@ -493,7 +508,7 @@ class RefusalTests(unittest.TestCase):
 
     def test_big_endian_text_refuses(self):
         with self.assertRaises(MDFRefusal) as caught:
-            channel_spec("T", DTYPE_TEXT, 16, ["ab"], byte_order=mdf.BYTE_ORDER_BIG)
+            channel_spec("T", DTYPE_TEXT, 16, ["ab"], byte_order=mdfdata.BYTE_ORDER_BIG)
         self.assertEqual(caught.exception.reason, "BYTE_ORDER_UNSUPPORTED")
 
     def test_serializer_offset_guard(self):
