@@ -474,19 +474,21 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   assertion was relaxed, no test was skipped or deleted, and no `noqa` or `xfail` was introduced.
 
 - **A third ratchet the same full-suite discovery names, dated 2026-12-30.** Run 52702000573
-  (`Consolidated main verification` at main 44be878e1c82) reports Ran 7709 tests, failures=5, errors=6:
-  the four assertions above and `tests/test_tooling_layout.py::BoundedProcessTests::
-  test_the_ledger_is_exactly_the_measured_debt`, which fails identically in three legs because the same
-  ledger is read by `smoke`, `declared_python_floor` and `verify-distribution-packaging / boundary`. The
-  test enumerates every `subprocess.run/check/call/check_output` in `src/engineering/**` that carries no
-  `timeout=` keyword, and requires the measured dict to equal the reviewed ledger exactly; the census
-  measured 76 against a ledger of 74, and the diff is one path with no entry at all --
-  `tooling/verification/automation_surface_pins.py`, two sites. Its message offers two repairs, "bound
-  the site or review the ledger", and the ledger option was declined: a gate that hangs is
+  (`Consolidated main verification` at main 44be878e1c82, completed/failure) reports Ran 7709 tests,
+  failures=5, errors=6: the four assertions above and `tests/test_tooling_layout.py::BoundedProcessTests::
+  test_the_ledger_is_exactly_the_measured_debt`, which fails identically in four legs. This entry said
+  "three legs" when it was first written; corrected 2026-12-30 by counting the `FAIL:` row for that
+  method in each job log -- the same ledger is read by the full-suite leg (7,709 tests), `smoke` (689),
+  `declared_python_floor` (285) and `verify-distribution-packaging / boundary` (69). The test enumerates
+  every `subprocess.run/check/call/check_output` in `src/engineering/**` carrying no `timeout=` keyword
+  and requires the measured dict to equal the reviewed ledger exactly; the census measured 76 sites over
+  49 paths against a ledger of 74 over 48, and the per-path diff is exactly one path with no entry at
+  all -- `tooling/verification/automation_surface_pins.py`, `None -> 2`. Its message offers two repairs,
+  "bound the site or review the ledger", and the ledger option was declined: a gate that hangs is
   indistinguishable from a gate that cleared nothing, which is the reason `git-fetch.sh` and
   `apt-run.sh` exist. Both calls now pass `timeout=GIT_TIMEOUT_SECONDS` (120 s, generous against any
-  healthy local object read), so the measured census returns to 74 and the debt ledger is untouched
-  rather than widened. `tests.test_tooling_layout`, `tests.test_automation_surface_pins` and
+  healthy local object read), so the measured census returns to 74 over 48 and the debt ledger is
+  untouched rather than widened. `tests.test_tooling_layout`, `tests.test_automation_surface_pins` and
   `tests.test_duplication_baseline_gate` report Ran 50 tests OK.
   **Corrected on the merge of PR #1894, same day.** The paragraph above describes `a10dd7d0143`, and the merged tree does not carry that shape: the two probes in `automation_surface_pins.py` now route through `engineering.tooling.run_bounded`, which refuses `timeout=None` rather than accepting any bound the caller picks, and a stalled probe raises `SurfacePinRefusal` instead of returning a value that either verdict could be read from. The measured conclusion is unchanged -- the file contributes zero unbounded sites under either repair, so the census is still 74 against the ledger's 74 and the debt ledger stays untouched -- and the merged tree was re-measured rather than inferred: `Ran 40 tests OK` over `tests.test_automation_surface_pins` and `tests.test_tooling_layout`.
 
