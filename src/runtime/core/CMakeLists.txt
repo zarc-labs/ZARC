@@ -40,6 +40,25 @@ target_compile_features(zarc_native PUBLIC c_std_11)
 # a C-mode consumer of the delivered header needs the same flag. GNU and Clang are
 # untouched: they already receive -std=gnu11/-std=c11 from the property under OLD policy.
 target_compile_options(zarc_native PUBLIC $<$<C_COMPILER_ID:MSVC>:/std:c11>)
+# /std:c11 is necessary but not sufficient for cl.exe. The CRT header that
+# include/zarc/ipc.h reaches for opens with two independent refusals -- read from
+# the 14.51.36231 toolset copy of vcruntime_c11_stdatomic.h on the review host:
+# line 12 `#error "C atomic support is not enabled"` under `#ifdef
+# __STDC_NO_ATOMICS__`, then line 16 `#error "C atomics require C11 or later"`
+# under `#if __STDC_VERSION__ < 201112L`. /std:c11 answers the second only, so
+# the first still fires: measured as a pair, run 52562739980 (head a5f105dea0, no
+# /std:c11 line in this file) and run 52643124811 (head 6193a9aef472, /std:c11
+# present since 81bf41bc2) both fail identically at
+# "vcruntime_c11_stdatomic.h(12,1): error C1189: #error: "C atomic support is not
+# enabled" [zarc_native.vcxproj]" on src/runtime/core/src/ipc.c, in
+# `verify-distribution-packaging / Relocated portable SDK release candidate
+# (windows-2025)`, job 162909598183. The ubuntu sibling of that job was
+# completed/success, so the gap is this switch and not the source. Second call
+# rather than one expression because an unquoted ";" between two options is
+# CMake's list separator; PUBLIC for the same reason as the line above, so the
+# switch rides ZarcNativeTargets out to C-mode consumers of the header. GNU and
+# Clang enable <stdatomic.h> without an equivalent.
+target_compile_options(zarc_native PUBLIC $<$<C_COMPILER_ID:MSVC>:/experimental:c11atomics>)
 target_include_directories(zarc_native PUBLIC
   "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
   "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>")

@@ -36,7 +36,7 @@
         "tree_local": "a delivered header names its dependency through the zarc/ namespace, not a sibling-relative path"
       },
       "expect_classes": {
-        "contract_api": 99,
+        "contract_api": 100,
         "zephyr": 0,
         "vendor_sdk": 0,
         "parent_escape": 0,
@@ -147,7 +147,7 @@
         "vendor_sdk": "a reference application may target Zephyr or the host OS, not a middleware SDK"
       },
       "expect_classes": {
-        "contract_api": 10,
+        "contract_api": 11,
         "zephyr": 16,
         "vendor_sdk": 0
       }
@@ -169,7 +169,7 @@
         "zephyr": "a host test must not name a Zephyr kernel header unless the reach is guard-bound and declared"
       },
       "expect_classes": {
-        "contract_api": 110,
+        "contract_api": 111,
         "zephyr": 1,
         "vendor_sdk": 0,
         "parent_escape": 0

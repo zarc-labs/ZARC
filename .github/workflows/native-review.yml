@@ -316,6 +316,35 @@ jobs:
           revision=$(python -c "import json;print(json.load(open('docs/governance/oaif-2-0-0-candidate-pin.json'))['upstream']['revision'])")
           git -C "$RUNNER_TEMP/oaif-object-store" cat-file -e "${revision}^{commit}"
           printf '%s\n' "$revision" > build/full-python-prerequisites/oaif-object-store-revision.txt
+      - name: Provision the dedicated CAN FD virtual interface
+        # The campaign discovers tests/simulation/test_oaif6_can_binding_virtual.py, whose
+        # HostCapabilityRefusalTests calls oaif6_can_binding.exchange_virtual and so resolves the
+        # link through communication_socketcan.virtual_interface(). That seam refuses to create or
+        # modify any interface (communication_socketcan.py:51-65), so on a runner with no
+        # `vcan-zarc` it raises RuntimeError('dedicated virtual interface unavailable') -- a state
+        # the module's own arms do not model, because they distinguish a platform without AF_CAN
+        # from a platform whose fixture was never provisioned. Measured: this job (162909597055 of
+        # Consolidated main verification 52643124811 at 6193a9aef472) finishes
+        # `FAILED (failures=8, errors=5, skipped=53)`; four of the five errors are this cause, in
+        # test_both_register_legs_refuse_at_the_same_limb (CAN, CAN FD),
+        # test_the_refusal_agrees_with_the_modules_own_capability_report and
+        # test_the_refusal_is_the_documented_typed_capability_failure, and the same text appears 16
+        # times in the log counting the stated skips alongside the errors. Provisioning is the repo's
+        # existing answer, not a new invention:
+        # verify-priority-batch.yml:53-71 and four other legs already do it inline, and the seam
+        # self-check below is copied from there so a link that does not attach fails the step.
+        run: |
+          set -euxo pipefail
+          sudo modprobe vcan
+          sudo ip link add dev vcan-zarc type vcan
+          sudo ip link set dev vcan-zarc mtu 72
+          sudo ip link set dev vcan-zarc up
+          ip -details -json link show dev vcan-zarc
+          python - <<'PY'
+          from engineering.simulation.communication_socketcan import FD, INTERFACE, virtual_interface
+          print(f"{INTERFACE} accepted by the fixture seam at ifindex "
+                f"{virtual_interface()}, required MTU {FD.size}")
+          PY
       - name: Execute full Python discovery
         env:
           OAIF_REPO: ${{ runner.temp }}/oaif-object-store
@@ -339,3 +368,11 @@ jobs:
             !build/full-python-prerequisites/wheelhouse/**
             build/full-python-campaign/
           if-no-files-found: warn
+      - name: Remove the dedicated CAN FD virtual interface
+        if: always()
+        # Hygiene, not correctness: the runner is ephemeral, so nothing downstream can observe the
+        # link either way. The step exists because the other legs that provision this interface tear
+        # it down (verify-priority-batch.yml:221, verify-canopen-virtual.yml:94,
+        # verify-isobus-virtual.yml:92, verify-j1939-virtual.yml:96) and this job is now one of them.
+        # `|| true` because deleting a link the setup step never created is not a finding.
+        run: sudo ip link del dev vcan-zarc || true

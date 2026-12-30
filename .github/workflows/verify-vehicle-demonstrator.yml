@@ -21,8 +21,41 @@ jobs:
           # workflows that run these suites already fetch the full history.
           fetch-depth: 0
           persist-credentials: false
+      - name: Provision the dedicated CAN FD virtual interface
+        # The discovery step below runs tests/simulation, which includes
+        # tests/simulation/test_oaif6_can_binding_virtual.py. Its HostCapabilityRefusalTests calls
+        # oaif6_can_binding.exchange_virtual, which resolves the fixture link through
+        # communication_socketcan.virtual_interface() (communication_socketcan.py:51-65); that seam
+        # deliberately "never create or modify any interface", so without a provisioned `vcan-zarc`
+        # it raises RuntimeError('dedicated virtual interface unavailable') -- which is neither arm
+        # the module models, because a platform without AF_CAN and a platform whose fixture was never
+        # set up are different facts. Measured: this job as called by
+        # verify-studio-journeys.yml:93 (row `verify-studio-journeys / native / host`, job
+        # 162909602359 of Consolidated main verification 52643124811 at 6193a9aef472) ends
+        # `Ran 1106 tests in 31.056s` / `FAILED (errors=4, skipped=62)` with all four tracebacks at
+        # communication_socketcan.py:59. Setup and self-check mirror verify-priority-batch.yml:53-71.
+        # This leg's coverage therefore grows: cases that stated-skipped on the missing fixture now
+        # execute, which is the reason for the change and not a side effect of it.
+        run: |
+          set -euxo pipefail
+          sudo modprobe vcan
+          sudo ip link add dev vcan-zarc type vcan
+          sudo ip link set dev vcan-zarc mtu 72
+          sudo ip link set dev vcan-zarc up
+          ip -details -json link show dev vcan-zarc
+          python3 - <<'PY'
+          from engineering.simulation.communication_socketcan import FD, INTERFACE, virtual_interface
+          print(f"{INTERFACE} accepted by the fixture seam at ifindex "
+                f"{virtual_interface()}, required MTU {FD.size}")
+          PY
       - run: python3 -m unittest discover -s tests/simulation -t . -v
       - run: bash -n simulation/vehicle/build.sh && bash -n simulation/vehicle/run-native.sh && bash -n simulation/vehicle/run-exchange.sh
+      - name: Remove the dedicated CAN FD virtual interface
+        if: always()
+        # Teardown as in every other leg that provisions this interface
+        # (verify-priority-batch.yml:221, verify-canopen-virtual.yml:94,
+        # verify-isobus-virtual.yml:92, verify-j1939-virtual.yml:96).
+        run: sudo ip link del dev vcan-zarc || true
   native:
     runs-on: ubuntu-24.04
     # Bound from 45 to 25 min: 1.2-7.6 measured over the last 12 consolidated runs,
