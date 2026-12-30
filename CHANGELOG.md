@@ -731,6 +731,63 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   runs 11 tests, OK here, and `--check` answers PASS with `findings: []`. No product-state skip was
   admitted; all five are toolchain or kernel capability, the two families the policy names. No reviewer,
   approval or acceptance is recorded by this entry.
+- **Both skip-budget acts are in this history, dated 2026-12-30 (reconciliation).** The campaign that
+  landed the same fixes on `main` as PR #1882 recorded `SKIP_CONDITION 120 -> 124` against the `main` base,
+  and this branch recorded `120 -> 125` against `pre-main`, because `pre-main` also carries `5e30a79b1`,
+  whose `skipIf(sys.platform == "win32", "POSIX symlink required")` at
+  `tests/simulation/test_diagnostic_events.py:190` is the fifth site. Absorbing `main` keeps both
+  `recorded_additions` entries -- neither act is rewritten or rationalised away -- and the committed
+  `declared` block is re-derived from `python -m engineering quality skip-budget --bootstrap` over the
+  merged tree, so the census is what the gate asserts rather than either citation. The numbers the two
+  entries publish differ by exactly one site and one file, and that difference is the whole of their
+  disagreement.
+- **The skip budget was re-recorded as a ledger act, with the four new guards enumerated, dated
+  2026-12-30.** `src/engineering/tooling/quality/skip-budget.json` held `SKIP_CONDITION: 120` while the
+  suite declared 124, so both `test_skip_budget` assertions failed: the ceiling-equals-census one and
+  the whole-suite bounds one. The file's `policy` says a ceiling "may fall and may not rise; adding a
+  skip means recording why it is unavoidable here, never editing this file to match a new skip", so the
+  recording came first and the number last, in `recorded_additions.SKIP_CONDITION_124`, in the form the
+  nine existing entries already use (`SKIP_CONDITION_111/113/117/120` each raised it the same way).
+  Which four sites, enumerated rather than estimated: `skip_budget.declared_census(tests)` was run at
+  `6175f48ad` — the commit that recorded 120 — and at this revision, and `per_file` was diffed. Two
+  files moved: `tests/test_md_d1_runtime_hardening.py` 12 → 14, the two `OrphanModuleRegressionPairTests`
+  cases at `:757` and `:764` that compile and run the broker-quota and model-deploy C suites through
+  `shutil.which('cc')` (added by `3c94fbb71`), and `tests/simulation/test_oaif6_can_binding_virtual.py`,
+  which did not exist at the recorded revision and arrives with two `EXCHANGE_CAPABLE` guards at `:465`
+  and `:484` in `LiveVcanExchangeTests` (added by `adb92222b`). That second file is also the whole of
+  `files_with_skips` 117 → 118. `measurement.CC` moves 12 → 14 with them and the other eleven guard
+  groups are unchanged; `SKIP_CALL` 82 → 81 in the same window was already retired by
+  `SKIP_CALL_82_RETIREMENT_2026-12-29`.
+  **The guards were checked for what they hide before being admitted, not after.** On this host
+  `OrphanModuleRegressionPairTests` runs 4 tests, OK, skipped=0 — a host compiler exists here, so those
+  two guards do not fire and the tests execute. `LiveVcanExchangeTests` runs 2 tests, OK (skipped=2),
+  and its own reason string states the three probes that failed. Those two are precisely the cases the
+  same day's workflow change makes executable on Linux, because the leg now provisions `vcan-zarc`, so
+  this entry records declared skips that the next consolidated run should convert into executions rather
+  than keep as coverage. `declared_total` is 208, `measurement_revision` and `measured_at` are
+  `21d79fad36e776b738919d6263116887d5b2ee3c`, and `test_skip_budget` passes 11 tests here — including the
+  assertion that re-derives the ceilings by archiving `tests/` at the revision the record itself names,
+  which is what makes the citation auditable instead of merely plausible. No product-state skip was
+  admitted: both classes are tool availability and kernel capability, the two families the policy names
+  as dominant. No reviewer, approval or acceptance is recorded by this entry.
+
+- **The assessment-pin drift ledger was re-generated from the tree, dated 2026-12-30.**
+  `python -m engineering pipeline verify-assessment-pins` reported four `FINDING`s against
+  `docs/design/engineering-services/implementation-assessment-pin-drift.json` — ledger `drifted_pins`
+  recorded 2,441 against 2,486 observed, the state split recorded `{CONTENT_CHANGED_AT_HEAD: 1584,
+  PATH_ABSENT_AT_HEAD: 857}` against `{1629, 857}`, 44 records with differing per-record counts, and
+  `drift_manifest_sha256` `7451454400b2…` against `7f611f271389…`. `--refresh-ledger` rewrote that one
+  file (47 insertions, 47 deletions, no other path touched) and the same command then reports **PASS**,
+  with the load-bearing half of the result unchanged throughout: **3,961 pins reproduce against the bases
+  they declare, `identity_failures: 0`** — the drift is that the assessed content has moved away from
+  `HEAD`, not that any evidence points at a revision that does not contain it. 2,486 drifted pins over
+  423 of 428 records are enumerated as current content that has not been reviewed; no pin was refreshed
+  to the current tree and no behaviour was re-tested by this act, which is what the tool's own closing
+  sentence says and what this entry preserves. The ledger names `90611aa85e53127325e1fef3da13916f2f2f3013`
+  as its `source_commit`, and `tests/test_assessment_pin_verification.py` runs 13 tests, OK, against it.
+  `acceptance` stays `NOT RUN` in the emitted report: re-generating a drift ledger records how far the
+  reviewed evidence has moved, and is not an assessment of the content it now describes.
+
 - **One colon was the whole of a red cross-repo leg, dated 2026-12-30.**
   `verify-studio-paired-native / studio-native` was red at `e4e6099c3` — job 162934881543 of
   Consolidated main verification 52650660849 — with `ModuleNotFoundError: No module named 'engineering'`
@@ -750,6 +807,33 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   `test_action_pin_consistency`) pass at this revision. **Verification boundary:** this leg runs only in
   the consolidated run, so the verdict for the eight cross-repo tests is that run, reported when it
   concludes and not before. This entry records no reviewer and no approval.
+
+- **A workflow edit has a fourth pin site, and this lane found it late, dated 2026-12-30.**
+  `docs/governance/automation-surface-pin-register.json` pins one SHA-256 per workflow on the reached
+  automation surface, derived transitively from `consolidated_call_jobs` of `main-verification.yml`, so a
+  step added to a reached workflow moves a recorded digest and the gate refuses the difference
+  (`IDENTITY_MISMATCH`, not a warning). Four of the nine commits in this campaign edited reached
+  workflows and all four are named by `--check` at their own digests:
+  `native-review.yml` `1c86ac3f…` → `2235071c…`, `verify-studio-integration.yml` `8b0b7e24…` →
+  `7d5a6f46…`, `verify-vehicle-demonstrator.yml` `d70ca24e…` → `54802cc2…` (the CAN FD provisioning and
+  teardown steps), and `verify-studio-paired-native.yml` `8b6be686…` → `4738023d…` (the one-colon
+  `PYTHONPATH` repair). `automation-surface-pins --write` re-publishes the four from committed bytes and
+  reports `register_changed: true` with the surface itself unmoved: **50 pinned workflows, 47 direct
+  calls of `main-verification.yml`, 3 nested** — before and after, which is the distinction between
+  recording new bytes and quietly redrawing the surface. `tests/test_automation_surface_pins.py` is 17
+  tests OK and `--check` exits 0 against this tree.
+  **What this entry is also recording is the miss.** The commit bodies in this campaign cited "the 97
+  workflow-shape tests pass", and that citation was true but incomplete as a safety claim: the
+  workflow-shape family is seven modules and does not include the surface-pin register, so a branch that
+  edited four reached workflows passed everything it named and was red on the gate that actually covers
+  workflow bytes. The gate set that was then run for this tree is the 40 currency, pin, register, ledger,
+  census, duplication, dispatch, budget and manifest modules together — **670 tests, and after this
+  re-pin `OK`, with these two failures as the only red rows in it** — plus the register and pin-drift
+  cascade this commit precedes, in the order the ordering law states: content, workflow re-pin,
+  pin-drift ledger, review register last. The register's own standing sentence is carried rather than
+  argued away: *a digest proves content integrity only; this surface is pinned, not reviewed.* No
+  workflow was reviewed for this register, nothing was re-tested, and no acceptance or readiness is
+  claimed.
 
 ## [6.0.0] - 2026-12-29
 
