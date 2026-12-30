@@ -12,7 +12,7 @@ import socket
 import unittest
 
 from engineering.simulation.oaif6_amqp_frames import (
-    DEFAULT_FRAME_MAX, FRAME_BODY, FRAME_END, FRAME_HEADER, FRAME_HEARTBEAT, FRAME_METHOD,
+    DEFAULT_CHANNEL_MAX, DEFAULT_FRAME_MAX, FRAME_BODY, FRAME_END, FRAME_HEADER, FRAME_HEARTBEAT, FRAME_METHOD,
     FRAME_OVERHEAD, PROTOCOL_HEADER, TABLE_KEY_LIMIT, AmqpRefusal, FrameReader, chunk_body,
     decode_content_header, decode_field_table, decode_field_value, decode_frame, decode_method,
     encode_content_header, encode_field_table, encode_field_value, encode_frame, encode_message,
@@ -1093,22 +1093,56 @@ class LinkNegotiationTests(unittest.TestCase):
                     self.assertIn("expect count", str(caught.exception))
             self.assertEqual(link.session.state, "header")
 
-    def test_a_refused_tune_ok_leaves_the_negotiated_ceiling_untouched(self):
-        # session:268-276: a connection.tune-ok that ZARC refuses must not move frame_max or
-        # channel_max, and the refusal is typed rather than a bare ValueError from the codec.
+    def to_tune(self) -> Session:
+        """A session driven through the header and start-ok, i.e. sitting in state ``tune``."""
         session = Session()
         session.negotiate_header(PROTOCOL_HEADER)
         session.handle(decode_frame(encode_method(
             "connection.start-ok", {"client-properties": {}, "mechanism": "PLAIN", "response": "x",
                                     "locale": "en_US"}, channel=0))[0])
         self.assertEqual(session.state, "tune")
+        return session
+
+    def tune_ok(self, session: Session, channel_max: int, frame_max: int = 8192) -> None:
+        session.handle(decode_frame(encode_method(
+            "connection.tune-ok", {"channel-max": channel_max, "frame-max": frame_max,
+                                   "heartbeat": 0}, channel=0))[0])
+
+    def test_a_refused_tune_ok_leaves_the_negotiated_ceiling_untouched(self):
+        # session:268-276: a connection.tune-ok that ZARC refuses must not move frame_max or
+        # channel_max, and the refusal is typed rather than a bare ValueError from the codec.
+        session = self.to_tune()
         with self.assertRaises(AmqpRefusal) as caught:
-            session.handle(decode_frame(encode_method(
-                "connection.tune-ok", {"channel-max": 2047, "frame-max": 1, "heartbeat": 0},
-                channel=0))[0])
+            self.tune_ok(session, 2047, frame_max=1)
         self.assertEqual(caught.exception.reason, "FRAME_MAX_OUT_OF_DOMAIN")
         self.assertEqual((session.frame_max, session.channel_max, session.state),
                          (DEFAULT_FRAME_MAX, 2047, "tune"))
+
+    def test_tune_ok_may_not_ask_above_the_advertised_channel_ceiling(self):
+        # session:274 CHANNEL_MAX_OUT_OF_DOMAIN, repaired in wave C. The bound was the u16 wire
+        # domain, which is exactly the set decode_arguments can hand back, so the guard could not
+        # go false for any frame this decoder accepts. It is now the ceiling this session stated in
+        # its own connection.tune, which is the number channel.open is held to at session:237, so a
+        # peer demanding more channels than it was advertised refuses instead of being absorbed.
+        for proposed in (2048, 4096, 65535):
+            with self.subTest(proposed=proposed):
+                session = self.to_tune()
+                with self.assertRaises(AmqpRefusal) as caught:
+                    self.tune_ok(session, proposed)
+                self.assertEqual(caught.exception.reason, "CHANNEL_MAX_OUT_OF_DOMAIN")
+                self.assertIn("connection.tune-ok channel-max", str(caught.exception))
+                self.assertIn(f"expected an int in 0..{DEFAULT_CHANNEL_MAX}", str(caught.exception))
+                self.assertEqual((session.channel_max, session.state), (DEFAULT_CHANNEL_MAX, "tune"))
+        # Positive control, so the pin cannot be satisfied by refusing everything: a peer that
+        # negotiates down keeps its number, and zero still means "no proposal, keep yours".
+        lowered = self.to_tune()
+        self.tune_ok(lowered, 100)
+        self.assertEqual((lowered.channel_max, lowered.state), (100, "tune"))
+        for accepted in (0, DEFAULT_CHANNEL_MAX):
+            with self.subTest(accepted=accepted):
+                same = self.to_tune()
+                self.tune_ok(same, accepted)
+                self.assertEqual((same.channel_max, same.state), (DEFAULT_CHANNEL_MAX, "tune"))
 
 class Edition6RowTests(unittest.TestCase):
     def test_the_target_tuple_comes_from_the_pinned_catalogue(self):
@@ -1213,8 +1247,8 @@ class Edition6ExchangeTests(unittest.TestCase):
         self.assertEqual(report["negotiated_frame_max"], DEFAULT_FRAME_MAX)
         self.assertEqual(report["body_frame_count"], 1)
         self.assertTrue(all(report["preserved"].values()))
-        self.assertEqual(sorted(report["preserved"]), ["meaning", "quality", "selector", "type", "unit",
-                                                       "value"])
+        self.assertEqual(sorted(report["preserved"]), ["meaning", "properties", "quality", "selector",
+                                                       "type", "unit", "value"])
         self.assertEqual(report["content_properties"]["content-type"], "application/x-zarc-oaif6-amqp")
         self.assertEqual(report["declared_loss"], ["delivery"])
         self.assertIn("no server is in scope", report["loss_reason"])
@@ -1301,6 +1335,30 @@ class Edition6ExchangeTests(unittest.TestCase):
         with self.assertRaises(AmqpRefusal) as caught:
             edition6_exchange(row, 1, exchange_type="fanout")
         self.assertEqual(caught.exception.reason, "EXCHANGE_TYPE_UNSUPPORTED")
+
+    def test_a_named_content_property_the_wire_drops_breaks_preservation(self):
+        # session:892 PRESERVATION_FAILED, repaired in wave C. The six tuple entries compare the
+        # decoded record against the caller's own ledger row and stay what they were: a
+        # serialization self-check on encode_field_table/decode_field_table. The obligation this
+        # report claimed without ever checking was the caller's own -- encode_content_header sets a
+        # presence bit only for a property whose value is not None, so a property named as null
+        # left the message silently while preserved still read all-True and content_properties
+        # simply did not mention it.
+        row = ledger_row()
+        for name in ("app-id", "message-id", "correlation-id"):
+            with self.subTest(name=name):
+                with self.assertRaises(AmqpRefusal) as caught:
+                    edition6_exchange(row, 1, properties={name: None})
+                self.assertEqual(caught.exception.reason, "PRESERVATION_FAILED")
+                self.assertIn("'properties'", str(caught.exception))
+                self.assertIn(name, str(caught.exception))
+        # Positive control, so the new arm cannot be satisfied by refusing every property: what the
+        # caller names and the header really carries is reported as preserved.
+        report = edition6_exchange(row, 1, properties={"message-id": "m-7", "type": "zarc.sample"})
+        self.assertTrue(all(report["preserved"].values()))
+        self.assertIs(report["preserved"]["properties"], True)
+        self.assertEqual(report["content_properties"]["message-id"], "m-7")
+        self.assertEqual(report["content_properties"]["type"], "zarc.sample")
 
     def test_binding_names_the_selector_as_exchange_queue_and_key(self):
         row = ledger_row()
