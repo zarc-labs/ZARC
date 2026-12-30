@@ -490,7 +490,15 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   healthy local object read), so the measured census returns to 74 over 48 and the debt ledger is
   untouched rather than widened. `tests.test_tooling_layout`, `tests.test_automation_surface_pins` and
   `tests.test_duplication_baseline_gate` report Ran 50 tests OK.
-  **Corrected on the merge of PR #1894, same day.** The paragraph above describes `a10dd7d0143`, and the merged tree does not carry that shape: the two probes in `automation_surface_pins.py` now route through `engineering.tooling.run_bounded`, which refuses `timeout=None` rather than accepting any bound the caller picks, and a stalled probe raises `SurfacePinRefusal` instead of returning a value that either verdict could be read from. The measured conclusion is unchanged -- the file contributes zero unbounded sites under either repair, so the census is still 74 against the ledger's 74 and the debt ledger stays untouched -- and the merged tree was re-measured rather than inferred: `Ran 40 tests OK` over `tests.test_automation_surface_pins` and `tests.test_tooling_layout`.
+  **Corrected again on the merge of PR #1894, same day.** The shape above describes `a10dd7d0143`;
+  the merged tree does not carry it. The two probes in `automation_surface_pins.py` now route through
+  `engineering.tooling.run_bounded`, which refuses `timeout=None` rather than accepting any bound the
+  caller picks, and a stalled probe raises `SurfacePinRefusal` instead of returning a value that
+  either verdict could be read from. The measured conclusion is unchanged under that shape: the file
+  contributes zero unbounded sites either way, so the census stays 74 sites over 48 paths against the
+  ledger's 74 over 48, and the reviewed debt ledger was not widened. The merged tree was re-measured
+  rather than inferred -- `Ran 40 tests OK` over `tests.test_automation_surface_pins` and
+  `tests.test_tooling_layout`.
 
 - **Two projections that named one ledger row where the ledger now holds two, dated 2026-12-30.**
   Interoperability wave A added a tiered row beside the catalogue row for six Edition 6 tuples, and two
