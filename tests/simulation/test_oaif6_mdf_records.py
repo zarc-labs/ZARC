@@ -99,7 +99,7 @@ class PackTests(unittest.TestCase):
         self.assertEqual(pack_record([dbl], 0, 8), struct.pack("<d", -2.25))
         self.assertEqual(unpack_record(struct.pack("<d", -2.25), [dbl], 8)["D"], -2.25)
 
-    def test_boolean_occupes_the_named_bit_only(self):
+    def test_boolean_occupies_the_named_bit_only(self):
         spec = channel_spec("Flag", DTYPE_BOOL, 1, [True])
         spec["bit_offset"] = 3
         self.assertEqual(pack_record([spec], 0, 1), b"\x08")
@@ -283,6 +283,8 @@ class EditionSixBindingTests(unittest.TestCase):
         self.assertEqual(channel["bit_count"], 16)
         self.assertEqual(channel["law"], LAW_IDENTITY)
         self.assertEqual(channel["raw_values"], values)
+        # The tuple's member survives as real MDF text: the CN description field, re-read from TX.
+        self.assertEqual(channel["description"], f"oaif6 member={row['member']}"[:31])
         self.assertEqual(manifest["channels"][0], row["selector"])
         self.assertEqual(manifest["mdf_version"], row["edition"])
 

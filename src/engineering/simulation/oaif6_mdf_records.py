@@ -954,6 +954,10 @@ def bind_edition6_channel(values: list[Any], tuple_row: dict[str, Any], *,
     if dtype == DTYPE_TEXT:
         longest = max(len(str(v).encode("ascii")) for v in values)
         bits = max(8, ((longest + 7) // 8) * 8)
+    # The tuple's member kind has no dedicated MDF field, so it rides in the channel description --
+    # a real text field the reader re-derives from the TX block -- rather than in an invented header.
+    if not description and tuple_row.get("member"):
+        description = f"oaif6 member={tuple_row['member']}"[:DESC_LIMIT - 1]
     return channel_spec(tuple_row["selector"], dtype, bits, list(values), unit=chosen,
                         long_name=long_name or tuple_row["selector"], description=description,
                         law=LAW_IDENTITY)
