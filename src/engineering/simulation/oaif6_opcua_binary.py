@@ -566,14 +566,19 @@ def encode_expanded_node_id(record: dict) -> bytes:
 
 
 def decode_expanded_node_id(cursor: "Cursor") -> dict:
-    """Decode an ExpandedNodeId, reporting which mask bits the peer set."""
+    """Decode an ExpandedNodeId, reporting which mask bits the peer set.
+
+    The server-index form law of :func:`encode_expanded_node_id` is enforced on this side as well: a peer
+    that sets the server bit on a form carrying no UInt32 namespace is refused, not silently decoded into a
+    value this codec would never emit.
+    """
     raw = cursor.take(1)[0]
     tag = raw & ~(EXPANDED_HAS_URI | EXPANDED_HAS_SERVER)
     record = _decode_node_id_body(cursor, tag)
-    require(record["id_type"] == "numeric" or tag > NODE_ID_FOUR_BYTE
-            or not raw & (EXPANDED_HAS_URI | EXPANDED_HAS_SERVER), "EXPANDED_NODE_ID_MASK",
-            f"ExpandedNodeId byte 0x{raw:02x} sets a mask bit on the {names_for_tag(tag)} NodeId form,"
-            " which carries no namespace for the mask to qualify")
+    require(tag > NODE_ID_FOUR_BYTE or not raw & EXPANDED_HAS_SERVER, "EXPANDED_NODE_ID_MASK",
+            f"ExpandedNodeId byte 0x{raw:02x} sets the server-index bit on the {names_for_tag(tag)} NodeId"
+            " form, which carries no UInt32 namespace for it to re-qualify; this subset offers a server"
+            " index only on the forms that do, as the encode side's SERVER_INDEX_FORM_UNSUPPORTED does")
     uri = decode_string(cursor) if raw & EXPANDED_HAS_URI else None
     server = struct.unpack("<I", cursor.take(4))[0] if raw & EXPANDED_HAS_SERVER else None
     return {"node_id": record, "namespace_uri": uri, "server_index": server, "mask": raw}

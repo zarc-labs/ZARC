@@ -31,8 +31,10 @@ each turn at least one named test red.
 from __future__ import annotations
 
 import ast
+import copy
 import json
 import re
+import subprocess
 import tempfile
 import unittest
 from collections import Counter
@@ -1344,6 +1346,178 @@ class Edition6InteropRefusalSurfaceTest(unittest.TestCase):
             with self.subTest(family=family):
                 with self.assertRaises(self.surface.InteropRefusal):
                     check(family, "0x123:0:16")
+
+
+# ---------------------------------------------------------------------------
+# Wave records: the ledger's account of what each interoperability wave did.
+#
+# `implementation_wave_a_2026-12-30` and `test_hardening_wave_b_2026-12-30` sat in the ledger with nothing
+# reading them: `grep -rn "test_hardening_wave_b_2026-12-30" tests/` returned no hits before this class
+# existed, so a count in either record could stop being true and the suite would stay green. Wave C adds its
+# record and this instrument in the same branch, and the instrument covers wave B too -- wave B's published
+# `methods_after` is re-derived from the revision wave C was cut from, so an older record is pinned by a
+# later one instead of quietly rotting. Every predicate below is the repository's own:
+# `re.findall(r"def (test_[a-z0-9_]+)", blob)`, the same one both records say they used.
+
+WAVE_B_KEY = "test_hardening_wave_b_2026-12-30"
+WAVE_C_KEY = "implementation_wave_c_2026-12-30"
+WAVE_METHOD = re.compile(r"def (test_[a-z0-9_]+)")
+
+
+def wave_test_methods(text: str) -> int:
+    """Count test methods exactly as the wave records' own `method` field describes."""
+    return len(WAVE_METHOD.findall(text))
+
+
+def wave_blob(rev: str, rel: str):
+    """The committed blob for `rel` at `rev`, or None if the object is unreachable."""
+    proc = subprocess.run(["git", "show", f"{rev}:{rel}"], capture_output=True, text=True,
+                      cwd=REPO, timeout=120)
+    return None if proc.returncode else proc.stdout
+
+
+def wave_record_findings(record: dict) -> list[str]:
+    """Every way the wave records can disagree with the tree, returned as data instead of raised."""
+    findings: list[str] = []
+    b, c = record.get(WAVE_B_KEY), record.get(WAVE_C_KEY)
+    if not b or not c:
+        return [f"missing wave record(s): {[k for k in (WAVE_B_KEY, WAVE_C_KEY) if not record.get(k)]}"]
+    base = c["base"]
+
+    lane_tests = {f for lane in c["lanes"].values() for f in lane["test_files"]}
+    lane_src = {f for lane in c["lanes"].values() for f in lane["src_files"]}
+
+    # 1. wave C's after-counts are the tree as it stands, and its map covers every file a lane edited.
+    for rel, row in sorted(c["test_files"].items()):
+        path = REPO / rel
+        if not path.is_file():
+            findings.append(f"{rel}: recorded in the wave-C map, absent from the working tree")
+            continue
+        got = wave_test_methods(path.read_text(encoding="utf-8"))
+        if got != row["methods_after"]:
+            findings.append(f"{rel}: wave C records methods_after {row['methods_after']}, the tree has {got}")
+    for rel in sorted(lane_tests - set(c["test_files"])):
+        findings.append(f"{rel}: a lane's own file list names it, but the wave-C test_files map omits it")
+    for rel in sorted(set(c["test_files"]) - lane_tests):
+        findings.append(f"{rel}: in the wave-C map, but no lane's file list admits editing it")
+
+    # 2. the chain: what wave B left is what wave C says it found.
+    for rel, row in sorted(c["test_files"].items()):
+        if rel in b["test_files"] and row["methods_before"] != b["test_files"][rel]["methods_after"]:
+            findings.append(f"{rel}: wave C records {row['methods_before']} methods before its own work, "
+                            f"where wave B published {b['test_files'][rel]['methods_after']}")
+
+    # 3. wave B's published counts reproduce at the revision wave C was cut from.
+    for rel, row in sorted(b["test_files"].items()):
+        blob = wave_blob(base, rel)
+        if blob is None:
+            findings.append(f"{rel}: no blob at {base[:9]}, so wave B's count for it cannot be re-derived")
+            continue
+        got = wave_test_methods(blob)
+        if got != row["methods_after"]:
+            findings.append(f"{rel}: wave B records methods_after {row['methods_after']}, "
+                            f"{base[:9]} carries {got}")
+
+    # 4. totals are derived from their own maps, never typed beside them.
+    after = sum(v["methods_after"] for v in c["test_files"].values())
+    before = sum(v["methods_before"] or 0 for v in c["test_files"].values())
+    t = c["totals"]
+    if t["methods_after"] != after:
+        findings.append(f"totals.methods_after is {t['methods_after']}, the map sums to {after}")
+    if t["methods_before"] != before:
+        findings.append(f"totals.methods_before is {t['methods_before']}, the map sums to {before}")
+    if t["methods_added"] != after - before:
+        findings.append(f"totals.methods_added is {t['methods_added']}, the maps differ by {after - before}")
+    if t["test_files"] != len(c["test_files"]) or t["src_modules"] != len(c["src_files"]):
+        findings.append(f"totals file counts are {t['test_files']}/{t['src_modules']}, the maps hold "
+                        f"{len(c['test_files'])}/{len(c['src_files'])}")
+    if t["files_touched"] != len(c["test_files"]) + len(c["src_files"]):
+        findings.append("totals.files_touched does not equal the wave-C maps' own union")
+    if set(lane_src) != set(c["src_files"]):
+        findings.append("the lane table and the wave-C src_files map name different modules")
+
+    # 5. the uncited census: which hardened modules no row cites. Lawful (a DECLARATION row owes no
+    #    citation) and worth pinning, so the day a citation is added the record has to move with it.
+    cited = {(r.get("implementation") or {}).get("path") for r in record["rows"] if r.get("implementation")}
+    cited.discard(None)
+    expect = sorted(lane_src - cited)
+    if expect != sorted(c["uncited_modules"]):
+        findings.append(f"uncited_modules is stale: the tree says {expect}, the record says "
+                        f"{sorted(c['uncited_modules'])}")
+    for cite in c["row_citations"]:
+        row = next((r for r in record["rows"] if r["id"] == cite["row"]), None)
+        if row is None or (row.get("implementation") or {}).get("path") != cite["path"]:
+            findings.append(f"{cite['row']}: the wave-C record cites a row whose implementation moved")
+        elif row.get("evidence_tier") != cite["tier"]:
+            findings.append(f"{cite['row']}: recorded tier {cite['tier']}, the ledger says "
+                            f"{row.get('evidence_tier')} -- a tier moved without a wave record saying so")
+    return findings
+
+
+class WaveRecordCurrencyTest(unittest.TestCase):
+    """A wave record is a claim about the tree, so the tree answers it."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.record = json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
+
+    def test_the_wave_records_reproduce_from_the_tree(self) -> None:
+        self.assertEqual(wave_record_findings(self.record), [],
+                         "the wave records do not reproduce against the tree they describe")
+
+    def test_positive_control_the_wave_validator_can_pass(self) -> None:
+        """Without a clean answer from the unmutated document, every red below is unfalsifiable."""
+        self.assertEqual([], wave_record_findings(copy.deepcopy(self.record)))
+
+    def mutated(self, mutate):
+        record = copy.deepcopy(self.record)
+        mutate(record)
+        return record
+
+    def test_a_mutated_method_count_goes_red(self) -> None:
+        rel = sorted(self.record[WAVE_C_KEY]["test_files"])[0]
+        findings = wave_record_findings(self.mutated(
+            lambda r: r[WAVE_C_KEY]["test_files"][rel].update(methods_after=0)))
+        self.assertTrue(any(rel in f for f in findings), findings)
+
+    def test_a_phantom_test_file_goes_red(self) -> None:
+        findings = wave_record_findings(self.mutated(
+            lambda r: r[WAVE_C_KEY]["test_files"].__setitem__(
+                "tests/simulation/test_oaif6_never_written.py",
+                {"methods_before": 0, "methods_after": 7, "new_in_wave_c": True})))
+        self.assertTrue(any("never_written" in f for f in findings), findings)
+
+    def test_a_dropped_file_goes_red(self) -> None:
+        rel = sorted(self.record[WAVE_C_KEY]["test_files"])[0]
+        findings = wave_record_findings(self.mutated(
+            lambda r: r[WAVE_C_KEY]["test_files"].pop(rel)))
+        self.assertTrue(any(rel in f for f in findings),
+                        f"dropping {rel} from the map must be visible: {findings}")
+
+    def test_a_stale_wave_b_count_goes_red(self) -> None:
+        rel = sorted(self.record[WAVE_B_KEY]["test_files"])[0]
+        findings = wave_record_findings(self.mutated(
+            lambda r: r[WAVE_B_KEY]["test_files"][rel].update(methods_after=
+                                                              r[WAVE_B_KEY]["test_files"][rel]["methods_after"] + 3)))
+        self.assertTrue(any(rel in f and "wave B" in f for f in findings), findings)
+
+    def test_a_typed_total_instead_of_a_derived_one_goes_red(self) -> None:
+        findings = wave_record_findings(self.mutated(
+            lambda r: r[WAVE_C_KEY]["totals"].update(methods_added=1)))
+        self.assertTrue(any("methods_added" in f for f in findings), findings)
+
+    def test_an_unedited_module_added_to_the_uncited_census_goes_red(self) -> None:
+        findings = wave_record_findings(self.mutated(
+            lambda r: r[WAVE_C_KEY]["uncited_modules"].append("src/engineering/simulation/not_a_wave_c.py")))
+        self.assertTrue(any("uncited_modules" in f for f in findings), findings)
+
+    def test_a_tier_move_without_a_record_goes_red(self) -> None:
+        cite = self.record[WAVE_C_KEY]["row_citations"][0]
+        findings = wave_record_findings(self.mutated(
+            lambda r: next(row for row in r["rows"] if row["id"] == cite["row"]).__setitem__(
+                "evidence_tier", "VIRTUAL_WIRE_EVIDENCE" if cite["tier"] != "VIRTUAL_WIRE_EVIDENCE"
+                else "METADATA_PROJECTION")))
+        self.assertTrue(any("tier" in f for f in findings), findings)
 
 
 if __name__ == "__main__":

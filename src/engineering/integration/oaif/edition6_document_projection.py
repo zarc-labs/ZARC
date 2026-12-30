@@ -58,9 +58,22 @@ def openapi_document(tuple_rows: list[dict[str, Any]], *, title: str | None = No
                      version: str = OPENAPI_VERSION) -> dict[str, Any]:
     """Emit an OpenAPI 3.1 document for resolved Edition 6 tuples, or refuse before returning.
 
-    Every tuple must be an OpenAPI one, its selector must be a distinct path, and the finished document
-    must pass :func:`validate_openapi`. A document that cannot be built cleanly is a refusal, never a
-    partial artifact.
+    Every tuple must be an OpenAPI one, its selector must be a distinct path, its folded component
+    schema name must be distinct too, and the finished document must pass :func:`validate_openapi`. A
+    document that cannot be built cleanly is a refusal, never a partial artifact.
+
+    Ordering fact, recorded by the wave C audit of the :cdata:`DOCUMENT_INVALID` self-check. Some of
+    what the self-check can find is already refused earlier with a more specific token -- but only when
+    the caller went through :func:`resolve_tuple`, which no bad unit or foreign target survives
+    (:cdata:`UNIT_UNMOUNTABLE`, :cdata:`TARGET_FORMAT_UNSUPPORTED`); the builders are public entry
+    points and also take caller-built tuples that never passed through it. Before wave C the
+    operationId-fold shape reached :cdata:`DOCUMENT_INVALID` with nothing earlier refusing it -- so the
+    belt was load-bearing, and it still is for the classes only the finished document shows (wave B
+    pins a direct-caller unit finding and a quality promotion there). Wave C's in-loop schemas guard
+    now stops the fold shape earlier as :cdata:`DUPLICATE_SELECTOR`, since :func:`operation_id` and
+    :func:`schema_name` normalize the same member-plus-selector text. The in-loop refusals fire before
+    the build; :cdata:`DOCUMENT_INVALID` fires after it because its law is a property of the finished
+    document, not of any single tuple.
     """
     tuples = list(tuple_rows)
     if not tuples or len(tuples) > MAX_DOCUMENT_ROWS:
@@ -92,7 +105,16 @@ def openapi_document(tuple_rows: list[dict[str, Any]], *, title: str | None = No
         operation.update(scope_fields(tuple_row))
         operation.update(extension_members(tuple_row))
         paths[tuple_row["selector"]] = {method: operation}
-        schemas[schema_name(tuple_row)] = json_schema_for(tuple_row)
+        payload_name = schema_name(tuple_row)
+        if payload_name in schemas:
+            prior = schemas[payload_name].get(EXTENSION_PREFIX + "selector")
+            refuse("DUPLICATE_SELECTOR", f"selectors {prior!r} and {tuple_row['selector']!r} fold to "
+                                         f"component schema name {payload_name!r}; one Edition 6 tuple "
+                                         "may not silently replace another's payload schema, so this "
+                                         "refuses rather than keeping whichever row the dict wrote last "
+                                         "(the validator cannot see the loss: every $ref still resolves)",
+                   "distinct selectors and members per component schema name")
+        schemas[payload_name] = json_schema_for(tuple_row)
     document: dict[str, Any] = {
         "openapi": version,
         "info": {"title": title or "ZARC Edition 6 projected interface", "version": version,
@@ -115,7 +137,14 @@ def asyncapi_document(tuple_rows: list[dict[str, Any]], *, title: str | None = N
 
     Channel keys come from slug-ifying the row's selector, so two selectors that collapse onto one key
     refuse as `DUPLICATE_SELECTOR` instead of keeping whichever row a dictionary happened to hold. The
-    operation action is the row's direction, and a message payload is a `$ref` to the tuple's schema.
+    same fold law now binds the other two dict writes in the loop: operation names (action plus member)
+    and component schema names refuse there too, because an overwrite there drops a tuple the validator
+    cannot notice -- every `$ref` still resolves against whichever row landed last. That was the wave C
+    finding on the AsyncAPI leg: an input with two distinct channels and one shared operation name was
+    *accepted* with zero findings -- measured before the guard -- so the `DUPLICATE_SELECTOR` law held
+    for `channels` only. The `DOCUMENT_INVALID` ordering fact recorded on :func:`openapi_document`
+    applies to this leg unchanged: the self-check runs after the build because its law is about the
+    built document, and direct builder callers bypass every `resolve_tuple` upstream token.
     """
     tuples = list(tuple_rows)
     if not tuples or len(tuples) > MAX_DOCUMENT_ROWS:
@@ -148,6 +177,14 @@ def asyncapi_document(tuple_rows: list[dict[str, Any]], *, title: str | None = N
         action = ASYNCAPI_ACTIONS[tuple_row["direction"]]
         message_name = f"{key}Message"
         payload_name = schema_name(tuple_row)
+        if payload_name in schemas:
+            prior = schemas[payload_name].get(EXTENSION_PREFIX + "selector")
+            refuse("DUPLICATE_SELECTOR", f"selectors {prior!r} and {tuple_row['selector']!r} fold to "
+                                         f"component schema name {payload_name!r}; one Edition 6 tuple "
+                                         "may not silently replace another's payload schema, so this "
+                                         "refuses rather than keeping whichever row the dict wrote last "
+                                         "(the validator cannot see the loss: every $ref still resolves)",
+                   "distinct selectors and members per component schema name")
         message = {"name": message_name, "title": f"Edition 6 {tuple_row['member']} payload",
                    "summary": f"{tuple_row['kind']} projected from ledger row "
                               f"{tuple_row['ledger_row_id']}",
@@ -166,6 +203,15 @@ def asyncapi_document(tuple_rows: list[dict[str, Any]], *, title: str | None = N
                      "messages": [{"$ref": f"#/channels/{key}/messages/{message_name}"}]}
         operation.update(scope_fields(tuple_row))
         operation.update(extension_members(tuple_row))
+        if operation_name in operations:
+            prior = operations[operation_name].get(EXTENSION_PREFIX + "selector")
+            refuse("DUPLICATE_SELECTOR", f"selectors {prior!r} and {tuple_row['selector']!r} both "
+                                         f"spell the operation name {operation_name!r} for action "
+                                         f"{action!r} and member {tuple_row['member']!r}; one Edition 6 "
+                                         "operation name may not carry two rows, so this refuses rather "
+                                         "than keeping whichever row the dict wrote last (the validator "
+                                         "cannot see the loss: the surviving operation is well-formed)",
+                   "distinct Edition 6 operations per document target")
         operations[operation_name] = operation
         schemas[payload_name] = json_schema_for(tuple_row)
         addresses[key] = tuple_row["selector"]
@@ -589,6 +635,15 @@ def round_trip(target: str, edition: str, selector: str, *, direction: str = "ou
 
     `tuple_matches` is computed against the resolved Edition 6 tuple, not against a copy of this module's
     own output, so a projection that is merely self-consistent still fails here.
+
+    `TUPLE_UNREADABLE` is an internal invariant of this function, not an input-reachable refusal, and
+    wave C re-confirmed that from the code: `project_document` hands the builder exactly one tuple, the
+    builders write one operation per tuple and refuse before returning a document with an empty
+    `paths`/`operations` member, and the JSON encode/decode pair preserves the count -- so no corpus
+    row can leave `len(extracted) != 1`. The guard stays as the arithmetic backstop for a future emitter
+    that loses the one-operation-per-tuple property: wave B falsifies it by injecting a two-path and an
+    empty-path document at this module's own seam (the two `test_round_trip_refuses_a_document_that_yields_*`
+    pins), and both go red if the check is deleted.
     """
     source = resolve_tuple(target, edition, selector, direction=direction, record=record)
     document = project_document(target, edition, selector, direction=direction, record=record,

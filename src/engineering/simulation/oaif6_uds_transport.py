@@ -65,6 +65,9 @@ class IsoTpSender:
 
     The sender keeps its own cursor; consecutive frames are produced strictly in
     sequence-number order, and the caller supplies a logical tick for each one.
+    ``max_waits`` is the count of consecutive WAIT flow-control frames tolerated before
+    the transfer is suspended with ``TRANSFER_SUSPENDED``; it is a domain-checked quantity
+    because the comparison that consumes it is arithmetic, not duck-typed.
     """
 
     def __init__(self, identifier, *, fd=False, max_waits=3):
@@ -72,6 +75,9 @@ class IsoTpSender:
                 f"transport identifier {identifier!r} is outside the standard-ID domain the"
                 " ZARC CAN binding admits")
         require(type(fd) is bool, "FD_TYPE", f"fd flag is {type(fd).__name__}, not bool")
+        require(type(max_waits) is int and max_waits >= 0, "MAX_WAITS_DOMAIN",
+                f"wait budget {max_waits!r} is not a non-negative int; the sender compares it"
+                " against the WAIT count it has seen")
         self.identifier = identifier
         self.fd = fd
         self.max_waits = max_waits
@@ -212,13 +218,25 @@ def _unwrap(frame, *, fd):
 
 
 class IsoTpReceiver:
-    """Reassembles frames produced by the sender, checking every ordering law."""
+    """Reassembles frames produced by the sender, checking every ordering law.
+
+    ``fd`` is validated exactly as the sender validates it: an unvalidated flag would make a
+    receiver that believes it is reading CAN FD demand the 72-byte FD frame ABI (a 64-byte
+    payload) and refuse an honest classic frame with ``FRAME_SIZE`` instead of this module's own
+    ``FD_TYPE``.
+
+    A completed transfer is refused, never clipped: the last consecutive frame is zero-filled to
+    the full data length by law, so trailing zero bytes are the codec's own padding and are
+    dropped, while trailing *live* payload past the declared total is a peer that miscounted and
+    raises ``MESSAGE_OVERLONG``.
+    """
 
     def __init__(self, identifier, *, fd=False, capacity=MAX_MESSAGE):
         require(type(identifier) is int and 0 <= identifier <= 0x7FF, "CAN_ID_DOMAIN",
                 f"transport identifier {identifier!r} is outside the standard-ID domain")
         require(type(capacity) is int and 1 <= capacity <= MAX_MESSAGE, "CAPACITY_DOMAIN",
                 f"receiver capacity {capacity!r} is not an int in 1..{MAX_MESSAGE}")
+        require(type(fd) is bool, "FD_TYPE", f"fd flag is {type(fd).__name__}, not bool")
         self.identifier = identifier
         self.fd = fd
         self.capacity = capacity
@@ -269,6 +287,13 @@ class IsoTpReceiver:
                     "a first frame arrived while a message was already being assembled", nrc=0x23)
             nibble = payload[0] & 0xF
             if nibble == 0 and payload[1] == 0:
+                # Invariant, not a reachable branch: every route here has already cleared the
+                # zero-fill law below, which requires a first frame of exactly 8 (classic) or 64
+                # (FD) data bytes, and _unwrap hands back data[:length]. A 6-byte escape frame is
+                # therefore refused with FRAME_DLC by that law, which is what
+                # test_feed_refuses_a_truncated_escape_first_frame_with_the_fill_law (classic) and
+                # test_feed_refuses_an_fd_escape_first_frame_below_the_fill_law (FD) pin. This
+                # guard stays as the local precondition of the payload[2:6] read beneath it.
                 require(len(payload) >= 6, "FRAME_LENGTH", "the escape first frame is truncated")
                 total = int.from_bytes(payload[2:6], "big")
                 head = 6
@@ -297,13 +322,25 @@ class IsoTpReceiver:
                 f"consecutive frame carries sequence {sequence}, expected {self.expected}",
                 nrc=0x73)
         room = _frame_length(self.fd) - 1
-        # The last consecutive frame is zero-padded to the full data length, so
-        # only the bytes still owed are taken from it.
+        # The last consecutive frame is zero-padded to the full data length, so only the bytes
+        # still owed are taken from it. Bytes past the declared total that are the codec's own
+        # zero fill are dropped; bytes that carry live payload mean the peer miscounted, and that
+        # is the reachable state MESSAGE_OVERLONG names -- refused here, before the buffer grows,
+        # rather than silently truncated into a complete-but-wrong message.
+        body = payload[1:1 + room]
         remaining = self.total - len(self.buffer)
-        self.buffer += payload[1:1 + min(room, remaining)]
+        if len(body) > remaining:
+            require(not any(body[remaining:]), "MESSAGE_OVERLONG",
+                    f"transfer carried {len(self.buffer) + len(body)} bytes for a declared"
+                    f" {self.total}: {len(body) - remaining} live byte(s) sit past the total, so"
+                    " this frame is not the mandated zero fill")
+        self.buffer += body[:remaining]
         self.received += 1
         self.expected = (self.expected + 1) & 0xF
         if len(self.buffer) >= self.total:
+            # Post-condition of the clipping law above: growth never passes the declared total, so
+            # reaching this branch with an unequal length would mean the guard before it was
+            # removed. It is the invariant the completion returns to, not the refusal's only site.
             require(len(self.buffer) == self.total, "MESSAGE_OVERLONG",
                     f"transfer carried {len(self.buffer)} bytes for a declared {self.total}")
             message = bytes(self.buffer)
@@ -314,10 +351,14 @@ class IsoTpReceiver:
         return {"state": "incomplete", "payload": None}
 
     def flow_frame(self, *, fs=FC_CONTINUE, block_size=0, stmin_ticks=0):
-        require(fs in (FC_CONTINUE, FC_WAIT, FC_OVERFLOW), "FLOW_CONTROL_FS",
+        # Both fields are one-byte wire quantities, so the domain is a type as well as a range:
+        # a float or a string satisfies `0 <= x <= 0xFF` and then reaches the ABI as a field this
+        # profile cannot encode, and True names a control type nobody chose.
+        require(type(fs) is int and fs in (FC_CONTINUE, FC_WAIT, FC_OVERFLOW), "FLOW_CONTROL_FS",
                 f"flow-control type {fs} is not one ZARC's profile spells")
-        require(0 <= block_size <= 0xFF and 0 <= stmin_ticks <= 0xFF, "FLOW_CONTROL_DOMAIN",
-                f"block size {block_size} / stmin {stmin_ticks} is outside one byte each")
+        require(type(block_size) is int and type(stmin_ticks) is int
+                and 0 <= block_size <= 0xFF and 0 <= stmin_ticks <= 0xFF, "FLOW_CONTROL_DOMAIN",
+                f"block size {block_size!r} / stmin {stmin_ticks!r} is outside one byte each")
         return abi_frame(self.identifier,
                          _pad(bytes(((PCI_FLOW << 4) | fs, block_size, stmin_ticks)), self.fd),
                          self.fd)

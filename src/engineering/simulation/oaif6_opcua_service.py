@@ -25,6 +25,7 @@ the row selector; they resolve nothing in any server's address space.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
 from decimal import Decimal
 import struct
 
@@ -97,6 +98,22 @@ def require_registered_namespace(index: int) -> str:
             f"namespace index {index} has no registration; register_namespace() must say which URI it"
             " means, because an unregistered index is a name with no referent")
     return uri
+
+
+@contextmanager
+def namespace_registration(index: int, uri: str):
+    """Declare a namespace for the duration of a block, then restore the table exactly as it was.
+
+    ``REGISTERED_NAMESPACES`` is module state that :func:`register_namespace` only ever adds to, so a
+    successful registration leaks into every later reader. The declaration is delegated, so every refusal is
+    the ordinary one, and the snapshot returns in ``finally``: it bounds a leak and adds no law.
+    """
+    snapshot = dict(REGISTERED_NAMESPACES)
+    try:
+        yield register_namespace(index, uri)
+    finally:
+        REGISTERED_NAMESPACES.clear()
+        REGISTERED_NAMESPACES.update(snapshot)
 
 
 def annotate(error: OpcuaRefusal, where: str) -> OpcuaRefusal:
@@ -391,13 +408,14 @@ def chunk_header(tag: str, chunk_type: str, channel_id: int, token_id: int, requ
         require(type(value) is int and 0 <= value <= 0xFFFFFFFF, "HEADER_FIELD_OUT_OF_RANGE",
                 f"{label} {value!r} is not a UInt32")
     require(message_size >= CHUNK_HEADER_BYTES, "CHUNK_SIZE_TOO_SMALL",
-            f"declared message size {message_size} is smaller than the fixed {CHUNK_HEADER_BYTES}-byte"
+            f"declared message_size {message_size} is smaller than the fixed {CHUNK_HEADER_BYTES}-byte"
             " header, so the message cannot contain itself")
     return (tag.encode("ascii") + b"\x00" + chunk_type.encode("ascii") + bytes([CHUNK_RESERVED])
             + struct.pack("<IIII", channel_id, token_id, request_id, message_size) + b"\x00\x00")
 
 
 def parse_chunk_header(raw: bytes) -> dict:
+    """Read a message header. The declared size obeys the same floor that :func:`chunk_header` states."""
     require(type(raw) is bytes and len(raw) >= CHUNK_HEADER_BYTES, "CHUNK_HEADER_SHORT",
             f"a message header needs {CHUNK_HEADER_BYTES} bytes, got"
             f" {len(raw) if type(raw) is bytes else type(raw).__name__}")
@@ -421,6 +439,9 @@ def parse_chunk_header(raw: bytes) -> dict:
     require(message_size > 0, "CHUNK_SIZE_ZERO",
             "message size 0 declares an empty message, but the header alone is"
             f" {CHUNK_HEADER_BYTES} bytes: a zero size is a contradiction, not a short message")
+    require(message_size >= CHUNK_HEADER_BYTES, "CHUNK_SIZE_TOO_SMALL",
+            f"declared message_size {message_size} is smaller than the fixed {CHUNK_HEADER_BYTES}-byte"
+            " header, so the message cannot contain itself")
     return {"tag": tag, "chunk_type": chunk_type, "chunk_class": CHUNK_TYPES[chunk_type],
             "channel_id": channel_id, "token_id": token_id, "request_id": request_id,
             "message_size": message_size, "header_size": CHUNK_HEADER_BYTES}
@@ -441,7 +462,12 @@ def split_message(body: bytes, maximum_chunk: int) -> list:
 
 def encode_chunks(body: bytes, *, tag: str = "MSG", channel_id: int = 0, token_id: int = 1,
                   request_id: int = 1, maximum_chunk: int = DEFAULT_MAXIMUM_CHUNK) -> dict:
-    """Fragment a body into chunks and return them with the header facts a caller must keep."""
+    """Fragment a body into chunks and return them with the header facts a caller must keep.
+
+    ``MESSAGE_SIZE_OVERFLOW`` below is an invariant self-check, not a live branch: ``split_message`` bounds
+    one body at ``MAX_MESSAGE_BYTES``, so the largest size declarable here is ``(CHUNK_HEADER_BYTES + 1) *
+    MAX_MESSAGE_BYTES`` -- 26,214,400, four orders under UInt32. The live bound is ``MESSAGE_TOO_LARGE``.
+    """
     pieces = split_message(body, maximum_chunk)
     count = len(pieces)
     message_size = CHUNK_HEADER_BYTES * count + len(body)
@@ -494,8 +520,12 @@ def decode_chunks(chunks: list, *, maximum_chunk: int = DEFAULT_MAXIMUM_CHUNK,
             " to the next message")
     for index in range(len(chunks) - 1):
         payload = len(chunks[index]) - CHUNK_HEADER_BYTES
-        require(headers[index]["chunk_type"] == "A" and payload == maximum_chunk,
-                "CHUNK_INTERMEDIATE_SHORT",
+        # Invariant self-check, kept, and reported under the position law it guards (CHUNK_FINAL_NOT_LAST,
+        # which runs above): past those finals laws every non-final chunk is intermediate by construction.
+        require(headers[index]["chunk_type"] == "A", "CHUNK_FINAL_NOT_LAST",
+                f"chunk {index} of {len(chunks)} declares the final type where an intermediate chunk is"
+                " required; bytes after a final chunk belong to the next message")
+        require(payload == maximum_chunk, "CHUNK_INTERMEDIATE_SHORT",
                 f"chunk {index} is {payload} payload byte(s) against the negotiated maximum"
                 f" {maximum_chunk}; only a full chunk may be followed by another chunk")
     if first["tag"] != "MSG":
@@ -594,12 +624,22 @@ def ledger_row(row_id: str = ROW_ID) -> dict:
     return row
 
 
-def row_authority(row: dict) -> dict:
+def row_authority(row: dict, *, to_unit: str | None = None) -> dict:
     """Re-derive the row's tuple against the pinned corpus before encoding anything.
 
     Four separate authorities, each a refusal if it disagrees: the schema's target vocabulary, the
     catalogue's mapping row, the schema's primitive type list (through ``resolve_named_type``) and the
     unit rule (through ``conversion_factor``).
+
+    Two guards are invariant self-checks and are kept, said here because a self-check read as an enforced law
+    misleads a reader of the projection report. ``DATATYPE_NOT_PRIMITIVE`` compares a datatype against the
+    empty contract, which returns the name it was given (``edition6_interop_ledger.py:274``); the live
+    primitive law is that call refusing a name the pinned schema does not enumerate (``TYPE_UNSUPPORTED``
+    re-labelled ``AUTHORITY_UNAVAILABLE``), widened by ``DATATYPE_UNSUPPORTED`` and ``ROW_TYPE_UNSUPPORTED``
+    below. ``UNIT_CONVERSION_INADMISSIBLE`` is a self-check while ``to_unit`` is absent -- the ledger settles
+    an identity with ``Decimal(1)`` at ``edition6_interop_ledger.py:245-246``, where the live law is
+    :func:`unit_factor`'s ``UNIT_CONVERSION_REFUSED`` -- and is live once ``to_unit`` is given, because the
+    row's own unit then runs through that authority.
     """
     key = (row["target"], row["edition"], row["selector"])
     try:
@@ -621,9 +661,17 @@ def row_authority(row: dict) -> dict:
                 f" {authority.get(field)!r}")
     require(named.get("primitive") == row["datatype"], "DATATYPE_NOT_PRIMITIVE",
             f"datatype {row['datatype']!r} does not resolve as an Edition 6 primitive")
+    if to_unit is not None and to_unit != row["unit"]:
+        # The live route: the row's own unit against the unit the caller wants, through the same authority.
+        try:
+            factor = conversion_factor(row["unit"], to_unit)
+        except InteropRefusal as error:
+            raise OpcuaRefusal("UNIT_CONVERSION_INADMISSIBLE",
+                               f"unit {row['unit']!r} converted to {to_unit!r}: this binding carries the"
+                               f" row's unit and Edition 6 admits no conversion between them: {error}") from error
     require(factor == Decimal(1), "UNIT_CONVERSION_INADMISSIBLE",
-            f"unit {row['unit']!r} converted to itself returned factor {factor}; the row states a"
-            " placeholder unit from which no conversion is admissible")
+            f"unit {row['unit']!r} converted to {(row['unit'] if to_unit is None else to_unit)!r} returned"
+            f" factor {factor}; the row's placeholder unit is carried unchanged, so none other is admissible")
     return {"tuple": list(key), "member": authority["member"], "datatype": authority["datatype"],
             "unit": authority["unit"], "meaning": authority["meaning"],
             "mandatory": list(authority["mandatory"]), "loss": list(authority["loss"]),
@@ -837,7 +885,8 @@ __all__ = ["ROW_ID", "SUPPORTED_ROW_TYPES", "ZARC_NAMESPACE_INDEX", "ZARC_NAMESP
            "REGISTERED_NAMESPACES", "RESERVED_NAMESPACE", "RESERVED_NAMESPACE_DECLARATION",
            "CHUNK_HEADER_BYTES", "CHUNK_TAGS", "CHUNK_TYPES",
            "DEFAULT_MAXIMUM_CHUNK", "STRUCT_SPECS", "DATA_VALUE_FIELDS", "OpcuaRefusal", "Cursor",
-           "register_namespace", "require_registered_namespace", "encode_struct", "decode_struct",
+           "register_namespace", "namespace_registration", "require_registered_namespace", "encode_struct",
+           "decode_struct",
            "encode_data_value", "decode_data_value", "chunk_header", "parse_chunk_header",
            "split_message", "encode_chunks", "decode_chunks", "request_header", "read_request",
            "read_response", "browse_request", "browse_response", "encode_zarc_sample",

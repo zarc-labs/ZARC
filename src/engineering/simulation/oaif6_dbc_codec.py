@@ -697,10 +697,10 @@ def dbc_unit_law(row: dict, signal: dict) -> Decimal:
     """The Edition 6 unit rule for one DBC signal: identical unit text, or a refusal.
 
     ``conversion_factor`` from the ledger module is on the path, not beside it: the factor it returns is the
-    one :func:`dbc_projection` publishes and multiplies by, so an unlisted unit pair cannot reach the encoder
-    even after the equality test has stopped it. Because the row's unit and the signal's unit are the same
-    string at that point, the exercised factor is exactly ``1``: no implicit DBC unit conversion ever occurs,
-    and the only conversion Edition 6 admits (km/h to m/s, ``LANGUAGE.md:40``) is unreachable here.
+    one :func:`dbc_projection` publishes and multiplies by, so an unlisted pair cannot reach the encoder even
+    after equality stopped it. Equal spellings take that ledger's own first branch ``Decimal(1)``, so no
+    implicit conversion ever occurs and ``UNIT_INCONSISTENT`` is an internal invariant a contradicting table
+    alone can fire -- the seam test stages it; km/h to m/s (``LANGUAGE.md:40``) stays unreachable here.
     """
     require(type(row) is dict and "unit" in row and type(signal) is dict and "unit" in signal, "INPUT_TYPE", "dbc_unit_law needs a mapping row and a parsed signal, each naming a unit")
     require(signal["unit"] == row["unit"], "UNIT_MISMATCH", f"DBC signal unit {signal['unit']!r} disagrees with the Edition 6 tuple unit {row['unit']!r}; README.md:19 requires preserving unit exactly, so this codec refuses rather than silently converting a DBC unit into the tuple's")

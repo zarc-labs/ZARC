@@ -330,10 +330,12 @@ class Edition6GraphqlProjectionTest(unittest.TestCase):
         self.refuse("SDL_DANGLING_DESCRIPTION", lambda: parse_sdl('"OAIF6 probe"'))
 
     def test_reader_refuses_redeclarations_and_unusable_directives(self):
-        # A built-in scalar name is stopped by the name law before the redeclaration guard, so the guard at
-        # ``parse_sdl`` is unreachable from a declaration; recorded as an audit note in the findings file.
-        self.refuse("NAME_TAKEN_BY_BUILT_IN", lambda: parse_sdl(ONE_ROW_SCHEMA + "\nscalar String\n"))
-        self.refuse("NAME_TAKEN_BY_BUILT_IN", lambda: parse_sdl("type String {\n  a: Int\n}\n"))
+        # Wave C ordering repair: at the two declaration sites the built-in redefinition test now runs
+        # before check_graphql_name, so a scalar or type taking a built-in name speaks the specific law
+        # (BUILTIN_SCALAR_REDECLARED). Both orders refused; only the reported token changed. The split is
+        # pinned in both directions by test_a_redeclared_builtin_scalar_refuses_by_the_specific_law...
+        self.refuse("BUILTIN_SCALAR_REDECLARED", lambda: parse_sdl(ONE_ROW_SCHEMA + "\nscalar String\n"))
+        self.refuse("BUILTIN_SCALAR_REDECLARED", lambda: parse_sdl("type String {\n  a: Int\n}\n"))
         self.refuse("DIRECTIVE_REDECLARED",
                     lambda: parse_sdl("directive @deprecated(reason: String) on FIELD_DEFINITION\n\n"
                                       + ONE_ROW_SCHEMA))
@@ -722,6 +724,80 @@ class Edition6GraphqlProjectionTest(unittest.TestCase):
         self.assertIs(projection.GraphqlRefusal, type(caught.exception))
         # The ledger-cited reader path runs across the seam: grammar half parses, projection half cross-checks.
         self.assertEqual(read_back(pinned_sdl()), extract_rows(projection.parse_sdl(pinned_sdl())))
+
+
+    # ------------------------------------------------------- wave B token pinning
+
+    def test_extract_rows_refuses_a_member_group_missing_the_projected_field(self):
+        # MEMBER_FIELD_AMBIGUOUS, projection:406 -- the zero side of `len(matches) != 1`. The Query field
+        # names the tuple and the group is where the second copy lives; a group that carries no field of
+        # that name leaves the projection claiming a tuple it cannot read back from both channels.
+        sdl = pinned_sdl()
+        head, sep, tail = sdl.partition("type property {")
+        self.assertTrue(sep, "the pinned document must carry the member group")
+        forged = head + sep + tail.replace("Speed: Int", "Other: Int", 1)
+        self.assertNotEqual(sdl, forged, "the rename must be visible in the member group")
+        self.assertEqual(2, sdl.count("Speed: Int"), "the document carries the field in both channels")
+        error = self.refuse("MEMBER_FIELD_AMBIGUOUS", lambda: extract_rows(parse_sdl(forged)))
+        self.assertIn("member group 'property' carries 0 fields named 'Speed'", str(error))
+        self.assertIn("exactly one is required", str(error))
+
+    def test_a_parsed_group_cannot_hold_two_fields_of_one_name(self):
+        # The other side of the same guard: `len(matches) > 1` is unreachable through the reader, because
+        # the parser registers every field name in a per-type namespace (``claim_field`` inside
+        # ``parse_sdl``). This pins the shadowing rather than pretending the guard fires: if the reader
+        # ever accepted a duplicate field, ``extract_rows`` would have to say so and this method goes red.
+        self.refuse("NAME_COLLISION",
+                    lambda: parse_sdl("type property {\n  Speed: Int\n  Speed: Float\n}\n"))
+        self.refuse("NAME_COLLISION",
+                    lambda: parse_sdl("type property {\n  Speed: Int\n  speed: Float\n}\n"))
+
+    def test_a_redeclared_builtin_scalar_refuses_by_the_specific_law_not_the_name_law(self):
+        # Wave C repair of the shadowing wave B reported: the two BUILTIN_SCALAR_REDECLARED sites
+        # (schema:457, schema:492) were unreachable because both branches ran ``check_graphql_name``
+        # first, and that general name law refuses any built-in name. The declaration sites now test
+        # the redefinition law first. Both orders refused -- this is a diagnostic ordering, not a
+        # loosening -- and the pin is bidirectional: the general law keeps every slot where a built-in
+        # name is a hijack rather than a redefinition, so a future edit that swaps the ordering back,
+        # or moves the specific test into the name-law slots, fails by name here.
+        for body, fragment in (("scalar Int\n", "is built in"),
+                               ("type String {\n  a: Int\n}\n", "takes a built-in scalar name"),
+                               ("scalar Boolean @oaif6(target: \"GraphQL\")\n", "is built in")):
+            with self.subTest(body=body.splitlines()[0]):
+                error = self.refuse("BUILTIN_SCALAR_REDECLARED", lambda value=body: parse_sdl(value))
+                self.assertIn(fragment, str(error))
+                self.assertNotIn("NAME_TAKEN_BY_BUILT_IN", str(error))
+        self.refuse("NAME_TAKEN_BY_BUILT_IN", lambda: parse_sdl("type Query {\n  String: Int\n}\n"))
+        self.refuse("NAME_TAKEN_BY_BUILT_IN",
+                    lambda: parse_sdl("directive @String(a: Int) on FIELD_DEFINITION\n\n"
+                                      + ONE_ROW_SCHEMA))
+        self.refuse("NAME_TAKEN_BY_BUILT_IN", lambda: check_graphql_name("String", "selector"))
+
+    def test_tokens_after_the_last_definition_refuse_before_the_trailing_guard(self):
+        # Wave B pinned these shapes to the guards that stop them, when SDL_TRAILING_TOKENS (schema:532)
+        # was arithmetically dead. The guard is live again after the wave C repair (next method), but
+        # these inputs still refuse before it: a stray '}' fills the definition-keyword slot, and a
+        # half-written keyword ends the document where ``take`` requires a token. The pins stay so a
+        # repair that let either shape reach the trailing guard goes red.
+        for body, token in (("type Query {\n  a: Int\n}\n}\n", "SDL_KEYWORD_EXPECTED"),
+                            ("type Query {\n  a: Int\n}\nscalar\n", "SDL_TRUNCATED"),
+                            ("type Query {\n  a: Int\n}\ntype\n", "SDL_TRUNCATED")):
+            with self.subTest(body=body.splitlines()[-1]):
+                self.refuse(token, lambda value=body: parse_sdl(value))
+
+    def test_a_second_document_root_after_a_complete_schema_refuses_as_trailing_tokens(self):
+        # The state wave B said the guard needed to be reachable: a bare executable selection set -- a
+        # second document root glued after a fully parsed type-system document. The reader covers schema
+        # text only (query execution is NOT RUN in every record), so the schema is complete at the
+        # boundary and what follows must refuse, not be re-read as a definition or ignored. Before the
+        # repair this input refused SDL_KEYWORD_EXPECTED -- the wrong law, and the guard's condition was
+        # false for every input.
+        error = self.refuse("SDL_TRAILING_TOKENS", lambda: parse_sdl(ONE_ROW_SCHEMA + "\n{ a }\n"))
+        self.assertIn("3 tokens follow the last definition", str(error))
+        self.refuse("SDL_TRAILING_TOKENS", lambda: parse_sdl(pinned_sdl() + "\n{ Speed }\n"))
+        # A '{' before any definition is not trailing: there is no completed document for it to follow,
+        # and other leading junk keeps its existing refusal.
+        self.refuse("SDL_KEYWORD_EXPECTED", lambda: parse_sdl("{ a }\n"))
 
 
 if __name__ == "__main__":

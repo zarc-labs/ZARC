@@ -39,6 +39,11 @@ RESERVED_FIELD_RANGE = (19000, 19999)
 MAX_VARINT_OCTETS = 10
 #: Bound on any length-delimited value or message buffer, so a corrupt header cannot claim RAM.
 MAX_LENGTH_DELIMITED = 64 * 1024 * 1024
+#: How deep a ZARC field table may nest a message inside a message. A leaf is depth 0, so a schema whose
+#: deepest child chain has this many levels is the last one admitted. The upstream format bounds nesting
+#: only by what a parser can hold; here the bound is what makes ``SCHEMA_SELF_REFERENCE``'s promise of a
+#: finite nesting depth a measured property instead of a hope.
+MAX_SCHEMA_DEPTH = 8
 
 WIRE_VARINT = 0
 WIRE_FIXED64 = 1
@@ -212,6 +217,34 @@ class Field:
         return KIND_WIRES[self.kind][0]
 
 
+def schema_depth(schema, limit=None):
+    """How many message levels sit below ``schema``: a leaf measures 0.
+
+    Wave C added this measurement because ``SCHEMA_SELF_REFERENCE`` promised "a finite nesting depth"
+    while deciding only whether a schema nests its *own name*. Two things bound the walk: it stops
+    descending once the path reaches ``limit`` (default :data:`MAX_SCHEMA_DEPTH`), and it carries the
+    identities on the current path, so a graph that never terminates -- reachable only by writing a
+    dataclass field past :class:`MessageSchema`'s frozen guard -- refuses on this law instead of
+    recursing until the interpreter does.
+    """
+    cap = MAX_SCHEMA_DEPTH if limit is None else limit
+
+    def walk(node, seen):
+        require(id(node) not in seen, "SCHEMA_NESTING_DEPTH",
+                f"the message nesting under {node.name!r} does not terminate",
+                f"a nesting depth of at most {cap}")
+        deepest = 0
+        for child_field in node.fields:
+            if child_field.kind != "message" or not isinstance(child_field.schema, MessageSchema):
+                continue
+            if len(seen) + 1 > cap:
+                return cap + 1
+            deepest = max(deepest, walk(child_field.schema, seen | {id(node)}) + 1)
+        return deepest
+
+    return walk(schema, frozenset())
+
+
 @dataclass(frozen=True)
 class MessageSchema:
     """A message shape held as a Python field table. No ``.proto``, no descriptor, no compiler."""
@@ -244,7 +277,13 @@ class MessageSchema:
                         f"field {item.name!r} is kind message but carries schema {item.schema!r}",
                         "a nested MessageSchema")
                 require(item.schema.name != self.name, "SCHEMA_SELF_REFERENCE",
-                        f"field {item.name!r} nests {self.name} inside itself", "a finite nesting depth")
+                        f"field {item.name!r} nests {self.name} inside itself",
+                        "a nested schema that is not the schema being built")
+                depth = schema_depth(item.schema)
+                require(depth + 1 <= MAX_SCHEMA_DEPTH, "SCHEMA_NESTING_DEPTH",
+                        f"field {item.name!r} nests {self.name!r} to depth {depth + 1}, past the "
+                        f"{MAX_SCHEMA_DEPTH} levels this profile admits",
+                        f"a nesting depth of at most {MAX_SCHEMA_DEPTH}")
             else:
                 require(item.schema is None, "SCHEMA_NESTED_UNEXPECTED",
                         f"scalar field {item.name!r} of kind {item.kind!r} carries a nested schema",
@@ -416,7 +455,12 @@ def read_length(buffer, cursor):
 
 
 def packed_span(buffer, cursor, wire, bound=None):
-    """The octets one non-length-delimited element occupies, checked against ``bound`` or the buffer."""
+    """The octets one non-length-delimited element occupies, checked against ``bound`` or the buffer.
+
+    The varint limb is a restatement of :func:`decode_varint` and the fixed limb of the widths in
+    :data:`FIXED_SPECS`; callers of :func:`decode_message` may also supply their own extent, in which case
+    the element guards are where the two derivations have to agree.
+    """
     limit = len(buffer) if bound is None else bound
     if wire == WIRE_VARINT:
         _, end = decode_varint(buffer, cursor)
@@ -532,16 +576,30 @@ def encode_dropping_unknown(schema, decoded, *, acknowledge_unknown_loss=False):
     return encode_message(schema, decoded.values)
 
 
-def decode_message(schema, buffer):
-    """Parse ``buffer`` against ``schema``; unnamed fields are retained, never discarded."""
+def decode_message(schema, buffer, *, bound=None):
+    """Parse ``buffer`` against ``schema``; unnamed fields are retained, never discarded.
+
+    ``bound`` is the bounded, forward-compatible limb of this decoder: an octet offset the *caller*
+    claims about its own frame -- a length-delimited outer field, a transport record, a stream the sender
+    may have cut -- inside of which the caller wants complete fields only. It is never derived from
+    :func:`decode_varint`, which is exactly why the scan stops there and why an element whose octets
+    disagree with the claim refuses instead of being read as far as the buffer happens to reach. Without
+    ``bound`` the extent of a non-length-delimited element has a single source, :func:`packed_span`, and
+    the element helper's own re-read is the second source the guards compare; a cut element then lands on
+    ``FIELD_LENGTH_MISMATCH`` (varint) or ``FIXED_WIDTH`` (fixed) with the caller's number in the detail.
+    """
     require(isinstance(schema, MessageSchema), "SCHEMA_TYPE",
             f"decode_message schema is {type(schema).__name__}", "a MessageSchema")
     require(type(buffer) is bytes, "INPUT_TYPE", f"decode_message buffer is {type(buffer).__name__}", "bytes")
     require(len(buffer) <= MAX_LENGTH_DELIMITED, "LENGTH_TOO_LARGE",
             f"a message buffer of {len(buffer)} octets exceeds {MAX_LENGTH_DELIMITED}", "a bounded buffer")
+    require(bound is None or (type(bound) is int and 0 <= bound <= len(buffer)), "INPUT_TYPE",
+            f"decode_message bound {bound!r} against a {len(buffer)}-octet buffer",
+            "None, or an int offset no further than the buffer ends")
     values, unknown = {}, []
     cursor = 0
-    while cursor < len(buffer):
+    stop = len(buffer) if bound is None else bound
+    while cursor < stop:
         start = cursor
         number, wire, cursor = decode_tag(buffer, cursor)
         length = None
@@ -552,8 +610,28 @@ def decode_message(schema, buffer):
         else:
             end = cursor + packed_span(buffer, cursor, wire)
         item = schema.lookup.get(number)
+        if bound is not None and end > bound:
+            if item is not None and wire != WIRE_LENGTH_DELIMITED:
+                # The caller's frame ends this element, not packed_span: what the octets themselves spell
+                # is read again inside _decode_element, and the two answers must agree.
+                end = bound
+            else:
+                label = item.name if item is not None else f"field {number}"
+                raise WireRefusal(
+                    "FIELD_CROSSES_BOUND",
+                    f"{schema.name}.{label!r} at offset {start} runs to {end}, past the bound {bound} "
+                    f"the caller claimed for its frame",
+                    "a field that ends inside the caller's bound, so nothing is half-read")
         if item is None:
-            # The retained slice starts at the length header, so re-emitting it is byte-identical.
+            # The retained slice starts at the length header, so re-emitting it is byte-identical -- but
+            # only if the framing agrees with the varint it is slicing, which is the one thing here that
+            # has no second reader without this check.
+            if wire == WIRE_VARINT:
+                _, span_end = decode_varint(buffer, cursor)
+                require(span_end == end, "FIELD_LENGTH_MISMATCH",
+                        f"the retained extent of field {number} at offset {start} ends at {span_end} "
+                        f"while the framing derived from packed_span runs to {end}",
+                        "exactly one varint per varint-wire field")
             unknown.append(UnknownField(number, wire, buffer[value_start:end]))
             cursor = end
             continue
@@ -595,7 +673,17 @@ def decode_message(schema, buffer):
 
 
 def _decode_element(item, buffer, cursor, end, body):
-    """One occurrence of one declared field, dispatched on its observed wire type."""
+    """One occurrence of one declared field, dispatched on its observed wire type.
+
+    ``end`` and ``body`` arrive from the caller, so both guards below compare two readers whenever the
+    caller is :func:`decode_message` with a ``bound`` (the extent is the caller's claim) and on any direct
+    call (the extent is whatever the caller counted). Through the unbounded path the two readers coincide
+    by construction, because :func:`packed_span` derives the extent from this same :func:`decode_varint`
+    and the fixed width from the same table; that identity is what
+    ``test_packed_span_agrees_with_decode_varint_and_the_fixed_table_widths`` pins, so an edit to
+    ``packed_span`` meets a red test rather than a codec that silently frames fields differently from the
+    values it returns. The guards stay because a helper's contract is with its caller, not with one caller.
+    """
     if item.kind in FIXED_SPECS:
         return decode_fixed_scalar(item.kind, body)
     if item.wire == WIRE_LENGTH_DELIMITED:

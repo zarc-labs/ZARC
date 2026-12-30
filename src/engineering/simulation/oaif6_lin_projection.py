@@ -122,8 +122,27 @@ def round_trip(tuple_: dict, value: int, *, checksum_mode: str = "enhanced",
                data_length: int, quality: str = "valid", unit: str | None = None) -> dict:
     """Encode, checksum, decode and unpack one value, then refuse if identity drifted.
 
-    This is the whole claim of the module in one call: the four attributes the row says it
-    preserves come back unchanged, or the call refuses.
+    Three comparisons, each able to fail for a different reason:
+
+    1. the two artifacts against each other, for the nine names the loop below carries. Both sides
+       are copies of the same row, so for a well-typed row that loop is a self-consistency check --
+       it fires today only when an attribute has non-reflexive equality (a ``float("nan")`` label).
+       It stays because the moment one leg starts deriving an attribute from something other than the
+       row, this is the first guard to see the two disagree.
+    2. the read-back value against the caller's. Measured invariant, not a live branch: no accepted
+       input can make it false, because ``encode_projection`` bounds the value to the field with
+       ``bounded_int`` (``oaif6_lin_projection.py:66``) and ``signal_from_tuple`` constructs the
+       signal with ``signed=False`` (``oaif6_lin_frame.py:776``), so the unpack is the identity on a
+       field that fits its payload. The tests that pin that law -- and would go red first if either
+       bound were lifted, which is what turns this guard from decorative into an early warning -- are
+       ``ProjectionPreservationTests.test_the_encode_leg_bounds_the_value_the_decode_leg_could_lose``
+       and the 48-case sweep in ``test_no_well_typed_row_drifts_between_the_projection_legs``.
+    3. the decoded artifact against what the LEDGER ROW states, for every attribute the row names in
+       ``required_preservation``. This is the leg that can actually be false for a well-typed row: the
+       row chooses the demand list, so a row can ask for an attribute the codec never returns, or one
+       the row itself does not state, and ``preserved: True`` would otherwise be an unverifiable
+       claim. The anchors are the row's own values, with the three the caller supplies -- ``value``,
+       ``raw``, ``quality`` -- standing in for the row's silence about them.
     """
     encoded = encode_projection(tuple_, value, checksum_mode=checksum_mode, unit=unit,
                                 data_length=data_length, quality=quality)
@@ -138,6 +157,22 @@ def round_trip(tuple_: dict, value: int, *, checksum_mode: str = "enhanced",
     require(decoded["value"] == value, "PRESERVATION_FAILURE",
             f"row {tuple_['row_id']} value {value} read back {decoded['value']}",
             "the frame did not carry the projected value", f"{value}")
+    anchors = dict(tuple_, quality=quality, raw=value, value=value)
+    for key in tuple_["required_preservation"]:
+        require(key in anchors, "PRESERVATION_FAILURE",
+                f"row {tuple_['row_id']} requires {key!r} preserved",
+                "the row states no such attribute, so the demand cannot be measured against "
+                "anything the projection or the caller holds",
+                "an attribute the row states or the caller supplies")
+        require(key in decoded, "PRESERVATION_FAILURE",
+                f"row {tuple_['row_id']} requires {key!r} preserved",
+                "the decode leg carries nothing under that name, so the codec cannot deliver what "
+                "the row asks for", f"{key!r} among the decoded attributes")
+        require(decoded[key] == anchors[key], "PRESERVATION_FAILURE",
+                f"row {tuple_['row_id']} attribute {key!r} read back {decoded[key]!r} against the "
+                f"row's {anchors[key]!r}",
+                "the decode leg drifted from what the ledger row states",
+                "the attribute the row states, unchanged")
     return {"encoded": encoded, "decoded": decoded, "preserved": True}
 
 __all__ = ["decode_projection", "encode_projection", "round_trip"]

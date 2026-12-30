@@ -8,13 +8,14 @@ container say, never about what an FMI implementation would do.
 import hashlib
 import io
 import os
+import struct
 import unittest
 import zipfile
 
 from engineering.integration.oaif.edition6_interop_ledger import (
     InteropRefusal, PERMITTED_CONVERSIONS, conversion_factor, load_ledger)
 from engineering.simulation.oaif6_fmi_description import (
-    DESCRIPTOR, FmiRefusal, build_fmu_container, model_signature, parse_model_description,
+    DESCRIPTOR, FmiRefusal, MAX_ENTRY, build_fmu_container, model_signature, parse_model_description,
     read_fmu_container, serialize_model_description, tuple_unit_definition, tuple_variable,
     verify_tuple_projection)
 
@@ -131,6 +132,47 @@ def craft(entries: list) -> bytes:
             info.filename = name
             archive.writestr(info, body)
     return stream.getvalue()
+
+
+def craft_method(name: str, body: bytes, method: int) -> bytes:
+    """A member that declares a compression method, so the reader meets one it will not unpack.
+
+    The stdlib writer will happily record ZIP_BZIP2 and friends; it is the FMU reader that
+    refuses to accept anything outside the stored/deflate pair, and that law is the point.
+    """
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, "w") as archive:
+        info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+        info.compress_type = method
+        archive.writestr(info, body)
+    return stream.getvalue()
+
+
+def patch_central(raw: bytes, name: str, *, encrypted: bool = False,
+                  declared_size: int | None = None) -> bytes:
+    """Bend one central-directory record: the header the reader trusts, not the bytes it yields.
+
+    ``ZipInfo`` recomputes ``flag_bits`` and ``file_size`` when the stdlib writer closes a
+    member, so an encrypted entry or a lying size cannot be *written*; they have to be patched
+    into the archive the way a hostile publisher's ZIP would carry them.
+    """
+    out = bytearray(raw)
+    eocd = raw.rindex(b"PK\x05\x06")
+    count = struct.unpack_from("<H", raw, eocd + 10)[0]
+    position = struct.unpack_from("<I", raw, eocd + 16)[0]
+    hits = 0
+    for _ in range(count):
+        name_len, extra_len, comment_len = struct.unpack_from("<HHH", raw, position + 28)
+        start = position + 46
+        if raw[start:start + name_len] == name.encode("utf-8"):
+            if encrypted:
+                out[position + 8] = raw[position + 8] | 0x01
+            if declared_size is not None:
+                struct.pack_into("<I", out, position + 24, declared_size)
+            hits += 1
+        position = start + name_len + extra_len + comment_len
+    assert hits == 1, f"central directory carried {hits} records named {name!r}"
+    return bytes(out)
 
 
 def refusal(action):
@@ -686,6 +728,35 @@ class FMUContainerTests(unittest.TestCase):
                              [item["path"] for item in read_fmu_container(again)["entries"]])
             self.assertEqual(archive.read(DESCRIPTOR), PINNED)
 
+    def test_a_pinned_descriptor_digest_refuses_a_substituted_member(self):
+        # fmi:757 DESCRIPTOR_DIGEST, repaired in wave C. The manifest arm was the whole guard and it
+        # compared sha256_hex(body) against a manifest entry built from that same body, so no archive
+        # -- patched, truncated or rebuilt -- could falsify it. That arm stays as the serialization
+        # self-check it honestly is; the input law is now the caller's pin. RICH is canonical for its
+        # own tree, so a container rebuilt around it passes parse and DESCRIPTOR_CANONICAL alike and
+        # only a pinned digest can name the swap.
+        rich_sha256 = hashlib.sha256(RICH).hexdigest()
+        swapped = craft([(DESCRIPTOR, RICH), ("sources/note.txt", b"no native build ran")])
+        with zipfile.ZipFile(io.BytesIO(swapped)) as archive:
+            self.assertEqual(archive.read(DESCRIPTOR), RICH)
+        self.assertEqual(serialize_model_description(parse_model_description(RICH)["model"]), RICH)
+        caught = refusal(lambda: read_fmu_container(swapped, pinned_descriptor_sha256=PINNED_SHA256))
+        self.assertEqual(caught.reason, "DESCRIPTOR_DIGEST")
+        self.assertIn(rich_sha256, str(caught))
+        self.assertIn(PINNED_SHA256, str(caught))
+        mismatched = refusal(lambda: read_fmu_container(self.container,
+                                                        pinned_descriptor_sha256="0" * 64))
+        self.assertEqual(mismatched.reason, "DESCRIPTOR_DIGEST")
+        # Positive controls: the pin that matches accepts, and a caller that pins nothing keeps the
+        # behaviour the wave-B suite already pinned for this reader.
+        report = read_fmu_container(swapped, pinned_descriptor_sha256=rich_sha256)
+        self.assertEqual(report["model_description_sha256"], rich_sha256)
+        self.assertEqual(report["descriptor"]["model_identifier"], "Probe")
+        self.assertEqual(read_fmu_container(swapped)["model_description_sha256"], rich_sha256)
+        self.assertEqual(read_fmu_container(self.container,
+                                            pinned_descriptor_sha256=PINNED_SHA256)["entries"],
+                         read_fmu_container(self.container)["entries"])
+
     def test_container_records_a_foreign_binary_entry_without_loading_it(self):
         with_binary = craft([(DESCRIPTOR, PINNED), ("binaries/linux64/Probe.so", b"\x7fELF stand-in")])
         report = read_fmu_container(with_binary, platform="linux64")
@@ -760,6 +831,61 @@ class FMUContainerTests(unittest.TestCase):
             self.assertEqual(caught.reason, token)
             self.assertIn(named, str(caught))
 
+    def test_container_refuses_an_encrypted_member_before_reading_its_bytes(self):
+        # fmi:740 ENTRY_ENCRYPTED: an encrypted member has no digestable bytes, so the manifest
+        # cannot be built. The refusal names the member, and the reader stops there rather than
+        # reaching zipfile's own password complaint.
+        hostile = patch_central(craft([(DESCRIPTOR, PINNED)]), DESCRIPTOR, encrypted=True)
+        with zipfile.ZipFile(io.BytesIO(hostile)) as archive:
+            self.assertTrue(archive.getinfo(DESCRIPTOR).flag_bits & 0x1)
+        caught = refusal(lambda: read_fmu_container(hostile))
+        self.assertEqual(caught.reason, "ENTRY_ENCRYPTED")
+        self.assertIn(DESCRIPTOR, str(caught))
+        self.assertIn("encrypted", str(caught))
+
+    def test_container_refuses_a_member_using_a_compression_method_it_will_not_unpack(self):
+        # fmi:742 ENTRY_COMPRESSION: only stored and deflate are read. The token carries the
+        # numeric method, so a reader that silently accepted bzip2 would be caught here.
+        hostile = craft_method(DESCRIPTOR, PINNED, zipfile.ZIP_BZIP2)
+        with zipfile.ZipFile(io.BytesIO(hostile)) as archive:
+            self.assertEqual(archive.getinfo(DESCRIPTOR).compress_type, zipfile.ZIP_BZIP2)
+        caught = refusal(lambda: read_fmu_container(hostile))
+        self.assertEqual(caught.reason, "ENTRY_COMPRESSION")
+        self.assertIn(DESCRIPTOR, str(caught))
+        self.assertIn(str(zipfile.ZIP_BZIP2), str(caught))
+
+    def test_container_refuses_a_member_whose_central_directory_lies_about_its_size(self):
+        # fmi:749 ENTRY_SIZE_MISMATCH: the record says more bytes than the member yields, so the
+        # digest the manifest would publish describes a payload that was never read.
+        hostile = patch_central(craft([(DESCRIPTOR, PINNED)]), DESCRIPTOR,
+                                declared_size=len(PINNED) + 7)
+        with zipfile.ZipFile(io.BytesIO(hostile)) as archive:
+            self.assertEqual(archive.getinfo(DESCRIPTOR).file_size, len(PINNED) + 7)
+        caught = refusal(lambda: read_fmu_container(hostile))
+        self.assertEqual(caught.reason, "ENTRY_SIZE_MISMATCH")
+        self.assertIn(DESCRIPTOR, str(caught))
+        self.assertIn(str(len(PINNED) + 7), str(caught))
+
+    def test_container_refuses_a_member_declaring_more_bytes_than_the_entry_bound_allows(self):
+        # fmi:745 ENTRY_SIZE, read side: the bound is enforced against the declared size, before
+        # a single octet is inflated, so an oversized claim costs the reader nothing.
+        hostile = patch_central(craft([(DESCRIPTOR, PINNED)]), DESCRIPTOR,
+                                declared_size=MAX_ENTRY + 1)
+        caught = refusal(lambda: read_fmu_container(hostile))
+        self.assertEqual(caught.reason, "ENTRY_SIZE")
+        self.assertIn(DESCRIPTOR, str(caught))
+        self.assertIn(str(MAX_ENTRY), str(caught))
+
+    def test_build_refuses_a_source_past_the_entry_bound_before_writing_anything(self):
+        # fmi:707 ENTRY_SIZE, write side: ZARC will not author the container it refuses to read.
+        caught = refusal(lambda: build_fmu_container(
+            self.model, sources=(("sources/big.txt", "x" * (MAX_ENTRY + 1)),)))
+        self.assertEqual(caught.reason, "ENTRY_SIZE")
+        self.assertIn("sources/big.txt", str(caught))
+        self.assertIn(str(MAX_ENTRY), str(caught))
+        at_bound = build_fmu_container(self.model, sources=(("sources/note.txt", "x" * MAX_ENTRY),))
+        self.assertTrue(at_bound.startswith(b"PK\x03\x04"))
+
     def test_container_refuses_unreadable_and_uncanonical_payloads(self):
         cases = [(lambda: read_fmu_container(b"this is not a zip archive"), "ZIP_UNREADABLE"),
                  (lambda: read_fmu_container(b""), "ZIP_SIZE"),
@@ -811,6 +937,19 @@ class Edition6TupleBindingTests(unittest.TestCase):
                                     "ScalarVariable": [tuple_variable(row, value_reference=7,
                                                                      start=0)]}]}
         return parse_model_description(serialize_model_description(root))
+
+    def test_a_real_variable_refuses_a_start_that_is_not_a_number(self):
+        # fmi:835 VALUE_NOT_REAL: the row's datatype, not the caller's convenience, decides the
+        # FMI type. A digit-shaped string has no Real/@start spelling, and the refusal names both
+        # the offending value and the datatype that demanded a number.
+        row = dict(self.row(), datatype="float64")
+        caught = refusal(lambda: tuple_variable(row, value_reference=1, start="3.5"))
+        self.assertEqual(caught.reason, "VALUE_NOT_REAL")
+        self.assertIn("float64", str(caught))
+        self.assertIn("'3.5'", str(caught))
+        declared = tuple_variable(row, value_reference=1, start=3.5)
+        self.assertEqual(declared["type"]["element"], "Real")
+        self.assertEqual(declared["type"]["start"], "3.5")
 
     def test_row_fields_drive_the_declared_variable(self):
         row = self.row()

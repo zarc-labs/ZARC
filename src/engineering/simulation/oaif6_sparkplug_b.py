@@ -81,6 +81,30 @@ LEDGER_DATATYPES = {"uint8": ("UInt8", "int_value"), "uint16": ("UInt16", "int_v
                     "float32": ("Float", "float_value"), "double": ("Double", "double_value"),
                     "string": ("String", "string_value")}
 
+
+def carrier_declared(datatype, slot, kind):
+    """True when the Metric field table declares ``slot`` as a ``kind`` field, for ``datatype``'s sake.
+
+    Wave C added this because two guards that read as carrier laws were not laws about input at all. The
+    encode-side one compared a datatype against :data:`SLOT_DATATYPES`, which is the inverse grouping of
+    :data:`DATATYPE_SLOTS` built from that same table at import: no edit of either table can make it
+    false. The real drift is between the two tables someone edits apart -- :data:`DATATYPE_SLOTS`, the
+    ledger's :data:`LEDGER_DATATYPES`, and ``METRIC_SCHEMA`` above -- so the drift assertions compare a
+    declared carrier against the field table that has to carry it. They refuse under their own token,
+    :data:`CARRIER_TABLE_DRIFT`, which keeps ``METRIC_ONEOF_DATATYPE`` saying the one thing an input can
+    reach: this metric names a datatype and a carrier that contradict each other.
+    """
+    declared = DATATYPE_SLOTS.get(datatype)
+    if declared is None or declared[0] != slot or declared[1] != kind:
+        return False
+    field = {item.name: item for item in METRIC_SCHEMA.fields}.get(slot)
+    return field is not None and field.kind == kind
+
+
+#: The refusal a table drift raises: the tables disagree with each other, not the input with the tables.
+CARRIER_TABLE_DRIFT = "CARRIER_TABLE_DRIFT"
+
+
 def decode_topic(topic):
     """The paired decoder of :func:`encode_topic`, so the topic grammar reads as a codec.
 
@@ -258,6 +282,10 @@ def nested_metric_body(datatype, value):
             "one declared type per column")
     require(value["columns"], "DATASET_SHAPE", "a data set with no columns", "at least one column")
     columns, types = list(value["columns"]), list(value["types"])
+    unnamed = [name for name in types if name not in DATATYPE_CODES]
+    require(not unnamed, "METRIC_DATATYPE_UNKNOWN",
+            f"data set column types {unnamed} are codes this grammar does not define",
+            f"one of {sorted(DATATYPE_CODES)}")
     body = {"num_of_columns": len(columns), "columns": columns,
             "types": [DATATYPE_CODES[name] for name in types],
             "rows": [nested_row_body(row, columns, types) for row in value["rows"]]}
@@ -276,7 +304,8 @@ def nested_row_body(row, columns, types):
         slot, kind, encoded = metric_value_encode(datatype, value)
         require(slot in DATASET_VALUE_SLOTS, "DATASET_ROW_UNSUPPORTED",
                 f"column {column!r} of datatype {datatype!r} has no DataSetValue carrier",
-                "a scalar column datatype: Int, Long, Float, Double, Boolean, String or ByteArray")
+                "a scalar column datatype: Int, Long, Float, Double, Boolean, String, ByteArray or "
+                "Image, which shares the ByteArray carrier")
         body[slot] = encoded
     return body
 
@@ -319,9 +348,10 @@ def metric_body(metric):
                     "no value on a null metric: is_null and a payload are two different statements")
             return body
         slot, kind, encoded = metric_value_encode(datatype, metric["value"])
-        require(datatype in SLOT_DATATYPES[slot], "METRIC_ONEOF_DATATYPE",
-                f"datatype {datatype!r} does not own slot {slot!r}",
-                "a datatype whose declared carrier is the slot being written")
+        require(carrier_declared(datatype, slot, kind), "CARRIER_TABLE_DRIFT",
+                f"datatype {datatype!r} reaches slot {slot!r} as kind {kind!r}, which this module's "
+                f"carrier and Metric field tables do not both declare",
+                "a datatype whose carrier slot exists in METRIC_SCHEMA with the kind the table names")
         body[slot] = nested_metric_body(datatype, metric["value"]) if kind == "message" else encoded
     return body
 
@@ -682,9 +712,12 @@ def sparkplug_metric_for(row, value, *, name=None, alias=None, timestamp=None):
             f"ledger datatype {row['datatype']!r} has no payload carrier here",
             f"one of {sorted(LEDGER_DATATYPES)}")
     datatype, slot = mapped
-    require(DATATYPE_SLOTS[datatype][0] == slot, "METRIC_ONEOF_DATATYPE",
-            f"the row mapping names slot {slot!r} for datatype {datatype!r}",
-            "a datatype and carrier that agree")
+    declared = DATATYPE_SLOTS.get(datatype)
+    require(carrier_declared(datatype, slot, declared[1] if declared else slot), "CARRIER_TABLE_DRIFT",
+            f"ledger datatype {row['datatype']!r} maps to {datatype!r} for slot {slot!r}, which this "
+            f"module's carrier and Metric field tables do not both declare (the carrier table holds "
+            f"{declared if declared is not None else 'no entry'} for {datatype!r})",
+            "a row mapping whose datatype, carrier slot and scalar kind the tables agree on")
     metric = {"name": row["selector"] if name is None else name, "datatype": datatype, "value": value}
     if alias is not None:
         metric["alias"] = alias
