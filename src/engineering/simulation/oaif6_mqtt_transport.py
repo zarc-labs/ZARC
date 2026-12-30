@@ -390,9 +390,10 @@ def _encode_connect(packet):
     clean_session = packet.get("clean_session", True)
     require(type(clean_session) is bool, "CLEAN_SESSION_TYPE_INVALID",
         f"{name} clean_session is {type(clean_session).__name__}: invalid flag; expected bool")
+    # The ceiling is the two-byte Keep Alive width; MAX_STRING_BYTES supplies that value only.
     require(type(keep_alive) is int and not isinstance(keep_alive, bool) and 0 <= keep_alive <= MAX_STRING_BYTES
         , "KEEPALIVE_OUT_OF_RANGE",
-        f"{name} keep_alive {keep_alive!r}: out of range; section 3.1.2.10 encodes the interval" f" in two bytes, so 0..{MAX_STRING_BYTES} seconds")
+        f"{name} keep_alive {keep_alive!r}: out of range; section 3.1.2.10 puts the interval in" f" a two-byte Keep Alive field, so the whole field is 0..65535 seconds")
     will, username, password = packet.get("will"), packet.get("username"), packet.get("password")
     protocol = packet.get("protocol_name", PROTOCOL_NAME.decode("ascii"))
     level = packet.get("protocol_level", PROTOCOL_LEVEL)
@@ -410,8 +411,12 @@ def _encode_connect(packet):
         f"{name} declares a will with clean_session False: contradictory connect; ZARC holds no" " resumable session state, so a persistent-session flag beside a will asserts a durability" " the codec does not implement. ZARC law, not an MQTT 3.1.1 rule")
     flags, body = int(clean_session) << 1, encode_text(client_id, f"{name} client_id")
     if will is not None:
-        require(type(will) is dict and set(will) <= {"topic", "payload", "qos", "retain"}, "WILL_SHAPE_INVALID",
-            f"{name} will is {type(will).__name__} with keys" f" {sorted(will) if type(will) is dict else ''}: invalid will; expected a dict of" " topic, payload, qos and retain")
+        # The exact-key spelling of SUBSCRIPTION_SHAPE_INVALID: a missing topic refuses here instead of raising KeyError on the next line.
+        absent = sorted(WILL_MANDATORY - set(will)) if type(will) is dict else []
+        require(type(will) is dict and not absent and not set(will) - WILL_KEYS, "WILL_SHAPE_INVALID",
+            f"{name} will is {type(will).__name__} with keys" f" {sorted(will) if type(will) is dict else ''}"
+            + (f" and omits {absent}" if absent else "") + ": invalid will; expected a dict stating"
+            " topic, optionally with payload, qos and retain")
         validate_topic_name(will["topic"])
         will_qos = check_qos(will.get("qos", 0), f"{name} will")
         retain = will.get("retain", False)
@@ -544,6 +549,8 @@ MANDATORY = {CONNECT: {"client_id", "keep_alive"}, CONNACK: {"return_code"}, PUB
              PUBACK: {"packet_id"}, UNSUBACK: {"packet_id"}, SUBSCRIBE: {"packet_id", "subscriptions"},
              SUBACK: {"packet_id", "return_codes"}, UNSUBSCRIBE: {"packet_id", "filters"},
              PINGREQ: set(), PINGRESP: set(), DISCONNECT: set()}
+#: The CONNECT will key law, spelled here because ``MANDATORY`` above reaches the packet level only.
+WILL_KEYS, WILL_MANDATORY = {"topic", "payload", "qos", "retain"}, {"topic"}
 
 
 def decode_frame(raw):
