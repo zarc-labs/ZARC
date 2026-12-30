@@ -50,6 +50,16 @@ BLOB_VECTORS = (
 VERIFIER_REVISION = "e3abfa19259351655c8884bd89a5faec5eea93ac"
 
 
+class CanonicalArtifactPathTests(unittest.TestCase):
+    def test_only_canonical_relative_paths_are_accepted(self):
+        self.assertEqual(A.checked_path("edition6/bundle.schema.json"),
+                         "edition6/bundle.schema.json")
+        for path in ("", ".", "./a", "a/./b", "a//b", "a/", "../a",
+                     "/a", "C:/a", "a\\b", "a\x00b"):
+            with self.subTest(path=path), self.assertRaises(A.RecordError):
+                A.checked_path(path)
+
+
 def flip(value: str) -> str:
     """The same 40 hex characters with exactly one digit changed -- a transcription slip, not a rewrite."""
     return value[:-1] + ("0" if value[-1] != "0" else "1")
