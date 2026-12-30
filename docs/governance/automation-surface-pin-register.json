@@ -72,6 +72,6 @@
     ".github/workflows/verify-vhl-target-boot.yml": "6600730c389ad35160b8ad1636aa89b4932ae67adbd836cd2f38eebbca3e2116",
     ".github/workflows/verify-wp04-native-ecu.yml": "80abf188507c5841fa6910cbd9caf84a520300bc3386a8e520e7e7ec77c85514",
     ".github/workflows/verify-zephyr-runtime-virtual.yml": "42fc65bf938142fea75b5719b5da0925061bbd42b6eff8916894f7f8eca3e0ca",
-    ".github/workflows/verify.yml": "e6f442e748c7de617fb3a8f118caf6f98677baaff8c8b219718678af098fa668"
+    ".github/workflows/verify.yml": "5df3e1775e26049a6d33abe72811db662a718f008b48aeff7cf08cb041fd5d82"
   }
 }

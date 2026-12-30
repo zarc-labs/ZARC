@@ -33,6 +33,13 @@ difference - a forged digest, a stale digest, a reached workflow that was never
 pinned, a pinned workflow that is no longer reached, and any relabelling of the
 register's own "pinned, not reviewed" semantics are all findings.
 
+Both modes additionally compare each reached workflow's working-copy bytes with the
+blob committed at HEAD. `.gitattributes` sets `* text=auto eol=lf`, so a CRLF working
+copy is reported clean by `git status` while its digest differs from the bytes a
+runner checks out; a register derived from those bytes is true only on the host that
+wrote it. `--write` therefore refuses any such divergence and `--check` reports it as
+`WORKTREE_BYTE_DIVERGENCE`.
+
 Nothing here asserts product readiness, requirement acceptance or certification, and
 no workflow on this surface was reviewed for this register.
 """
@@ -43,6 +50,7 @@ import argparse
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 
 from engineering.local_exchange.serialization import sha256_bytes
@@ -113,6 +121,58 @@ def surface_digests(root, reached):
         relative = (WORKFLOW_DIR / name).as_posix()
         digests[relative] = sha256_bytes((root / relative).read_bytes())
     return digests
+
+
+def committed_blob(root, relative):
+    """The bytes committed at HEAD for a repository-relative path; None if unreadable."""
+    proc = subprocess.run(["git", "cat-file", "blob", "HEAD:" + relative],
+                          cwd=str(root), capture_output=True, check=False)
+    if proc.returncode != 0:
+        return None
+    return proc.stdout
+
+
+def byte_divergences(root, relatives):
+    """Working-copy bytes that are not the committed bytes, per pinned workflow path.
+
+    Why this exists: `.gitattributes` sets `* text=auto eol=lf`, so a working copy that
+    carries CRLF is reported *clean* by `git status` - the filter normalises it away -
+    while `read_bytes()` still returns the CR bytes. A digest taken from such a working
+    copy is true on the authoring host and false on a runner that checked out the
+    committed blob, which is the opposite of what a content pin is for. Measured
+    2026-12-30: run 52694552512 rejected a register whose
+    `.github/workflows/verify.yml` digest had been derived from exactly those bytes,
+    after the same generator's `--check` had passed locally.
+
+    A tree with no git identity (a test fixture) has no committed bytes to compare, so it
+    yields no findings rather than a false clean claim about a repository that does not
+    exist.
+    """
+    root = Path(root)
+    probe = subprocess.run(["git", "rev-parse", "--is-inside-work-tree"],
+                           cwd=str(root), capture_output=True, check=False)
+    if probe.returncode != 0 or probe.stdout.strip() != b"true":
+        return []
+    findings = []
+    for relative in sorted(relatives):
+        local = root / relative
+        if not local.is_file():
+            findings.append("WORKTREE_BYTE_DIVERGENCE " + relative
+                            + ": absent from the working copy but pinned by this checkout")
+            continue
+        blob = committed_blob(root, relative)
+        if blob is None:
+            findings.append("WORKTREE_BYTE_DIVERGENCE " + relative
+                            + ": no committed blob at HEAD to compare against")
+            continue
+        worktree_digest = sha256_bytes(local.read_bytes())
+        committed_digest = sha256_bytes(blob)
+        if worktree_digest != committed_digest:
+            findings.append("WORKTREE_BYTE_DIVERGENCE " + relative + ": working copy "
+                            + worktree_digest + ", committed blob " + committed_digest
+                            + " (git status hides this when an eol filter normalises the "
+                              "difference; the register must pin committed bytes)")
+    return findings
 
 
 def build_register(root=ROOT):
@@ -207,6 +267,9 @@ def verify(root=ROOT, register_file=None):
     findings = load_findings
     if register is not None:
         findings = findings + register_findings(register, expected)
+    # The digests are only meaningful if the bytes they came from are the bytes that were
+    # committed, so this is checked even when the register itself is unreadable.
+    findings = findings + byte_divergences(root, sorted(expected["workflows"]))
     return {"schema": "zarc.automation-surface-verification/1",
             "direct_calls": expected["derivation"]["direct_calls"],
             "pinned_workflows": len(expected["workflows"]),
@@ -220,6 +283,14 @@ def write_register(root=ROOT):
     if not clean_checkout(root):
         raise ValueError("automation-surface register regeneration requires a clean "
                          "tracked checkout")
+    # A clean `git status` is not enough: an eol filter can normalise a CRLF working copy
+    # away, so the bytes `build_register` would digest are not the bytes a runner checks
+    # out. Refuse rather than publish a register that is true only on this host.
+    divergences = byte_divergences(root, sorted((WORKFLOW_DIR / name).as_posix()
+                                                for name in derive_surface(root)[1]))
+    if divergences:
+        raise ValueError("automation-surface register regeneration refuses working-copy "
+                         "bytes that are not the committed bytes: " + divergences[0])
     register = build_register(root)
     text = (json.dumps(register, indent=2, sort_keys=True, ensure_ascii=False)
             + "\n").encode("utf-8")
