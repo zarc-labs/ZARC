@@ -1117,5 +1117,28 @@ class ProjectionPreservationTests(unittest.TestCase):
                          (boundary - 1, boundary - 1))
 
 
+class GuardBoundPinsTests(unittest.TestCase):
+    """The numbers and patterns the guards above measure against, pinned at their literal values.
+
+    Every case in this lane reads its bound from the module, so a constant widened in ``src`` would
+    move the test with it instead of refusing. These two methods close that hole: the bound is stated
+    here as a literal, which is what turns "the guard fired" into "the guard fired at the boundary the
+    law names".
+    """
+
+    def test_the_numeric_bounds_are_the_ones_the_refusal_texts_promise(self):
+        self.assertEqual((model.MIN_DATA_BYTES, model.MAX_DATA_BYTES), (1, 8))
+        self.assertEqual(model.MAX_SIGNAL_BITS, 64)
+        self.assertEqual(model.MAX_SCHEDULE_ENTRIES, 1024)
+        self.assertEqual(model.MAX_PACK_SIGNALS, 512)
+        self.assertEqual(model.TUPLE_FRAME_ID_LIMIT, 59)
+
+    def test_the_patterns_the_name_and_unit_guards_compile_are_pinned(self):
+        self.assertEqual(model.SIGNAL_NAME.pattern, r"[a-z][a-z0-9_]{0,63}")
+        self.assertEqual(model.UNIT_TOKEN.pattern, r"[A-Za-z0-9][A-Za-z0-9_./%-]{0,31}")
+        self.assertEqual(model.SELECTOR_FORM.pattern, r"([0-9]{1,4}):([0-9]{1,3}):([0-9]{1,2})")
+        self.assertEqual(model.DATATYPE_FORM.pattern, r"(u?int)([0-9]{1,2})")
+
+
 if __name__ == "__main__":
     unittest.main()
