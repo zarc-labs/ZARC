@@ -31,6 +31,21 @@ prose it stranded, now followed through at every site that restates a pin.
   row or vocabulary entry was demoted, edited away or skipped to satisfy the gate, and no CI verdict is
   claimed: the leg that could raise a wire tier was dispatched, not concluded.
 
+  **Dated 2026-12-30: the sentence above that `verify-priority-batch.yml` is "the only leg that
+  provisions the `vcan-zarc` link" described this repository at the time it was written, and it is
+  superseded.** Three other legs call the same suites and were red at `6193a9aef472` precisely because
+  they never created the link: `native-review / Full Python discovery` (job 162909597055, `FAILED
+  (failures=8, errors=5, skipped=53)`), `studio-integration / regression` (job 162909599105, whose
+  `simulation.log` in artifact 18197255725 carries the same four tracebacks) and `verify-studio-journeys
+  / native / host`, which is the `host` job of `verify-vehicle-demonstrator.yml` reused at
+  `verify-studio-journeys.yml:93` (job 162909602359, `Ran 1106 tests in 31.056s` / `FAILED (errors=4,
+  skipped=62)`). Each of those three jobs now provisions and tears down `vcan-zarc` at mtu 72 the way
+  the batch leg does, so the wire-tier rows are exercised by four legs rather than one. The selector
+  rule itself is untouched: `ZARC_REQUIRE_ISOTP` stays set only in the batch leg, so the two modules the
+  sentence above describes still earn `VIRTUAL_WIRE_EVIDENCE` only there, and nothing was widened,
+  skipped or re-tiered to make the other three legs green. No CI verdict is claimed for this change
+  either; the next consolidated run is the instrument.
+
  ZARC's documentation, ownership
   registry and CI references still described the retired OAIF `0.1.0` candidate tree; these
   records make them describe OAIF **2.0.0 as a non-authorized review candidate** without
@@ -615,6 +630,210 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   reported when it concludes. `tests/test_release_version_consistency` and
   `test_version_authority_reconciliation`, the two suites that read this file, are 54 tests OK here. Nothing in
   this entry records a reviewer, an approval, or acceptance of the IPC design or of the Windows build claim.
+- **Dated 2026-12-30: the entry above did not repair the Windows leg, and the missing half is a second
+  switch.** Its claim was that `/std:c11` now reaches `cl.exe` "so the delivered portable body actually
+  compiles on the `windows-2025` packaging leg". Measured against the leg itself, it does not:
+  `verify-distribution-packaging / Relocated portable SDK release candidate (windows-2025)`, job
+  `162909598183` of Consolidated main verification `52643124811` at head `6193a9aef472`, MSVC 14.52.37025,
+  still fails at `vcruntime_c11_stdatomic.h(12,1): error C1189: #error: "C atomic support is not enabled"`
+  `[zarc_native.vcxproj]` on `src/runtime/core/src/ipc.c`. The CMP0128 reasoning above stands and
+  `81bf41bc2` did add the line; the diagnosis simply stopped at the first flag the header asked for. The
+  refusal is two independent gates read from the toolset copy of that header on the review host
+  (`VC/Tools/MSVC/14.51.36231/include/vcruntime_c11_stdatomic.h`): line 12 `#error "C atomic support is not
+  enabled"` under `#ifdef __STDC_NO_ATOMICS__`, then line 16 `#error "C atomics require C11 or later"` under
+  `#if __STDC_VERSION__ < 201112L`. `/std:c11` answers the second only, and the atomics gate is evaluated
+  first, which is why the message is identical on both sides of the earlier fix — measured as a pair rather
+  than inferred: run `52562739980` (head `a5f105dea0`, where
+  `git show a5f105dea0:src/runtime/core/CMakeLists.txt | grep -c C_COMPILER_ID:MSVC` returns `0`) and run
+  `52643124811` (head `6193a9aef472`, same command returns `1`) both die at line 12. The repair is the
+  companion switch, added as a second `target_compile_options(zarc_native PUBLIC
+  $<$<C_COMPILER_ID:MSVC>:/experimental:c11atomics>)` carrying the same compiler-id generator expression, so it
+  exports through `ZarcNativeTargets` to the SDK and package consumers, which all link `Zarc::native`
+  (`src/runtime/core/sdk/consumer/CMakeLists.txt:8,82`, `src/runtime/core/tests/package-consumer/CMakeLists.txt:14`).
+  Nothing was relaxed: no flag was removed, no leg was skipped, and the source was not touched — the ubuntu
+  sibling of the failing job was completed/success, which is what locates the defect in the MSVC command
+  line rather than in `ipc.c`. **Verification boundary:** unchanged from the entry this corrects. The leg
+  runs only from `main-verification.yml:49`, no pull-request check can show it, and no local build was
+  attempted, so the verdict for this change is the next consolidated run on `main`, reported when it
+  concludes and not before. This entry corrects a published outcome claim; it records no reviewer and no
+  approval, and the earlier entry's "Verification boundary" sentence — that its outcome was never observed —
+  remains true of that entry.
+
+- **Three pinned ledgers had gone stale against the tree, and each was repaired by the rule its own
+  tool states, dated 2026-12-30.** All three gates were red on `main` at `e4e6099c3` — measured in a
+  detached worktree at that commit, where `test_raise_message_census`, `test_identity_grammar_census`
+  and `test_runtime_include_direction` fail with the same assertions as here, so this is tree currency
+  and not a regression introduced by the work around it.
+  **Raise-message census:** recorded ceiling 273 against a measured reachable population of 274. The
+  274th site was enumerated, not guessed: the census was listed site by site with the module's own
+  `reachable_modules()` and `unactionable()` at `635af2681` (273) and at this branch (274), and the
+  single new row was `src/engineering/pipeline/generate_implementation_register.py:91`, the bare
+  message `unterminated CMake block` that arrived with `c93f3af18` ("wip(#1857): make compiled C
+  suites nameable as RTM unit selectors"). The ceiling was not moved. The message now names the line
+  the block opens at and the closer the reader has to add, which is the shape the module's own rule
+  treats as actionable (a colon, a quoted value, a remediation cue), and the population is 273 again —
+  equal to the number that was already recorded.
+  **Identity-grammar census:** 27 distinct grammars over 74 sites against a record of 26 over 73, and
+  20 unreviewed against 19. The newcomer is `[A-Za-z0-9_][A-Za-z0-9_.+-]*` at
+  `src/engineering/pipeline/generate_implementation_register.py:282` (`validated_ctest_selectors`),
+  from the same `c93f3af18`. It is entered in the register labelled `unreviewed` — the vocabulary's
+  honest label, "no record found; the divergence is a decision someone still has to make" — with its
+  origin commit, its site and the fact that it is the second unbounded grammar in the census, in the
+  style of the entry that already records `[A-Za-z0-9._/-]+`. No equality was loosened: the three
+  pinned counts still assert exact equality, and the test that refuses an unattributed grammar passes
+  because the grammar is now attributed rather than ignored.
+  **Runtime `#include` direction:** three pinned per-layer counts had drifted — `contract-api`
+  `contract_api` 99 → 100, `host-applications` 10 → 11, `host-test-harness` 110 → 111 — measured by
+  `python -m engineering.tooling.architecture.runtime_include_direction`, which printed `FAIL (308
+  sources, 520 includes)` with exactly those three `MODEL {"state": "class count drift", ...}` rows and
+  prints `PASS` now. The cause is the native log wire header arriving: `include/zarc/native_log_wire.h`
+  in `6546b6760`, included by `src/runtime/core/applications/p01-network/src/main.c:15` in `f0913b875`
+  and by `src/runtime/core/tests/test_core.c:3` in `b7a5d0e49`. The model file's own
+  `expect_classes_note` defines the correct action — "a change in one is a reviewable model diff, not a
+  silent drift" — and the diff is only the three counts: no layer's roots, forbidden classes,
+  forbidden reasons or exceptions changed, and none of the three new includes is a forbidden class in
+  its layer, which the same `--check` run would have reported as a `VIOLATION`.
+  **Verification boundary:** these are the repository's own instruments, run at this revision; the
+  verdict for the legs that host them is the next consolidated run on `main`. The remaining two
+  currency rows in that family — the skip budget and the assessment-pin drift ledger — are recorded in
+  their own entries rather than folded into this one. No reviewer, approval or acceptance is
+  recorded by this entry.
+
+- **The skip budget was re-recorded as a ledger act at this tree, with five guards enumerated, dated
+  2026-12-30.** `src/engineering/tooling/quality/skip-budget.json` held `SKIP_CONDITION: 120` and
+  `SKIP_CALL: 81` while the suite declared 125 and 80, so `tests/test_skip_budget.py` failed two
+  assertions here: the exact-equality one (`AssertionError: {... 'SKIP_CALL': 81, 'SKIP_CONDITION': 120
+  ...} != {... 'SKIP_CALL': 80, 'SKIP_CONDITION': 125 ...}`) and the bounds one (`declared SKIP_CONDITION:
+  125 declared exceeds the budgeted ceiling 120`). The file's `policy` is the constraint -- "a ceiling may
+  fall and may not rise; adding a skip means recording why it is unavoidable here, never editing this file
+  to match a new skip" -- so the record was written first and the numbers re-published from
+  `python -m engineering quality skip-budget --bootstrap` rather than typed, in the shape the nine existing
+  `recorded_additions` entries already use. Which five sites, enumerated by diffing the per-file census
+  over the 63 test files that moved since the recorded revision `8d5adbc821`, and they are four up plus one
+  down, not five up: `tests/test_md_d1_runtime_hardening.py` 12 -> 14 (`OrphanModuleRegressionPairTests`
+  `:757`, `:764`, added by `3c94fbb71` to make the Python gate the executor of two orphan C suites),
+  `tests/simulation/test_oaif6_can_binding_virtual.py` absent -> 2 (`LiveVcanExchangeTests` `:465`, `:484`,
+  added by `adb92222b`), `tests/simulation/test_diagnostic_events.py` 0 -> 1 (`:190`,
+  `skipIf(sys.platform == "win32", "POSIX symlink required")`, added by `5e30a79b1`), and
+  `tests/test_b06_os_profile_validation.py` 1 -> 0 `SKIP_CALL`, booked as its own retirement because
+  `9ae44a4c5` replaced the runtime skip with a committed-fixture validation. `files_with_skips` 117 -> 118
+  and `declared_total` 204 -> 208 follow from the same diff; `measurement` moves exactly two groups, `CC`
+  12 -> 14 and `sys.platform == 'win32' 14 -> 15`, and the other ten are unchanged. **Read before
+  admitted, not after:** on this host `OrphanModuleRegressionPairTests` runs 4 tests, OK, skipped=0, so
+  those guards do not fire and the tests execute, while `LiveVcanExchangeTests` runs 2 tests, OK
+  (skipped=2) with the reason naming the failed probes -- and those two are the cases this same fold
+  provisions an interface for on Linux runners, so the entry books declared skips that the next
+  consolidated run should turn into executions. `measurement_revision` and `measured_at` are
+  `0de2062445a1c2d322fd66c5ea6f009c9e49bb43`, the tree the census was taken over, which is what the
+  revision-archiving assertion checks rather than the working copy. **This is the one place in the fold
+  where a recorded ceiling rose**, and it rose by the mechanism the file itself prescribes, with every
+  site named and no skip, guard or assertion added, widened or removed to buy green: `test_skip_budget`
+  runs 11 tests, OK here, and `--check` answers PASS with `findings: []`. No product-state skip was
+  admitted; all five are toolchain or kernel capability, the two families the policy names. No reviewer,
+  approval or acceptance is recorded by this entry.
+- **Both skip-budget acts are in this history, dated 2026-12-30 (reconciliation).** The campaign that
+  landed the same fixes on `main` as PR #1882 recorded `SKIP_CONDITION 120 -> 124` against the `main` base,
+  and this branch recorded `120 -> 125` against `pre-main`, because `pre-main` also carries `5e30a79b1`,
+  whose `skipIf(sys.platform == "win32", "POSIX symlink required")` at
+  `tests/simulation/test_diagnostic_events.py:190` is the fifth site. Absorbing `main` keeps both
+  `recorded_additions` entries -- neither act is rewritten or rationalised away -- and the committed
+  `declared` block is re-derived from `python -m engineering quality skip-budget --bootstrap` over the
+  merged tree, so the census is what the gate asserts rather than either citation. The numbers the two
+  entries publish differ by exactly one site and one file, and that difference is the whole of their
+  disagreement.
+- **The skip budget was re-recorded as a ledger act, with the four new guards enumerated, dated
+  2026-12-30.** `src/engineering/tooling/quality/skip-budget.json` held `SKIP_CONDITION: 120` while the
+  suite declared 124, so both `test_skip_budget` assertions failed: the ceiling-equals-census one and
+  the whole-suite bounds one. The file's `policy` says a ceiling "may fall and may not rise; adding a
+  skip means recording why it is unavoidable here, never editing this file to match a new skip", so the
+  recording came first and the number last, in `recorded_additions.SKIP_CONDITION_124`, in the form the
+  nine existing entries already use (`SKIP_CONDITION_111/113/117/120` each raised it the same way).
+  Which four sites, enumerated rather than estimated: `skip_budget.declared_census(tests)` was run at
+  `6175f48ad` — the commit that recorded 120 — and at this revision, and `per_file` was diffed. Two
+  files moved: `tests/test_md_d1_runtime_hardening.py` 12 → 14, the two `OrphanModuleRegressionPairTests`
+  cases at `:757` and `:764` that compile and run the broker-quota and model-deploy C suites through
+  `shutil.which('cc')` (added by `3c94fbb71`), and `tests/simulation/test_oaif6_can_binding_virtual.py`,
+  which did not exist at the recorded revision and arrives with two `EXCHANGE_CAPABLE` guards at `:465`
+  and `:484` in `LiveVcanExchangeTests` (added by `adb92222b`). That second file is also the whole of
+  `files_with_skips` 117 → 118. `measurement.CC` moves 12 → 14 with them and the other eleven guard
+  groups are unchanged; `SKIP_CALL` 82 → 81 in the same window was already retired by
+  `SKIP_CALL_82_RETIREMENT_2026-12-29`.
+  **The guards were checked for what they hide before being admitted, not after.** On this host
+  `OrphanModuleRegressionPairTests` runs 4 tests, OK, skipped=0 — a host compiler exists here, so those
+  two guards do not fire and the tests execute. `LiveVcanExchangeTests` runs 2 tests, OK (skipped=2),
+  and its own reason string states the three probes that failed. Those two are precisely the cases the
+  same day's workflow change makes executable on Linux, because the leg now provisions `vcan-zarc`, so
+  this entry records declared skips that the next consolidated run should convert into executions rather
+  than keep as coverage. `declared_total` is 208, `measurement_revision` and `measured_at` are
+  `21d79fad36e776b738919d6263116887d5b2ee3c`, and `test_skip_budget` passes 11 tests here — including the
+  assertion that re-derives the ceilings by archiving `tests/` at the revision the record itself names,
+  which is what makes the citation auditable instead of merely plausible. No product-state skip was
+  admitted: both classes are tool availability and kernel capability, the two families the policy names
+  as dominant. No reviewer, approval or acceptance is recorded by this entry.
+
+- **The assessment-pin drift ledger was re-generated from the tree, dated 2026-12-30.**
+  `python -m engineering pipeline verify-assessment-pins` reported four `FINDING`s against
+  `docs/design/engineering-services/implementation-assessment-pin-drift.json` — ledger `drifted_pins`
+  recorded 2,441 against 2,486 observed, the state split recorded `{CONTENT_CHANGED_AT_HEAD: 1584,
+  PATH_ABSENT_AT_HEAD: 857}` against `{1629, 857}`, 44 records with differing per-record counts, and
+  `drift_manifest_sha256` `7451454400b2…` against `7f611f271389…`. `--refresh-ledger` rewrote that one
+  file (47 insertions, 47 deletions, no other path touched) and the same command then reports **PASS**,
+  with the load-bearing half of the result unchanged throughout: **3,961 pins reproduce against the bases
+  they declare, `identity_failures: 0`** — the drift is that the assessed content has moved away from
+  `HEAD`, not that any evidence points at a revision that does not contain it. 2,486 drifted pins over
+  423 of 428 records are enumerated as current content that has not been reviewed; no pin was refreshed
+  to the current tree and no behaviour was re-tested by this act, which is what the tool's own closing
+  sentence says and what this entry preserves. The ledger names `90611aa85e53127325e1fef3da13916f2f2f3013`
+  as its `source_commit`, and `tests/test_assessment_pin_verification.py` runs 13 tests, OK, against it.
+  `acceptance` stays `NOT RUN` in the emitted report: re-generating a drift ledger records how far the
+  reviewed evidence has moved, and is not an assessment of the content it now describes.
+
+- **One colon was the whole of a red cross-repo leg, dated 2026-12-30.**
+  `verify-studio-paired-native / studio-native` was red at `e4e6099c3` — job 162934881543 of
+  Consolidated main verification 52650660849 — with `ModuleNotFoundError: No module named 'engineering'`
+  raised while importing `tests/test_studio_operation_matrix.py:40`, then `Ran 1 test in 0.000s` and
+  `FAILED (errors=1)`. The step joined its `PYTHONPATH` with `;`, the Windows separator, so on the ubuntu
+  runner Python took `…/zarc/src;…/zarc` as one non-existent directory and none of the eight Edition 6
+  cross-repo assertions ever executed. The leg arrived that way in `c1a17f1bf` ("ci(zarc): give the
+  Edition 6 tiers a leg that can actually earn them", merged as #1878), so the defect came from the change
+  that was meant to make those tiers earnable, and it was invisible from this host because a semicolon is
+  what a Windows path list looks like. The repair is `:`, the form this repository already uses at
+  `verify-studio-journeys.yml:86` and `verify-local-engineering.yml:58`;
+  `grep -rn 'PYTHONPATH="[^"]*;' .github/workflows/` returns one match at the parent revision and none
+  here. No assertion, guard, skip threshold or refusal was touched — the step still fails outright when
+  the suite skips, which is its whole purpose — and the 97 workflow-shape tests
+  (`test_reusable_caller_shape`, `test_workflow_actions`, `test_workflow_triggers`,
+  `test_workflow_history_depth`, `test_workflow_test_refs`, `test_workflow_discovery_root`,
+  `test_action_pin_consistency`) pass at this revision. **Verification boundary:** this leg runs only in
+  the consolidated run, so the verdict for the eight cross-repo tests is that run, reported when it
+  concludes and not before. This entry records no reviewer and no approval.
+
+- **A workflow edit has a fourth pin site, and this lane found it late, dated 2026-12-30.**
+  `docs/governance/automation-surface-pin-register.json` pins one SHA-256 per workflow on the reached
+  automation surface, derived transitively from `consolidated_call_jobs` of `main-verification.yml`, so a
+  step added to a reached workflow moves a recorded digest and the gate refuses the difference
+  (`IDENTITY_MISMATCH`, not a warning). Four of the nine commits in this campaign edited reached
+  workflows and all four are named by `--check` at their own digests:
+  `native-review.yml` `1c86ac3f…` → `2235071c…`, `verify-studio-integration.yml` `8b0b7e24…` →
+  `7d5a6f46…`, `verify-vehicle-demonstrator.yml` `d70ca24e…` → `54802cc2…` (the CAN FD provisioning and
+  teardown steps), and `verify-studio-paired-native.yml` `8b6be686…` → `4738023d…` (the one-colon
+  `PYTHONPATH` repair). `automation-surface-pins --write` re-publishes the four from committed bytes and
+  reports `register_changed: true` with the surface itself unmoved: **50 pinned workflows, 47 direct
+  calls of `main-verification.yml`, 3 nested** — before and after, which is the distinction between
+  recording new bytes and quietly redrawing the surface. `tests/test_automation_surface_pins.py` is 17
+  tests OK and `--check` exits 0 against this tree.
+  **What this entry is also recording is the miss.** The commit bodies in this campaign cited "the 97
+  workflow-shape tests pass", and that citation was true but incomplete as a safety claim: the
+  workflow-shape family is seven modules and does not include the surface-pin register, so a branch that
+  edited four reached workflows passed everything it named and was red on the gate that actually covers
+  workflow bytes. The gate set that was then run for this tree is the 40 currency, pin, register, ledger,
+  census, duplication, dispatch, budget and manifest modules together — **670 tests, and after this
+  re-pin `OK`, with these two failures as the only red rows in it** — plus the register and pin-drift
+  cascade this commit precedes, in the order the ordering law states: content, workflow re-pin,
+  pin-drift ledger, review register last. The register's own standing sentence is carried rather than
+  argued away: *a digest proves content integrity only; this surface is pinned, not reviewed.* No
+  workflow was reviewed for this register, nothing was re-tested, and no acceptance or readiness is
+  claimed.
 
 ## [6.0.0] - 2026-12-29
 

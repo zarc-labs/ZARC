@@ -131,6 +131,18 @@ jobs:
         # The guard reads STUDIO_REVISION out of the test file rather than repeating it here, and the
         # result is refused on a skip: a cross-repo suite that silently skips is how a green leg stops
         # meaning anything.
+        #
+        # PYTHONPATH is colon-separated. The separator written in c1a17f1bf was a semicolon, which is
+        # the Windows form: on this ubuntu leg Python took "…/zarc/src;…/zarc" as one directory name,
+        # found nothing, and the step died importing the module before any of the eight assertions ran.
+        # Measured: `verify-studio-paired-native / studio-native`, job 162934881543 of Consolidated main
+        # verification 52650660849 at e4e6099c33 -- `File "…/zarc/tests/test_studio_operation_matrix.py",
+        # line 40, in <module> from engineering.local_exchange import studio_operations as ops` /
+        # `ModuleNotFoundError: No module named 'engineering'` / `Ran 1 test in 0.000s` /
+        # `FAILED (errors=1)`. A single colon is the whole repair, and it is the form this repository
+        # already uses at verify-studio-journeys.yml:86 and verify-local-engineering.yml:58.
+        # `grep -rn 'PYTHONPATH="[^"]*;' .github/workflows/` returns no match at this commit against one
+        # at its parent, which is the positive control for that claim.
         run: |
           set -euo pipefail
           want="$(grep -m1 '^STUDIO_REVISION = ' "$GITHUB_WORKSPACE/zarc/tests/test_studio_operation_matrix.py" | tr -d '"' | awk '{print $3}')"
@@ -138,7 +150,7 @@ jobs:
           test "$(git -C "$GITHUB_WORKSPACE/studio-edition6-basis" rev-parse HEAD)" = "$want"
           cd "$GITHUB_WORKSPACE/zarc"
           ZARC_STUDIO_BASIS_DIR="$GITHUB_WORKSPACE/studio-edition6-basis" \
-            PYTHONPATH="$GITHUB_WORKSPACE/zarc/src;$GITHUB_WORKSPACE/zarc" \
+            PYTHONPATH="$GITHUB_WORKSPACE/zarc/src:$GITHUB_WORKSPACE/zarc" \
             python3 -B -m unittest -v tests.test_studio_operation_matrix.StudioBasisTests \
             2>&1 | tee "$RUNNER_TEMP/studio-basis-tests.log"
           if grep -q "skipped" "$RUNNER_TEMP/studio-basis-tests.log"; then

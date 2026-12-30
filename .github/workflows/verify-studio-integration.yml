@@ -20,6 +20,31 @@ jobs:
         with:
           python-version: '3.12'
       - run: node --version
+      - name: Provision the dedicated CAN FD virtual interface
+        # The gate below runs `tests/simulation` as one of its three suites, and that discovery
+        # includes tests/simulation/test_oaif6_can_binding_virtual.py, whose
+        # HostCapabilityRefusalTests reaches communication_socketcan.virtual_interface()
+        # (communication_socketcan.py:51-65). The seam "never create or modify any interface", so an
+        # unprovisioned runner raises RuntimeError('dedicated virtual interface unavailable') inside
+        # four cases and the whole suite exits 1. Measured: this job (162909599105 of Consolidated
+        # main verification 52643124811 at 6193a9aef472) prints nothing to the step log; the cause is
+        # in the retained artifact `studio-regression-evidence` (id 18197255725), whose report.json
+        # says host_regression FAIL with results[simulation] exit_code 1 and whose simulation.log
+        # lines 1126-1162 carry the four tracebacks. Provisioning mirrors
+        # verify-priority-batch.yml:53-71. The job's 15-minute bound stays valid: it was set from
+        # 0.6-0.9 minutes observed over the last 6 consolidated runs and this step is seconds.
+        run: |
+          set -euxo pipefail
+          sudo modprobe vcan
+          sudo ip link add dev vcan-zarc type vcan
+          sudo ip link set dev vcan-zarc mtu 72
+          sudo ip link set dev vcan-zarc up
+          ip -details -json link show dev vcan-zarc
+          python - <<'PY'
+          from engineering.simulation.communication_socketcan import FD, INTERFACE, virtual_interface
+          print(f"{INTERFACE} accepted by the fixture seam at ifindex "
+                f"{virtual_interface()}, required MTU {FD.size}")
+          PY
       - run: python tests/studio_integration_gate.py build/studio-regression-evidence
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
@@ -28,3 +53,9 @@ jobs:
           retention-days: 90
           path: build/studio-regression-evidence/
           if-no-files-found: warn
+      - name: Remove the dedicated CAN FD virtual interface
+        if: always()
+        # Teardown as in every other leg that provisions this interface
+        # (verify-priority-batch.yml:221, verify-canopen-virtual.yml:94,
+        # verify-isobus-virtual.yml:92, verify-j1939-virtual.yml:96).
+        run: sudo ip link del dev vcan-zarc || true
