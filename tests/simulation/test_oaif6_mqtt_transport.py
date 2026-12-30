@@ -12,7 +12,9 @@ No broker is contacted and none exists in this repository. Every exchange here i
 crossing a local ``socket.socketpair()`` buffer into ZARC's own streaming reader, which is a
 real partial-delivery exercise and not target interoperability.
 """
+import ast
 from decimal import Decimal
+from pathlib import Path
 import socket
 import unittest
 
@@ -567,7 +569,16 @@ class OAIF6MQTTStreamTests(unittest.TestCase):
     """Partial delivery across a real socket buffer, reassembled by the streaming reader."""
 
     def setUp(self):
-        self.sender, self.receiver = socket.socketpair(socket.AF_INET, socket.SOCK_STREAM)
+        # No family argument. On Linux `_socket.socketpair` only creates AF_UNIX pairs and an
+        # explicit AF_INET raises OSError [Errno 95] Operation not supported, which is what
+        # consolidated run 52702000573 did here (job 163103418709, 6 errors, and the same 6 in
+        # native-review's discovery leg). On this authoring host Python has no AF_UNIX at all,
+        # so the family-less call is answered with an emulated loopback AF_INET pair -- measured
+        # `a.family == 2` here -- which is why the file looked healthy locally and was broken
+        # where the verdict is produced. The family-less form is the only one that is a real
+        # kernel stream socket on both, and it is the form every other test in this repository
+        # already uses; it is also the form this module's own docstring claims.
+        self.sender, self.receiver = socket.socketpair()
         for sock in (self.sender, self.receiver):
             sock.settimeout(5)
 
@@ -709,6 +720,84 @@ class OAIF6MQTTStreamTests(unittest.TestCase):
         self.assertEqual(artifact["scope"], "ZARC_ENCODED_MQTT_BYTES_NO_BROKER_PRESENT")
         self.assertEqual(artifact["frame_hex"], encode_frame(decode_frame(
             bytes.fromhex(artifact["frame_hex"]))).hex())
+
+
+class SocketPairPortabilityTests(unittest.TestCase):
+    """Refuse a socket pair the host that renders verdicts cannot create.
+
+    Measured, not inferred: consolidated run `52702000573` at `main 44be878e1c82` lost six
+    streaming tests in `verify-studio-journeys / native / host` (job `163103418709`) and the same
+    six in `native-review` (job `163103416563`) to `OSError: [Errno 95] Operation not supported`,
+    raised by `socket.socketpair(socket.AF_INET, socket.SOCK_STREAM)`. Linux implements
+    `socketpair(2)` for AF_UNIX only, while Python answers the family-less call with an emulated
+    loopback pair on Windows -- so the file was green on the host that wrote it and red on the
+    host that decides. Every other socket-pair test in this repository uses the family-less form,
+    which works on both, and this module's own docstring already says ``socket.socketpair()``.
+
+    The census is taken with `ast`, not with a text scan, for a reason this class also
+    demonstrates: a textual detector matches the quoted pre-fix form in the control below. A
+    parsed detector matches only a call the interpreter would really make, so the guard cannot be
+    satisfied -- or tripped -- by prose.
+    """
+
+    TESTS_ROOT = Path(__file__).resolve().parents[1]
+
+    @staticmethod
+    def unportable_sites(source, name):
+        """`[(file, line)]` for every socket-pair call in `source` that names a family or type."""
+        found = []
+        for node in ast.walk(ast.parse(source)):
+            if not isinstance(node, ast.Call) or not (node.args or node.keywords):
+                continue
+            target = node.func
+            attribute = (isinstance(target, ast.Attribute) and target.attr == "socketpair"
+                         and isinstance(target.value, ast.Name) and target.value.id == "socket")
+            bare = isinstance(target, ast.Name) and target.id == "socketpair"
+            if attribute or bare:
+                found.append((name, node.lineno))
+        return found
+
+    def census(self):
+        """`(offenders, textual_sites)` over every tracked test file, read once."""
+        offenders, texts = [], 0
+        for path in sorted(self.TESTS_ROOT.rglob("test_*.py")):
+            source = path.read_text(encoding="utf-8")
+            texts += source.count("socket.socketpair(")
+            offenders.extend(self.unportable_sites(source,
+                                                   path.relative_to(self.TESTS_ROOT).as_posix()))
+        return offenders, texts
+
+    def test_the_census_reads_a_real_socket_pair_surface(self):
+        offenders, texts = self.census()
+        self.assertGreaterEqual(texts, 20,
+                                f"only {texts} socket pairs under tests/ - the scan is looking at "
+                                "nothing, so a zero here would not be a measurement")
+        self.assertEqual(len(offenders), 0,
+                         "the whole-tree census found an explicit-family pair: "
+                         + "; ".join(f"{name}:{line}" for name, line in offenders))
+
+    def test_no_test_asks_for_a_family_the_ci_host_cannot_create(self):
+        sites, _ = self.census()
+        self.assertEqual(sites, [],
+                         "a socket pair created with an explicit family is not portable: "
+                         + "; ".join(f"{name}:{line}" for name, line in sites))
+
+    def test_the_detector_fires_on_the_shape_that_broke_ci(self):
+        broken = "a, b = socket.socketpair(socket.AF_INET, socket.SOCK_STREAM)"
+        self.assertEqual(self.unportable_sites(broken, "probe"), [("probe", 1)])
+        self.assertEqual(self.unportable_sites("a, b = socket.socketpair()", "probe"), [])
+        self.assertEqual(self.unportable_sites("a, b = socketpair(socket.AF_UNIX)", "probe"),
+                         [("probe", 1)], "the imported spelling is the same call")
+
+    def test_the_pair_this_file_streams_over_is_a_byte_stream(self):
+        sender, receiver = socket.socketpair()
+        try:
+            self.assertEqual(sender.type, socket.SOCK_STREAM)
+            sender.sendall(b"\x01\x02")
+            self.assertEqual(receiver.recv(2), b"\x01\x02")
+        finally:
+            sender.close()
+            receiver.close()
 
 
 if __name__ == "__main__":
