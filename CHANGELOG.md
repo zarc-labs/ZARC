@@ -431,6 +431,22 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   matching retirement row, and `python -m engineering.tooling.quality.skip_budget` reports no findings. No
   assertion was relaxed, no test was skipped or deleted, and no `noqa` or `xfail` was introduced.
 
+- **A third ratchet the same full-suite discovery names, dated 2026-12-30.** Run 52702000573
+  (`Consolidated main verification` at main 44be878e1c82) reports Ran 7709 tests, failures=5, errors=6:
+  the four assertions above and `tests/test_tooling_layout.py::BoundedProcessTests::
+  test_the_ledger_is_exactly_the_measured_debt`, which fails identically in three legs because the same
+  ledger is read by `smoke`, `declared_python_floor` and `verify-distribution-packaging / boundary`. The
+  test enumerates every `subprocess.run/check/call/check_output` in `src/engineering/**` that carries no
+  `timeout=` keyword, and requires the measured dict to equal the reviewed ledger exactly; the census
+  measured 76 against a ledger of 74, and the diff is one path with no entry at all --
+  `tooling/verification/automation_surface_pins.py`, two sites. Its message offers two repairs, "bound
+  the site or review the ledger", and the ledger option was declined: a gate that hangs is
+  indistinguishable from a gate that cleared nothing, which is the reason `git-fetch.sh` and
+  `apt-run.sh` exist. Both calls now pass `timeout=GIT_TIMEOUT_SECONDS` (120 s, generous against any
+  healthy local object read), so the measured census returns to 74 and the debt ledger is untouched
+  rather than widened. `tests.test_tooling_layout`, `tests.test_automation_surface_pins` and
+  `tests.test_duplication_baseline_gate` report Ran 50 tests OK.
+
 - **Two projections that named one ledger row where the ledger now holds two, dated 2026-12-30.**
   Interoperability wave A added a tiered row beside the catalogue row for six Edition 6 tuples, and two
   modules that had been reading "the row for this tuple" through `assess(...)`/`require_admitted(...)`

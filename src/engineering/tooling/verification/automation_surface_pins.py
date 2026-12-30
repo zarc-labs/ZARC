@@ -71,6 +71,13 @@ REGISTER_PATH = Path("docs/governance/automation-surface-pin-register.json")
 WORKFLOW_DIR = Path(".github/workflows")
 SCHEMA = "zarc.automation-surface-pin-register/1"
 PIN_ALGORITHM = "sha256-file-bytes"
+# Every git call in this gate is bounded. A gate that hangs is indistinguishable from a gate
+# that passed nothing, and this one runs inside `verify-architecture`, whose whole purpose is to
+# produce a verdict: `git cat-file` on a repository with a broken object or a `.git` on a dead
+# network mount would block the step until the job's own bound kills it, which loses the tree's
+# verdict for the reason #1512 and apt-run.sh were written against. The bound is generous enough
+# that no healthy local object read reaches it.
+GIT_TIMEOUT_SECONDS = 120
 HEX64 = re.compile(r"[0-9a-f]{64}")
 FIELDS = ("schema", "meaning", "not_evidence_of", "pin_algorithm", "derivation",
           "workflows", "acceptance")
@@ -126,7 +133,8 @@ def surface_digests(root, reached):
 def committed_blob(root, relative):
     """The bytes committed at HEAD for a repository-relative path; None if unreadable."""
     proc = subprocess.run(["git", "cat-file", "blob", "HEAD:" + relative],
-                          cwd=str(root), capture_output=True, check=False)
+                          cwd=str(root), capture_output=True, check=False,
+                          timeout=GIT_TIMEOUT_SECONDS)
     if proc.returncode != 0:
         return None
     return proc.stdout
@@ -150,7 +158,8 @@ def byte_divergences(root, relatives):
     """
     root = Path(root)
     probe = subprocess.run(["git", "rev-parse", "--is-inside-work-tree"],
-                           cwd=str(root), capture_output=True, check=False)
+                           cwd=str(root), capture_output=True, check=False,
+                           timeout=GIT_TIMEOUT_SECONDS)
     if probe.returncode != 0 or probe.stdout.strip() != b"true":
         return []
     findings = []
