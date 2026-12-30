@@ -699,6 +699,26 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   their own entries rather than folded into this one. No reviewer, approval or acceptance is
   recorded by this entry.
 
+- **One colon was the whole of a red cross-repo leg, dated 2026-12-30.**
+  `verify-studio-paired-native / studio-native` was red at `e4e6099c3` — job 162934881543 of
+  Consolidated main verification 52650660849 — with `ModuleNotFoundError: No module named 'engineering'`
+  raised while importing `tests/test_studio_operation_matrix.py:40`, then `Ran 1 test in 0.000s` and
+  `FAILED (errors=1)`. The step joined its `PYTHONPATH` with `;`, the Windows separator, so on the ubuntu
+  runner Python took `…/zarc/src;…/zarc` as one non-existent directory and none of the eight Edition 6
+  cross-repo assertions ever executed. The leg arrived that way in `c1a17f1bf` ("ci(zarc): give the
+  Edition 6 tiers a leg that can actually earn them", merged as #1878), so the defect came from the change
+  that was meant to make those tiers earnable, and it was invisible from this host because a semicolon is
+  what a Windows path list looks like. The repair is `:`, the form this repository already uses at
+  `verify-studio-journeys.yml:86` and `verify-local-engineering.yml:58`;
+  `grep -rn 'PYTHONPATH="[^"]*;' .github/workflows/` returns one match at the parent revision and none
+  here. No assertion, guard, skip threshold or refusal was touched — the step still fails outright when
+  the suite skips, which is its whole purpose — and the 97 workflow-shape tests
+  (`test_reusable_caller_shape`, `test_workflow_actions`, `test_workflow_triggers`,
+  `test_workflow_history_depth`, `test_workflow_test_refs`, `test_workflow_discovery_root`,
+  `test_action_pin_consistency`) pass at this revision. **Verification boundary:** this leg runs only in
+  the consolidated run, so the verdict for the eight cross-repo tests is that run, reported when it
+  concludes and not before. This entry records no reviewer and no approval.
+
 ## [6.0.0] - 2026-12-29
 
 The owner directive of 2026-12-27 names this release: "put a final 6.0.0 version of zarc and
