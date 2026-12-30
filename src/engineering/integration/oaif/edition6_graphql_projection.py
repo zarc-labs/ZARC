@@ -260,12 +260,22 @@ def project_pinned(edition: str, selector: str) -> dict[str, object]:
 
     The row, its direction and its loss list come from the digest-pinned catalogue and the committed
     ledger through ``assess``; nothing about the tuple is restated from memory here.
+
+    Two rows are named in the result. ``ledger_row_id`` is the strongest ledger row that admits the
+    tuple, which is the row the projection is performed under; ``authority_row_id`` is the ledger's
+    ``kind: catalogue`` row for the same tuple, which is where the Edition 6 declaration lives. Since
+    interoperability wave A of 2026-12-30 those are different rows -- the catalogue row stays
+    ``DECLARATION`` because LANGUAGE.md:46 confines the credit to the projection row -- and an artifact
+    that reported only the admitting row would read as a catalogue promotion that never happened.
     """
     assessed = assess(TARGET, edition, selector)
     ledger_row = assessed["best"]
     result = project_bundle({"mapping": [dict(assessed["authority_row"])]}, edition=edition,
                             direction=ledger_row["direction"], catalogue=catalogue_rows())
+    catalogue_row = assessed["catalogue_row"]
     result["ledger_row_id"] = ledger_row["id"]
+    result["authority_row_id"] = catalogue_row["id"] if catalogue_row else None
+    result["authority_evidence_tier"] = catalogue_row["evidence_tier"] if catalogue_row else None
     result["authority_source"] = assessed["authority_source"]
     result["ledger_evidence_tier"] = ledger_row["evidence_tier"]
     result["binding_surface_before"] = ledger_row["binding_surface"]

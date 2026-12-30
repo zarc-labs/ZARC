@@ -53,9 +53,18 @@ def pinned_row():
     if len(corpus) != 1:
         raise AssertionError(f"expected one pinned {PINNED_TARGET} mapping row, found {sorted(corpus)}")
     (target, edition, selector), row = next(iter(corpus.items()))
-    governance = [item for item in load_ledger()["rows"] if item.get("target") == PINNED_TARGET]
+    ledger_rows = [item for item in load_ledger()["rows"] if item.get("target") == PINNED_TARGET]
+    # Two rows now carry the MQTT target: the pinned catalogue authority and the scoped-subset
+    # projection row that interoperability wave A of 2026-12-30 earned from this module. The authority
+    # is the catalogue row, so the predicate is narrowed by kind rather than relaxed by count -- and the
+    # whole population is pinned, so neither row can be dropped or a third smuggled in unnoticed.
+    if sorted(item["id"] for item in ledger_rows) != ["E6I-28-MQTT", "E6I-S-MQTT-FWD"]:
+        raise AssertionError(f"unexpected {PINNED_TARGET} governance population "
+                             f"{sorted(item['id'] for item in ledger_rows)}")
+    governance = [item for item in ledger_rows if item.get("kind") == "catalogue"]
     if len(governance) != 1:
-        raise AssertionError(f"expected one governance row for {PINNED_TARGET}, found {len(governance)}")
+        raise AssertionError(f"expected one {PINNED_TARGET} catalogue authority row, "
+                             f"found {len(governance)}")
     ledger_row = governance[0]
     if ledger_row["id"] != "E6I-28-MQTT":
         raise AssertionError(f"unexpected governance row identity {ledger_row['id']!r}")

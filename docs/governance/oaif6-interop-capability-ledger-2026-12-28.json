@@ -277,7 +277,7 @@
       ],
       "evidence_tier": "DECLARATION",
       "binding_surface": "ABSENT",
-      "scope_limitation": "No ZARC module resolves this tuple, and the projection is defined to drop the unit. Any real XTypes work must therefore re-establish unit out of band or refuse; nothing in-tree does either.",
+      "scope_limitation": "No ZARC module resolves this tuple, and the projection is defined to drop the unit. Any real XTypes work must therefore re-establish unit out of band or refuse; nothing in-tree does either. CORRECTION 2026-12-30 (interoperability wave A): 'nothing in-tree does either' was written before wave A. `src/engineering/simulation/oaif6_xcdr_codec.py` now resolves this tuple and encodes XCDR2 samples, recorded as E6I-S-DDS-XTYPES-FWD at SYNTHETIC_EXCHANGE, and the unit is re-established in-band from the pinned row rather than dropped silently. This catalogue row still caps at DECLARATION: LANGUAGE.md:46 confines the credit to the projection row.",
       "external_owner": "OMG + OAIF maintainers."
     },
     {
@@ -440,7 +440,7 @@
       ],
       "evidence_tier": "DECLARATION",
       "binding_surface": "ABSENT",
-      "scope_limitation": "No ZARC module of any kind implements an OPC UA address space, and the row's permissions loss means a projection cannot carry access rights. Nothing in-tree encodes or decodes UA.",
+      "scope_limitation": "No ZARC module of any kind implements an OPC UA address space, and the row's permissions loss means a projection cannot carry access rights. Nothing in-tree encodes or decodes UA. CORRECTION 2026-12-30 (interoperability wave A): 'Nothing in-tree encodes or decodes UA' is no longer true. `src/engineering/simulation/oaif6_opcua_binary.py` encodes and decodes the UA binary Variant subset and `oaif6_opcua_service.py` resolves this tuple, recorded as E6I-S-OPC-UA-FWD at SYNTHETIC_EXCHANGE. No UA address space, session service or third-party stack exists, and the permissions loss still cannot be projected.",
       "external_owner": "OPC Foundation + OAIF maintainers."
     },
     {
@@ -536,7 +536,7 @@
       ],
       "evidence_tier": "DECLARATION",
       "binding_surface": "ABSENT",
-      "scope_limitation": "No ZARC module builds a GraphQL schema or resolves a query. Read-only plus a declared freshness loss means the maximum admissible claim is metadata naming.",
+      "scope_limitation": "No ZARC module builds a GraphQL schema or resolves a query. Read-only plus a declared freshness loss means the maximum admissible claim is metadata naming. CORRECTION 2026-12-30 (interoperability wave A): a GraphQL SDL writer and reader now exist in `src/engineering/integration/oaif/edition6_graphql_projection.py` and `edition6_graphql_schema.py`, and the projection resolves this tuple; recorded as E6I-S-GRAPHQL-FWD at METADATA_PROJECTION. 'maximum admissible claim is metadata naming' still holds for this catalogue row and no query execution engine exists.",
       "external_owner": "GraphQL Foundation + OAIF maintainers."
     },
     {
@@ -600,7 +600,7 @@
       ],
       "evidence_tier": "DECLARATION",
       "binding_surface": "FIXTURE_ONLY",
-      "scope_limitation": "ZARC writes and independently reads an MDF 4.10 export (src/engineering/local_exchange/studio_mdf_peer.py), not the 4.20 edition this row names, and the reader is not keyed to an Edition 6 tuple. Using it for this row would conflate editions, which LANGUAGE.md:46 forbids.",
+      "scope_limitation": "ZARC writes and independently reads an MDF 4.10 export (src/engineering/local_exchange/studio_mdf_peer.py), not the 4.20 edition this row names, and the reader is not keyed to an Edition 6 tuple. Using it for this row would conflate editions, which LANGUAGE.md:46 forbids. CORRECTION 2026-12-30 (interoperability wave A): 'the reader is not keyed to an Edition 6 tuple' still describes `studio_mdf_peer.py`, but wave A added `src/engineering/simulation/oaif6_mdf_records.py`, which resolves this 4.20 tuple and writes and re-reads its own record blocks; recorded as E6I-S-ASAM-MDF-FWD at SYNTHETIC_EXCHANGE. The edition conflation warning is the reason the new module states 4.20 explicitly.",
       "external_owner": "ASAM e.V. + OAIF maintainers."
     },
     {
@@ -857,7 +857,7 @@
       ],
       "evidence_tier": "DECLARATION",
       "binding_surface": "DECLARATION_ONLY",
-      "scope_limitation": "ZARC names DBC in two places: the frame-selector canonicalisation at src/engineering/integration/oaif/edition6_candidate.py:582 and a bounded receive-only native decoder generated from admitted DBC inputs (src/engineering/platform/native_signal_generation.py). Neither resolves an Edition 6 mapping row, so the row stays at declaration. Multiplexing is the declared loss, so a projection here cannot represent a multiplexed message at all.",
+      "scope_limitation": "ZARC names DBC in two places: the frame-selector canonicalisation at src/engineering/integration/oaif/edition6_candidate.py:582 and a bounded receive-only native decoder generated from admitted DBC inputs (src/engineering/platform/native_signal_generation.py). Neither resolves an Edition 6 mapping row, so the row stays at declaration. Multiplexing is the declared loss, so a projection here cannot represent a multiplexed message at all. CORRECTION 2026-12-30 (interoperability wave A): 'Neither resolves an Edition 6 mapping row' describes the two modules it names, and remains true of them. Wave A added `src/engineering/simulation/oaif6_dbc_codec.py`, which does resolve this tuple, recorded as E6I-S-DBC-FWD at METADATA_PROJECTION. Multiplexing remains the declared loss and is not represented.",
       "external_owner": "OAIF maintainers define the subset; Vector DBC format ownership is external."
     },
     {
@@ -985,7 +985,7 @@
       ],
       "evidence_tier": "DECLARATION",
       "binding_surface": "FIXTURE_ONLY",
-      "scope_limitation": "ZARC's MQTT fixture is version 3.1.1 (src/engineering/simulation/communication_mqtt.py) while this row names 5.0, and it resolves no Edition 6 row. Using the 3.1.1 fixture to back a 5.0 tuple would be an edition conflation that LANGUAGE.md:46 forbids, so the row stays at DECLARATION.",
+      "scope_limitation": "ZARC's MQTT fixture is version 3.1.1 (src/engineering/simulation/communication_mqtt.py) while this row names 5.0, and it resolves no Edition 6 row. Using the 3.1.1 fixture to back a 5.0 tuple would be an edition conflation that LANGUAGE.md:46 forbids, so the row stays at DECLARATION. CORRECTION 2026-12-30 (interoperability wave A): the 3.1.1-vs-5.0 edition conflation warning stands and `communication_mqtt.py` still resolves nothing, but wave A added `src/engineering/simulation/oaif6_mqtt_transport.py`, which resolves this tuple and is recorded as E6I-S-MQTT-FWD at METADATA_PROJECTION. No broker is contacted, so delivery stays NOT RUN.",
       "external_owner": "OASIS MQTT + OAIF maintainers; broker qualification external."
     },
     {
@@ -1541,6 +1541,228 @@
       "external_owner": "ZARC owns the consumer-side grading; LIN Consortium and OAIF maintainers own the target rule."
     },
     {
+      "id": "E6I-S-MQTT-FWD",
+      "kind": "scoped_subset",
+      "target": "MQTT",
+      "edition": "5.0",
+      "selector": "vehicle/speed",
+      "member": "event",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "The pinned MQTT catalogue tuple (edition 5.0, selector 'vehicle/speed', member 'event', datatype uint16, unit '1', meaning 'sample') is projected onto a publish packet and read back out of the byte stream: this row carries that placeholder meaning and that unitless convention, and nothing more, because LANGUAGE.md:46 says mapping acceptance confers no native protocol support and the catalogue row is a kind placeholder.",
+      "unit_convention": "Unit '1' with no conversion, matching the pinned catalogue row; a numeric factor would be invented, so none is applied.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "delivery"
+      ],
+      "implementation": {
+        "path": "src/engineering/simulation/oaif6_mqtt_transport.py",
+        "line": 929,
+        "symbol": "read_event_publish"
+      },
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-28-edition",
+        "MAP-28-loss",
+        "MAP-28-selector"
+      ],
+      "evidence_tier": "METADATA_PROJECTION",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "In-process only. The packet is built and parsed by this module over an in-memory byte stream; no broker is contacted, so delivery, QoS, session state and retained-message behaviour are NOT RUN and the value's provenance is NOT_ESTABLISHED. The tier is METADATA_PROJECTION rather than SYNTHETIC_EXCHANGE because the cited entrypoint resolves the tuple and decodes an event it did not itself encode: the encoder in this module never reaches the ledger, so no single symbol in it earns an exchange.",
+      "external_owner": "OASIS MQTT + OAIF maintainers; broker qualification external.",
+      "added_by": "interop wave A 2026-12-30",
+      "evidence_basis": "the cited symbol's reachable body resolves the pinned tuple and is dereferenced in code by tests/simulation/test_oaif6_mqtt_transport.py"
+    },
+    {
+      "id": "E6I-S-DBC-FWD",
+      "kind": "scoped_subset",
+      "target": "DBC",
+      "edition": "OAIF DBC subset 1",
+      "selector": "291:0:16",
+      "member": "property",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "The pinned DBC catalogue tuple (edition 'OAIF DBC subset 1', selector '291:0:16', member 'property', datatype uint16, unit '1', meaning 'sample') is resolved to a frame layout and carried through encode and decode of a DBC signal value; the row claims that arithmetic and no bus behaviour, because LANGUAGE.md:46 confers no native protocol support on a mapping.",
+      "unit_convention": "Unit '1' preserved with no scaling: the DBC `factor`/`offset` arithmetic in this module is exercised on the pinned raw domain only, so no physical unit is asserted.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "multiplexing"
+      ],
+      "implementation": {
+        "path": "src/engineering/simulation/oaif6_dbc_codec.py",
+        "line": 784,
+        "symbol": "dbc_exchange"
+      },
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-24-edition",
+        "MAP-24-loss",
+        "MAP-24-selector"
+      ],
+      "evidence_tier": "METADATA_PROJECTION",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "The .dbc text and the frame bytes are both produced and consumed inside this repository; no Vector toolchain, no CAN bus and no DBC-compatible third party is involved, so toolchain interoperability is NOT RUN and target behaviour is NOT_ESTABLISHED. The tier is METADATA_PROJECTION because the cited entrypoint resolves the tuple while the bit-packing leg lives in a symbol that reaches no ledger row.",
+      "external_owner": "OAIF maintainers define the subset; Vector DBC format ownership is external.",
+      "added_by": "interop wave A 2026-12-30",
+      "evidence_basis": "the cited symbol's reachable body resolves the pinned tuple and is dereferenced in code by tests/simulation/test_oaif6_dbc_codec.py"
+    },
+    {
+      "id": "E6I-S-GRAPHQL-FWD",
+      "kind": "scoped_subset",
+      "target": "GraphQL",
+      "edition": "October 2021",
+      "selector": "Speed",
+      "member": "property",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "The pinned GraphQL catalogue tuple (edition 'October 2021', selector 'Speed', member 'property', datatype uint16, unit '1', meaning 'sample') is projected into a schema document and read back through the module's own SDL grammar, with the declared loss ('freshness') reported rather than hidden; no query execution engine is claimed.",
+      "unit_convention": "Unit '1' carried verbatim into the projected field description; no conversion is admissible from a placeholder unit, so none is performed.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "freshness"
+      ],
+      "implementation": {
+        "path": "src/engineering/integration/oaif/edition6_graphql_projection.py",
+        "line": 258,
+        "symbol": "project_pinned"
+      },
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-14-edition",
+        "MAP-14-loss",
+        "MAP-14-selector"
+      ],
+      "evidence_tier": "METADATA_PROJECTION",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "Metamodel conformance only: the grammar is ZARC's own reader and writer for the subset LANGUAGE.md describes, so agreement with a GraphQL server or reference implementation is NOT RUN and remains NOT_ESTABLISHED. The tier is METADATA_PROJECTION because the cited entrypoint resolves the tuple into a document; no byte-level exchange over a substrate is performed anywhere in this module.",
+      "external_owner": "GraphQL Foundation + OAIF maintainers.",
+      "added_by": "interop wave A 2026-12-30",
+      "evidence_basis": "the cited symbol's reachable body resolves the pinned tuple and is dereferenced in code by tests/engineering_services/test_edition6_graphql_projection.py"
+    },
+    {
+      "id": "E6I-S-ASAM-MDF-FWD",
+      "kind": "scoped_subset",
+      "target": "ASAM MDF",
+      "edition": "4.20",
+      "selector": "Speed",
+      "member": "stream",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "The pinned ASAM MDF catalogue tuple (edition 4.20, selector 'Speed', member 'property', datatype uint16, unit '1', meaning 'sample') is resolved and written as an MDF4 file whose record block is then read back through this module's own parser; the claim is that arithmetic and the block-link structure, not measurement semantics.",
+      "unit_convention": "Unit '1' recorded verbatim in the channel metadata with no conversion, matching the pinned catalogue row.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "clock"
+      ],
+      "implementation": {
+        "path": "src/engineering/simulation/oaif6_mdf_records.py",
+        "line": 700,
+        "symbol": "write_edition6_file"
+      },
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-16-edition",
+        "MAP-16-loss",
+        "MAP-16-selector"
+      ],
+      "evidence_tier": "SYNTHETIC_EXCHANGE",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "Writer and reader are both ZARC code over a temporary file, so a real ASAM toolchain consuming the file is NOT RUN and format conformance is NOT_ESTABLISHED; the file is not the measurement, and no signal is claimed to be physically meaningful. SYNTHETIC_EXCHANGE is the ceiling: the cited entrypoint resolves the tuple and packs the bytes, and nothing in this module crosses an OS substrate.",
+      "external_owner": "ASAM e.V. + OAIF maintainers.",
+      "added_by": "interop wave A 2026-12-30",
+      "evidence_basis": "the cited symbol's reachable body resolves the pinned tuple and is dereferenced in code by tests/simulation/test_oaif6_mdf_records.py"
+    },
+    {
+      "id": "E6I-S-DDS-XTYPES-FWD",
+      "kind": "scoped_subset",
+      "target": "DDS-XTypes",
+      "edition": "1.3",
+      "selector": "Speed",
+      "member": "property",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "The pinned DDS-XTypes catalogue tuple (edition 1.3, selector 'Speed', member 'property', datatype uint16, unit '1', meaning 'sample') is resolved and encoded as an XCDR2 sample (plain and parameterised), then decoded back to the same value; the encapsulation, alignment and DHeader EK readings are ZARC's own documented choices among the OMG alternatives, stated in the module rather than inferred.",
+      "unit_convention": "Unit '1' with no conversion, matching the pinned catalogue row; the module refuses a value that is not exactly representable as the declared uint16 domain.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "unit"
+      ],
+      "implementation": {
+        "path": "src/engineering/simulation/oaif6_xcdr_codec.py",
+        "line": 837,
+        "symbol": "project_speed"
+      },
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-06-edition",
+        "MAP-06-loss",
+        "MAP-06-selector"
+      ],
+      "evidence_tier": "SYNTHETIC_EXCHANGE",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "In-process encode/decode over bytes, with the ledger authority bound at call time; no DDS domain, no RTPS writer or reader and no conformant middleware is contacted, so wire interoperability is NOT RUN and normative XTypes conformance is NOT_ESTABLISHED. SYNTHETIC_EXCHANGE is the ceiling the citation supports: resolves and encodes are both reachable from the cited symbol, and no socket reaches a kernel facility.",
+      "external_owner": "OMG + OAIF maintainers.",
+      "added_by": "interop wave A 2026-12-30",
+      "evidence_basis": "the cited symbol's reachable body resolves the pinned tuple and is dereferenced in code by tests/simulation/test_oaif6_xcdr_codec.py"
+    },
+    {
+      "id": "E6I-S-OPC-UA-FWD",
+      "kind": "scoped_subset",
+      "target": "OPC UA",
+      "edition": "1.05",
+      "selector": "ns=1;i=2",
+      "member": "property",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "The pinned OPC UA catalogue tuple (edition 1.05, selector 'ns=1;i=2', member 'property', datatype uint16, unit '1', meaning 'sample') is resolved to node authority and carried through an OPC UA binary Variant encode and read exchange implemented in this repository; the row claims that arithmetic, not a UA server, and LANGUAGE.md:46 confers no native protocol support on a mapping.",
+      "unit_convention": "Unit '1' with no conversion, matching the pinned catalogue row; the declared loss ('permissions') is reported by the module rather than projected away silently.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "permissions"
+      ],
+      "implementation": {
+        "path": "src/engineering/simulation/oaif6_opcua_service.py",
+        "line": 750,
+        "symbol": "project_row_read_exchange"
+      },
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-11-edition",
+        "MAP-11-loss",
+        "MAP-11-selector"
+      ],
+      "evidence_tier": "SYNTHETIC_EXCHANGE",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "ZARC's own encoder and decoder only, over an in-process byte exchange: no address space server, no session transport and no UA stack from another party is involved, so conformance and delivery are NOT RUN and target behaviour is NOT_ESTABLISHED. SYNTHETIC_EXCHANGE is the ceiling the citation reproduces: resolves and encodes are both reachable from the cited symbol and no socket reaches a kernel facility.",
+      "external_owner": "OPC Foundation + OAIF maintainers.",
+      "added_by": "interop wave A 2026-12-30",
+      "evidence_basis": "the cited symbol's reachable body resolves the pinned tuple and is dereferenced in code by tests/simulation/test_oaif6_opcua_service.py"
+    },
+    {
       "id": "E6I-S-INVERSE-REFUSAL",
       "kind": "guard",
       "target": "any Edition 6 target other than VSS or KUKSA Vehicle.Speed",
@@ -1632,7 +1854,7 @@
       ],
       "evidence_tier": "METADATA_PROJECTION",
       "binding_surface": "REAL_IMPLEMENTATION",
-      "scope_limitation": "Refusal only, never a fallback: an unsupported target must not be served by the nearest supported codec. The module reads this ledger, so a row and its refusal cannot drift apart silently.",
+      "scope_limitation": "Refusal only, never a fallback: an unsupported target must not be served by the nearest supported codec. The module reads this ledger, so a row and its refusal cannot drift apart silently. CORRECTION 2026-12-30 (interoperability wave A): the `target` field's 'the 26 Edition 6 targets with no ZARC projection' no longer matches the ledger. Measured at this revision over the 32 kind=catalogue rows, 21 have no ledger row at or above METADATA_PROJECTION and 11 do, down from 27 refusing at `b9269c6a261`, which is the revision this wave branched from; the original 26 was a count of targets taken before that, and its predicate is not recoverable from the row. Re-measure with the refusal surface itself: `python -c \"from engineering.integration.oaif import edition6_interop_ledger as L; import json; rows=json.load(open('docs/governance/oaif6-interop-capability-ledger-2026-12-28.json'))['rows']; print(sum(1 for r in rows if r['kind']=='catalogue' and not any(L.TIER_ORDER.index(x['evidence_tier'])>=2 and (x['target'],x['edition'],x['selector'])==(r['target'],r['edition'],r['selector']) for x in rows)))\". The guard row's behaviour is unchanged: every still-unsupported tuple refuses with INTEROP_UNSUPPORTED and names the missing authority, and `tests/test_oaif6_interop_ledger.py` now derives that partition from the rows instead of transcribing a fixed list of targets.",
       "external_owner": "OAIF maintainers own the catalogue; closing any row requires the external realization work named at INTEGRATION.md:45."
     },
     {
@@ -1761,15 +1983,15 @@
     "That an agent reviewed this ledger: review_status is NOT_RECORDED and an agent review cannot satisfy a human review requirement."
   ],
   "summary": {
-    "rows_total": 50,
+    "rows_total": 56,
     "catalogue_rows": 32,
-    "scoped_subset_rows": 10,
+    "scoped_subset_rows": 16,
     "guard_rows": 3,
     "out_of_scope_rows": 3,
     "by_evidence_tier": {
       "DECLARATION": 32,
-      "SYNTHETIC_EXCHANGE": 6,
-      "METADATA_PROJECTION": 6,
+      "SYNTHETIC_EXCHANGE": 9,
+      "METADATA_PROJECTION": 9,
       "VIRTUAL_WIRE_EVIDENCE": 3,
       "NONE": 3
     },
@@ -1777,13 +1999,13 @@
       "DECLARATION_ONLY": 12,
       "ABSENT": 10,
       "FIXTURE_ONLY": 11,
-      "REAL_IMPLEMENTATION": 15,
+      "REAL_IMPLEMENTATION": 21,
       "EXTERNAL_BLOCKED": 2
     },
     "tier_note": "Every count in this block is recomputed from `rows` by the gate test; the gate refuses the record when any figure here disagrees with the derived value, so a stale summary cannot survive a row edit.",
     "kind_counts": {
       "catalogue": 32,
-      "scoped_subset": 10,
+      "scoped_subset": 16,
       "zarc_register_subset": 2,
       "guard": 3,
       "out_of_scope": 3
@@ -1791,10 +2013,379 @@
     "zarc_register_subset_rows": 2,
     "by_kind": {
       "catalogue": 32,
-      "scoped_subset": 10,
+      "scoped_subset": 16,
       "zarc_register_subset": 2,
       "guard": 3,
       "out_of_scope": 3
-    }
+    },
+    "wave_a_note": "Recomputed from `rows` after five rows were added by the Edition 6 interoperability wave on 2026-12-30. The counts above are derived, not typed: `tests/test_oaif6_interop_ledger.py` refuses the record when any figure here disagrees with the rows."
+  },
+  "implementation_wave_a_2026-12-30": {
+    "recorded": "2026-12-30",
+    "campaign": "Edition 6 interoperability implementation wave A",
+    "branch": "interop/oaif6-wave-a-2026-12-30",
+    "method": "Each row below was measured against this checkout with the gate's own helpers (`derived_ceiling`, `executing_tests`) at integration, not transcribed from a lane report. `strongest_citation` is the highest tier any declared symbol in that module can reproduce while a tracked test dereferences it; `null` means no symbol in the module reaches an Edition 6 mapping row, which caps the target at DECLARATION regardless of how much code exists.",
+    "targets": {
+      "MQTT": {
+        "modules": [
+          {
+            "path": "src/engineering/simulation/oaif6_mqtt_transport.py",
+            "lines": 955,
+            "test_files": [
+              "tests/simulation/test_oaif6_mqtt_transport.py"
+            ],
+            "test_methods": 29,
+            "strongest_citation": {
+              "symbol": "read_event_publish",
+              "line": 929,
+              "tier": "METADATA_PROJECTION",
+              "tests": [
+                "tests/simulation/test_oaif6_mqtt_transport.py"
+              ]
+            }
+          }
+        ],
+        "ledger_rows": [
+          {
+            "id": "E6I-S-MQTT-FWD",
+            "evidence_tier": "METADATA_PROJECTION"
+          }
+        ]
+      },
+      "DBC": {
+        "modules": [
+          {
+            "path": "src/engineering/simulation/oaif6_dbc_codec.py",
+            "lines": 822,
+            "test_files": [
+              "tests/simulation/test_oaif6_dbc_codec.py"
+            ],
+            "test_methods": 26,
+            "strongest_citation": {
+              "symbol": "edition6_row",
+              "line": 677,
+              "tier": "METADATA_PROJECTION",
+              "tests": [
+                "tests/simulation/test_oaif6_dbc_codec.py"
+              ]
+            }
+          }
+        ],
+        "ledger_rows": [
+          {
+            "id": "E6I-S-DBC-FWD",
+            "evidence_tier": "METADATA_PROJECTION"
+          }
+        ]
+      },
+      "UDS": {
+        "modules": [
+          {
+            "path": "src/engineering/simulation/oaif6_uds_service.py",
+            "lines": 840,
+            "test_files": [
+              "tests/simulation/test_oaif6_uds_service.py"
+            ],
+            "test_methods": 59,
+            "strongest_citation": null
+          },
+          {
+            "path": "src/engineering/simulation/oaif6_uds_transport.py",
+            "lines": 323,
+            "test_files": [
+              "tests/simulation/test_oaif6_uds_service.py"
+            ],
+            "test_methods": 59,
+            "strongest_citation": null
+          }
+        ],
+        "ledger_rows": [],
+        "capped_at": "DECLARATION",
+        "reason": "no declared symbol in src/engineering/simulation/oaif6_uds_transport.py reaches an Edition 6 mapping row through `catalogue_rows()`, `projections()`, `bundle_mapping_rows()`, `row_for()` or `_selector()`; the module takes the tuple from its caller, so the code is real and tested but the ledger cannot credit a projection it does not resolve"
+      },
+      "DoIP": {
+        "modules": [
+          {
+            "path": "src/engineering/simulation/oaif6_doip_transport.py",
+            "lines": 762,
+            "test_files": [
+              "tests/simulation/test_oaif6_doip_transport.py"
+            ],
+            "test_methods": 38,
+            "strongest_citation": null
+          }
+        ],
+        "ledger_rows": [],
+        "capped_at": "DECLARATION",
+        "reason": "no declared symbol in src/engineering/simulation/oaif6_doip_transport.py reaches an Edition 6 mapping row through `catalogue_rows()`, `projections()`, `bundle_mapping_rows()`, `row_for()` or `_selector()`; the module takes the tuple from its caller, so the code is real and tested but the ledger cannot credit a projection it does not resolve"
+      },
+      "LIN": {
+        "modules": [
+          {
+            "path": "src/engineering/simulation/oaif6_lin_frame.py",
+            "lines": 871,
+            "test_files": [
+              "tests/simulation/test_oaif6_lin_frame.py"
+            ],
+            "test_methods": 54,
+            "strongest_citation": null
+          }
+        ],
+        "ledger_rows": [],
+        "capped_at": "DECLARATION",
+        "reason": "no declared symbol in src/engineering/simulation/oaif6_lin_frame.py reaches an Edition 6 mapping row through `catalogue_rows()`, `projections()`, `bundle_mapping_rows()`, `row_for()` or `_selector()`; the module takes the tuple from its caller, so the code is real and tested but the ledger cannot credit a projection it does not resolve"
+      },
+      "ASAM MDF": {
+        "modules": [
+          {
+            "path": "src/engineering/simulation/oaif6_mdf_records.py",
+            "lines": 714,
+            "test_files": [
+              "tests/simulation/test_oaif6_mdf_records.py"
+            ],
+            "test_methods": 51,
+            "strongest_citation": {
+              "symbol": "write_edition6_file",
+              "line": 700,
+              "tier": "SYNTHETIC_EXCHANGE",
+              "tests": [
+                "tests/simulation/test_oaif6_mdf_records.py"
+              ]
+            }
+          },
+          {
+            "path": "src/engineering/simulation/oaif6_mdf_record_data.py",
+            "lines": 333,
+            "test_files": [
+              "tests/simulation/test_oaif6_mdf_records.py"
+            ],
+            "test_methods": 51,
+            "strongest_citation": null
+          }
+        ],
+        "ledger_rows": [
+          {
+            "id": "E6I-S-ASAM-MDF-FWD",
+            "evidence_tier": "SYNTHETIC_EXCHANGE"
+          }
+        ],
+        "capped_at": "DECLARATION",
+        "reason": "no declared symbol in src/engineering/simulation/oaif6_mdf_record_data.py reaches an Edition 6 mapping row through `catalogue_rows()`, `projections()`, `bundle_mapping_rows()`, `row_for()` or `_selector()`; the module takes the tuple from its caller, so the code is real and tested but the ledger cannot credit a projection it does not resolve"
+      },
+      "Protobuf": {
+        "modules": [
+          {
+            "path": "src/engineering/simulation/oaif6_protobuf_wire.py",
+            "lines": 672,
+            "test_files": [
+              "tests/simulation/test_oaif6_protobuf_wire.py",
+              "tests/simulation/test_oaif6_sparkplug_b.py"
+            ],
+            "test_methods": 34,
+            "strongest_citation": null
+          }
+        ],
+        "ledger_rows": [],
+        "capped_at": "DECLARATION",
+        "reason": "no declared symbol in src/engineering/simulation/oaif6_protobuf_wire.py reaches an Edition 6 mapping row through `catalogue_rows()`, `projections()`, `bundle_mapping_rows()`, `row_for()` or `_selector()`; the module takes the tuple from its caller, so the code is real and tested but the ledger cannot credit a projection it does not resolve"
+      },
+      "Sparkplug B": {
+        "modules": [
+          {
+            "path": "src/engineering/simulation/oaif6_sparkplug_b.py",
+            "lines": 743,
+            "test_files": [
+              "tests/simulation/test_oaif6_sparkplug_b.py"
+            ],
+            "test_methods": 13,
+            "strongest_citation": null
+          }
+        ],
+        "ledger_rows": [],
+        "capped_at": "DECLARATION",
+        "reason": "no declared symbol in src/engineering/simulation/oaif6_sparkplug_b.py reaches an Edition 6 mapping row through `catalogue_rows()`, `projections()`, `bundle_mapping_rows()`, `row_for()` or `_selector()`; the module takes the tuple from its caller, so the code is real and tested but the ledger cannot credit a projection it does not resolve"
+      },
+      "AMQP": {
+        "modules": [
+          {
+            "path": "src/engineering/simulation/oaif6_amqp_frames.py",
+            "lines": 797,
+            "test_files": [
+              "tests/simulation/test_oaif6_amqp_frames.py"
+            ],
+            "test_methods": 75,
+            "strongest_citation": null
+          },
+          {
+            "path": "src/engineering/simulation/oaif6_amqp_session.py",
+            "lines": 896,
+            "test_files": [
+              "tests/simulation/test_oaif6_amqp_frames.py"
+            ],
+            "test_methods": 75,
+            "strongest_citation": null
+          }
+        ],
+        "ledger_rows": [],
+        "capped_at": "DECLARATION",
+        "reason": "no declared symbol in src/engineering/simulation/oaif6_amqp_session.py reaches an Edition 6 mapping row through `catalogue_rows()`, `projections()`, `bundle_mapping_rows()`, `row_for()` or `_selector()`; the module takes the tuple from its caller, so the code is real and tested but the ledger cannot credit a projection it does not resolve"
+      },
+      "OpenAPI": {
+        "modules": [
+          {
+            "path": "src/engineering/integration/oaif/edition6_document_projection.py",
+            "lines": 644,
+            "test_files": [
+              "tests/engineering_services/test_edition6_document_projection.py"
+            ],
+            "test_methods": 81,
+            "strongest_citation": null
+          }
+        ],
+        "ledger_rows": [],
+        "capped_at": "DECLARATION",
+        "reason": "no declared symbol in src/engineering/integration/oaif/edition6_document_projection.py reaches an Edition 6 mapping row through `catalogue_rows()`, `projections()`, `bundle_mapping_rows()`, `row_for()` or `_selector()`; the module takes the tuple from its caller, so the code is real and tested but the ledger cannot credit a projection it does not resolve"
+      },
+      "AsyncAPI": {
+        "modules": [
+          {
+            "path": "src/engineering/integration/oaif/edition6_document_projection.py",
+            "lines": 644,
+            "test_files": [
+              "tests/engineering_services/test_edition6_document_projection.py"
+            ],
+            "test_methods": 81,
+            "strongest_citation": null
+          }
+        ],
+        "ledger_rows": [],
+        "capped_at": "DECLARATION",
+        "reason": "no declared symbol in src/engineering/integration/oaif/edition6_document_projection.py reaches an Edition 6 mapping row through `catalogue_rows()`, `projections()`, `bundle_mapping_rows()`, `row_for()` or `_selector()`; the module takes the tuple from its caller, so the code is real and tested but the ledger cannot credit a projection it does not resolve"
+      },
+      "GraphQL": {
+        "modules": [
+          {
+            "path": "src/engineering/integration/oaif/edition6_graphql_projection.py",
+            "lines": 529,
+            "test_files": [
+              "tests/engineering_services/test_edition6_graphql_projection.py"
+            ],
+            "test_methods": 44,
+            "strongest_citation": {
+              "symbol": "project_pinned",
+              "line": 258,
+              "tier": "METADATA_PROJECTION",
+              "tests": [
+                "tests/engineering_services/test_edition6_graphql_projection.py"
+              ]
+            }
+          },
+          {
+            "path": "src/engineering/integration/oaif/edition6_graphql_schema.py",
+            "lines": 544,
+            "test_files": [
+              "tests/engineering_services/test_edition6_graphql_projection.py"
+            ],
+            "test_methods": 44,
+            "strongest_citation": null
+          }
+        ],
+        "ledger_rows": [
+          {
+            "id": "E6I-S-GRAPHQL-FWD",
+            "evidence_tier": "METADATA_PROJECTION"
+          }
+        ],
+        "capped_at": "DECLARATION",
+        "reason": "no declared symbol in src/engineering/integration/oaif/edition6_graphql_schema.py reaches an Edition 6 mapping row through `catalogue_rows()`, `projections()`, `bundle_mapping_rows()`, `row_for()` or `_selector()`; the module takes the tuple from its caller, so the code is real and tested but the ledger cannot credit a projection it does not resolve"
+      },
+      "DDS-XTypes": {
+        "modules": [
+          {
+            "path": "src/engineering/simulation/oaif6_xcdr_codec.py",
+            "lines": 895,
+            "test_files": [
+              "tests/simulation/test_oaif6_xcdr_codec.py",
+              "tests/simulation/test_service_native_cdr.py"
+            ],
+            "test_methods": 120,
+            "strongest_citation": {
+              "symbol": "project_speed",
+              "line": 837,
+              "tier": "SYNTHETIC_EXCHANGE",
+              "tests": [
+                "tests/simulation/test_oaif6_xcdr_codec.py"
+              ]
+            }
+          }
+        ],
+        "ledger_rows": [
+          {
+            "id": "E6I-S-DDS-XTYPES-FWD",
+            "evidence_tier": "SYNTHETIC_EXCHANGE"
+          }
+        ]
+      },
+      "OPC UA": {
+        "modules": [
+          {
+            "path": "src/engineering/simulation/oaif6_opcua_service.py",
+            "lines": 815,
+            "test_files": [],
+            "test_methods": 0,
+            "strongest_citation": {
+              "symbol": "project_row_read_exchange",
+              "line": 750,
+              "tier": "SYNTHETIC_EXCHANGE",
+              "tests": [
+                "tests/simulation/test_oaif6_opcua_service.py"
+              ]
+            }
+          },
+          {
+            "path": "src/engineering/simulation/oaif6_opcua_binary.py",
+            "lines": 890,
+            "test_files": [
+              "tests/simulation/test_oaif6_opcua_binary.py",
+              "tests/simulation/test_oaif6_opcua_service.py"
+            ],
+            "test_methods": 67,
+            "strongest_citation": null
+          }
+        ],
+        "ledger_rows": [
+          {
+            "id": "E6I-S-OPC-UA-FWD",
+            "evidence_tier": "SYNTHETIC_EXCHANGE"
+          }
+        ],
+        "capped_at": "DECLARATION",
+        "reason": "no declared symbol in src/engineering/simulation/oaif6_opcua_binary.py reaches an Edition 6 mapping row through `catalogue_rows()`, `projections()`, `bundle_mapping_rows()`, `row_for()` or `_selector()`; the module takes the tuple from its caller, so the code is real and tested but the ledger cannot credit a projection it does not resolve"
+      },
+      "FMI": {
+        "modules": [
+          {
+            "path": "src/engineering/simulation/oaif6_fmi_description.py",
+            "lines": 958,
+            "test_files": [
+              "tests/simulation/test_oaif6_fmi_description.py"
+            ],
+            "test_methods": 44,
+            "strongest_citation": null
+          }
+        ],
+        "ledger_rows": [],
+        "capped_at": "DECLARATION",
+        "reason": "no declared symbol in src/engineering/simulation/oaif6_fmi_description.py reaches an Edition 6 mapping row through `catalogue_rows()`, `projections()`, `bundle_mapping_rows()`, `row_for()` or `_selector()`; the module takes the tuple from its caller, so the code is real and tested but the ledger cannot credit a projection it does not resolve"
+      }
+    },
+    "tiers_after": {
+      "DECLARATION": 32,
+      "SYNTHETIC_EXCHANGE": 9,
+      "METADATA_PROJECTION": 9,
+      "VIRTUAL_WIRE_EVIDENCE": 3,
+      "NONE": 3
+    },
+    "not_claimed": "Nothing here says a target is supported, certified or conformant. Ten of the fifteen targets keep their catalogue row at DECLARATION: the wave wrote codecs and tests for them, and those modules are recorded above so a later wave can promote them by resolving the tuple from the cited entrypoint, not by editing a tier."
   }
 }

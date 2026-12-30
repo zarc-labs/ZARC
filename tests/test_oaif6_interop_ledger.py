@@ -643,14 +643,22 @@ class Edition6InteropLedgerTest(unittest.TestCase):
         lost its own disclaimer. The token must now live in a row, and the row count is pinned to what
         the file carries today -- measured at `d819f118e` as the four ids below. Recording the count is
         deliberate: deleting a disclaimer is the edit this assertion exists to catch.
+
+        Re-measured 2026-12-30 (interoperability wave A) as the eleven ids below: the six scoped-subset
+        rows joined the list, each carrying its own NOT RUN / NOT_ESTABLISHED disclaimer, and so does
+        `E6I-28-MQTT`, whose dated correction states that no broker is contacted. The count grew while
+        the predicate stayed identical -- this is a census growth, not a relaxed threshold: no row was
+        removed, and no token moved out of a row into prose the gate cannot attribute.
         """
         text = LEDGER_PATH.read_text(encoding="utf-8")
         self.assertIn("NOT RUN", text, "the ledger carries no fail-closed NOT RUN token at all")
         self.assertIn("NOT_ESTABLISHED", text)
         carrying = sorted(row["id"] for row in self.record["rows"]
                           if "NOT RUN" in json.dumps(row) or "NOT_ESTABLISHED" in json.dumps(row))
-        self.assertEqual(carrying, ["E6I-S-KUKSA-FWD", "E6I-S-VSS-FWD", "E6I-S-VSS-INV",
-                                    "E6I-X-UPSTREAM-BENCH"],
+        self.assertEqual(carrying, ["E6I-28-MQTT", "E6I-S-ASAM-MDF-FWD", "E6I-S-DBC-FWD",
+                                    "E6I-S-DDS-XTYPES-FWD", "E6I-S-GRAPHQL-FWD", "E6I-S-KUKSA-FWD",
+                                    "E6I-S-MQTT-FWD", "E6I-S-OPC-UA-FWD", "E6I-S-VSS-FWD",
+                                    "E6I-S-VSS-INV", "E6I-X-UPSTREAM-BENCH"],
                          "the fail-closed tokens no longer sit in the rows that earned a tier; "
                          "a disclaimer moved into prose the gate cannot attribute")
 
@@ -903,10 +911,15 @@ class TierMustBeEarnedByExecutionTest(unittest.TestCase):
 
     def test_the_census_sees_the_tiered_rows(self) -> None:
         """Anti-vacuity: the gate below iterates over rows this test also counts."""
-        self.assertEqual(len(self.tiered), 15, f"expected the 15 tiered src-cited rows, saw {len(self.tiered)}")
+        # 15 at the revision this class was written, re-measured 2026-12-30 as 21: interoperability
+        # wave A added six tiered rows whose citations sit under src/, and the list of cited symbols
+        # grew by the six they dereference. Growth in both, never a substitution.
+        self.assertEqual(len(self.tiered), 21, f"expected the 21 tiered src-cited rows, saw {len(self.tiered)}")
         self.assertEqual(sorted({row["implementation"]["symbol"] for row in self.tiered}),
-                         ["compose", "exchange_local", "exchange_virtual", "mapping", "project",
-                          "require_admitted", "reverse_lookup"])
+                         ["compose", "dbc_exchange", "exchange_local", "exchange_virtual", "mapping",
+                          "project", "project_pinned", "project_row_read_exchange", "project_speed",
+                          "read_event_publish", "require_admitted", "reverse_lookup",
+                          "write_edition6_file"])
 
     def test_every_tiered_row_is_reached_by_a_test(self) -> None:
         unexecuted = [(row["id"], row["evidence_tier"], row["implementation"]["symbol"])
@@ -1042,26 +1055,114 @@ def edition6_ledger_for_controls() -> dict:
 class Edition6InteropRefusalSurfaceTest(unittest.TestCase):
     """The refusal half of the capability: an unsupported mapping must say what is missing."""
 
+    #: Catalogue tuples that the interoperability wave A of 2026-12-30 moved from refusal to admission,
+    #: with the row each one now admits as and the tier it earned. Transcribed deliberately: this is the
+    #: list of claims the wave makes, and it is what the derivation below is checked against.
+    WAVE_A_ADMITTED = {
+        "E6I-06-DDS-XTYPES": ("E6I-S-DDS-XTYPES-FWD", "SYNTHETIC_EXCHANGE"),
+        "E6I-11-OPC-UA": ("E6I-S-OPC-UA-FWD", "SYNTHETIC_EXCHANGE"),
+        "E6I-14-GRAPHQL": ("E6I-S-GRAPHQL-FWD", "METADATA_PROJECTION"),
+        "E6I-16-ASAM-MDF": ("E6I-S-ASAM-MDF-FWD", "SYNTHETIC_EXCHANGE"),
+        "E6I-24-DBC": ("E6I-S-DBC-FWD", "METADATA_PROJECTION"),
+        "E6I-28-MQTT": ("E6I-S-MQTT-FWD", "METADATA_PROJECTION"),
+    }
+
     @classmethod
     def setUpClass(cls) -> None:
         from engineering.integration.oaif import edition6_interop_ledger as surface
         cls.surface = surface
+        cls.rows = json.loads(LEDGER_PATH.read_text(encoding="utf-8"))["rows"]
+        cls.catalogue = sorted((r for r in cls.rows if r["kind"] == "catalogue"),
+                               key=lambda r: r["id"])
+
+    def _classify(self) -> tuple:
+        """Split every catalogue row into (admitting, refusing) by asking the live surface."""
+        admit, refuse = [], []
+        for row in self.catalogue:
+            try:
+                admit.append((row["id"], self.surface.require_admitted(
+                    row["target"], row["edition"], row["selector"])))
+            except self.surface.InteropRefusal as caught:
+                refuse.append((row["id"], caught))
+        return admit, refuse
+
+    def _admissible_tuples(self) -> set:
+        """Catalogue tuples for which the ledger holds a row at or above METADATA_PROJECTION."""
+        floor = self.surface.tier_rank("METADATA_PROJECTION")
+        return {(r["target"], r["edition"], r["selector"]) for r in self.rows
+                if self.surface.tier_rank(r["evidence_tier"]) >= floor}
+
+    def test_the_surface_partitions_the_catalogue_and_the_split_is_derivable(self) -> None:
+        """Admission follows the rows, not a hand-kept list -- and the census pins how many do.
+
+        Rewritten 2026-12-30 (interoperability wave A). This class used to hardcode five tuples and
+        assert all five refused; four of them had become admissible, which is the outcome the ledger
+        exists to record. Asserting a fixed list of refusals cannot distinguish "still unsupported"
+        from "silently dropped from the test", so the split is now derived from the rows and the
+        assertion is that the derivation and the live surface agree for every one of the 32 catalogue
+        tuples. The counts stay pinned so an empty partition still fails.
+        """
+        admit, refuse = self._classify()
+        admissible = self._admissible_tuples()
+        self.assertEqual((len(admit), len(refuse)), (11, 21),
+                         f"the admitted/refusing split moved: admitted "
+                         f"{sorted(a for a, _ in admit)}")
+        self.assertEqual(len(admit) + len(refuse), len(self.catalogue),
+                         "a catalogue tuple neither admitted nor refused: a third state appeared")
+        for catalog_id, admitted in admit:
+            source = next(r for r in self.catalogue if r["id"] == catalog_id)
+            with self.subTest(catalog=catalog_id):
+                self.assertIn((source["target"], source["edition"], source["selector"]), admissible,
+                              f"{catalog_id} admits but no row of that tuple is tiered")
+                self.assertEqual((admitted["target"], admitted["edition"], admitted["selector"]),
+                                 (source["target"], source["edition"], source["selector"]),
+                                 f"{catalog_id} admitted a different tuple than the catalogue declares")
+        for catalog_id, caught in refuse:
+            source = next(r for r in self.catalogue if r["id"] == catalog_id)
+            with self.subTest(catalog=catalog_id):
+                self.assertNotIn((source["target"], source["edition"], source["selector"]),
+                                 admissible, f"{catalog_id} refuses while a tiered row exists")
+                self.assertEqual("INTEROP_UNSUPPORTED", caught.reason)
 
     def test_catalogue_only_targets_refuse_and_name_the_missing_authority(self) -> None:
-        for target, edition, selector in (("DDS", "OMG DDS 1.4", "/vehicle/speed"),
-                                          ("MQTT", "5.0", "vehicle/speed"),
-                                          ("DBC", "OAIF DBC subset 1", "291:0:16"),
-                                          ("GraphQL", "October 2021", "Speed"),
-                                          ("OPC UA", "1.05", "ns=1;i=2")):
-            with self.subTest(target=target):
-                with self.assertRaises(self.surface.InteropRefusal) as caught:
-                    self.surface.require_admitted(target, edition, selector)
-                message = str(caught.exception)
+        """Every refusing tuple must name the rule and the gap, not merely decline."""
+        _, refuse = self._classify()
+        self.assertGreaterEqual(len(refuse), 20, "the refusing partition went vacuously small")
+        for catalog_id, caught in refuse:
+            with self.subTest(catalog=catalog_id):
+                message = str(caught)
                 self.assertIn("INTEROP_UNSUPPORTED", message)
                 self.assertIn("no native protocol support", message,
                               "the refusal must cite the rule it is holding, not just decline")
                 self.assertIn("Missing authority", message)
                 self.assertNotIn("Traceback", message)
+
+    def test_wave_a_admits_forward_at_the_recorded_tier_and_still_refuses_inverse(self) -> None:
+        """The six claims wave A makes, each pinned to a row, a tier and a still-closed reverse leg.
+
+        Admitting a forward projection must not quietly grant the reverse one: LANGUAGE.md:46 allows a
+        reverse lookup only for an unambiguous Vehicle.Speed entry, and none of these six tuples is
+        that. A row that inflates its own tier, or an FWD row that opens the inverse direction, fails
+        here rather than in review.
+        """
+        for catalog_id, (row_id, tier) in sorted(self.WAVE_A_ADMITTED.items()):
+            with self.subTest(catalog=catalog_id):
+                source = next(r for r in self.catalogue if r["id"] == catalog_id)
+                admitted = self.surface.require_admitted(source["target"], source["edition"],
+                                                         source["selector"])
+                self.assertEqual(admitted["id"], row_id)
+                self.assertEqual(admitted["evidence_tier"], tier,
+                                 f"{row_id} admits at a tier other than the ledger row's")
+                self.assertEqual(self.surface.tier_rank(admitted["evidence_tier"]),
+                                 self.surface.tier_rank(tier))
+                with self.assertRaises(self.surface.InteropRefusal) as caught:
+                    self.surface.require_admitted(source["target"], source["edition"],
+                                                  source["selector"], direction="in")
+                self.assertEqual("INVERSE_REFUSED", caught.exception.reason)
+                self.assertIn("LANGUAGE.md:46", str(caught.exception))
+        _, refuse = self._classify()
+        self.assertFalse({cid for cid, _ in refuse} & set(self.WAVE_A_ADMITTED),
+                         "a wave A tuple is back in the refusing partition")
 
     def test_unknown_tuples_refuse_before_any_projection_is_attempted(self) -> None:
         with self.assertRaises(self.surface.InteropRefusal) as caught:

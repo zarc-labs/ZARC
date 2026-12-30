@@ -715,7 +715,27 @@ class EditionSixBinding(unittest.TestCase):
         if verdict["status"] == "REFUSED":
             self.assertTrue(verdict["reason"])
             self.assertIsInstance(InteropRefusal("X", "y"), ValueError)
-        self.assertEqual(verdict["row_tier"], cdr.ledger_row()["evidence_tier"])
+            self.assertEqual(verdict["row_tier"], cdr.ledger_row()["evidence_tier"])
+            self.assertIsNone(verdict["admitted_row_id"])
+        else:
+            # Admitting the projection row must not re-grade the authority row it was decided beside.
+            # Re-pinned 2026-12-30 (interoperability wave A): the equality this test used to assert held
+            # only because the pinned row was the sole row for the tuple, so the refused branch was the
+            # only one that ever ran. Both rows are now pinned separately.
+            pinned = cdr.ledger_row()
+            admitted = next(row for row in cdr.ledger_authority().load_ledger()["rows"]
+                            if row["id"] == verdict["admitted_row_id"])
+            self.assertEqual(verdict["admitted_row_id"], "E6I-S-DDS-XTYPES-FWD")
+            self.assertEqual(verdict["row_tier"], admitted["evidence_tier"])
+            self.assertEqual(admitted["evidence_tier"], "SYNTHETIC_EXCHANGE")
+            self.assertEqual(verdict["authority_row_id"], pinned["id"])
+            self.assertEqual(verdict["authority_tier"], pinned["evidence_tier"])
+            self.assertEqual(verdict["authority_tier"], "DECLARATION",
+                             "the catalogue authority for this tuple stopped saying DECLARATION")
+            self.assertEqual(verdict["authority_binding_surface"], pinned["binding_surface"])
+            self.assertEqual((admitted["target"], admitted["edition"], admitted["selector"]),
+                             (pinned["target"], pinned["edition"], pinned["selector"]),
+                             "the admitted row is not the same tuple as the pinned authority")
         projected = cdr.project_speed(7)
         self.assertEqual(projected["ledger_admission"], verdict)
         self.assertEqual(projected["scope"], "ZARC_XCDR2_ARTIFACT_NOT_A_DDS_SAMPLE")

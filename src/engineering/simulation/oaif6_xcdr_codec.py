@@ -773,22 +773,29 @@ def unit_factor(from_unit, to_unit):
 def admission_verdict():
     """Where the ledger's own admission gate stands for this tuple, as a value, never an exception.
 
-    The row is graded ``DECLARATION``/``ABSENT`` as of 2026-12-30, so the ledger's
-    ``require_admitted`` refuses it: this module's artifacts carry that verdict so a reader cannot
-    mistake a working encoder for an admitted projection.
+    Written 2026-12-30 stating that the row is graded ``DECLARATION``/``ABSENT``, so
+    ``require_admitted`` refuses it. CORRECTION the same day (interoperability wave A): the ledger now
+    carries ``E6I-S-DDS-XTYPES-FWD`` for this tuple at ``SYNTHETIC_EXCHANGE``, so the gate admits it.
+    That is why the verdict reports both rows. The pinned authority row stays ``DECLARATION`` --
+    LANGUAGE.md:46 confines the credit to the projection, and an admitted projection is not native DDS
+    support, which the artifact says in its own fields (``scope``, ``native_protocol_support``). A reader
+    can therefore never mistake a working encoder for an admitted protocol stack: ``row_tier`` names the
+    tier the verdict was decided on, and ``authority_tier`` names what the catalogue still declares.
     """
     ledger = ledger_authority()
     row = ledger_row()
+    verdict = {"status": None, "reason": None, "detail": "",
+               "authority_row_id": row["id"], "authority_tier": row["evidence_tier"],
+               "authority_binding_surface": row["binding_surface"], "admitted_row_id": None}
     try:
         admitted = ledger.require_admitted(row["target"], row["edition"], row["selector"],
                                            row.get("direction", "out"))
     except ledger.InteropRefusal as exc:
-        return {"status": "REFUSED", "reason": exc.reason,
-                "detail": str(exc), "row_tier": row["evidence_tier"],
-                "row_binding_surface": row["binding_surface"]}
-    return {"status": "ADMITTED", "reason": None, "detail": "",
-            "row_tier": admitted["evidence_tier"],
-            "row_binding_surface": admitted["binding_surface"]}
+        return dict(verdict, status="REFUSED", reason=exc.reason, detail=str(exc),
+                    row_tier=row["evidence_tier"], row_binding_surface=row["binding_surface"])
+    return dict(verdict, status="ADMITTED", reason=None, detail="",
+                admitted_row_id=admitted["id"], row_tier=admitted["evidence_tier"],
+                row_binding_surface=admitted["binding_surface"])
 
 
 def speed_type():

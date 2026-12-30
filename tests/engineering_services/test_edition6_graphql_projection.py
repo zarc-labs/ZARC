@@ -131,7 +131,15 @@ class Edition6GraphqlProjectionTest(unittest.TestCase):
         result = project_pinned(str(row["edition"]), str(row["selector"]))
         self.assertEqual("zarc.oaif6-graphql-projection/1", result["schema"])
         self.assertEqual(1, result["row_count"])
-        self.assertEqual(LEDGER_ROW_ID, result["ledger_row_id"])
+        # Interoperability wave A of 2026-12-30 added E6I-S-GRAPHQL-FWD, so the row the projection is
+        # performed under and the catalogue row that declares the tuple are now two different rows. The
+        # assertion pins both: an artifact that quietly reported only the admitting row would read as a
+        # promotion of E6I-14-GRAPHQL, which the ledger's own ceiling law forbids.
+        self.assertEqual(LEDGER_ROW_ID, result["authority_row_id"])
+        self.assertEqual("E6I-S-GRAPHQL-FWD", result["ledger_row_id"])
+        self.assertEqual(register_row()["evidence_tier"], result["authority_evidence_tier"])
+        self.assertEqual("DECLARATION", result["authority_evidence_tier"])
+        self.assertEqual("METADATA_PROJECTION", result["ledger_evidence_tier"])
         self.assertEqual("edition6/mappings.json", result["authority_source"])
         back = read_back(result["sdl"])
         self.assertEqual(1, len(back))
