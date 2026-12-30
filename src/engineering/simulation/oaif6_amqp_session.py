@@ -388,7 +388,22 @@ class Session:
 
     def _settle(self, channel: int, tag: int, multiple: bool, *, acknowledged: bool,
                 requeue: bool) -> list[bytes]:
-        held = sorted(held_tag for held_tag in self.unacked if held_tag <= tag) if multiple else [tag]
+        if multiple:
+            # Fix 2 of the successor pass. With ``multiple`` the method used to filter the outstanding
+            # tags down to ``<= tag`` and answer with nothing, so a tag this connection never issued
+            # retired every real acknowledgement below it -- the precise failure this class's docstring
+            # says must not happen ("a made-up tag must not be answered with silence"). An unissued
+            # tag refuses on both branches of the law now, not just the single-ack branch. Tag 0 is the
+            # spec's own "every outstanding delivery" sentinel and used to settle nothing at all.
+            require(tag <= self.delivery_tag, "DELIVERY_UNKNOWN",
+                    f"an acknowledgement names delivery tag {tag} with multiple set, but this connection"
+                    f" has issued tags only up to {self.delivery_tag}: settling every outstanding tag"
+                    f" {sorted(self.unacked)} on the strength of a tag that never existed would retire"
+                    " real deliveries on a phantom claim")
+            ceiling = self.delivery_tag if tag == 0 else tag
+            held = sorted(held_tag for held_tag in self.unacked if held_tag <= ceiling)
+        else:
+            held = [tag]
         for target in held:
             require(target in self.unacked, "DELIVERY_UNKNOWN",
                     f"an acknowledgement names delivery tag {target}, which this connection never issued"
@@ -641,11 +656,15 @@ class Link:
 # --------------------------------------------------------------------------- #
 #: The fields a catalogue or ledger row must state before ZARC will key a frame
 #: layer to it. Read from the row at call time, never restated from memory.
-ROW_FIELDS = ("id", "target", "edition", "selector", "member", "datatype", "unit", "meaning")
+#: ``direction`` is in this list deliberately: the law below reads it, and a row that
+#: omits it must arrive as a typed ``ROW_FIELD_MISSING`` refusal rather than a bare
+#: ``KeyError`` escaping through the ledger's own dict -- the module docstring's rule is
+#: that no stdlib exception type leaves this layer, and until the successor pass it did.
+ROW_FIELDS = ("id", "target", "edition", "selector", "member", "datatype", "unit", "meaning",
+              "direction")
 #: What an Edition 6 AMQP projection must name as lost. The row says ``delivery``.
 REQUIRED_ROW_LOSS = ("delivery",)
 REQUIRED_ROW_PRESERVATION = ("meaning",)
-AMQP_TARGET = "AMQP"
 #: Printed wherever a claim would need a real server: ZARC cannot say a message was
 #: queued, so it says what it did not do instead of staying quiet.
 NOT_RUN = "NOT_RUN_NO_BROKER_IN_SCOPE"

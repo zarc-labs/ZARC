@@ -429,6 +429,16 @@ def decode_frame(raw: bytes, offset: int = 0, *, frame_max: int = DEFAULT_FRAME_
     require(size > 0 or frame_type == FRAME_HEARTBEAT, "FRAME_TOO_SMALL",
             f"{where} is a {FRAME_TYPE_NAMES[frame_type]} frame with a zero-length payload: only a"
             " heartbeat may be empty")
+    if frame_type == FRAME_HEARTBEAT:
+        # Fix 1 of the successor pass. ``encode_frame`` refuses a heartbeat that is not all-zero on
+        # channel 0, and ``Session.handle`` claims the same law, but the framing gate accepted
+        # ``type=8 channel=1 size=4``. A keep-alive ZARC will not build must not be a keep-alive it
+        # will answer, or the one place the law is enforced is the one place no caller goes through.
+        require(channel == CHANNEL_CONNECTION and size == 0, "HEARTBEAT_MALFORMED",
+                f"{where} is a heartbeat on channel {channel} carrying {size} payload octets: 0-9-1 sends"
+                f" an all-zero heartbeat on channel {CHANNEL_CONNECTION} with an empty payload, and ZARC's"
+                " encoder refuses to build any other, so a peer that sends one is out of step with the"
+                " frame stream and is refused rather than answered")
     whole = _take(raw, offset, FRAME_ENVELOPE.size + size + 1, f"{where} body")
     require(whole[-1] == FRAME_END, "FRAME_END_INVALID",
             f"{where} ends with 0x{whole[-1]:02X} instead of 0x{FRAME_END:02X}: the frame-end marker is"
@@ -510,7 +520,6 @@ class FrameReader:
 #: b bit, s short string, S long string, F field table.
 ARG_CODES = {"o": ">B", "e": ">H", "l": ">I", "q": ">Q"}
 ARG_WIDTHS = {"o": 8, "e": 16, "l": 32, "q": 64}
-CLASS_IDS = {"connection": 10, "channel": 20, "exchange": 40, "queue": 50, "basic": 60}
 #: (class id, method id) -> (class name, method name, argument spec in wire order).
 METHODS = {
     (10, 10): ("connection", "start", (("o", "version-major"), ("o", "version-minor"),
@@ -565,15 +574,6 @@ METHODS = {
     (60, 120): ("basic", "nack", (("q", "delivery-tag"), ("b", "multiple"), ("b", "requeue"))),
 }
 METHOD_NAMES = {f"{name}.{method}": key for key, (name, method, _) in METHODS.items()}
-#: The reply codes ZARC emits, with the rule behind each one.
-REPLY_CODES = {200: "success", 312: "no-route", 404: "not-found", 503: "command-invalid",
-               505: "unexpected-frame", 530: "not-allowed", 540: "not-implemented", 541: "internal-error"}
-#: Which reply each request method gets on success; no-wait suppresses it.
-SUCCESS_REPLIES = {"exchange.declare": "exchange.declare-ok", "queue.declare": "queue.declare-ok",
-                   "queue.bind": "queue.bind-ok", "basic.qos": "basic.qos-ok",
-                   "basic.consume": "basic.consume-ok", "exchange.delete": "exchange.delete-ok",
-                   "channel.open": "channel.open-ok", "channel.close": "channel.close-ok",
-                   "connection.close": "connection.close-ok"}
 
 
 def method_pair(name: str) -> tuple[int, int]:

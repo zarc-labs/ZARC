@@ -102,6 +102,22 @@ class FrameEnvelopeTests(unittest.TestCase):
         self.assertEqual(raw, b"\x08\x00\x00\x00\x00\x00\x00\xce")
         self.assertEqual(len(raw), FRAME_OVERHEAD)
 
+    def test_decoded_heartbeat_must_be_all_zero_like_the_encoder_builds_it(self):
+        def heartbeat(channel, size, payload=b""):
+            return (bytes([FRAME_HEARTBEAT]) + channel.to_bytes(2, "big") + size.to_bytes(4, "big")
+                    + payload + bytes([FRAME_END]))
+
+        self.assertEqual(decode_frame(heartbeat(0, 0))[0]["size"], 0)
+        self.assertEqual(len(heartbeat(0, 0)), FRAME_OVERHEAD)
+        for case in (heartbeat(1, 0), heartbeat(0, 4, b"\xde\xad\xbe\xef")):
+            with self.subTest(frame=case.hex()):
+                with self.assertRaises(AmqpRefusal) as caught:
+                    decode_frame(case)
+                self.assertEqual(caught.exception.reason, "HEARTBEAT_MALFORMED")
+        with self.assertRaises(AmqpRefusal) as caught:
+            encode_frame(FRAME_HEARTBEAT, 1, b"")
+        self.assertEqual(caught.exception.reason, "HEARTBEAT_MALFORMED")
+
     def test_publish_method_frame_bits_are_packed_least_significant_first(self):
         raw = encode_method("basic.publish", {"reserved-1": 0, "exchange": "",
                                              "routing-key": "a.b", "mandatory": True,
@@ -204,6 +220,20 @@ class StreamingReaderTests(unittest.TestCase):
         first.shutdown(socket.SHUT_WR)
         with self.assertRaises(AmqpRefusal) as caught:
             FrameReader(second.recv).read_frame()
+        self.assertEqual(caught.exception.reason, "TRANSPORT_CLOSED")
+
+    def test_one_read_splits_the_envelope_and_another_carries_two_frames(self):
+        method = encode_frame(FRAME_METHOD, 1, bytes.fromhex("003c002800000003612e6201"))
+        bodies = (encode_frame(FRAME_BODY, 1, b"pqrs"), encode_frame(FRAME_BODY, 1, b"tuvwx"))
+        self.assertEqual(len(method), 7 + 12 + 1)
+        stream = iter([method[:4], method[4:] + bodies[0] + bodies[1], b""])
+        reader = FrameReader(lambda size: next(stream), chunk=64)
+        self.assertEqual(reader.read_frame()["type_name"], "METHOD")
+        self.assertEqual(reader.read_frame()["payload"], b"pqrs")
+        self.assertEqual(reader.read_frame()["payload"], b"tuvwx")
+        self.assertEqual(reader.frames_read, 3)
+        with self.assertRaises(AmqpRefusal) as caught:
+            reader.read_frame()
         self.assertEqual(caught.exception.reason, "TRANSPORT_CLOSED")
 
     def test_reader_refuses_a_frame_over_the_negotiated_ceiling(self):
@@ -792,6 +822,30 @@ class SessionStateTests(unittest.TestCase):
         self.assertEqual(caught.exception.reason, "DELIVERY_UNKNOWN")
         self.assertEqual(self.session.delivered[0]["acknowledged"], True)
 
+    def test_multiple_ack_naming_a_never_issued_tag_refuses(self):
+        self.handoff()
+        self.declare()
+        self.publish("", "q", b"payload")
+        self.get()
+        self.assertEqual((self.session.delivery_tag, sorted(self.session.unacked)), (1, [1]))
+        with self.assertRaises(AmqpRefusal) as caught:
+            self.session.handle(self.frame("basic.ack", {"delivery-tag": 99, "multiple": True}, 1))
+        self.assertEqual(caught.exception.reason, "DELIVERY_UNKNOWN")
+        self.assertEqual(sorted(self.session.unacked), [1],
+                         "a phantom tag must not retire the real outstanding delivery")
+        self.assertNotIn("acknowledged", self.session.delivered[0])
+
+    def test_delivery_tag_zero_with_multiple_settles_every_outstanding_delivery(self):
+        self.handoff()
+        self.declare()
+        for text in (b"one", b"two"):
+            self.publish("", "q", text)
+            self.get()
+        self.assertEqual(sorted(self.session.unacked), [1, 2])
+        self.session.handle(self.frame("basic.ack", {"delivery-tag": 0, "multiple": True}, 1))
+        self.assertEqual(self.session.unacked, {})
+        self.assertEqual([held["acknowledged"] for held in self.session.delivered], [True, True])
+
     def test_nack_requeues_and_redelivers(self):
         self.handoff()
         self.declare()
@@ -951,6 +1005,14 @@ class Edition6RowTests(unittest.TestCase):
         with self.assertRaises(AmqpRefusal) as caught:
             bind_edition6_row("not a row")
         self.assertEqual(caught.exception.reason, "ROW_TYPE")
+
+    def test_row_without_a_direction_refuses_as_a_typed_refusal(self):
+        stripped = {key: value for key, value in fake_row().items() if key != "direction"}
+        self.assertNotIn("direction", stripped)
+        with self.assertRaises(AmqpRefusal) as caught:
+            bind_edition6_row(stripped)
+        self.assertEqual(caught.exception.reason, "ROW_FIELD_MISSING")
+        self.assertIn("direction", str(caught.exception))
 
     def test_unit_one_admits_no_conversion(self):
         row = fake_row()
