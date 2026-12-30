@@ -86,6 +86,70 @@ class ChunkFraming(unittest.TestCase):
             svc.decode_chunks([b"MSG\x00C0" + bytes(18)], maximum_chunk=0)
         self.assertEqual(caught.exception.reason, "CHUNK_SIZE_ZERO")
 
+    def test_declared_size_below_the_header_refuses_in_both_directions(self):
+        """Wave C repair 1: the decoder enforces the encoder's floor, under the encoder's token.
+
+        Before the repair a peer header claiming ``message_size = 1`` parsed cleanly here and only failed
+        later in ``decode_chunks`` under ``CHUNK_SIZE_LIES`` -- a name that does not describe "smaller than
+        the header itself". Both directions now state one floor of ``CHUNK_HEADER_BYTES`` and one token.
+        A declared zero keeps ``CHUNK_SIZE_ZERO`` (``test_chunk_size_zero_refuses`` pins that, and a zero is
+        a contradiction rather than a short message), so no token is renamed here.
+        """
+        for size in (1, 23):
+            raw = b"MSG\x00C0" + struct.pack("<IIII", 1, 2, 3, size) + b"\x00\x00"
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.parse_chunk_header(raw)
+            self.assertEqual(caught.exception.reason, "CHUNK_SIZE_TOO_SMALL", f"size {size} parsed")
+            self.assertIn(f"message_size {size}", str(caught.exception))
+            self.assertIn(str(svc.CHUNK_HEADER_BYTES), str(caught.exception))
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.decode_chunks([raw], maximum_chunk=64)
+            self.assertEqual(caught.exception.reason, "CHUNK_SIZE_TOO_SMALL",
+                             f"size {size} reached the aggregate law")
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.chunk_header("MSG", "C", 1, 2, 3, 1)
+        self.assertEqual(caught.exception.reason, "CHUNK_SIZE_TOO_SMALL")
+        self.assertIn("message_size 1", str(caught.exception))
+        # positive control: declaring exactly the header's own length is a legal empty-body message
+        legal = b"MSG\x00C0" + struct.pack("<IIII", 1, 2, 3, svc.CHUNK_HEADER_BYTES) + b"\x00\x00"
+        self.assertEqual(svc.parse_chunk_header(legal)["message_size"], svc.CHUNK_HEADER_BYTES)
+        self.assertEqual(svc.decode_chunks([legal])["body_size"], 0)
+
+    def test_intermediate_chunk_laws_report_under_their_own_predicates(self):
+        """Wave C repair 2: a length fault and a position fault are named apart, tokens unchanged.
+
+        ``CHUNK_INTERMEDIATE_SHORT` carried the fused condition ``chunk_type == "A" and payload ==
+        maximum_chunk``, so the length token could in principle be printed for a position fault. Measured
+        here, before the split and after it: the misplaced-final inputs are refused by
+        ``CHUNK_FINAL_NOT_LAST``, which runs first, so the type conjunct had no reachable false branch. The
+        split therefore moves no input between tokens -- it retires the claim that this token ever named a
+        position fault, and keeps both pinned behaviours.
+        """
+        body = b"z" * 200
+
+        def head(kind, total=296):
+            return svc.chunk_header("MSG", kind, 0, 1, 1, total)
+
+        short = [head("A") + body[:54], head("A") + body[54:118], head("A") + body[118:182],
+                 head("C") + body[182:]]
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.decode_chunks(short, maximum_chunk=64)
+        self.assertEqual(caught.exception.reason, "CHUNK_INTERMEDIATE_SHORT")
+        self.assertIn("54", str(caught.exception))
+        self.assertIn("64", str(caught.exception))
+        self.assertNotIn("chunk type", str(caught.exception))
+        # a final chunk in the middle, with a full payload and with a short one: both are position faults
+        misplaced = [head("C", 232) + body[:64], head("A", 232) + body[64:128], head("A", 232) + body[128:160]]
+        misplaced_short = [head("C", 254) + body[:54], head("A", 254) + body[54:118],
+                           head("A", 254) + body[118:182]]
+        for probe in (misplaced, misplaced_short):
+            # control: the declared size is exact, so the aggregate law cannot be what refuses here
+            self.assertEqual(sum(len(chunk) for chunk in probe), struct.unpack("<I", probe[0][18:22])[0])
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.decode_chunks(probe, maximum_chunk=64)
+            self.assertEqual(caught.exception.reason, "CHUNK_FINAL_NOT_LAST")
+            self.assertNotIn("payload byte(s) against", str(caught.exception))
+
     def test_oversized_chunk_refuses(self):
         chunk = b"MSG\x00C0" + struct.pack("<IIII", 1, 2, 3, 24 + 65) + b"\x00\x00" + b"y" * 65
         with self.assertRaises(OpcuaRefusal) as caught:
@@ -652,6 +716,82 @@ class EditionSixRowBinding(unittest.TestCase):
         self.assertEqual(caught.exception.reason, "TYPE_UNRESOLVED")
         self.assertIn("@Sample", str(caught.exception))
         self.assertEqual(svc.row_authority(svc.ledger_row())["datatype"], "uint16")
+
+    def test_row_authority_refuses_a_requested_unit_conversion(self):
+        """Wave C repair 3b: the unit guard now has a call path whose operand can differ.
+
+        The module only ever asked ``conversion_factor(row["unit"], row["unit"])``, and the ledger returns
+        ``Decimal(1)`` on that identity before consulting any table
+        (``edition6_interop_ledger.py:245-246``), so ``UNIT_CONVERSION_INADMISSIBLE`` had no reachable
+        false branch. ``to_unit`` routes the row's real unit through the authority: a pair the authority
+        converts at all must still come back at 1 for this binding, which carries the row's unit unchanged,
+        and a pair it refuses is reported under the row's own token rather than as a missing authority.
+        The default path is unchanged, so the identity self-check and every wave-B pin stay in force.
+        """
+        row = svc.ledger_row()
+        self.assertEqual(svc.row_authority(row)["conversion_factor"], "1")
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.row_authority(row, to_unit="m/s")
+        self.assertEqual(caught.exception.reason, "UNIT_CONVERSION_INADMISSIBLE")
+        self.assertIn(row["unit"], str(caught.exception))
+        self.assertIn("m/s", str(caught.exception))
+        self.assertIn("CONVERSION_UNSUPPORTED", str(caught.exception))
+        # asking for the unit the row already states is still the identity, not a refusal
+        self.assertEqual(svc.row_authority(row, to_unit=row["unit"])["conversion_factor"], "1")
+        # and the live no-conversion law is still reachable through its own helper
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.unit_factor(row["unit"], "m/s")
+        self.assertEqual(caught.exception.reason, "UNIT_CONVERSION_REFUSED")
+
+    def test_primitive_law_is_enforced_at_the_authority_call_not_at_the_self_check(self):
+        """Wave C repair 3c: where the primitive law actually sits, measured on the tree.
+
+        ``DATATYPE_NOT_PRIMITIVE`` compares ``resolve_named_type({"types": []}, ...)``, and against an empty
+        contract every resolvable name returns itself (``edition6_interop_ledger.py:274``) -- the guard is an
+        invariant self-check, kept and now documented as one. The live protection is the same authority
+        call refusing a name the pinned schema does not enumerate, which surfaces as
+        ``AUTHORITY_UNAVAILABLE`` with the authority's own token inside the detail.
+        """
+        row = svc.ledger_row()
+        for datatype, authority_token in (("NotAPrimitive", "TYPE_UNSUPPORTED"),
+                                          ("@Sample", "TYPE_UNRESOLVED")):
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.row_authority({**row, "datatype": datatype})
+            self.assertEqual(caught.exception.reason, "AUTHORITY_UNAVAILABLE", datatype)
+            self.assertIn(datatype, str(caught.exception))
+            self.assertIn(authority_token, str(caught.exception))
+        self.assertEqual(svc.row_authority(row)["datatype"], row["datatype"])
+
+    def test_namespace_registration_scope_leaves_no_state_behind(self):
+        """Wave C repair 4: a success-path registration can now be bounded, refusals untouched.
+
+        ``REGISTERED_NAMESPACES`` is module-global and only ever grew, which is why the wave-B file
+        hand-restored index 2 instead of testing a successful registration. The scope helper snapshots the
+        table and restores it on exit; it adds no bound and changes no refusal, which is what the body
+        asserts inside the scope as well as around it.
+        """
+        before = dict(svc.REGISTERED_NAMESPACES)
+        with svc.namespace_registration(9, "urn:zarc-labs:wave-c-scope") as registered:
+            self.assertEqual(registered["uri"], "urn:zarc-labs:wave-c-scope")
+            self.assertEqual(registered["declaration"], "ZARC_SYNTHETIC_NAMESPACE")
+            self.assertEqual(svc.require_registered_namespace(9), "urn:zarc-labs:wave-c-scope")
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.register_namespace(9, "urn:zarc-labs:other-uri")
+            self.assertEqual(caught.exception.reason, "NAMESPACE_CONFLICT")
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.register_namespace(0, "urn:zarc-labs:zero")
+            self.assertEqual(caught.exception.reason, "NAMESPACE_RESERVED")
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.register_namespace(9, "http://example.invalid/UA")
+            self.assertEqual(caught.exception.reason, "NAMESPACE_URI_INVALID")
+        self.assertEqual(dict(svc.REGISTERED_NAMESPACES), before)
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.require_registered_namespace(9)
+        self.assertEqual(caught.exception.reason, "NAMESPACE_UNREGISTERED")
+        with svc.namespace_registration(9, "urn:zarc-labs:wave-c-scope"):
+            with self.assertRaisesRegex(ValueError, "unwinds"):
+                raise ValueError("the scope unwinds on an exception too")
+        self.assertEqual(dict(svc.REGISTERED_NAMESPACES), before)
 
     def test_unit_law(self):
         row = svc.ledger_row()

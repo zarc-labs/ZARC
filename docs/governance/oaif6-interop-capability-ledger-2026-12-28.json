@@ -1746,7 +1746,7 @@
       ],
       "implementation": {
         "path": "src/engineering/simulation/oaif6_opcua_service.py",
-        "line": 750,
+        "line": 798,
         "symbol": "project_row_read_exchange"
       },
       "reference_cases": [
