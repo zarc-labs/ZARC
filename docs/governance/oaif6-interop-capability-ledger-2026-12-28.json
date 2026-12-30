@@ -2920,5 +2920,313 @@
     },
     "not_claimed": "No catalogue row is promoted by this wave and none moved: the tier census above is the same as the wave-A record. Adding a test that makes an existing law falsifiable is not evidence of a new capability; it is the precondition for ever claiming the old one. Nothing here says any target is supported, certified, conformant or qualified, and the every-file review register remains an inventory rather than a review: in the committed artifact docs/governance/audit-snapshots/2026-12-18-exact-revision-review-register.json, the summary keys tracked and content_accessed read 3,371 and 2 against this tree. The register is re-published as the last commit of this branch, which raises tracked by the tracked-file delta and leaves content_accessed untouched, so re-measure tracked there rather than trusting this line.",
     "provenance": "DELEGATED_AGENT_WAVE_B, executed by the Qoder agent for the ZARC owner. Review status NOT_RECORDED; no reviewer, approver or review_date is recorded."
+  },
+  "implementation_wave_c_2026-12-30": {
+    "recorded": "2026-12-30",
+    "campaign": "Edition 6 interoperability implementation wave C",
+    "branch": "interop/oaif6-wave-c-integration-2026-12-30",
+    "base": "148d06254",
+    "lanes": {
+      "amqp-fmi": {
+        "src_files": [
+          "src/engineering/simulation/oaif6_amqp_session.py",
+          "src/engineering/simulation/oaif6_fmi_description.py"
+        ],
+        "test_files": [
+          "tests/simulation/test_oaif6_amqp_frames.py",
+          "tests/simulation/test_oaif6_fmi_description.py"
+        ]
+      },
+      "document": {
+        "src_files": [
+          "src/engineering/integration/oaif/edition6_document_projection.py",
+          "src/engineering/integration/oaif/edition6_document_schema.py",
+          "src/engineering/integration/oaif/edition6_graphql_schema.py",
+          "src/engineering/simulation/oaif6_dbc_codec.py"
+        ],
+        "test_files": [
+          "tests/engineering_services/test_edition6_document_projection.py",
+          "tests/engineering_services/test_edition6_graphql_projection.py",
+          "tests/simulation/test_oaif6_dbc_codec.py"
+        ]
+      },
+      "doip": {
+        "src_files": [
+          "src/engineering/simulation/oaif6_doip_transport.py"
+        ],
+        "test_files": [
+          "tests/simulation/test_oaif6_doip_transport.py"
+        ]
+      },
+      "lin": {
+        "src_files": [
+          "src/engineering/simulation/oaif6_lin_frame.py",
+          "src/engineering/simulation/oaif6_lin_projection.py"
+        ],
+        "test_files": [
+          "tests/simulation/test_oaif6_lin_frame.py"
+        ]
+      },
+      "mdf": {
+        "src_files": [
+          "src/engineering/simulation/oaif6_mdf_record_data.py",
+          "src/engineering/simulation/oaif6_mdf_records.py"
+        ],
+        "test_files": [
+          "tests/simulation/test_oaif6_mdf_records.py"
+        ]
+      },
+      "mqtt": {
+        "src_files": [
+          "src/engineering/simulation/oaif6_mqtt_transport.py"
+        ],
+        "test_files": [
+          "tests/simulation/test_oaif6_mqtt_transport.py"
+        ]
+      },
+      "opcua-binary": {
+        "src_files": [
+          "src/engineering/simulation/oaif6_opcua_binary.py"
+        ],
+        "test_files": [
+          "tests/simulation/test_oaif6_opcua_binary.py"
+        ]
+      },
+      "opcua-service": {
+        "src_files": [
+          "src/engineering/simulation/oaif6_opcua_service.py"
+        ],
+        "test_files": [
+          "tests/simulation/test_oaif6_opcua_service.py"
+        ]
+      },
+      "protobuf-sparkplug": {
+        "src_files": [
+          "src/engineering/simulation/oaif6_protobuf_wire.py",
+          "src/engineering/simulation/oaif6_sparkplug_b.py"
+        ],
+        "test_files": [
+          "tests/simulation/test_oaif6_protobuf_wire.py",
+          "tests/simulation/test_oaif6_sparkplug_b.py"
+        ]
+      },
+      "uds-service": {
+        "src_files": [
+          "src/engineering/simulation/oaif6_uds_service.py"
+        ],
+        "test_files": [
+          "tests/simulation/test_oaif6_uds_service.py"
+        ]
+      },
+      "uds-transport": {
+        "src_files": [
+          "src/engineering/simulation/oaif6_uds_transport.py"
+        ],
+        "test_files": [
+          "tests/simulation/test_oaif6_uds_transport.py"
+        ]
+      }
+    },
+    "test_files": {
+      "tests/engineering_services/test_edition6_document_projection.py": {
+        "methods_before": 92,
+        "methods_after": 96,
+        "new_in_wave_c": false
+      },
+      "tests/engineering_services/test_edition6_graphql_projection.py": {
+        "methods_before": 48,
+        "methods_after": 49,
+        "new_in_wave_c": false
+      },
+      "tests/simulation/test_oaif6_amqp_frames.py": {
+        "methods_before": 87,
+        "methods_after": 89,
+        "new_in_wave_c": false
+      },
+      "tests/simulation/test_oaif6_dbc_codec.py": {
+        "methods_before": 32,
+        "methods_after": 32,
+        "new_in_wave_c": false
+      },
+      "tests/simulation/test_oaif6_doip_transport.py": {
+        "methods_before": 57,
+        "methods_after": 83,
+        "new_in_wave_c": false
+      },
+      "tests/simulation/test_oaif6_fmi_description.py": {
+        "methods_before": 50,
+        "methods_after": 51,
+        "new_in_wave_c": false
+      },
+      "tests/simulation/test_oaif6_lin_frame.py": {
+        "methods_before": 91,
+        "methods_after": 99,
+        "new_in_wave_c": false
+      },
+      "tests/simulation/test_oaif6_mdf_records.py": {
+        "methods_before": 97,
+        "methods_after": 111,
+        "new_in_wave_c": false
+      },
+      "tests/simulation/test_oaif6_mqtt_transport.py": {
+        "methods_before": 45,
+        "methods_after": 51,
+        "new_in_wave_c": false
+      },
+      "tests/simulation/test_oaif6_opcua_binary.py": {
+        "methods_before": 71,
+        "methods_after": 77,
+        "new_in_wave_c": false
+      },
+      "tests/simulation/test_oaif6_opcua_service.py": {
+        "methods_before": 57,
+        "methods_after": 62,
+        "new_in_wave_c": false
+      },
+      "tests/simulation/test_oaif6_protobuf_wire.py": {
+        "methods_before": 34,
+        "methods_after": 43,
+        "new_in_wave_c": false
+      },
+      "tests/simulation/test_oaif6_sparkplug_b.py": {
+        "methods_before": 29,
+        "methods_after": 34,
+        "new_in_wave_c": false
+      },
+      "tests/simulation/test_oaif6_uds_service.py": {
+        "methods_before": 121,
+        "methods_after": 132,
+        "new_in_wave_c": false
+      },
+      "tests/simulation/test_oaif6_uds_transport.py": {
+        "methods_before": 30,
+        "methods_after": 42,
+        "new_in_wave_c": false
+      }
+    },
+    "src_files": {
+      "src/engineering/integration/oaif/edition6_document_projection.py": {
+        "lines": 699
+      },
+      "src/engineering/integration/oaif/edition6_document_schema.py": {
+        "lines": 550
+      },
+      "src/engineering/integration/oaif/edition6_graphql_schema.py": {
+        "lines": 575
+      },
+      "src/engineering/simulation/oaif6_amqp_session.py": {
+        "lines": 899
+      },
+      "src/engineering/simulation/oaif6_dbc_codec.py": {
+        "lines": 822
+      },
+      "src/engineering/simulation/oaif6_doip_transport.py": {
+        "lines": 858
+      },
+      "src/engineering/simulation/oaif6_fmi_description.py": {
+        "lines": 972
+      },
+      "src/engineering/simulation/oaif6_lin_frame.py": {
+        "lines": 851
+      },
+      "src/engineering/simulation/oaif6_lin_projection.py": {
+        "lines": 178
+      },
+      "src/engineering/simulation/oaif6_mdf_record_data.py": {
+        "lines": 377
+      },
+      "src/engineering/simulation/oaif6_mdf_records.py": {
+        "lines": 772
+      },
+      "src/engineering/simulation/oaif6_mqtt_transport.py": {
+        "lines": 962
+      },
+      "src/engineering/simulation/oaif6_opcua_binary.py": {
+        "lines": 895
+      },
+      "src/engineering/simulation/oaif6_opcua_service.py": {
+        "lines": 894
+      },
+      "src/engineering/simulation/oaif6_protobuf_wire.py": {
+        "lines": 760
+      },
+      "src/engineering/simulation/oaif6_sparkplug_b.py": {
+        "lines": 776
+      },
+      "src/engineering/simulation/oaif6_uds_service.py": {
+        "lines": 888
+      },
+      "src/engineering/simulation/oaif6_uds_transport.py": {
+        "lines": 364
+      }
+    },
+    "row_citations": [
+      {
+        "row": "E6I-S-ASAM-MDF-FWD",
+        "lane": "mdf",
+        "tier": "SYNTHETIC_EXCHANGE",
+        "path": "src/engineering/simulation/oaif6_mdf_records.py",
+        "symbol": "write_edition6_file"
+      },
+      {
+        "row": "E6I-S-DBC-FWD",
+        "lane": "document",
+        "tier": "METADATA_PROJECTION",
+        "path": "src/engineering/simulation/oaif6_dbc_codec.py",
+        "symbol": "dbc_exchange"
+      },
+      {
+        "row": "E6I-S-MQTT-FWD",
+        "lane": "mqtt",
+        "tier": "METADATA_PROJECTION",
+        "path": "src/engineering/simulation/oaif6_mqtt_transport.py",
+        "symbol": "read_event_publish"
+      },
+      {
+        "row": "E6I-S-OPC-UA-FWD",
+        "lane": "opcua-service",
+        "tier": "SYNTHETIC_EXCHANGE",
+        "path": "src/engineering/simulation/oaif6_opcua_service.py",
+        "symbol": "project_row_read_exchange"
+      }
+    ],
+    "uncited_modules": [
+      "src/engineering/integration/oaif/edition6_document_projection.py",
+      "src/engineering/integration/oaif/edition6_document_schema.py",
+      "src/engineering/integration/oaif/edition6_graphql_schema.py",
+      "src/engineering/simulation/oaif6_amqp_session.py",
+      "src/engineering/simulation/oaif6_doip_transport.py",
+      "src/engineering/simulation/oaif6_fmi_description.py",
+      "src/engineering/simulation/oaif6_lin_frame.py",
+      "src/engineering/simulation/oaif6_lin_projection.py",
+      "src/engineering/simulation/oaif6_mdf_record_data.py",
+      "src/engineering/simulation/oaif6_opcua_binary.py",
+      "src/engineering/simulation/oaif6_protobuf_wire.py",
+      "src/engineering/simulation/oaif6_sparkplug_b.py",
+      "src/engineering/simulation/oaif6_uds_service.py",
+      "src/engineering/simulation/oaif6_uds_transport.py"
+    ],
+    "totals": {
+      "lanes": 11,
+      "files_touched": 33,
+      "src_modules": 18,
+      "test_files": 15,
+      "methods_before": 941,
+      "methods_after": 1051,
+      "methods_added": 110
+    },
+    "citations_repined": [
+      {
+        "row": "E6I-S-MQTT-FWD",
+        "path": "src/engineering/simulation/oaif6_mqtt_transport.py",
+        "symbol": "read_event_publish",
+        "before": 929,
+        "after": 936,
+        "instrument": "zonal-lab/interop-2026-12-30/repin-ledger-lines.py"
+      }
+    ],
+    "method": "Eleven lanes, each branched from 148d06254 and merged with --no-ff onto the wave-B tip so lane commits stay inspectable. Every number here was re-derived from the tree by zonal-lab/interop-2026-12-30/wave-c-record.py: methods_before from `git show 148d06254:<path>`, methods_after from the committed blob at HEAD, both with the repository's own predicate re.findall(r'def (test_[a-z0-9_]+)', blob). The lane table is reconciled against `git diff --name-only origin/pre-main..HEAD` and a mismatch aborts the write, so a file a lane touched cannot be omitted from the record. Two collisions were repaired rather than budgeted: PR #1894's SocketPairPortabilityTests refused the lane's explicit AF_INET pair at tests/simulation/test_oaif6_mqtt_transport.py:645 (now the family-less form every sibling fixture already uses), and one implementation.line citation moved 929 -> 936 when the lane inserted lines above the symbol it names. No row's tier, status, decision value, selector or ceiling moved in wave C, and no generated artifact was widened.",
+    "not_claimed": "A wave record is a census of what the code does, not a verdict on whether it conforms. Nothing here claims acceptance, certification, qualification or interoperability success; acceptance stays NOT RUN. `methods_after` counts test methods, not assertions, and a count is satisfied by a test that exists and dereferences a symbol, not by a lane report.",
+    "provenance": "DELEGATED_AGENT_WAVE_C, executed by the Qoder agent for the ZARC owner; review status NOT_RECORDED"
   }
 }
