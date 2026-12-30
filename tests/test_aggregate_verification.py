@@ -316,7 +316,14 @@ class AggregateVerificationTests(unittest.TestCase):
 
     def test_declared_gate_workflows_use_the_expected_gate_name(self):
         root = Path(__file__).resolve().parents[1] / ".github" / "workflows"
-        for name in set(GATE_WORKFLOWS) - set(DEFERRED_GATES):
+        named = set(GATE_WORKFLOWS) - set(DEFERRED_GATES)
+        # 50 of 50 declared gates are active at this revision. The guard exists because the walk is
+        # a set difference: making `absent_gate_workflows` report every gate deferred left this leg
+        # printing `Ran 1 test ... OK` having checked no workflow `name:` at all.
+        self.assertGreater(len(named), 1,
+                           "no declared gate is outside the deferred set, so this leg checks no "
+                           "workflow file's `name:` field")
+        for name in named:
             with self.subTest(workflow=name):
                 self.assertIn(f"\nname: {name}\n", (root / GATE_WORKFLOWS[name]).read_text(
                     encoding="utf-8"))

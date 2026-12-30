@@ -1256,7 +1256,14 @@ class DeclaredDependencyAgreementTests(unittest.TestCase):
 
     def test_the_guide_maps_every_manifest(self):
         guide = self.GUIDE.read_text(encoding="utf-8")
-        for path in sorted(DEPENDENCIES.glob("*")):
+        manifests = sorted(DEPENDENCIES.glob("*"))
+        # Ten manifests at this revision. The walk is over a directory listing, so it is vacuous
+        # when the listing is empty: moving `.github/dependencies` aside made this leg print
+        # `Ran 1 test ... OK` without checking a single name against the guide.
+        self.assertGreater(len(manifests), 1,
+                           "no dependency manifest is present, so the guide is certified to map "
+                           "an empty set")
+        for path in manifests:
             with self.subTest(manifest=path.name):
                 self.assertIn(path.name, guide,
                               f"{path.name} is provisioned by CI but the dependency map in "
