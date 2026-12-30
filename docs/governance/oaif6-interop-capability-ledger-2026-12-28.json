@@ -2034,7 +2034,7 @@
             "test_files": [
               "tests/simulation/test_oaif6_mqtt_transport.py"
             ],
-            "test_methods": 29,
+            "test_methods": 45,
             "strongest_citation": {
               "symbol": "read_event_publish",
               "line": 929,
@@ -2060,7 +2060,7 @@
             "test_files": [
               "tests/simulation/test_oaif6_dbc_codec.py"
             ],
-            "test_methods": 26,
+            "test_methods": 32,
             "strongest_citation": {
               "symbol": "edition6_row",
               "line": 677,
@@ -2086,16 +2086,17 @@
             "test_files": [
               "tests/simulation/test_oaif6_uds_service.py"
             ],
-            "test_methods": 59,
+            "test_methods": 121,
             "strongest_citation": null
           },
           {
             "path": "src/engineering/simulation/oaif6_uds_transport.py",
             "lines": 323,
             "test_files": [
-              "tests/simulation/test_oaif6_uds_service.py"
+              "tests/simulation/test_oaif6_uds_service.py",
+              "tests/simulation/test_oaif6_uds_transport.py"
             ],
-            "test_methods": 59,
+            "test_methods": 151,
             "strongest_citation": null
           }
         ],
@@ -2111,7 +2112,7 @@
             "test_files": [
               "tests/simulation/test_oaif6_doip_transport.py"
             ],
-            "test_methods": 38,
+            "test_methods": 57,
             "strongest_citation": null
           }
         ],
@@ -2127,7 +2128,7 @@
             "test_files": [
               "tests/simulation/test_oaif6_lin_frame.py"
             ],
-            "test_methods": 59,
+            "test_methods": 91,
             "strongest_citation": null
           },
           {
@@ -2136,7 +2137,7 @@
             "test_files": [
               "tests/simulation/test_oaif6_lin_frame.py"
             ],
-            "test_methods": 59,
+            "test_methods": 91,
             "strongest_citation": null,
             "split_note": "Moved out of `oaif6_lin_frame.py` by commit f7156f9bb on 2026-12-30 under `tests/test_module_size_ledger.py`, which keeps the 900-1000-line tier at four modules; the integrator's LIN identifier-domain repair carried the frame module from 871 to 909 lines and made it the fifth. The seam is the one the file already had: `encode_projection`, `decode_projection` and `round_trip` are the tuple-facing layer, and the byte model stays behind. One-directional import, so no new package edge."}
         ],
@@ -2152,7 +2153,7 @@
             "test_files": [
               "tests/simulation/test_oaif6_mdf_records.py"
             ],
-            "test_methods": 56,
+            "test_methods": 97,
             "strongest_citation": {
               "symbol": "write_edition6_file",
               "line": 717,
@@ -2168,7 +2169,7 @@
             "test_files": [
               "tests/simulation/test_oaif6_mdf_records.py"
             ],
-            "test_methods": 56,
+            "test_methods": 97,
             "strongest_citation": null
           }
         ],
@@ -2190,7 +2191,7 @@
               "tests/simulation/test_oaif6_protobuf_wire.py",
               "tests/simulation/test_oaif6_sparkplug_b.py"
             ],
-            "test_methods": 34,
+            "test_methods": 63,
             "strongest_citation": null
           }
         ],
@@ -2206,7 +2207,7 @@
             "test_files": [
               "tests/simulation/test_oaif6_sparkplug_b.py"
             ],
-            "test_methods": 13,
+            "test_methods": 29,
             "strongest_citation": null
           }
         ],
@@ -2222,7 +2223,7 @@
             "test_files": [
               "tests/simulation/test_oaif6_amqp_frames.py"
             ],
-            "test_methods": 75,
+            "test_methods": 87,
             "strongest_citation": null
           },
           {
@@ -2231,7 +2232,7 @@
             "test_files": [
               "tests/simulation/test_oaif6_amqp_frames.py"
             ],
-            "test_methods": 75,
+            "test_methods": 87,
             "strongest_citation": null
           }
         ],
@@ -2247,7 +2248,7 @@
             "test_files": [
               "tests/engineering_services/test_edition6_document_projection.py"
             ],
-            "test_methods": 81,
+            "test_methods": 92,
             "strongest_citation": null
           }
         ],
@@ -2279,7 +2280,7 @@
             "test_files": [
               "tests/engineering_services/test_edition6_graphql_projection.py"
             ],
-            "test_methods": 44,
+            "test_methods": 48,
             "strongest_citation": {
               "symbol": "project_pinned",
               "line": 258,
@@ -2295,7 +2296,7 @@
             "test_files": [
               "tests/engineering_services/test_edition6_graphql_projection.py"
             ],
-            "test_methods": 44,
+            "test_methods": 48,
             "strongest_citation": null
           }
         ],
@@ -2343,7 +2344,7 @@
             "test_files": [
               "tests/simulation/test_oaif6_opcua_service.py"
             ],
-            "test_methods": 31,
+            "test_methods": 57,
             "strongest_citation": {
               "symbol": "project_row_read_exchange",
               "line": 750,
@@ -2360,7 +2361,7 @@
               "tests/simulation/test_oaif6_opcua_binary.py",
               "tests/simulation/test_oaif6_opcua_service.py"
             ],
-            "test_methods": 69,
+            "test_methods": 128,
             "strongest_citation": null
           }
         ],
@@ -2381,7 +2382,7 @@
             "test_files": [
               "tests/simulation/test_oaif6_fmi_description.py"
             ],
-            "test_methods": 44,
+            "test_methods": 50,
             "strongest_citation": null
           }
         ],
