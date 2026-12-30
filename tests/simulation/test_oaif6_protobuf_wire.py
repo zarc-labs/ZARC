@@ -470,11 +470,12 @@ class OAIF6ProtobufWireTests(unittest.TestCase):
         self.assertEqual(decode_fixed_scalar("double", b"\x00" * 8), 0.0)
 
     def test_element_guard_refuses_a_varint_that_stops_inside_its_field(self):
-        # Live against the helper's contract, dead through the codec: decode_message derives ``end`` at
-        # oaif6_protobuf_wire.py:553 from packed_span (421-423), which returns exactly the width
-        # decode_varint reports for wire type 0, so the re-decode at :603 can never disagree with the
-        # caller's ``end``. Reported as a dead guard; the assertions here pin what the helper itself
-        # promises a caller that miscounts the field span.
+        # Wave B reported this live only against the helper's contract and dead through the codec:
+        # decode_message derived ``end`` from packed_span, which returns exactly the width decode_varint
+        # reports for wire type 0, so the re-decode could never disagree. Wave C gave decode_message a
+        # second, caller-side source of the extent (the ``bound`` limb), so the guard is reachable through
+        # the codec now -- see test_bounded_decode_refuses_a_varint_reaching_past_the_callers_bound -- and
+        # the assertions here still pin what the helper promises a caller that miscounts the field span.
         item = Field("v", 1, "uint32")
         buffer = b"\x08\x01\x02"
         self.assertEqual(_decode_element(item, buffer, 1, 2, b"\x01"), 1)
