@@ -1376,26 +1376,51 @@ def wave_blob(rev: str, rel: str):
     return None if proc.returncode else proc.stdout
 
 
-def wave_record_findings(record: dict) -> list[str]:
-    """Every way the wave records can disagree with the tree, returned as data instead of raised."""
+def wave_live_methods(rel: str):
+    """Test methods in the file as the working tree holds it now, or None if it is gone."""
+    path = REPO / rel
+    return None if not path.is_file() else wave_test_methods(path.read_text(encoding="utf-8"))
+
+
+def wave_record_findings(record: dict, live_counts: dict | None = None) -> list[str]:
+    """Every way the wave records can disagree with the tree, returned as data instead of raised.
+
+    `live_counts` exists for the mutation controls: it replaces the working-tree read for named paths so a
+    law about the live tree can be falsified without rewriting a tracked file on disk.
+    """
     findings: list[str] = []
     b, c = record.get(WAVE_B_KEY), record.get(WAVE_C_KEY)
     if not b or not c:
         return [f"missing wave record(s): {[k for k in (WAVE_B_KEY, WAVE_C_KEY) if not record.get(k)]}"]
     base = c["base"]
+    head = c.get("head")
+    overrides = dict(live_counts or {})
 
     lane_tests = {f for lane in c["lanes"].values() for f in lane["test_files"]}
     lane_src = {f for lane in c["lanes"].values() for f in lane["src_files"]}
 
-    # 1. wave C's after-counts are the tree as it stands, and its map covers every file a lane edited.
+    # 1. wave C's after-counts are a claim about the revision wave C committed, so they are re-derived from
+    #    that revision's blobs and not from a tree that later waves keep editing; and the live tree may only
+    #    grow past them, because a wave that removes another wave's test methods has to be visible.
+    if not head:
+        findings.append("the wave-C record pins no head revision, so its after-counts cannot be re-derived")
     for rel, row in sorted(c["test_files"].items()):
-        path = REPO / rel
-        if not path.is_file():
+        if head:
+            blob = wave_blob(head, rel)
+            if blob is None:
+                findings.append(f"{rel}: no blob at wave C head {head[:9]}, so wave C's count for it "
+                                f"cannot be re-derived")
+            else:
+                got = wave_test_methods(blob)
+                if got != row["methods_after"]:
+                    findings.append(f"{rel}: wave C records methods_after {row['methods_after']}, "
+                                    f"{head[:9]} carries {got}")
+        live = overrides[rel] if rel in overrides else wave_live_methods(rel)
+        if live is None:
             findings.append(f"{rel}: recorded in the wave-C map, absent from the working tree")
-            continue
-        got = wave_test_methods(path.read_text(encoding="utf-8"))
-        if got != row["methods_after"]:
-            findings.append(f"{rel}: wave C records methods_after {row['methods_after']}, the tree has {got}")
+        elif live < row["methods_after"]:
+            findings.append(f"{rel}: the working tree has {live} methods where wave C published "
+                            f"{row['methods_after']} -- wave C's tests were removed")
     for rel in sorted(lane_tests - set(c["test_files"])):
         findings.append(f"{rel}: a lane's own file list names it, but the wave-C test_files map omits it")
     for rel in sorted(set(c["test_files"]) - lane_tests):
@@ -1479,6 +1504,17 @@ class WaveRecordCurrencyTest(unittest.TestCase):
         findings = wave_record_findings(self.mutated(
             lambda r: r[WAVE_C_KEY]["test_files"][rel].update(methods_after=0)))
         self.assertTrue(any(rel in f for f in findings), findings)
+
+    def test_a_removed_wave_c_method_goes_red_even_when_the_head_blob_matches(self) -> None:
+        """The live half of law 1 stands on its own: a later wave may add methods, never subtract."""
+        rel = sorted(self.record[WAVE_C_KEY]["test_files"])[0]
+        published = self.record[WAVE_C_KEY]["test_files"][rel]["methods_after"]
+        findings = wave_record_findings(self.record, live_counts={rel: published - 1})
+        self.assertTrue(any(rel in f and "were removed" in f for f in findings), findings)
+
+    def test_a_record_that_pins_no_head_revision_goes_red(self) -> None:
+        findings = wave_record_findings(self.mutated(lambda r: r[WAVE_C_KEY].pop("head")))
+        self.assertTrue(any("pins no head" in f for f in findings), findings)
 
     def test_a_phantom_test_file_goes_red(self) -> None:
         findings = wave_record_findings(self.mutated(
