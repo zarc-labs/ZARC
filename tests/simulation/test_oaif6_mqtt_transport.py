@@ -642,7 +642,11 @@ class OAIF6MQTTStreamedQosTest(unittest.TestCase):
         # not silently park the bytes as pending forever.
         frame = crafted(3, 0x06, TOPIC_FIELD + b"\x00\x2a\x04\xd2")
         self.assertEqual(len(frame), 21)
-        sender, receiver = socket.socketpair(socket.AF_INET, socket.SOCK_STREAM)
+        # No family argument, per SocketPairPortabilityTests below: Linux implements socketpair(2)
+        # for AF_UNIX only, so the explicit AF_INET form errors with ENOTSUPPORTED there while it
+        # silently succeeds on Windows hosts. The family-less call is a real kernel stream pair on
+        # both, which is what this module's docstring already claims.
+        sender, receiver = socket.socketpair()
         stream = PacketStream()
         try:
             sender.settimeout(5)
