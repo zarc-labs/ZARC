@@ -17,8 +17,14 @@ supplied by the caller -- the module imports no clock and never sleeps.
 """
 from __future__ import annotations
 
+import re
+
 from .communication_socketcan import CLASSIC, FD, FD_LENGTHS
 from .oaif6_can_binding import abi_frame, verify_abi
+
+#: A selector Edition 6 spells as decimal digit text, which is how a diagnostic identifier
+#: is written in the catalogue (``"1234"`` names 1234, not 0x1234).
+EDITION6_SELECTOR_DIGITS = re.compile(r"[0-9]{1,5}")
 
 #: ZARC refuses any diagnostic message longer than this.
 MAX_MESSAGE = 0xFFFF
@@ -362,3 +368,111 @@ class IsoTpReceiver:
         return abi_frame(self.identifier,
                          _pad(bytes(((PCI_FLOW << 4) | fs, block_size, stmin_ticks)), self.fd),
                          self.fd)
+
+
+#: ---------------------------------------------------------------------------
+#: Edition 6 register binding
+#: ---------------------------------------------------------------------------
+#:
+#: The tuple an Edition 6 UDS leg handles is not a table this package may own. It is read
+#: from the pinned Edition 6 mapping register -- the same corpus
+#: :mod:`engineering.integration.oaif.edition6_interop_ledger` publishes for every other
+#: leg -- so the interoperability claim is anchored to the catalogue it implements instead
+#: of to a copy of it. Before this seam the UDS leg keyed an identifier from whatever row
+#: dict a caller handed it, which meant the register was never consulted and the claim
+#: rested on the caller's transcription.
+#:
+#: The authority arrives as a parameter for the reason ``oaif6_can_binding.project`` states
+#: for its bundle: ``docs/architecture/package-layering.json`` pins the *count* of the
+#: ``simulation -> integration`` statements, so adding an import edge here is a layering
+#: finding a lane may not publish. A caller that means the real register passes
+#: :mod:`engineering.integration.oaif.edition6_interop_ledger`; a stand-in that cannot
+#: answer the register's own question is refused rather than trusted.
+
+#: The callables a module must expose to act as this leg's Edition 6 row authority.
+EDITION6_AUTHORITY_CAPABILITIES = ("catalogue_rows",)
+#: The named refusal for a tuple the pinned register does not carry.
+EDITION6_ABSENT_REASON = "MAPPING_ROW_ABSENT"
+#: The named refusal for an authority that cannot answer the register's question at all.
+EDITION6_AUTHORITY_REASON = "AUTHORITY_CAPABILITY_ABSENT"
+
+
+def edition6_register_row(ledger, target, edition, selector, *, where):
+    """The pinned Edition 6 catalogue row for one exact tuple, or a refusal naming the gap."""
+    for capability in EDITION6_AUTHORITY_CAPABILITIES:
+        require(callable(getattr(ledger, capability, None)), EDITION6_AUTHORITY_REASON,
+                f"the Edition 6 authority {ledger!r} exposes no callable {capability!r}: this leg"
+                " resolves a tuple by asking the pinned register, so a stand-in that cannot answer"
+                f" that question may not stand in for it (required: {list(EDITION6_AUTHORITY_CAPABILITIES)})")
+    key = (target, edition, selector)
+    row = ledger.catalogue_rows().get(key)
+    if row is None:
+        raise UdsRefusal(
+            EDITION6_ABSENT_REASON,
+            f"the pinned Edition 6 catalogue declares no mapping row for {key} as asked by {where}:"
+            " this leg projects only tuples the register itself carries, and it will not fall back"
+            " to a row copied into this package",
+            missing_authority=f"an Edition 6 mapping row for {key}")
+    return row
+
+
+def _row_field(row, name, where):
+    value = row.get(name)
+    require(value is not None, "EDITION6_ROW_INCOMPLETE",
+            f"the {where} ledger row carries no {name!r} field, so nothing can be keyed from it")
+    return value
+
+
+def edition6_row_binding(row):
+    """Key one already-resolved Edition 6 row onto a diagnostic identifier.
+
+    The selector is read as the *decimal* text Edition 6 spells it in, so a row whose
+    selector is ``"1234"`` binds to identifier 1234 (``0x04D2``), not to ``0x1234``. That
+    reading is recorded here rather than assumed silently: a caller who means the
+    hexadecimal spelling must say so in its own row. This is the keying half only; the row
+    it accepts comes from :func:`edition6_register_row`, never from a local table.
+    """
+    require(type(row) is dict, "EDITION6_ROW_TYPE", f"ledger row is {type(row).__name__}, not a dict")
+    selector = _row_field(row, "selector", "Edition 6")
+    require(type(selector) is str and EDITION6_SELECTOR_DIGITS.fullmatch(selector),
+            "EDITION6_SELECTOR_MALFORMED",
+            f"selector {selector!r} is not decimal digit text an identifier can be read from")
+    did = int(selector)
+    require(did <= 0xFFFF, "EDITION6_SELECTOR_OUT_OF_DOMAIN",
+            f"selector {selector} names {did}, outside the 16-bit identifier domain")
+    datatype = _row_field(row, "datatype", "Edition 6")
+    require(datatype == "uint16", "EDITION6_DATATYPE_UNSUPPORTED",
+            f"row datatype {datatype!r} is not uint16, so this module's two-byte big-endian"
+            " record layout does not describe it")
+    member = row.get("member")
+    require(member in (None, "property"), "EDITION6_MEMBER_UNSUPPORTED",
+            f"row member kind {member!r} is not the property kind a read can carry")
+    unit = row.get("unit")
+    meaning = row.get("meaning")
+    require(meaning is not None or member is None, "EDITION6_ROW_INCOMPLETE",
+            "a keyed Edition 6 member must state its meaning, which is a mandatory preservation")
+    # The pinned corpus spells the obligation set ``mandatory`` and the ledger row spells the
+    # same set ``required_preservation``. Reading the register's own spelling keeps the
+    # mandatory-preservation check live after a resolved row (see ``edition6_read_result`` in
+    # the service module, which refuses ``EDITION6_MANDATORY_LOSS`` over this tuple); a caller
+    # may not substitute its own list, because this value is only ever taken from the row.
+    preservation = row.get("required_preservation")
+    if preservation is None:
+        preservation = row.get("mandatory")
+    return {"did": did, "selector": selector, "datatype": datatype, "width_bytes": 2,
+            "unit": unit, "meaning": meaning,
+            "dimensionless_unit": unit == "1",
+            "byte_order": "big",
+            "required_preservation": tuple(preservation or ())}
+
+
+def edition6_did_binding(ledger, target, edition, selector, *, where="UDS"):
+    """The Edition 6 read-leg binding for one tuple, resolved through the pinned register.
+
+    Four arguments, and only one of them is optional: the tuple is what Edition 6 keys on,
+    and the register is the only source the leg will accept for it. A tuple absent from the
+    pinned catalogue refuses with :data:`EDITION6_ABSENT_REASON` before an identifier is
+    derived, so an unledgered diagnostic identifier cannot be projected by supplying a row
+    that looks right.
+    """
+    return edition6_row_binding(edition6_register_row(ledger, target, edition, selector, where=where))
