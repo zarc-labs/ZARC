@@ -122,7 +122,7 @@ def sha(raw: bytes) -> str:
 
 
 def is_graphql_name(value: object) -> bool:
-    """Whether ``value`` is a legal, unreserved GraphQL name exactly as the specification spells it."""
+    """Whether ``value`` matches the GraphQL name grammar; the reserved-prefix law is check_graphql_name's."""
     return type(value) is str and NAME_LAW.fullmatch(value) is not None
 
 
@@ -970,6 +970,18 @@ def _merge(root_field: dict[str, object], leaf_field: dict[str, object], scalar:
     if scalar != expected:
         raise GraphqlRefusal("DECLARATION_DISAGREEMENT", f"{member}.{leaf_pairs['selector']}: datatype "
                              f"{leaf_pairs['datatype']!r} projects to {expected!r}, field declares {scalar!r}")
+    # The write law binds a read as hard as it binds an emit: a document whose directive claims an inbound
+    # leg for a read-only target names a tuple :func:`tuple_for_row` refuses to project, so accepting it
+    # would make the reader richer than the writer.
+    if leaf_pairs["target"] != TARGET:
+        raise GraphqlRefusal("TARGET_UNSUPPORTED", f"{member}.{leaf_pairs['selector']}: the directive "
+                             f"names target {leaf_pairs['target']!r}, not {TARGET!r}; this reader carries "
+                             "only the family this module writes")
+    if leaf_pairs["direction"] in ("in", "both") and leaf_pairs["target"] in READ_ONLY_TARGETS:
+        raise GraphqlRefusal("TARGET_READ_ONLY", f"{member}.{leaf_pairs['selector']}: the directive claims "
+                             f"direction {leaf_pairs['direction']!r} for the read-only target "
+                             f"{leaf_pairs['target']!r} per LANGUAGE.md:48, which is the tuple the emitter "
+                             "refuses to project", "an Edition 6 rule permitting writes to this target")
     item = dict(leaf_pairs)
     item["scalar"] = scalar
     item["loss"] = leaf_losses
