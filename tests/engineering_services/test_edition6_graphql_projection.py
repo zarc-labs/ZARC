@@ -330,10 +330,12 @@ class Edition6GraphqlProjectionTest(unittest.TestCase):
         self.refuse("SDL_DANGLING_DESCRIPTION", lambda: parse_sdl('"OAIF6 probe"'))
 
     def test_reader_refuses_redeclarations_and_unusable_directives(self):
-        # A built-in scalar name is stopped by the name law before the redeclaration guard, so the guard at
-        # ``parse_sdl`` is unreachable from a declaration; recorded as an audit note in the findings file.
-        self.refuse("NAME_TAKEN_BY_BUILT_IN", lambda: parse_sdl(ONE_ROW_SCHEMA + "\nscalar String\n"))
-        self.refuse("NAME_TAKEN_BY_BUILT_IN", lambda: parse_sdl("type String {\n  a: Int\n}\n"))
+        # Wave C ordering repair: at the two declaration sites the built-in redefinition test now runs
+        # before check_graphql_name, so a scalar or type taking a built-in name speaks the specific law
+        # (BUILTIN_SCALAR_REDECLARED). Both orders refused; only the reported token changed. The split is
+        # pinned in both directions by test_a_redeclared_builtin_scalar_refuses_by_the_specific_law...
+        self.refuse("BUILTIN_SCALAR_REDECLARED", lambda: parse_sdl(ONE_ROW_SCHEMA + "\nscalar String\n"))
+        self.refuse("BUILTIN_SCALAR_REDECLARED", lambda: parse_sdl("type String {\n  a: Int\n}\n"))
         self.refuse("DIRECTIVE_REDECLARED",
                     lambda: parse_sdl("directive @deprecated(reason: String) on FIELD_DEFINITION\n\n"
                                       + ONE_ROW_SCHEMA))
@@ -750,26 +752,52 @@ class Edition6GraphqlProjectionTest(unittest.TestCase):
         self.refuse("NAME_COLLISION",
                     lambda: parse_sdl("type property {\n  Speed: Int\n  speed: Float\n}\n"))
 
-    def test_a_builtin_scalar_name_is_refused_by_the_name_law_not_the_redeclaration_guard(self):
-        # BUILTIN_SCALAR_REDECLARED (schema:457, schema:492) is shadowed: both branches call
-        # ``check_graphql_name`` first, and that law refuses any built-in name as a name, so the token is
-        # unreachable from a declaration. The input class is still pinned to the guard that does fire.
-        for body in ("scalar Int\n", "type String {\n  a: Int\n}\n",
-                     "scalar Boolean @oaif6(target: \"GraphQL\")\n"):
+    def test_a_redeclared_builtin_scalar_refuses_by_the_specific_law_not_the_name_law(self):
+        # Wave C repair of the shadowing wave B reported: the two BUILTIN_SCALAR_REDECLARED sites
+        # (schema:457, schema:492) were unreachable because both branches ran ``check_graphql_name``
+        # first, and that general name law refuses any built-in name. The declaration sites now test
+        # the redefinition law first. Both orders refused -- this is a diagnostic ordering, not a
+        # loosening -- and the pin is bidirectional: the general law keeps every slot where a built-in
+        # name is a hijack rather than a redefinition, so a future edit that swaps the ordering back,
+        # or moves the specific test into the name-law slots, fails by name here.
+        for body, fragment in (("scalar Int\n", "is built in"),
+                               ("type String {\n  a: Int\n}\n", "takes a built-in scalar name"),
+                               ("scalar Boolean @oaif6(target: \"GraphQL\")\n", "is built in")):
             with self.subTest(body=body.splitlines()[0]):
-                error = self.refuse("NAME_TAKEN_BY_BUILT_IN", lambda value=body: parse_sdl(value))
-                self.assertIn("built-in scalar name", str(error))
+                error = self.refuse("BUILTIN_SCALAR_REDECLARED", lambda value=body: parse_sdl(value))
+                self.assertIn(fragment, str(error))
+                self.assertNotIn("NAME_TAKEN_BY_BUILT_IN", str(error))
+        self.refuse("NAME_TAKEN_BY_BUILT_IN", lambda: parse_sdl("type Query {\n  String: Int\n}\n"))
+        self.refuse("NAME_TAKEN_BY_BUILT_IN",
+                    lambda: parse_sdl("directive @String(a: Int) on FIELD_DEFINITION\n\n"
+                                      + ONE_ROW_SCHEMA))
+        self.refuse("NAME_TAKEN_BY_BUILT_IN", lambda: check_graphql_name("String", "selector"))
 
     def test_tokens_after_the_last_definition_refuse_before_the_trailing_guard(self):
-        # SDL_TRAILING_TOKENS (schema:532) cannot fire: the outer loop runs while ``state[0] <
-        # len(tokens)`` and ``take`` refuses instead of advancing past the end, so the post-loop
-        # inequality is false for every input. These are the inputs the guard was written for, pinned to
-        # the refusal that actually stops them.
+        # Wave B pinned these shapes to the guards that stop them, when SDL_TRAILING_TOKENS (schema:532)
+        # was arithmetically dead. The guard is live again after the wave C repair (next method), but
+        # these inputs still refuse before it: a stray '}' fills the definition-keyword slot, and a
+        # half-written keyword ends the document where ``take`` requires a token. The pins stay so a
+        # repair that let either shape reach the trailing guard goes red.
         for body, token in (("type Query {\n  a: Int\n}\n}\n", "SDL_KEYWORD_EXPECTED"),
                             ("type Query {\n  a: Int\n}\nscalar\n", "SDL_TRUNCATED"),
                             ("type Query {\n  a: Int\n}\ntype\n", "SDL_TRUNCATED")):
             with self.subTest(body=body.splitlines()[-1]):
                 self.refuse(token, lambda value=body: parse_sdl(value))
+
+    def test_a_second_document_root_after_a_complete_schema_refuses_as_trailing_tokens(self):
+        # The state wave B said the guard needed to be reachable: a bare executable selection set -- a
+        # second document root glued after a fully parsed type-system document. The reader covers schema
+        # text only (query execution is NOT RUN in every record), so the schema is complete at the
+        # boundary and what follows must refuse, not be re-read as a definition or ignored. Before the
+        # repair this input refused SDL_KEYWORD_EXPECTED -- the wrong law, and the guard's condition was
+        # false for every input.
+        error = self.refuse("SDL_TRAILING_TOKENS", lambda: parse_sdl(ONE_ROW_SCHEMA + "\n{ a }\n"))
+        self.assertIn("3 tokens follow the last definition", str(error))
+        self.refuse("SDL_TRAILING_TOKENS", lambda: parse_sdl(pinned_sdl() + "\n{ Speed }\n"))
+        # A '{' before any definition is not trailing: there is no completed document for it to follow,
+        # and other leading junk keeps its existing refusal.
+        self.refuse("SDL_KEYWORD_EXPECTED", lambda: parse_sdl("{ a }\n"))
 
 
 if __name__ == "__main__":

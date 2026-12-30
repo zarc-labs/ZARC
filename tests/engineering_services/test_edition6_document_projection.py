@@ -950,5 +950,72 @@ class RefusalTokenPinningTests(unittest.TestCase):
                                   "declared primitive nor a token this guard family emits")
 
 
+class WaveCOrderingPassTests(unittest.TestCase):
+    """Wave C verification of the DOCUMENT_INVALID ordering and the fold guards it exposed.
+
+    Defect 3 of the wave-C assignment asked whether any input reaching the post-build self-check could
+    have been refused earlier with a more specific token. Auditing found the answer on both sides: the
+    operationId-fold shape reached ``DOCUMENT_INVALID`` with nothing earlier refusing it (first method,
+    its comment quotes the measured refusal), and three dict writes fold keys the validator cannot see
+    because every ``$ref`` still resolves after a silent overwrite -- the last three methods, red before
+    the guards landed. The schemas guard now stops the operationId-fold shape in the loop with the more
+    specific token, which is why the first method asserts that ordering; the self-check stays for the
+    classes only the finished document shows. The fold guards reuse the law the channels-key check
+    already spells: ``DUPLICATE_SELECTOR``, "whichever row a dictionary happened to hold", now enforced
+    on operations and components.schemas as well.
+    """
+
+    def test_openapi_document_refuses_an_operation_id_fold_shape_in_loop_after_wave_c(self):
+        # Ordering, measured on both sides of this commit. Before the wave C schemas guard this input
+        # reached the post-build self-check and was refused nowhere earlier -- measured: DOCUMENT_INVALID,
+        # "operation 'postOperationVehicleSpeed' is declared at ... and again at ..." -- so the belt was
+        # load-bearing, not decorative. After the guard the same fold refuses in the loop as the more
+        # specific DUPLICATE_SELECTOR, because operation_id() and schema_name() normalize the same
+        # member-plus-selector text and a pair that folds one folds the other. The self-check keeps the
+        # classes only the finished document shows -- the wave B unit and quality pins still land on
+        # DOCUMENT_INVALID.
+        base = row_document(OPENAPI_TARGET)
+        with self.assertRaises(ProjectionRefusal) as caught:
+            openapi_document([dict(base, selector="/vehicle/speed"),
+                              dict(base, selector="/vehicle/speed_")])
+        self.assertEqual("DUPLICATE_SELECTOR", caught.exception.reason)
+        self.assertIn("fold to component schema name", str(caught.exception))
+
+    def test_openapi_document_refuses_two_tuples_whose_component_schema_names_fold(self):
+        # Wave C repair, openapi schemas dict: schema_name() splits on every non-alphanumeric, so
+        # member "x_y" with selector "/vehicle/speed" and member "x-y" with selector "/vehicle_/speed"
+        # produce one component name while their operationIds stay distinct -- the validator never saw
+        # the row the dict dropped. Red before the guard: the document was emitted with one schema.
+        base = row_document(OPENAPI_TARGET)
+        with self.assertRaises(ProjectionRefusal) as caught:
+            openapi_document([dict(base, member="x_y", selector="/vehicle/speed"),
+                              dict(base, member="x-y", selector="/vehicle_/speed")])
+        self.assertEqual("DUPLICATE_SELECTOR", caught.exception.reason)
+        self.assertIn("fold to component schema name", str(caught.exception))
+        self.assertIn("Oaif6XYVehicleSpeed", str(caught.exception))
+
+    def test_asyncapi_document_refuses_two_tuples_that_share_one_operation_name(self):
+        # Wave C repair, asyncapi operations dict: operation_name is action plus member, so two rows
+        # with the same member and direction folded onto one key with distinct channels -- measured
+        # before the guard: the document was accepted with 2 channels, 1 operation and no validator
+        # findings, the silent loss this module's round-trip law exists to refuse.
+        base = row_document(ASYNCAPI_TARGET)
+        self.assertEqual("event", base["member"])
+        with self.assertRaises(ProjectionRefusal) as caught:
+            asyncapi_document([dict(base, selector="vehicle/speed"), dict(base, selector="vehicle/rpm")])
+        self.assertEqual("DUPLICATE_SELECTOR", caught.exception.reason)
+        self.assertIn("spell the operation name 'sendEvent'", str(caught.exception))
+
+    def test_asyncapi_document_refuses_two_tuples_whose_payload_schema_names_fold(self):
+        # Wave C repair, asyncapi components.schemas dict: same fold as the openapi method above, with
+        # operation names kept distinct by the differing member spellings.
+        base = row_document(ASYNCAPI_TARGET)
+        with self.assertRaises(ProjectionRefusal) as caught:
+            asyncapi_document([dict(base, member="x_y", selector="vehicle/speed"),
+                               dict(base, member="x-y", selector="vehicle_/speed")])
+        self.assertEqual("DUPLICATE_SELECTOR", caught.exception.reason)
+        self.assertIn("fold to component schema name", str(caught.exception))
+
+
 if __name__ == "__main__":
     unittest.main()
