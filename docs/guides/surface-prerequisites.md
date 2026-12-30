@@ -46,7 +46,7 @@ checkout — and its own report states `sources_executed: 0`, `benchmarks_run: 0
 (`src/engineering/tooling/evidence/wp14_register_binding.py:540-549`). `surface_report.py` prints a
 claim map whose terminal-result, provider-health and frontend-display axes stay `NOT RUN` /
 `NOT RENDERED` because no run happened; only its own operation axis can be filled
-(`simulation/virtual-lab/surface_report.py:43-52`). No number in either output is a measurement of a
+(`simulation/virtual-lab/surface_report.py:43-51`). No number in either output is a measurement of a
 vehicle, an emulator or a target, and neither has a hosted invocation as of this revision.
 
 ## Running a surface this host cannot reach
