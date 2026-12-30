@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0
+tests:
+  zarc.native.runtime:
+    tags:
+      - zarc
+    harness: console
+    harness_config:
+      type: one_line
+      regex:
+        - "ZARC-ZEPHYR-SMOKE PASS"
+    platform_allow:
+      - native_sim/native/64
+      - mps2/an385
