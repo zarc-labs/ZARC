@@ -125,10 +125,10 @@ def oaif_note(checkout: str) -> str:
     """One accurate OAIF sentence, its real status, and revision-pinned sources."""
     return (
         '<div class="oaif-note"><h3>One more name: OAIF</h3><p>' + OAIF_PLAIN + "</p>"
-        '<p class="fine">The pinned OAIF edition here is 6.0.0 and it is still a review candidate '
-        "upstream, with publication, rights and review decisions pending. ZARC therefore keeps its "
-        "own interface authority until a controlled cutover, and no interoperability or product "
-        'qualification is claimed. <a href="https://github.com/zarc-labs/OAIF" rel="external '
+        '<p class="fine">ZARC retains its pinned historical declaration authority and a separate '
+        "edition 6 candidate path for the virtual Genesis campaign. Each uses an exact upstream "
+        "revision. Candidate checks do not authorize a product cutover or establish independent "
+        'qualification. <a href="https://github.com/zarc-labs/OAIF" rel="external '
         'noopener">OAIF on GitHub &#8599;</a> &middot; <a href="' + REPO + "/blob/" + checkout +
         '/docs/oaif-consumption.md" rel="external noopener">How ZARC consumes it &#8599;</a></p></div>'
     )
