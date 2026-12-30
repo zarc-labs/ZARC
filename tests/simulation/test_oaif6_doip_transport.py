@@ -411,6 +411,25 @@ class TestRouteStateMachine(unittest.TestCase):
         self.assertEqual(record["kind"], "ack_observed")
         self.assertEqual(record["status"]["activated_tester"], TESTER_ADDRESS)
 
+    def test_udp_carries_no_diagnostic_leg(self):
+        connection = make_connection(transport="udp")
+        refusal = refusal_reason(lambda: connection.handle(decode_message(
+            message_diagnostic(TESTER_ADDRESS, ECU_TARGET, OPAQUE_USER_DATA))))
+        self.assertEqual(refusal.reason, "DIAGNOSTIC_REQUIRES_TCP")
+
+    def test_foreign_vin_announcement_and_alive_check_echo_laws(self):
+        connection = make_connection()
+        refusal = refusal_reason(lambda: connection.handle(decode_message(
+            message_vehicle_announcement("W1VSYNTH6KA999999", SYNTHETIC_GT, 0x0029))))
+        self.assertEqual(refusal.reason, "VIN_MISMATCH")   # synthetic foreign fixture VIN
+        activate(connection, now=10.0)
+        refusal = refusal_reason(lambda: connection.handle(
+            decode_message(message_alive_check_response(SECOND_TESTER_ADDRESS)), now=11.0))
+        self.assertEqual(refusal.reason, "ALIVE_CHECK_MISMATCH")
+        refusal = refusal_reason(lambda: connection.handle(
+            decode_message(message_alive_check_request(SECOND_TESTER_ADDRESS)), now=12.0))
+        self.assertEqual(refusal.reason, "WRONG_SOURCE_ADDRESS")
+
 
 class TestSocketExchange(unittest.TestCase):
     def test_full_activation_diagnostic_exchange_over_socketpair(self):
