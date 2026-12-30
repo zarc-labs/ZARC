@@ -18,8 +18,8 @@ examples use the empty `{}` form); plain, single-quoted and double-quoted
 scalars; whole-line and trailing comments; and `true`, `false`, `null` and
 canonical integer tokens as the only implicit interpretations.
 
-Refused: tabs in indentation, anchors, aliases, explicit tags, directives,
-multiple documents, duplicate keys, non-string mapping keys, block scalars
+Refused: tabs anywhere outside a quoted scalar or a comment, anchors, aliases, explicit tags,
+directives, multiple documents, duplicate keys, non-string mapping keys, block scalars
 (`|`, `>`), multi-line plain scalars, flow collections spanning lines, explicit
 `? key` entries, merge keys, decimal and exponent numeric tokens, non-finite
 numeric tokens, integer tokens outside +/- (2^53-1) and documents past the
@@ -163,6 +163,40 @@ def _strip_comment(text: str) -> str:
     return text.rstrip(" ")
 
 
+def _refuse_stray_tabs(text: str, number: int) -> None:
+    """Refuse every tab outside a quoted scalar, which is every tab the reference refuses.
+
+    `yaml.scan.Scanner.scan_to_next_token` steps over a space and nothing else, so PyYAML under
+    `BaseLoader` answers "found character TAB that cannot start any token" for `a:`+TAB+`b`,
+    `-`+TAB+`1`, `a: b`+TAB, `a: [1,`+TAB+`2]` and a tab-only blank line, and admits a tab only inside
+    a quoted scalar or inside comment prose. Before this guard existed the module refused the
+    indentation position alone and *valued* the rest: a document of `a:` / two-space `b:`+TAB+`c`
+    came back as `{"a": "b:`+TAB+`c"}` — a parsed document with a canonical digest, where the pinned
+    reference has no document at all. That is the false PASS this parser exists to prevent, and it is
+    why the whole content line is scanned rather than only its leading indentation.
+
+    `text` arrives with any trailing comment already removed by :func:`_strip_comment`, which walks the
+    same quote state, so a tab inside comment prose is never seen here and stays admitted. The
+    quotation marks and tab characters are spelled out in words above because a literal tab inside
+    this docstring would be exactly the byte this function refuses to admit.
+    """
+    quote = None
+    escaped = False
+    for char in text:
+        if quote:
+            if escaped:
+                escaped = False
+            elif quote == '"' and char == "\\":
+                escaped = True
+            elif char == quote:
+                quote = None
+            continue
+        if char in "'\"":
+            quote = char
+        elif char == "\t":
+            fail("source", f"line {number}: a tab is not admitted separation outside a quoted scalar")
+
+
 def _logical_lines(text: str) -> list[_Line]:
     lines: list[_Line] = []
     for number, raw in enumerate(text.replace("\r\n", "\n").replace("\r", "\n").split("\n"), 1):
@@ -173,6 +207,7 @@ def _logical_lines(text: str) -> list[_Line]:
         content = _strip_comment(body)
         if not content:
             continue
+        _refuse_stray_tabs(content, number)
         if content.startswith("%"):
             fail("source", f"line {number}: YAML directives are not supported")
         if content == "...":

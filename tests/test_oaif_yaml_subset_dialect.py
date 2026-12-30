@@ -145,6 +145,38 @@ class DialectRefusalTests(unittest.TestCase):
     def test_tabs_in_indentation(self):
         refused(self, "a:\n\tb: 1\n", "tab used in indentation")
 
+    def test_a_tab_outside_a_quoted_scalar_is_refused_everywhere_the_reference_refuses_it(self):
+        # PyYAML's scan_to_next_token steps over a space and nothing else, so every one of these is
+        # "found character TAB that cannot start any token" upstream. Before the module scanned the
+        # whole content line it refused only the indentation position and returned a *value* for the
+        # rest -- a parsed document with a canonical digest where the reference has no document.
+        # The verdicts below are the reference's, recorded as data because PyYAML is not a dependency.
+        refused(self, "a:\tb\n", "a tab is not admitted separation outside a quoted scalar")
+        refused(self, "a:\n  b:\tc\n", "a tab is not admitted separation outside a quoted scalar")
+        refused(self, "a:\n  -\t1\n", "a tab is not admitted separation outside a quoted scalar")
+        refused(self, "a: b\t\n", "a tab is not admitted separation outside a quoted scalar")
+        refused(self, "a: x\ty\n", "a tab is not admitted separation outside a quoted scalar")
+        refused(self, "a:\t\"b\"\n", "a tab is not admitted separation outside a quoted scalar")
+        refused(self, "a: \"b\"\t\n", "a tab is not admitted separation outside a quoted scalar")
+        refused(self, "a: [1,\t2]\n", "a tab is not admitted separation outside a quoted scalar")
+        refused(self, "a: 1\n\t\nb: 2\n", "a tab is not admitted separation outside a quoted scalar")
+        # The refusal is a read-dialect refusal with no invented code: `core.md:24` names the tab
+        # obligation nowhere, and the table here is matched first-wins, so borrowing one would be
+        # the module claiming an obligation the authority does not record.
+        with self.assertRaises(ys.InvalidContract) as caught:
+            ys.parse_yaml("a:\tb\n")
+        self.assertEqual(caught.exception.refusal, "")
+        self.assertEqual(caught.exception.clause, "")
+
+    def test_a_tab_the_reference_admits_is_still_admitted_here(self):
+        # Over-refusal would be the same defect mirrored: a parser that rejects documents the pinned
+        # checker accepts. A tab inside a quoted scalar, and one inside comment prose, are both read.
+        self.assertEqual(ys.parse_yaml('a: "x\ty"\n'), {"a": "x\ty"})
+        self.assertEqual(ys.parse_yaml("a: 'x\ty'\n"), {"a": "x\ty"})
+        self.assertEqual(ys.parse_yaml("a: 1 # prose\twith\ttabs\nb: 2\n"), {"a": 1, "b": 2})
+        self.assertEqual(ys.parse_yaml("#a comment\t here\nb: 1\n"), {"b": 1})
+        self.assertEqual(ys.parse_yaml(ys.dump_yaml({"a": "x\ty"})), {"a": "x\ty"})
+
     def test_directives_and_document_end_and_marker_content(self):
         refused(self, "%YAML 1.2\na: 1\n", "YAML directives are not supported",
                 "authoring-construct")
