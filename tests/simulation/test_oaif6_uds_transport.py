@@ -11,9 +11,12 @@ SocketCAN experiment, and it claims no target interoperability.
 
 Each test below drives one guard of :mod:`oaif6_uds_transport` and asserts the machine token plus
 the operand named in the refusal detail, so a swapped token or a guard that stops firing fails.
-Two guards are reported unreachable in ``findings/wave-b-uds-transport.md`` (``MESSAGE_OVERLONG``
-at :307, ``FRAME_LENGTH`` at :272); the tests here assert the law that fires *instead* and are
-labelled as that evidence, not as pins of the dead token.
+Wave B reported ``MESSAGE_OVERLONG`` (:307) and the ``FRAME_LENGTH`` escape check (:272) as
+unreachable (``findings/wave-b-uds-transport.md``). Wave C repaired the first: an over-long tail
+frame is now refused with ``MESSAGE_OVERLONG`` when it carries live payload past the declared
+total, while the codec's own mandated zero fill is still clipped and asserted as such. The second
+stays an invariant of the zero-fill law at :247, so the tests here pin that law on both ABIs
+instead of pretending to drive :272.
 """
 from __future__ import annotations
 
@@ -24,6 +27,7 @@ from engineering.simulation.communication_socketcan import CLASSIC, FD
 from engineering.simulation.oaif6_can_binding import abi_frame
 from engineering.simulation.oaif6_uds_transport import (
     FC_CONTINUE,
+    FC_WAIT,
     MAX_MESSAGE,
     PCI_FLOW,
     IsoTpReceiver,
@@ -124,6 +128,37 @@ class SenderConstructionTests(unittest.TestCase):
         self.assertIn("int", str(error))
         self.assertIn("not bool", str(error))
 
+    def test_sender_refuses_a_wait_budget_that_is_not_an_int(self):
+        # Wave C repair: before it, IsoTpSender(REQUEST_ID, max_waits="3") constructed and the
+        # first WAIT flow-control frame escaped at :127 as a bare TypeError from `int <= str`.
+        error = refusal(lambda: IsoTpSender(REQUEST_ID, max_waits="3"))
+        self.assertEqual(error.reason, "MAX_WAITS_DOMAIN")
+        self.assertIn("wait budget '3'", str(error))
+        self.assertIn("non-negative int", str(error))
+
+    def test_sender_refuses_a_negative_wait_budget(self):
+        # A budget below zero suspends before the peer has waited once, so it is a domain slip
+        # rather than a strict policy; the guard refuses it instead of silently honouring it.
+        error = refusal(lambda: IsoTpSender(REQUEST_ID, max_waits=-1))
+        self.assertEqual(error.reason, "MAX_WAITS_DOMAIN")
+        self.assertIn("wait budget -1", str(error))
+
+    def test_sender_refuses_a_boolean_wait_budget(self):
+        # True satisfies `self._waits <= True` arithmetic while naming no budget the caller chose.
+        error = refusal(lambda: IsoTpSender(REQUEST_ID, max_waits=True))
+        self.assertEqual(error.reason, "MAX_WAITS_DOMAIN")
+        self.assertIn("wait budget True", str(error))
+        self.assertIn("non-negative int", str(error))
+
+    def test_sender_accepts_a_zero_wait_budget_as_the_smallest_legal_one(self):
+        # The false branch of MAX_WAITS_DOMAIN: 0 is admitted and suspends on the first WAIT.
+        sender = IsoTpSender(REQUEST_ID, max_waits=0)
+        sender.begin(b"\x22" * 40)
+        error = refusal(lambda: sender.continue_with(
+            IsoTpReceiver(REQUEST_ID).flow_frame(fs=FC_WAIT)))
+        self.assertEqual(error.reason, "TRANSFER_SUSPENDED")
+        self.assertEqual(error.nrc, 0x71)
+
     def test_sender_accepts_the_domain_boundaries(self):
         # The false branches of CAN_ID_DOMAIN and FD_TYPE: 0x7FF and a real bool are admitted.
         sender = IsoTpSender(0x7FF, fd=True)
@@ -137,6 +172,15 @@ class ReceiverConstructionTests(unittest.TestCase):
         self.assertEqual(error.reason, "CAN_ID_DOMAIN")
         self.assertIn("2048", str(error))
         self.assertIn("standard-ID domain", str(error))
+
+    def test_receiver_refuses_a_non_boolean_fd_flag(self):
+        # Wave C repair: the sender has validated fd since wave B (:74) and the receiver did not,
+        # so IsoTpReceiver(REQUEST_ID, fd=1) constructed, demanded the 72-byte FD ABI, and refused
+        # an honest classic frame with FRAME_SIZE instead of this module's own FD_TYPE token.
+        error = refusal(lambda: IsoTpReceiver(REQUEST_ID, fd=1))
+        self.assertEqual(error.reason, "FD_TYPE")
+        self.assertIn("int", str(error))
+        self.assertIn("not bool", str(error))
 
     def test_receiver_refuses_a_capacity_below_one_byte(self):
         error = refusal(lambda: IsoTpReceiver(RESPONSE_ID, capacity=0))
@@ -210,17 +254,61 @@ class ReceiverFrameShapeTests(unittest.TestCase):
         self.assertIn("no first frame on the bus", str(error))
         self.assertEqual(error.nrc, 0x73)
 
-    def test_feed_truncates_the_final_frame_to_the_declared_length(self):
-        # The invariant that makes MESSAGE_OVERLONG (:307) unreachable: the receiver only ever
-        # takes the bytes it still owes, so an over-long tail is clipped rather than appended and
-        # refused. This asserts the live law; :307 itself is reported as dead code.
+    def test_feed_refuses_a_tail_frame_carrying_payload_past_the_declared_length(self):
+        # Retargeted by wave C from test_feed_truncates_the_final_frame_to_the_declared_length,
+        # which pinned the silent truncation that made MESSAGE_OVERLONG (:307) unreachable. The
+        # repaired law is stronger: live bytes past the declared total are refused with the token
+        # the module already names, and the mandated zero fill is still clipped (see the next test).
         receiver = IsoTpReceiver(REQUEST_ID)
         receiver.feed(abi_frame(REQUEST_ID, bytes((0x10, 10)) + b"ABCDEF", False))
         # The tail frame carries seven body bytes while the transfer still owes four.
-        result = receiver.feed(abi_frame(REQUEST_ID, bytes((0x21,)) + b"GHIJKLM", False))
+        error = refusal(lambda: receiver.feed(
+            abi_frame(REQUEST_ID, bytes((0x21,)) + b"GHIJKLM", False)))
+        self.assertEqual(error.reason, "MESSAGE_OVERLONG")
+        self.assertIn("13 bytes for a declared 10", str(error))
+        self.assertIn("3 live byte", str(error))
+        # The refusal declines the frame: nothing past the declared total entered the buffer.
+        self.assertEqual(bytes(receiver.buffer), b"ABCDEF")
+
+    def test_feed_still_clips_the_mandated_zero_fill_on_the_final_frame(self):
+        # Truncation of the codec's own padding remains a documented, asserted behaviour: every
+        # first, consecutive and flow-control frame is zero-filled to the full data length by
+        # :247, so the last consecutive frame always carries more bytes than the message needs.
+        receiver = IsoTpReceiver(REQUEST_ID)
+        receiver.feed(abi_frame(REQUEST_ID, bytes((0x10, 10)) + b"ABCDEF", False))
+        result = receiver.feed(abi_frame(REQUEST_ID, bytes((0x21,)) + b"GHIJ" + bytes(3), False))
         self.assertEqual(result["state"], "complete")
         self.assertEqual(result["payload"], b"ABCDEFGHIJ")
         self.assertEqual(receiver.state, "idle")
+
+    def test_feed_refuses_non_zero_payload_past_the_total_on_an_fd_transfer(self):
+        # The same law on the 64-byte ABI. A first frame must declare more than 62 bytes here
+        # (:278), so the transfer owes 8 of the 63 body bytes the tail frame is required to fill.
+        receiver = IsoTpReceiver(REQUEST_ID, fd=True)
+        receiver.feed(first_frame(70, fd=True, body=bytes(62)))
+        error = refusal(lambda: receiver.feed(
+            abi_frame(REQUEST_ID, bytes((0x21,)) + b"ABCDEFGH" + b"Z" * 55, True)))
+        self.assertEqual(error.reason, "MESSAGE_OVERLONG")
+        self.assertIn("125 bytes for a declared 70", str(error))
+        self.assertIn("55 live byte", str(error))
+
+    def test_the_senders_own_segmentation_never_trips_the_overlong_law(self):
+        # Positive control for the repair: every real tail frame is the sender's zero fill, so
+        # refusing live over-run bytes must not disturb a transfer the module produces itself.
+        for message, fd in ((bytes(20), False), (bytes(4096), False), (bytes(9), False),
+                            (bytes(70), True), (bytes(0x1000), True), (bytes(62), True)):
+            with self.subTest(bytes=len(message), fd=fd):
+                segment(message, fd=fd)
+
+    def test_feed_refuses_an_fd_escape_first_frame_below_the_fill_law(self):
+        # The 64-byte side of the :247 zero-fill law that makes the :272 escape-truncation check
+        # unreachable. Wave B pinned only the classic side, so this is the measured evidence that
+        # the FRAME_LENGTH law at :272 is enforced elsewhere for both ABIs.
+        raw = abi_frame(REQUEST_ID, bytes((0x10, 0)) + (7).to_bytes(4, "big") + bytes(2), True)
+        error = refusal(lambda: IsoTpReceiver(REQUEST_ID, fd=True).feed(raw))
+        self.assertEqual(error.reason, "FRAME_DLC")
+        self.assertIn("zero-filled to 64 bytes", str(error))
+        self.assertIn("this one carries 8", str(error))
 
 
 class FlowControlTests(unittest.TestCase):
@@ -246,6 +334,28 @@ class FlowControlTests(unittest.TestCase):
         error = refusal(lambda: IsoTpReceiver(REQUEST_ID).flow_frame(stmin_ticks=-1))
         self.assertEqual(error.reason, "FLOW_CONTROL_DOMAIN")
         self.assertIn("stmin -1", str(error))
+
+    def test_flow_frame_refuses_a_non_integer_stmin(self):
+        # Wave C repair: :319 range-checked without type-checking, so stmin_ticks="0" escaped as
+        # TypeError instead of the token, while every neighbouring guard here is type(x) is int.
+        error = refusal(lambda: IsoTpReceiver(REQUEST_ID).flow_frame(stmin_ticks="0"))
+        self.assertEqual(error.reason, "FLOW_CONTROL_DOMAIN")
+        self.assertIn("stmin '0'", str(error))
+        self.assertIn("one byte each", str(error))
+
+    def test_flow_frame_refuses_a_non_integer_block_size(self):
+        # 1.5 satisfies `0 <= block_size <= 0xFF`, so the range law alone hands a float to the
+        # one-byte wire field; the type wall is what refuses it.
+        error = refusal(lambda: IsoTpReceiver(REQUEST_ID).flow_frame(block_size=1.5))
+        self.assertEqual(error.reason, "FLOW_CONTROL_DOMAIN")
+        self.assertIn("block size 1.5", str(error))
+
+    def test_flow_frame_refuses_a_boolean_control_type(self):
+        # True is a member of (FC_CONTINUE, FC_WAIT, FC_OVERFLOW) by equality, so the builder
+        # quietly emitted a WAIT frame for a caller that named no control type.
+        error = refusal(lambda: IsoTpReceiver(REQUEST_ID).flow_frame(fs=True))
+        self.assertEqual(error.reason, "FLOW_CONTROL_FS")
+        self.assertIn("type True", str(error))
 
     def test_flow_frame_accepts_the_one_byte_boundaries(self):
         raw = IsoTpReceiver(REQUEST_ID).flow_frame(fs=FC_CONTINUE, block_size=0xFF,
