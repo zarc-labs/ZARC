@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import inspect
 import unittest
+from unittest import mock
 from decimal import Decimal
 
 from engineering.integration.oaif.edition6_interop_ledger import (
@@ -527,6 +528,85 @@ class OAIF6DBCCodecTests(unittest.TestCase):
         self.assertTrue(DbcRefusal("UNIT_MISMATCH", "detail").subset_only)
         self.assertFalse(DbcRefusal("BO_MALFORMED", "detail").subset_only)
         self.assertTrue(str(DbcRefusal("BO_MALFORMED", "detail")).startswith("BO_MALFORMED:"))
+
+
+    # -------------------------------------------------- wave B token pinning
+
+    def test_bu_record_without_a_colon_refuses(self):
+        # BU_MALFORMED, the first of three raisable sites in `_nodes`: the colon that closes the optional
+        # leading transmitter name is the record's only structural marker.
+        text = CANONICAL.replace("BU_: VCU Board", "BU_ VCU Board")
+        self.assertNotEqual(CANONICAL, text)
+        with self.assertRaises(DbcRefusal) as caught:
+            parse_dbc(text)
+        self.assertEqual("BU_MALFORMED", caught.exception.reason)
+        self.assertIn("the colon closing the optional leading transmitter name is missing",
+                      str(caught.exception))
+        self.assertIn("BU_ record 'VCU Board'", str(caught.exception))
+
+    def test_bu_record_naming_no_node_refuses(self):
+        # BU_MALFORMED, the lower bound of `1 <= len(names) <= MAX_NODES`.
+        text = CANONICAL.replace("BU_: VCU Board", "BU_:")
+        with self.assertRaises(DbcRefusal) as caught:
+            parse_dbc(text)
+        self.assertEqual("BU_MALFORMED", caught.exception.reason)
+        self.assertIn("0 node names; expected 1-64", str(caught.exception))
+
+    def test_bu_record_beyond_the_node_bound_refuses(self):
+        # The upper bound of the same require: 65 names, so the count the detail reports is the operand.
+        nodes = " ".join(f"Node{i}" for i in range(65))
+        text = CANONICAL.replace("BU_: VCU Board", f"BU_: {nodes}")
+        with self.assertRaises(DbcRefusal) as caught:
+            parse_dbc(text)
+        self.assertEqual("BU_MALFORMED", caught.exception.reason)
+        self.assertIn("65 node names; expected 1-64", str(caught.exception))
+        self.assertEqual(64, oaif6_dbc_codec.MAX_NODES)
+
+    def test_bu_record_with_two_names_before_the_colon_refuses(self):
+        # BU_MALFORMED, the third site: text before the colon must be empty or the single transmitter.
+        text = CANONICAL.replace("BU_: VCU Board", "BU_ VCU Board: ECUM")
+        with self.assertRaises(DbcRefusal) as caught:
+            parse_dbc(text)
+        self.assertEqual("BU_MALFORMED", caught.exception.reason)
+        self.assertIn("text before the colon must be empty or the single leading node name",
+                      str(caught.exception))
+        self.assertIn("BU_ record 'VCU Board: ECUM'", str(caught.exception))
+
+    def test_unit_law_refuses_a_non_unitary_factor_for_identical_spellings(self):
+        # UNIT_INCONSISTENT, dbc:708. `dbc_unit_law` tests equality first, so the only way the factor is
+        # not 1 is the ledger's own conversion table disagreeing with itself. The guard is the second line
+        # of defence that stops such a factor reaching the encoder, and this stages that disagreement at
+        # the seam the module imports (no corpus unit pair produces it -- see the next test and findings).
+        signal = {"name": "Sample", "unit": self.row["unit"]}
+        with mock.patch.object(oaif6_dbc_codec, "conversion_factor",
+                               lambda from_unit, to_unit: Decimal(5) / Decimal(18)):
+            with self.assertRaises(DbcRefusal) as caught:
+                dbc_unit_law(dict(self.row), signal)
+        self.assertEqual("UNIT_INCONSISTENT", caught.exception.reason)
+        self.assertIn(f"for two spellings of the unit {self.row['unit']!r}", str(caught.exception))
+        self.assertIn("0.2777", str(caught.exception))
+        self.assertTrue(caught.exception.subset_only, "UNIT_INCONSISTENT is a subset limit, not a defect")
+
+    def test_equal_unit_spellings_never_reach_the_factor_guard(self):
+        # The reachability half: with the real ledger table, equal spellings always return exactly 1, so
+        # `require(factor == Decimal(1))` cannot fire from corpus data. Any other token here means the
+        # factor guard moved ahead of, or replaced, the equality test it sits behind.
+        outcomes = {}
+        for unit in ("1", "km/h", "m/s", "kg", "", "%"):
+            row = dict(self.row, unit=unit)
+            signal = {"name": "Sample", "unit": unit}
+            try:
+                outcomes[unit] = dbc_unit_law(row, signal)
+            except DbcRefusal as error:
+                outcomes[unit] = error.reason
+        self.assertNotIn("UNIT_INCONSISTENT", set(str(value) for value in outcomes.values()),
+                         f"the factor guard became reachable from corpus units: {outcomes}")
+        for unit, outcome in outcomes.items():
+            with self.subTest(unit=unit):
+                if outcome == Decimal(1):
+                    continue
+                self.assertIn(str(outcome), ("UNIT_MISMATCH", "CONVERSION_UNSUPPORTED", "INPUT_TYPE"),
+                              f"unit {unit!r} refused with {outcome!r}")
 
 
 if __name__ == "__main__":

@@ -18,7 +18,7 @@ from engineering.simulation.oaif6_uds_service import (
     nrc_label, negative_response, parse_session_timing, positive_response,
 )
 from engineering.simulation.oaif6_uds_transport import (
-    FC_OVERFLOW, FC_WAIT, IsoTpReceiver, IsoTpSender, parse_flow_control,
+    FC_OVERFLOW, FC_WAIT, MAX_MESSAGE, IsoTpReceiver, IsoTpSender, parse_flow_control,
 )
 
 # The Edition 6 row keys the read leg. Its selector text is decimal, so the
@@ -747,6 +747,322 @@ class UdsServiceTableTests(unittest.TestCase):
             UdsEndpoint(records=(), dtc_records=((0x1FFFFFF, 0x00),))
         with self.assertRaises(UdsRefusal):
             endpoint.queue_pending(0x2F, 1)
+
+
+class RefusalPinMixin:
+    """Shared driver for the refusal-token pins.
+
+    ``pin`` is the whole point of these classes: it drives one guard with the
+    smallest input that reaches it, names the machine token on the refusal, and
+    then names the operand the detail cites, so a guard that keeps firing with a
+    swapped token or a blanked detail still fails here.
+    """
+
+    def pin(self, thunk, token, *needles, nrc="ANY"):
+        with self.assertRaises(UdsRefusal) as caught:
+            thunk()
+        error = caught.exception
+        self.assertEqual(error.reason, token)
+        text = str(error)
+        self.assertTrue(text.startswith(token + ":"), f"{token} detail lost its token prefix: {text}")
+        for needle in needles:
+            self.assertIn(needle, text, f"{token} detail must name {needle!r}: {text}")
+        if nrc != "ANY":
+            self.assertEqual(error.nrc, nrc)
+        return error
+
+
+class UdsConstructionRefusalPinTests(RefusalPinMixin, unittest.TestCase):
+    def test_negative_response_refuses_an_sid_above_one_byte(self):
+        self.pin(lambda: negative_response(0x100, 0x31), "SID_OUT_OF_DOMAIN", "256")
+
+    def test_positive_response_refuses_an_sid_above_one_byte(self):
+        self.pin(lambda: positive_response(0x1000), "SID_OUT_OF_DOMAIN", "4096")
+
+    def test_positive_response_refuses_a_sid_with_no_offset_identity(self):
+        # 0xC1 + 0x40 leaves the one-byte SID domain, so no positive identity exists.
+        self.pin(lambda: positive_response(0xC1), "SID_OUT_OF_DOMAIN", "0xC1", "below 0x100")
+
+    def test_build_request_refuses_an_sid_above_one_byte(self):
+        self.pin(lambda: build_request(256), "SID_OUT_OF_DOMAIN", "256")
+
+    def test_positive_response_refuses_a_non_bytes_body(self):
+        self.pin(lambda: positive_response(0x22, "6204d2"), "BODY_TYPE", "str", "not bytes")
+
+    def test_build_request_refuses_a_non_bytes_body(self):
+        self.pin(lambda: build_request(0x2E, body=bytearray(b"\x04\xd2\x01")), "BODY_TYPE",
+                 "bytearray", "not bytes")
+
+    def test_positive_response_refuses_a_body_above_the_transport_bound(self):
+        self.pin(lambda: positive_response(0x22, bytes(MAX_MESSAGE + 1)), "RESPONSE_TOO_LONG",
+                 f"{MAX_MESSAGE + 1} bytes", f"above the {MAX_MESSAGE}-byte bound")
+
+    def test_build_request_refuses_a_body_above_the_transport_bound(self):
+        self.pin(lambda: build_request(0x2E, body=bytes(MAX_MESSAGE + 1)), "REQUEST_TOO_LONG",
+                 f"{MAX_MESSAGE + 1} bytes", f"above the {MAX_MESSAGE}-byte bound")
+
+    def test_build_request_refuses_a_subfunction_that_is_not_an_int(self):
+        self.pin(lambda: build_request(0x10, "01"), "SUBFUNCTION_TYPE", "0x10", "'01'", nrc=0x12)
+
+    def test_build_request_refuses_a_subfunction_on_a_service_that_takes_none(self):
+        self.pin(lambda: build_request(0x22, 0x01), "SUBFUNCTION_TYPE",
+                 "0x22", "carries no sub-function", nrc=0x13)
+
+
+class UdsTimingLawRefusalPinTests(RefusalPinMixin, unittest.TestCase):
+    def test_p2_pair_refuses_a_value_above_the_two_byte_domain(self):
+        self.pin(lambda: P2Pair(70000, 80000), "TIMING_DOMAIN", "p2_max=70000", "1..65535")
+
+    def test_p2_pair_refuses_a_non_int_timing_value(self):
+        self.pin(lambda: P2Pair(50, "500"), "TIMING_DOMAIN", "p2_star_max='500'")
+
+    def test_within_p2_star_refuses_a_negative_elapsed_reading(self):
+        pair = P2Pair(50, 500)
+        self.pin(lambda: pair.within_p2_star(-1), "TIMING_DOMAIN", "elapsed -1", "non-negative")
+
+    def test_handle_refuses_a_negative_logical_tick(self):
+        endpoint = make_endpoint()
+        self.pin(lambda: endpoint.handle(b"\x10\x01", tick=-1), "TIMING_DOMAIN",
+                 "logical tick -1")
+
+    def test_queue_pending_refuses_a_negative_ready_at(self):
+        endpoint = make_endpoint()
+        self.pin(lambda: endpoint.queue_pending(0x11, -3), "TIMING_DOMAIN", "ready_at -3")
+
+    def test_endpoint_refuses_timing_that_is_not_a_pair(self):
+        self.pin(lambda: UdsEndpoint(timing=(50, 500)), "TIMING_TYPE", "tuple", "P2Pair")
+
+    def test_parse_session_timing_refuses_a_short_quad(self):
+        self.pin(lambda: parse_session_timing(b"\x50\x01\x00"), "TIMING_SHAPE",
+                 "3 bytes", "two 16-bit timing values")
+
+    def test_parse_session_timing_refuses_a_text_response(self):
+        self.pin(lambda: parse_session_timing("5001003201f4"), "TIMING_SHAPE", "? bytes")
+
+    def test_parse_session_timing_refuses_a_foreign_positive_sid(self):
+        self.pin(lambda: parse_session_timing(b"\x62\x01\x00\x32\x01\xf4"), "PCI_MISMATCH",
+                 "0x62", "session-control positive SID")
+
+    def test_parse_session_timing_refuses_an_undefined_session_code(self):
+        self.pin(lambda: parse_session_timing(b"\x50\x04\x00\x32\x01\xf4"), "SESSION_UNKNOWN",
+                 "session 0x4", "does not define")
+
+    def test_parse_session_timing_refuses_a_zero_p2_inside_the_quad(self):
+        # The quad is decoded before it is validated, so a wire zero still lands on
+        # the P2Pair domain guard rather than being read as a real budget.
+        self.pin(lambda: parse_session_timing(b"\x50\x01\x00\x00\x01\xf4"), "TIMING_DOMAIN",
+                 "p2_max=0")
+
+
+class UdsStackOverflowTests(RefusalPinMixin, unittest.TestCase):
+    def test_stack_refuses_an_answer_above_the_transport_bound(self):
+        endpoint = make_endpoint()
+        endpoint.queue_pending(0x22, 1, final=bytes(MAX_MESSAGE))
+        stack = DiagnosticStack(endpoint, request_id=REQUEST_ID, response_id=RESPONSE_ID)
+        self.pin(lambda: stack.submit_frames([single_frame(b"\x22\x04\xd2")], tick=2),
+                 "RESPONSE_TOO_LONG", f"{MAX_MESSAGE + 1} bytes", "above the transport bound")
+
+
+class UdsStoreGuardRefusalPinTests(RefusalPinMixin, unittest.TestCase):
+    def test_record_refuses_an_identifier_above_sixteen_bits(self):
+        self.pin(lambda: Record(0x10000, b"\x00"), "DID_DOMAIN", "65536", "16-bit")
+
+    def test_record_refuses_an_identifier_that_is_not_an_int(self):
+        self.pin(lambda: Record("0x12", b"\x00"), "DID_DOMAIN", "'0x12'", "16-bit")
+
+    def test_record_refuses_an_empty_value(self):
+        self.pin(lambda: Record(0xF100, b""), "RECORD_BOUNDS", "0xf100", "0 bytes",
+                 f"expected 1..{MAX_MESSAGE}")
+
+    def test_record_refuses_a_value_that_is_not_bytes(self):
+        self.pin(lambda: Record(0xF100, "\x01\x02"), "RECORD_BOUNDS", "0xf100", "? bytes")
+
+    def test_record_refuses_a_minimum_security_above_the_domain(self):
+        self.pin(lambda: Record(0xF100, b"\x00", min_security=4), "SECURITY_DOMAIN",
+                 "minimum security level 4", "0..3")
+
+    def test_granting_security_refuses_a_level_above_the_domain(self):
+        endpoint = make_endpoint()
+        self.pin(lambda: endpoint.grant_security(9), "SECURITY_DOMAIN",
+                 "security level 9", "0..3")
+        self.assertEqual(endpoint.security_level, 0)
+
+    def test_the_store_refuses_a_duplicate_identifier(self):
+        self.pin(lambda: UdsEndpoint(records=(Record(0xF100, b"\x01"), Record(0xF100, b"\x02"))),
+                 "DID_DUPLICATE", "0xf100", "defined twice")
+
+    def test_the_store_refuses_a_dtc_above_twenty_four_bits(self):
+        self.pin(lambda: UdsEndpoint(dtc_records=((0x1000000, 0x00),)), "DTC_DOMAIN",
+                 "16777216", "24-bit")
+
+    def test_the_store_refuses_a_dtc_status_above_one_byte(self):
+        self.pin(lambda: UdsEndpoint(dtc_records=((0x00B100, 0x100),)), "DTC_DOMAIN",
+                 "status byte 256", "one byte")
+
+    def test_queue_pending_refuses_a_final_that_is_not_bytes(self):
+        endpoint = make_endpoint()
+        self.pin(lambda: endpoint.queue_pending(0x11, 5, final="\x01\x02"), "PENDING_FINAL",
+                 "str", "not bytes")
+
+    def test_the_endpoint_refuses_a_zero_negotiated_budget(self):
+        self.pin(lambda: UdsEndpoint(max_response_bytes=0), "P2_PAYLOAD_DOMAIN",
+                 "budget 0", f"1..{MAX_MESSAGE}")
+
+    def test_the_endpoint_refuses_a_budget_that_is_not_an_int(self):
+        self.pin(lambda: UdsEndpoint(max_response_bytes="huge"), "P2_PAYLOAD_DOMAIN",
+                 "budget 'huge'")
+
+    def test_the_stack_refuses_an_endpoint_that_is_not_one(self):
+        self.pin(lambda: DiagnosticStack(object()), "ENDPOINT_TYPE", "object", "expected UdsEndpoint")
+
+    def test_the_stack_refuses_an_addressing_mode_it_does_not_know(self):
+        self.pin(lambda: DiagnosticStack(make_endpoint(), addressing="broadcast"),
+                 "ADDRESSING_MODE", "'broadcast'", "neither physical nor functional")
+
+    def test_exchange_refuses_an_addressing_mode_it_does_not_know(self):
+        self.pin(lambda: exchange_request(make_endpoint(), b"\x10\x01", addressing="logical"),
+                 "ADDRESSING_MODE", "'logical'")
+
+
+class UdsInterpretationRefusalPinTests(RefusalPinMixin, unittest.TestCase):
+    def test_interpreting_something_that_is_not_an_answer_is_refused(self):
+        self.pin(lambda: interpret_answer(None), "ANSWER_TYPE", "NoneType", "expected Answer")
+
+    def test_interpreting_under_an_unknown_addressing_mode_is_refused(self):
+        answer = exchange_request(make_endpoint(), b"\x10\x01")
+        self.pin(lambda: interpret_answer(answer, addressing="logical"), "ADDRESSING_MODE",
+                 "'logical'")
+
+    def test_handling_under_an_unknown_addressing_mode_is_refused(self):
+        self.pin(lambda: make_endpoint().handle(b"\x10\x01", addressing="multicast"),
+                 "ADDRESSING_MODE", "'multicast'")
+
+    def test_interpreting_an_answer_as_the_wrong_service_is_refused(self):
+        answer = exchange_request(make_endpoint(), b"\x10\x01")
+        self.pin(lambda: interpret_answer(answer, expected_sid=0x22), "SID_MISMATCH",
+                 "0x10", "awaited 0x22")
+
+    def test_interpreting_a_pending_answer_without_a_tick_is_refused(self):
+        stranded = Answer("pending", negative_response(0x11, 0x78), nrc=0x78, sid=0x11,
+                          session="default", addressing="physical", pending_ticks=None)
+        self.pin(lambda: interpret_answer(stranded), "PENDING_TICKS",
+                 "pending answer", "logical tick")
+
+    def test_interpreting_a_pending_frame_with_the_wrong_nrc_is_refused(self):
+        warped = Answer("pending", b"\x7f\x11\x77", nrc=0x78, sid=0x11, session="default",
+                        addressing="physical", pending_ticks=3)
+        self.pin(lambda: interpret_answer(warped), "RESPONSE_SHAPE",
+                 "response-pending frame", "NRC 0x78")
+
+    def test_interpreting_a_negative_frame_that_drops_the_nrc_is_refused(self):
+        warped = Answer("negative", b"\x7f\x22\x31", nrc=0x33, sid=0x22, session="default",
+                        addressing="physical")
+        self.pin(lambda: interpret_answer(warped), "RESPONSE_SHAPE",
+                 "negative response", "0x7f")
+
+    def test_interpreting_a_positive_frame_with_a_foreign_identity_is_refused(self):
+        warped = Answer("positive", b"\x63\x04\xd2\x01\x02", sid=0x22, session="default",
+                        addressing="physical")
+        self.pin(lambda: interpret_answer(warped), "RESPONSE_SHAPE",
+                 "0x63", "0x22 + 0x40")
+
+    def test_interpreting_with_a_non_int_budget_is_refused(self):
+        answer = exchange_request(make_endpoint(), b"\x10\x01")
+        self.pin(lambda: interpret_answer(answer, max_response_bytes=-2), "P2_PAYLOAD_DOMAIN",
+                 "budget -2", "positive int")
+
+    def test_interpreting_with_timing_that_is_not_a_pair_is_refused(self):
+        answer = exchange_request(make_endpoint(), b"\x10\x01")
+        self.pin(lambda: interpret_answer(answer, timing="fast"), "TIMING_TYPE", "timing is str")
+
+    def test_interpreting_with_a_negative_elapsed_reading_is_refused(self):
+        answer = exchange_request(make_endpoint(), b"\x10\x01")
+        self.pin(lambda: interpret_answer(answer, timing=P2Pair(50, 500), elapsed=-1),
+                 "TIMING_DOMAIN", "elapsed -1", "non-negative int")
+
+
+def pin_row(**changes):
+    """A minimal well-formed Edition 6 row, with the caller's mutations applied."""
+    row = {"target": "UDS", "edition": 6, "selector": "1234", "datatype": "uint16",
+           "member": "property", "unit": "1", "meaning": "sample",
+           "required_preservation": ["meaning"]}
+    row.update(changes)
+    return row
+
+
+class UdsEdition6RefusalPinTests(RefusalPinMixin, unittest.TestCase):
+    def test_binding_refuses_a_row_that_is_not_a_dict(self):
+        self.pin(lambda: edition6_did_binding(("UDS", 6, "1234")), "EDITION6_ROW_TYPE",
+                 "tuple", "not a dict")
+
+    def test_projection_refuses_a_binding_that_is_not_a_dict(self):
+        # This site's detail names the producer instead of the operand, so the
+        # assertion pins that phrase; the missing operand is recorded as a finding.
+        self.pin(lambda: edition6_read_projection([EDITION6_DID], 1), "EDITION6_ROW_TYPE",
+                 "pass the dict edition6_did_binding made")
+
+    def test_binding_refuses_a_selector_that_is_not_decimal_text(self):
+        self.pin(lambda: edition6_did_binding(pin_row(selector="0x1234")),
+                 "EDITION6_SELECTOR_MALFORMED", "'0x1234'", "decimal digit text")
+
+    def test_binding_refuses_a_selector_that_is_not_text(self):
+        self.pin(lambda: edition6_did_binding(pin_row(selector=1234)),
+                 "EDITION6_SELECTOR_MALFORMED", "1234", "decimal digit text")
+
+    def test_binding_refuses_a_selector_above_the_sixteen_bit_domain(self):
+        # Five digits is inside the regex, so only the domain guard separates a
+        # readable selector from one that cannot name an identifier.
+        self.pin(lambda: edition6_did_binding(pin_row(selector="99999")),
+                 "EDITION6_SELECTOR_OUT_OF_DOMAIN", "99999", "16-bit identifier domain")
+
+    def test_binding_refuses_a_datatype_the_layout_does_not_describe(self):
+        self.pin(lambda: edition6_did_binding(pin_row(datatype="uint32")),
+                 "EDITION6_DATATYPE_UNSUPPORTED", "'uint32'", "uint16")
+
+    def test_binding_refuses_a_member_kind_a_read_cannot_carry(self):
+        self.pin(lambda: edition6_did_binding(pin_row(member="command")),
+                 "EDITION6_MEMBER_UNSUPPORTED", "'command'", "property kind")
+
+    def test_projection_refuses_a_value_that_is_not_an_int(self):
+        binding = edition6_did_binding(pin_row())
+        self.pin(lambda: edition6_read_projection(binding, "4660"), "EDITION6_VALUE_TYPE",
+                 "'4660'", "str")
+
+    def test_projection_refuses_a_bool_value(self):
+        # ``True`` satisfies ``type(...) is int`` in the loose reading; the guard
+        # excludes bools explicitly, and this pins that it does.
+        binding = edition6_did_binding(pin_row())
+        self.pin(lambda: edition6_read_projection(binding, True), "EDITION6_VALUE_TYPE",
+                 "True", "bool")
+
+    def test_projection_refuses_a_value_above_the_uint16_domain(self):
+        binding = edition6_did_binding(pin_row())
+        self.pin(lambda: edition6_read_projection(binding, 0x10000),
+                 "EDITION6_VALUE_OUT_OF_DOMAIN", "65536", "unsigned 16-bit domain")
+
+    def test_projection_refuses_a_negative_value(self):
+        binding = edition6_did_binding(pin_row())
+        self.pin(lambda: edition6_read_projection(binding, -1), "EDITION6_VALUE_OUT_OF_DOMAIN",
+                 "-1", "unsigned 16-bit domain")
+
+    def test_result_refuses_a_record_of_the_wrong_width(self):
+        binding = edition6_did_binding(pin_row())
+        self.pin(lambda: edition6_read_result(binding, b"\x01"), "EDITION6_RECORD_LENGTH",
+                 "1 bytes", "2-byte uint16")
+
+    def test_result_refuses_a_record_that_is_not_bytes(self):
+        binding = edition6_did_binding(pin_row())
+        self.pin(lambda: edition6_read_result(binding, "\x01\x02"), "EDITION6_RECORD_LENGTH",
+                 "? bytes", "2-byte uint16")
+
+    def test_result_refuses_a_mandatory_field_the_tuple_lost(self):
+        row = pin_row(unit=None, required_preservation=["unit"])
+        del row["unit"]
+        binding = edition6_did_binding(row)
+        self.assertIsNone(binding["unit"])
+        self.assertEqual(binding["required_preservation"], ("unit",))
+        self.pin(lambda: edition6_read_result(binding, b"\x01\x02"), "EDITION6_MANDATORY_LOSS",
+                 "makes 'unit' mandatory", "carries no value")
 
 
 if __name__ == "__main__":

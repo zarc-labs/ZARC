@@ -13,13 +13,24 @@ import struct
 import unittest
 
 from engineering.simulation.oaif6_opcua_binary import (
-    CLASS_QUALITIES, EPOCH_TICKS, OpcuaRefusal, STATUS_CLASSES, Cursor, assert_status_class,
-    classify_status, decode_expanded_node_id, decode_guid, decode_localized_text, decode_node_id,
-    decode_qualified_name, decode_scalar, encode_datetime, encode_element, encode_expanded_node_id,
-    encode_guid, encode_localized_text, encode_node_id, encode_qualified_name, encode_scalar,
-    iso_from_ticks, minimal_node_id_encoding, node_id, parse_node_id, quality_status, read_variant,
-    ticks_from_unix, unix_from_ticks, variant_bytes,
+    CLASS_QUALITIES, EPOCH_TICKS, MAX_BYTES_STRING, MAX_DIMENSIONS, MAX_STRING_BYTES, MAX_TICKS,
+    OpcuaRefusal, STATUS_CLASSES, Cursor, assert_status_class, classify_status, decode_expanded_node_id,
+    decode_guid, decode_localized_text, decode_node_id, decode_qualified_name, decode_scalar,
+    encode_array, encode_byte_string, encode_datetime, encode_element, encode_expanded_node_id,
+    encode_guid, encode_localized_text, encode_node_id, encode_qualified_name, encode_scalar, encode_string,
+    encode_variant, iso_from_ticks, minimal_node_id_encoding, node_id, parse_node_id, quality_status,
+    read_variant, ticks_from_unix, unix_from_ticks, variant_bytes,
 )
+
+#: The two ``ARRAY_DIMENSION_*`` decode guards sit in the middle of a well-formed Variant byte stream, so
+#: the builder here writes the same layout ``encode_array`` writes -- type-id byte, element count, elements,
+#: dimension count, dimensions -- and only the field under test is wrong. Nothing is truncated: when the
+#: guard fires it is that guard and not a shorter buffer.
+def uint16_array_variant(dimension_count, dimensions):
+    body = struct.pack("<i", 2) + struct.pack("<HH", 1, 2)
+    body += struct.pack("<i", dimension_count)
+    body += b"".join(struct.pack("<i", d) for d in dimensions)
+    return bytes([0x05 | 0x80 | 0x40]) + body
 
 #: A hand-computed instant: 2000-01-01T00:00:00Z is 946684800 Unix seconds, and the epoch offset between
 #: 1601-01-01 and 1970-01-01 is 369 years x 365 days + 89 leap days = 134774 days = 116444736000000000
@@ -366,6 +377,180 @@ class MalformedInputRefusals(unittest.TestCase):
         self.assertEqual(quality_status("valid")["class"], "good")
         self.assertEqual(quality_status("stale")["code"], 0x40000000)
         self.assertEqual(CLASS_QUALITIES["bad"], "invalid")
+
+
+class RefusalTokenPin(unittest.TestCase):
+    """Shared shape: drive one guard, name its token, name the operand in its detail.
+
+    A refusal asserted only as "something raised" would still pass if a guard were swapped for its
+    neighbour, so every pin below checks the machine token and a substring of the detail that only that
+    site produces.
+    """
+
+    def pin(self, token, operand, call):
+        with self.assertRaises(OpcuaRefusal) as caught:
+            call()
+        self.assertEqual(caught.exception.reason, token)
+        self.assertIn(operand, str(caught.exception))
+
+
+class CursorBoundsRefusals(RefusalTokenPin):
+    """The reader's own guards: input type, start offset, take count."""
+
+    def test_cursor_requires_bytes_not_text(self):
+        self.pin("INPUT_NOT_BYTES", "encoded input is str", lambda: Cursor("057f10"))
+
+    def test_read_variant_rejects_a_text_input(self):
+        """The other ``INPUT_NOT_BYTES`` site: the Variant entry point checks before it builds a Cursor."""
+        self.pin("INPUT_NOT_BYTES", "Variant input is str", lambda: read_variant("857f10"))
+
+    def test_cursor_start_offset_outside_buffer_refuses(self):
+        self.pin("CURSOR_POSITION", "start offset 5", lambda: Cursor(b"abc", 5))
+
+    def test_take_of_a_negative_count_refuses(self):
+        self.pin("TAKE_COUNT", "cannot take -1 bytes", lambda: Cursor(b"abcd").take(-1))
+
+
+class AllocationBoundRefusals(RefusalTokenPin):
+    """Lengths a peer declares, and lengths this side is asked to write, are bounded before allocation."""
+
+    def test_string_over_the_allocation_bound_refuses(self):
+        oversized = "z" * (MAX_STRING_BYTES + 1)
+        self.pin("STRING_TOO_LONG", f"{MAX_STRING_BYTES + 1} UTF-8 bytes",
+                 lambda: encode_string(oversized))
+
+    def test_byte_string_over_the_allocation_bound_refuses(self):
+        oversized = b"x" * (MAX_BYTES_STRING + 1)
+        self.pin("BYTE_STRING_TOO_LONG", f"{MAX_BYTES_STRING + 1} bytes",
+                 lambda: encode_byte_string(oversized))
+
+    def test_byte_string_negative_length_other_than_the_null_marker_refuses(self):
+        """-1 is null; -2 is a malformed stream, and reading it as null would invent an absent value."""
+        self.pin("BYTE_STRING_LENGTH_NEGATIVE", "ByteString length -2",
+                 lambda: decode_scalar("ByteString", struct.pack("<i", -2)))
+
+    def test_guid_decoder_refuses_a_short_or_long_field(self):
+        self.pin("GUID_WIDTH", "needs 16 bytes, got 15", lambda: decode_guid(b"\x00" * 15))
+
+    def test_guid_encoder_refuses_bytes_that_are_already_packed(self):
+        """The encoder takes the 8-4-4-4-12 text only; accepting packed bytes would double-encode them."""
+        self.pin("VALUE_NOT_GUID", "is bytes; expected the 8-4-4-4-12 text form",
+                 lambda: encode_guid(b"00112233-4455-6677-8899-aabbccddeeff"))
+
+
+class NodeIdConstructionRefusals(RefusalTokenPin):
+    """Each identifier kind of ``node_id`` has its own type law, and each refusal names the offender."""
+
+    def test_namespace_index_must_be_a_uint32(self):
+        self.pin("NAMESPACE_OUT_OF_RANGE", "namespace index 4294967296", lambda: node_id(2 ** 32, 5))
+
+    def test_unknown_identifier_kind_refuses(self):
+        self.pin("NODE_ID_KIND_UNKNOWN", "'binary'", lambda: node_id(1, 2, "binary"))
+
+    def test_numeric_identifier_must_be_a_uint32(self):
+        self.pin("NODE_ID_NUMERIC_RANGE", "identifier -1", lambda: node_id(1, -1, "numeric"))
+
+    def test_string_identifier_rejects_a_number(self):
+        self.pin("NODE_ID_STRING_TYPE", "identifier 7 is int", lambda: node_id(1, 7, "string"))
+
+    def test_guid_identifier_rejects_raw_bytes(self):
+        """The guid form takes the 8-4-4-4-12 text, not the 16 packed bytes; confusing them is the bug."""
+        self.pin("NODE_ID_GUID_TYPE", "is bytes",
+                 lambda: node_id(1, b"\x00" * 16, "guid"))
+
+    def test_opaque_identifier_rejects_text(self):
+        self.pin("NODE_ID_OPAQUE_TYPE", "identifier 'abc' is str", lambda: node_id(1, "abc", "opaque"))
+
+
+class NodeIdEncodingAndParsingRefusals(RefusalTokenPin):
+    """The encoder's record-shape guard and the two guards on the textual grammar."""
+
+    def test_encoder_refuses_a_record_it_did_not_build(self):
+        """A hand-made dict without ``encoded`` would silently encode a missing identifier."""
+        self.pin("NODE_ID_SHAPE", "{'id_type': 'numeric', 'namespace': 1}",
+                 lambda: encode_node_id({"id_type": "numeric", "namespace": 1}))
+
+    def test_parser_refuses_a_non_text_selector(self):
+        self.pin("NODE_ID_TEXT_TYPE", "NodeId text 17 is int", lambda: parse_node_id(17))
+
+    def test_parser_refuses_a_non_decimal_numeric_identifier(self):
+        self.pin("NODE_ID_NUMERIC_INVALID", "'1.5'", lambda: parse_node_id("ns=1;i=1.5"))
+
+
+class ExpandedNodeIdRefusals(RefusalTokenPin):
+    """The two ExpandedNodeId guards that a caller can actually reach."""
+
+    def test_expanded_record_without_a_node_id_refuses(self):
+        self.pin("EXPANDED_NODE_ID_SHAPE", "{'namespace_uri': 'urn:zarc'}",
+                 lambda: encode_expanded_node_id({"namespace_uri": "urn:zarc"}))
+
+    def test_server_index_must_be_a_uint32(self):
+        self.pin("SERVER_INDEX_OUT_OF_RANGE", "server index -1",
+                 lambda: encode_expanded_node_id({"node_id": node_id(1, 65792), "server_index": -1}))
+
+
+class DateTimeDomainRefusals(RefusalTokenPin):
+    """The UA epoch laws: input kind, microsecond field, and the tick range on both read paths."""
+
+    def test_datetime_encoder_refuses_a_float_instant(self):
+        """A float second count is neither int ticks nor an aware datetime, and rounding it would be a lie."""
+        self.pin("VALUE_NOT_DATETIME", "value 1.5 is float", lambda: encode_datetime(1.5))
+
+    def test_unix_instant_must_be_an_integer_pair(self):
+        self.pin("UNIX_INSTANT_NOT_INTEGER", "('100', 0)", lambda: ticks_from_unix("100"))
+
+    def test_microsecond_field_range(self):
+        self.pin("UNIX_MICROSECONDS_RANGE", "microsecond field 1000000", lambda: ticks_from_unix(0, 1_000_000))
+
+    def test_ticks_above_the_int64_ceiling_refuse_on_the_unix_path(self):
+        self.pin("TICKS_OUT_OF_RANGE", f"ticks {MAX_TICKS + 1} are outside",
+                 lambda: unix_from_ticks(MAX_TICKS + 1))
+
+    def test_negative_ticks_refuse_on_the_iso_path(self):
+        """The same token, the sibling function: text rendering bounds the number on its own."""
+        self.pin("TICKS_OUT_OF_RANGE", "ticks -1 are outside", lambda: iso_from_ticks(-1))
+
+
+class ArrayDimensionRefusals(RefusalTokenPin):
+    """Shape, count and range of the dimension block, on the encode side and on the decode side."""
+
+    def test_dimensions_must_be_a_sequence(self):
+        self.pin("ARRAY_DIMENSIONS_SHAPE", "dimensions '2,2'",
+                 lambda: encode_array("UInt16", [1, 2], "2,2"))
+
+    def test_dimension_count_bound_on_the_encode_side(self):
+        count = MAX_DIMENSIONS + 1
+        self.pin("ARRAY_DIMENSION_COUNT", f"{count} dimensions exceed the bound {MAX_DIMENSIONS}",
+                 lambda: encode_array("UInt16", [1] * count, tuple([1] * count)))
+
+    def test_dimension_count_bound_on_the_decode_side(self):
+        """The peer's own count byte is bounded before the reader loops over it."""
+        count = MAX_DIMENSIONS + 1
+        self.pin("ARRAY_DIMENSION_COUNT", f"peer declares {count} dimensions",
+                 lambda: read_variant(uint16_array_variant(count, [1] * count)))
+
+    def test_dimension_range_on_the_encode_side(self):
+        self.pin("ARRAY_DIMENSION_RANGE", "dimension 0 is not a positive length",
+                 lambda: encode_array("UInt16", [1, 2], (0, 2)))
+
+    def test_dimension_range_on_the_decode_side(self):
+        self.pin("ARRAY_DIMENSION_RANGE", "dimension 0 is not positive",
+                 lambda: read_variant(uint16_array_variant(1, [0])))
+
+
+class VariantTagRefusals(RefusalTokenPin):
+    """The type-id byte and its mask bits."""
+
+    def test_null_type_id_cannot_claim_the_array_bit(self):
+        """0x00 alone is the null Variant; 0x80 is a null type of an array, which has no meaning."""
+        self.pin("VARIANT_NULL_ARRAY_TAG", "Variant tag 0x80", lambda: read_variant(bytes([0x80])))
+
+    def test_variant_encoder_requires_a_type(self):
+        self.pin("VARIANT_TYPE_REQUIRED", "built-in type identifier", lambda: encode_variant(None, None))
+
+    def test_float_encoder_refuses_a_non_number(self):
+        """A string that parses as a number is still not a number; coercing it invents a measurement."""
+        self.pin("VALUE_NOT_NUMBER", "Float value '1.5' is str", lambda: encode_scalar("Float", "1.5"))
 
 
 if __name__ == "__main__":

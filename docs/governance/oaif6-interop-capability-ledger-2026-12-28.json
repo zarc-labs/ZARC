@@ -2034,7 +2034,7 @@
             "test_files": [
               "tests/simulation/test_oaif6_mqtt_transport.py"
             ],
-            "test_methods": 29,
+            "test_methods": 45,
             "strongest_citation": {
               "symbol": "read_event_publish",
               "line": 929,
@@ -2060,7 +2060,7 @@
             "test_files": [
               "tests/simulation/test_oaif6_dbc_codec.py"
             ],
-            "test_methods": 26,
+            "test_methods": 32,
             "strongest_citation": {
               "symbol": "edition6_row",
               "line": 677,
@@ -2086,16 +2086,17 @@
             "test_files": [
               "tests/simulation/test_oaif6_uds_service.py"
             ],
-            "test_methods": 59,
+            "test_methods": 121,
             "strongest_citation": null
           },
           {
             "path": "src/engineering/simulation/oaif6_uds_transport.py",
             "lines": 323,
             "test_files": [
-              "tests/simulation/test_oaif6_uds_service.py"
+              "tests/simulation/test_oaif6_uds_service.py",
+              "tests/simulation/test_oaif6_uds_transport.py"
             ],
-            "test_methods": 59,
+            "test_methods": 151,
             "strongest_citation": null
           }
         ],
@@ -2111,7 +2112,7 @@
             "test_files": [
               "tests/simulation/test_oaif6_doip_transport.py"
             ],
-            "test_methods": 38,
+            "test_methods": 57,
             "strongest_citation": null
           }
         ],
@@ -2127,7 +2128,7 @@
             "test_files": [
               "tests/simulation/test_oaif6_lin_frame.py"
             ],
-            "test_methods": 59,
+            "test_methods": 91,
             "strongest_citation": null
           },
           {
@@ -2136,7 +2137,7 @@
             "test_files": [
               "tests/simulation/test_oaif6_lin_frame.py"
             ],
-            "test_methods": 59,
+            "test_methods": 91,
             "strongest_citation": null,
             "split_note": "Moved out of `oaif6_lin_frame.py` by commit f7156f9bb on 2026-12-30 under `tests/test_module_size_ledger.py`, which keeps the 900-1000-line tier at four modules; the integrator's LIN identifier-domain repair carried the frame module from 871 to 909 lines and made it the fifth. The seam is the one the file already had: `encode_projection`, `decode_projection` and `round_trip` are the tuple-facing layer, and the byte model stays behind. One-directional import, so no new package edge."}
         ],
@@ -2152,7 +2153,7 @@
             "test_files": [
               "tests/simulation/test_oaif6_mdf_records.py"
             ],
-            "test_methods": 56,
+            "test_methods": 97,
             "strongest_citation": {
               "symbol": "write_edition6_file",
               "line": 717,
@@ -2168,7 +2169,7 @@
             "test_files": [
               "tests/simulation/test_oaif6_mdf_records.py"
             ],
-            "test_methods": 56,
+            "test_methods": 97,
             "strongest_citation": null
           }
         ],
@@ -2190,7 +2191,7 @@
               "tests/simulation/test_oaif6_protobuf_wire.py",
               "tests/simulation/test_oaif6_sparkplug_b.py"
             ],
-            "test_methods": 34,
+            "test_methods": 63,
             "strongest_citation": null
           }
         ],
@@ -2206,7 +2207,7 @@
             "test_files": [
               "tests/simulation/test_oaif6_sparkplug_b.py"
             ],
-            "test_methods": 13,
+            "test_methods": 29,
             "strongest_citation": null
           }
         ],
@@ -2222,7 +2223,7 @@
             "test_files": [
               "tests/simulation/test_oaif6_amqp_frames.py"
             ],
-            "test_methods": 75,
+            "test_methods": 87,
             "strongest_citation": null
           },
           {
@@ -2231,7 +2232,7 @@
             "test_files": [
               "tests/simulation/test_oaif6_amqp_frames.py"
             ],
-            "test_methods": 75,
+            "test_methods": 87,
             "strongest_citation": null
           }
         ],
@@ -2247,7 +2248,7 @@
             "test_files": [
               "tests/engineering_services/test_edition6_document_projection.py"
             ],
-            "test_methods": 81,
+            "test_methods": 92,
             "strongest_citation": null
           }
         ],
@@ -2279,7 +2280,7 @@
             "test_files": [
               "tests/engineering_services/test_edition6_graphql_projection.py"
             ],
-            "test_methods": 44,
+            "test_methods": 48,
             "strongest_citation": {
               "symbol": "project_pinned",
               "line": 258,
@@ -2295,7 +2296,7 @@
             "test_files": [
               "tests/engineering_services/test_edition6_graphql_projection.py"
             ],
-            "test_methods": 44,
+            "test_methods": 48,
             "strongest_citation": null
           }
         ],
@@ -2343,7 +2344,7 @@
             "test_files": [
               "tests/simulation/test_oaif6_opcua_service.py"
             ],
-            "test_methods": 31,
+            "test_methods": 57,
             "strongest_citation": {
               "symbol": "project_row_read_exchange",
               "line": 750,
@@ -2360,7 +2361,7 @@
               "tests/simulation/test_oaif6_opcua_binary.py",
               "tests/simulation/test_oaif6_opcua_service.py"
             ],
-            "test_methods": 69,
+            "test_methods": 128,
             "strongest_citation": null
           }
         ],
@@ -2381,7 +2382,7 @@
             "test_files": [
               "tests/simulation/test_oaif6_fmi_description.py"
             ],
-            "test_methods": 44,
+            "test_methods": 50,
             "strongest_citation": null
           }
         ],
@@ -2398,5 +2399,526 @@
       "NONE": 3
     },
     "not_claimed": "Nothing here says a target is supported, certified or conformant. Ten of the fifteen targets keep their catalogue row at DECLARATION: the wave wrote codecs and tests for them, and those modules are recorded above so a later wave can promote them by resolving the tuple from the cited entrypoint, not by editing a tier."
+  },
+"test_hardening_wave_b_2026-12-30":   {
+    "recorded": "2026-12-30",
+    "campaign": "Edition 6 interoperability test-hardening wave B",
+    "branch": "interop/oaif6-wave-b-2026-12-30",
+    "base": "05551e01b60e2970361438c962a47c67322fc8f4",
+    "measured_at": "7443dec1076b9a5231c95444897dbdde4644ca45",
+    "method": "Eleven lanes, one per codec family, each in a detached worktree off the wave-A tip, tests-only by construction: no lane edited src/, docs/, .github/ or a generated artifact, and no lane ran a generator. Every token below was resolved against this tree rather than the census revision, because the census is pinned at 96f530eb8 and f7156f9bb split oaif6_lin_projection.py out of oaif6_lin_frame.py after it. Test-method counts are the repo's own predicate re.findall(r'def (test_[a-z0-9_]+)', ...) run over the committed blob, not a lane's report.",
+    "test_files": {
+      "tests/engineering_services/test_edition6_document_projection.py": {
+        "methods_before": 81,
+        "methods_after": 92
+      },
+      "tests/engineering_services/test_edition6_graphql_projection.py": {
+        "methods_before": 44,
+        "methods_after": 48
+      },
+      "tests/simulation/test_oaif6_amqp_frames.py": {
+        "methods_before": 75,
+        "methods_after": 87
+      },
+      "tests/simulation/test_oaif6_dbc_codec.py": {
+        "methods_before": 26,
+        "methods_after": 32
+      },
+      "tests/simulation/test_oaif6_doip_transport.py": {
+        "methods_before": 38,
+        "methods_after": 57
+      },
+      "tests/simulation/test_oaif6_fmi_description.py": {
+        "methods_before": 44,
+        "methods_after": 50
+      },
+      "tests/simulation/test_oaif6_lin_frame.py": {
+        "methods_before": 59,
+        "methods_after": 91
+      },
+      "tests/simulation/test_oaif6_mdf_records.py": {
+        "methods_before": 56,
+        "methods_after": 97
+      },
+      "tests/simulation/test_oaif6_mqtt_transport.py": {
+        "methods_before": 29,
+        "methods_after": 45
+      },
+      "tests/simulation/test_oaif6_opcua_binary.py": {
+        "methods_before": 38,
+        "methods_after": 71
+      },
+      "tests/simulation/test_oaif6_opcua_service.py": {
+        "methods_before": 31,
+        "methods_after": 57
+      },
+      "tests/simulation/test_oaif6_protobuf_wire.py": {
+        "methods_before": 21,
+        "methods_after": 34
+      },
+      "tests/simulation/test_oaif6_sparkplug_b.py": {
+        "methods_before": 13,
+        "methods_after": 29
+      },
+      "tests/simulation/test_oaif6_uds_service.py": {
+        "methods_before": 59,
+        "methods_after": 121
+      },
+      "tests/simulation/test_oaif6_uds_transport.py": {
+        "methods_before": 0,
+        "methods_after": 30
+      }
+    },
+    "totals": {
+      "files_touched": 15,
+      "new_test_files": [
+        "tests/simulation/test_oaif6_uds_transport.py"
+      ],
+      "methods_before": 614,
+      "methods_after": 941,
+      "methods_added": 327
+    },
+    "refusal_code_census": {
+      "instrument_before": "C:/workspace/zonal-lab/interop-2026-12-30/refusal-code-census.json (pinned at 96f530eb8aa3da4d6c2725c1c0361e40332c75a9)",
+      "instrument_after": "C:/workspace/zonal-lab/interop-2026-12-30/refusal-code-census-waveb.json (pinned at 7443dec1076b9a5231c95444897dbdde4644ca45)",
+      "raisable_codes_before": 959,
+      "raisable_codes_after": 964,
+      "raisable_delta_reason": "the close-out census includes oaif6_lin_projection.py (8 codes, split out after the wave-A census) and counts module-level UPPER_SNAKE constants that are passed to a call, so the two instruments are not identical; the untested comparison below is made with one instrument against the other's committed tree, and the per-module raisable counts are unchanged for every module except oaif6_lin_frame.py (52 -> 49) and the new projection module",
+      "untested_textual_before": 201,
+      "untested_textual_before_distinct": 195,
+      "occurrences_vs_distinct": "the wave-A summary counts each token once per module that raises it, so 201 occurrences are 195 distinct tokens; the six raised by two modules each are CHANNEL_MAX_OUT_OF_DOMAIN, ALIGNMENT_UNSUPPORTED, STRING_TOO_LONG, INPUT_NOT_BYTES, NAMESPACE_OUT_OF_RANGE, PCI_MISMATCH. The 201 -> 3 headline is occurrences against occurrences; the distinct reconciliation is below.",
+      "reconciliation_of_the_baseline_distinct": {
+        "still_absent_from_tests": 3,
+        "now_named_but_not_asserted": 7,
+        "asserted_with_a_dereference": 185,
+        "arithmetic": "still_absent + now_named_but_not_asserted + asserted_with_a_dereference must equal 195; measured here as 3 + 7 + 185"
+      },
+      "strong_gap_after_note": "the 34 under untested_asserted is 3 absent tokens plus 31 named-but-not-dereferenced ones, and 24 of those were already textual-tested at wave A, so the strong predicate answers a different question (is the law falsifiable) than the textual one (is the token mentioned). Do not sum the residue columns: residue_after.closed_by_name is a per-module occurrence count and its sum, 191, is not a count of distinct tokens.",
+      "untested_textual_after": 3,
+      "strong_gap_after": 34,
+      "predicates": {
+        "raised": "AST: string literal argument of a call, or a module-level UPPER_SNAKE constant passed to one",
+        "untested_textual": "the literal occurs nowhere under tests/",
+        "untested_asserted": "no non-docstring string constant in any `def test_*` body names it while that body dereferences a refusal itself (.reason/.detail/.token, assertRaises, a refus*/reason*/require* helper) OR calls a same-file helper that does (one hop, which is the table-driven idiom these files use)"
+      },
+      "residue_after": {
+        "edition6_document_projection.py": {
+          "raisable_codes": 12,
+          "census_untested_before": 2,
+          "closed_by_name": [
+            "DOCUMENT_INVALID",
+            "TUPLE_UNREADABLE"
+          ],
+          "still_absent_from_tests": [],
+          "named_in_prose_only": []
+        },
+        "edition6_document_schema.py": {
+          "raisable_codes": 27,
+          "census_untested_before": 3,
+          "closed_by_name": [
+            "LEDGER_ROW_UNNAMED",
+            "SOURCE_REVISION_INCOMPLETE",
+            "TYPE_NOT_DECLARED"
+          ],
+          "still_absent_from_tests": [],
+          "named_in_prose_only": [
+            "oaif6:"
+          ]
+        },
+        "edition6_graphql_projection.py": {
+          "raisable_codes": 31,
+          "census_untested_before": 1,
+          "closed_by_name": [
+            "MEMBER_FIELD_AMBIGUOUS"
+          ],
+          "still_absent_from_tests": [],
+          "named_in_prose_only": [
+            "OAIF6 permitted loss: "
+          ]
+        },
+        "edition6_graphql_schema.py": {
+          "raisable_codes": 36,
+          "census_untested_before": 2,
+          "closed_by_name": [],
+          "still_absent_from_tests": [],
+          "named_in_prose_only": [
+            "BUILTIN_SCALAR_REDECLARED",
+            "OAIF6",
+            "SDL_TRAILING_TOKENS",
+            "__"
+          ]
+        },
+        "oaif6_amqp_frames.py": {
+          "raisable_codes": 47,
+          "census_untested_before": 6,
+          "closed_by_name": [
+            "ARG_NOT_UTF8",
+            "CHANNEL_MAX_OUT_OF_DOMAIN",
+            "CHUNK_OUT_OF_DOMAIN",
+            "FIELD_NOT_UTF8",
+            "SHORT_STRING_TOO_LONG",
+            "TRANSPORT_TYPE"
+          ],
+          "still_absent_from_tests": [],
+          "named_in_prose_only": []
+        },
+        "oaif6_amqp_session.py": {
+          "raisable_codes": 45,
+          "census_untested_before": 5,
+          "closed_by_name": [
+            "CHANNEL_MAX_OUT_OF_DOMAIN",
+            "COUNT_OUT_OF_DOMAIN",
+            "TOPIC_EMPTY_WORD",
+            "TOPIC_PATTERN_INVALID"
+          ],
+          "still_absent_from_tests": [
+            "PRESERVATION_FAILED"
+          ],
+          "named_in_prose_only": []
+        },
+        "oaif6_dbc_codec.py": {
+          "raisable_codes": 64,
+          "census_untested_before": 2,
+          "closed_by_name": [
+            "BU_MALFORMED",
+            "UNIT_INCONSISTENT"
+          ],
+          "still_absent_from_tests": [],
+          "named_in_prose_only": [
+            "BA_DEF_",
+            "BA_DEF_DEF_",
+            "VAL_",
+            "out"
+          ]
+        },
+        "oaif6_doip_transport.py": {
+          "raisable_codes": 40,
+          "census_untested_before": 15,
+          "closed_by_name": [
+            "ADDRESS_RANGE",
+            "BUFFER_OVERFLOW",
+            "CLOCK_TYPE",
+            "FEED_EMPTY",
+            "FIELD_SIZE",
+            "KEY_PAYLOAD_TYPE",
+            "KEY_VALUE",
+            "MESSAGE_SHAPE",
+            "PAYLOAD_TOO_LARGE",
+            "PUMP_CHUNK",
+            "PUMP_COUNT",
+            "TARGET_TABLE",
+            "TIMER_RANGE",
+            "TRANSPORT_KIND",
+            "USER_DATA_RANGE"
+          ],
+          "still_absent_from_tests": [],
+          "named_in_prose_only": [
+            "FIELD_RANGE",
+            "LEDGER_ROW"
+          ]
+        },
+        "oaif6_fmi_description.py": {
+          "raisable_codes": 76,
+          "census_untested_before": 6,
+          "closed_by_name": [
+            "ENTRY_COMPRESSION",
+            "ENTRY_ENCRYPTED",
+            "ENTRY_SIZE",
+            "ENTRY_SIZE_MISMATCH",
+            "VALUE_NOT_REAL"
+          ],
+          "still_absent_from_tests": [
+            "DESCRIPTOR_DIGEST"
+          ],
+          "named_in_prose_only": [
+            "modelDescription.xml"
+          ]
+        },
+        "oaif6_lin_frame.py": {
+          "raisable_codes": 49,
+          "census_untested_before": 14,
+          "closed_by_name": [
+            "PRESERVATION_FAILURE",
+            "SCALE_NOT_A_NUMBER",
+            "SCALE_NOT_INVERTIBLE",
+            "SCHEDULE_ENTRY_DUPLICATE",
+            "SCHEDULE_ENTRY_INVALID",
+            "SCHEDULE_ENTRY_NAME_INVALID",
+            "SCHEDULE_SLOT_INVALID",
+            "SIGNAL_INVENTORY_INVALID",
+            "SIGNAL_OFFSET_INVALID",
+            "SIGNAL_SIGN_INVALID",
+            "SIGNAL_VALUE_MAP_INVALID",
+            "TUPLE_EDITION_INVALID",
+            "TUPLE_SHAPE_INVALID",
+            "UNIT_TOKEN_INVALID"
+          ],
+          "still_absent_from_tests": [],
+          "named_in_prose_only": [
+            "PID_MISMATCH",
+            "little"
+          ]
+        },
+        "oaif6_lin_projection.py": {
+          "raisable_codes": 8,
+          "census_untested_before": 0,
+          "closed_by_name": [],
+          "still_absent_from_tests": [],
+          "named_in_prose_only": []
+        },
+        "oaif6_mdf_record_data.py": {
+          "raisable_codes": 18,
+          "census_untested_before": 3,
+          "closed_by_name": [
+            "ALIGNMENT_UNSUPPORTED",
+            "BOOL_OUT_OF_RANGE",
+            "TEXT_MALFORMED"
+          ],
+          "still_absent_from_tests": [],
+          "named_in_prose_only": []
+        },
+        "oaif6_mdf_records.py": {
+          "raisable_codes": 37,
+          "census_untested_before": 14,
+          "closed_by_name": [
+            "ALIGNMENT_UNSUPPORTED",
+            "BIT_OVERLAP",
+            "BLOCK_TRUNCATED",
+            "BLOCK_UNSUPPORTED",
+            "CC_MISSING",
+            "CHANNELS_INVALID",
+            "CN_CHAIN_INVALID",
+            "COMPRESSION_UNSUPPORTED",
+            "DATETIME_INVALID",
+            "DG_MISSING",
+            "EDITION_OUT_OF_SUBSET",
+            "PHYSICAL_OUT_OF_RANGE",
+            "TX_CHAIN_INVALID",
+            "WRITE_VERIFY_FAILED"
+          ],
+          "still_absent_from_tests": [],
+          "named_in_prose_only": [
+            "FLAGS_INVALID"
+          ]
+        },
+        "oaif6_mqtt_transport.py": {
+          "raisable_codes": 77,
+          "census_untested_before": 13,
+          "closed_by_name": [
+            "CLEAN_SESSION_TYPE_INVALID",
+            "KEEPALIVE_OUT_OF_RANGE",
+            "LENGTH_TYPE_INVALID",
+            "PUBLISH_FLAG_TYPE_INVALID",
+            "QOS_RESERVED",
+            "QOS_TYPE_INVALID",
+            "SESSION_PRESENT_TYPE_INVALID",
+            "STRING_OFFSET_INVALID",
+            "STRING_TOO_LONG",
+            "TOPIC_TYPE_INVALID",
+            "WILL_PAYLOAD_TYPE_INVALID",
+            "WILL_RETAIN_TYPE_INVALID",
+            "WILL_SHAPE_INVALID"
+          ],
+          "still_absent_from_tests": [],
+          "named_in_prose_only": []
+        },
+        "oaif6_opcua_binary.py": {
+          "raisable_codes": 69,
+          "census_untested_before": 30,
+          "closed_by_name": [
+            "ARRAY_DIMENSIONS_SHAPE",
+            "ARRAY_DIMENSION_COUNT",
+            "ARRAY_DIMENSION_RANGE",
+            "BYTE_STRING_LENGTH_NEGATIVE",
+            "BYTE_STRING_TOO_LONG",
+            "CURSOR_POSITION",
+            "EXPANDED_NODE_ID_SHAPE",
+            "GUID_WIDTH",
+            "INPUT_NOT_BYTES",
+            "NAMESPACE_OUT_OF_RANGE",
+            "NODE_ID_GUID_TYPE",
+            "NODE_ID_KIND_UNKNOWN",
+            "NODE_ID_NUMERIC_INVALID",
+            "NODE_ID_NUMERIC_RANGE",
+            "NODE_ID_OPAQUE_TYPE",
+            "NODE_ID_SHAPE",
+            "NODE_ID_STRING_TYPE",
+            "NODE_ID_TEXT_TYPE",
+            "SERVER_INDEX_OUT_OF_RANGE",
+            "STRING_TOO_LONG",
+            "TAKE_COUNT",
+            "TICKS_OUT_OF_RANGE",
+            "UNIX_INSTANT_NOT_INTEGER",
+            "UNIX_MICROSECONDS_RANGE",
+            "VALUE_NOT_DATETIME",
+            "VALUE_NOT_GUID",
+            "VALUE_NOT_NUMBER",
+            "VARIANT_NULL_ARRAY_TAG",
+            "VARIANT_TYPE_REQUIRED"
+          ],
+          "still_absent_from_tests": [
+            "EXPANDED_NODE_ID_MASK"
+          ],
+          "named_in_prose_only": []
+        },
+        "oaif6_opcua_service.py": {
+          "raisable_codes": 64,
+          "census_untested_before": 23,
+          "closed_by_name": [
+            "ATTRIBUTE_ID_UNSUPPORTED",
+            "AUTHORITY_UNAVAILABLE",
+            "BODY_NOT_BYTES",
+            "CHUNK_TAG_NOT_TERMINATED",
+            "DATA_VALUE_SHAPE",
+            "FIELD_KIND_UNKNOWN",
+            "HEADER_FIELD_OUT_OF_RANGE",
+            "INPUT_NOT_BYTES",
+            "LEDGER_ROW_TARGET",
+            "MESSAGE_TOO_LARGE",
+            "NAMESPACE_OUT_OF_RANGE",
+            "PRESERVATION_INCOMPLETE",
+            "QUALITY_NOT_PRESERVED",
+            "READ_QUALITY_NOT_PRESERVED",
+            "READ_RESULT_COUNT",
+            "READ_VALUE_NOT_PRESERVED",
+            "ROW_AUTHORITY_DISAGREES",
+            "ROW_TUPLE_UNDECLARED",
+            "ROW_TYPE_UNSUPPORTED"
+          ],
+          "still_absent_from_tests": [],
+          "named_in_prose_only": [
+            "DATATYPE_NOT_PRIMITIVE",
+            "LEDGER_CEILING_AS_COMMITTED",
+            "MESSAGE_SIZE_OVERFLOW",
+            "UNIT_CONVERSION_INADMISSIBLE"
+          ]
+        },
+        "oaif6_protobuf_wire.py": {
+          "raisable_codes": 60,
+          "census_untested_before": 9,
+          "closed_by_name": [
+            "DECODED_TYPE",
+            "FIELD_LENGTH_MISMATCH",
+            "FIXED_WIDTH",
+            "LEDGER_ROW_TYPE",
+            "SCHEMA_FIELD_TYPE",
+            "SCHEMA_NESTED_TYPE",
+            "SCHEMA_SELF_REFERENCE",
+            "SCHEMA_TABLE_TYPE",
+            "SELECTOR_NOT_FIELD_NUMBER"
+          ],
+          "still_absent_from_tests": [],
+          "named_in_prose_only": [
+            "SCHEMA_NAME",
+            "TARGET_MISMATCH"
+          ]
+        },
+        "oaif6_sparkplug_b.py": {
+          "raisable_codes": 55,
+          "census_untested_before": 9,
+          "closed_by_name": [
+            "BDSEQ_RANGE",
+            "DATASET_KEYS",
+            "DATASET_ROW_UNSUPPORTED",
+            "DDEATH_METRICS",
+            "METRIC_FIELD_RANGE",
+            "METRIC_ONEOF_DATATYPE",
+            "METRIC_TYPE",
+            "PAYLOAD_METRICS",
+            "PROPERTY_DATATYPE_UNSUPPORTED"
+          ],
+          "still_absent_from_tests": [],
+          "named_in_prose_only": [
+            "DBIRTH_ACCEPTED",
+            "DDEATH_ACCEPTED",
+            "NBIRTH_ACCEPTED",
+            "NDEATH_ACCEPTED",
+            "SEQ_ACCEPTED"
+          ]
+        },
+        "oaif6_uds_service.py": {
+          "raisable_codes": 46,
+          "census_untested_before": 32,
+          "closed_by_name": [
+            "ADDRESSING_MODE",
+            "ANSWER_TYPE",
+            "BODY_TYPE",
+            "DID_DOMAIN",
+            "DID_DUPLICATE",
+            "DTC_DOMAIN",
+            "EDITION6_DATATYPE_UNSUPPORTED",
+            "EDITION6_MANDATORY_LOSS",
+            "EDITION6_MEMBER_UNSUPPORTED",
+            "EDITION6_RECORD_LENGTH",
+            "EDITION6_ROW_TYPE",
+            "EDITION6_SELECTOR_MALFORMED",
+            "EDITION6_SELECTOR_OUT_OF_DOMAIN",
+            "EDITION6_VALUE_OUT_OF_DOMAIN",
+            "EDITION6_VALUE_TYPE",
+            "ENDPOINT_TYPE",
+            "P2_PAYLOAD_DOMAIN",
+            "PCI_MISMATCH",
+            "PENDING_FINAL",
+            "PENDING_TICKS",
+            "RECORD_BOUNDS",
+            "REQUEST_TOO_LONG",
+            "RESPONSE_SHAPE",
+            "RESPONSE_TOO_LONG",
+            "SECURITY_DOMAIN",
+            "SESSION_UNKNOWN",
+            "SID_MISMATCH",
+            "SID_OUT_OF_DOMAIN",
+            "SUBFUNCTION_TYPE",
+            "TIMING_DOMAIN",
+            "TIMING_SHAPE",
+            "TIMING_TYPE"
+          ],
+          "still_absent_from_tests": [],
+          "named_in_prose_only": []
+        },
+        "oaif6_uds_transport.py": {
+          "raisable_codes": 23,
+          "census_untested_before": 12,
+          "closed_by_name": [
+            "CAN_ID_DOMAIN",
+            "CAPACITY_DOMAIN",
+            "FD_TYPE",
+            "FLOW_CONTROL_DOMAIN",
+            "FLOW_CONTROL_FS",
+            "FRAME_FLAGS",
+            "FRAME_LENGTH",
+            "FRAME_OVERFLOW",
+            "MESSAGE_BOUNDS",
+            "PCI_MISMATCH",
+            "SEQUENCE_ERROR"
+          ],
+          "still_absent_from_tests": [],
+          "named_in_prose_only": [
+            "FRAME_TYPE",
+            "MESSAGE_OVERLONG"
+          ]
+        },
+        "oaif6_xcdr_codec.py": {
+          "raisable_codes": 80,
+          "census_untested_before": 0,
+          "closed_by_name": [],
+          "still_absent_from_tests": [],
+          "named_in_prose_only": [
+            "LENGTH_OVERFLOW",
+            "MEMBER_COUNT_OVERFLOW"
+          ]
+        }
+      },
+      "the_three_still_absent": "PRESERVATION_FAILED (oaif6_amqp_session.py:892), DESCRIPTOR_DIGEST (oaif6_fmi_description.py:757) and EXPANDED_NODE_ID_MASK (oaif6_opcua_binary.py:573-576) are absent from tests/ because each is a guard whose condition cannot be false for any input its module accepts; three wave-B lanes proved that independently and, under their brief, reported rather than faked a test. Wave C (src repair) owns all three."
+    },
+    "tiers_after": {
+      "DECLARATION": 32,
+      "SYNTHETIC_EXCHANGE": 9,
+      "METADATA_PROJECTION": 9,
+      "VIRTUAL_WIRE_EVIDENCE": 3,
+      "NONE": 3
+    },
+    "not_claimed": "No catalogue row is promoted by this wave and none moved: the tier census above is the same as the wave-A record. Adding a test that makes an existing law falsifiable is not evidence of a new capability; it is the precondition for ever claiming the old one. Nothing here says any target is supported, certified, conformant or qualified, and the every-file review register remains an inventory rather than a review: in the committed artifact docs/governance/audit-snapshots/2026-12-18-exact-revision-review-register.json, the summary keys tracked and content_accessed read 3,371 and 2 against this tree. The register is re-published as the last commit of this branch, which raises tracked by the tracked-file delta and leaves content_accessed untouched, so re-measure tracked there rather than trusting this line.",
+    "provenance": "DELEGATED_AGENT_WAVE_B, executed by the Qoder agent for the ZARC owner. Review status NOT_RECORDED; no reviewer, approver or review_date is recorded."
   }
 }
