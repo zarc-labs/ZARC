@@ -933,5 +933,109 @@ class ScheduleLayerRefusalTests(unittest.TestCase):
         self.assertIn("schedule entry names", refusal.where)
 
 
+class SignalInventoryAndValueMapTests(unittest.TestCase):
+    """``SIGNAL_INVENTORY_INVALID`` and ``SIGNAL_VALUE_MAP_INVALID`` at each of their sites.
+
+    Both tokens are raised from two functions -- ``pack_signals`` and the schedule layer -- and
+    ``SIGNAL_VALUE_MAP_INVALID`` from three, since :func:`run_schedule` checks the outer mapping and
+    the per-entry one separately. A test that only drove one of them would leave the other two guards
+    unfired, which is the situation the census counted.
+    """
+
+    def setUp(self):
+        self.layout = (model.Signal(name="low_nibble", start_bit=0, bit_count=4),)
+        self.values = {"low_nibble": 1}
+
+    def test_pack_signals_refuses_an_inventory_that_is_not_a_tuple(self):
+        for inventory in (list(self.layout), (), self.layout[0], "low_nibble", None):
+            refusal = refusal_of(lambda inv=inventory: model.pack_signals(
+                inv, self.values, data_length=1))
+            self.assertEqual(refusal.reason, "SIGNAL_INVENTORY_INVALID", repr(inventory))
+            self.assertIn("pack_signals signals of", refusal.where)
+
+    def test_an_inventory_past_the_pack_bound_refuses_as_inventory(self):
+        oversized = self.layout * (model.MAX_PACK_SIGNALS + 1)
+        refusal = refusal_of(lambda: model.pack_signals(oversized, self.values, data_length=8))
+        self.assertEqual(refusal.reason, "SIGNAL_INVENTORY_INVALID")
+        self.assertIn(f"1..{model.MAX_PACK_SIGNALS}", str(refusal))
+
+    def test_a_schedule_layout_that_is_not_a_bounded_tuple_refuses(self):
+        for layout in (list(self.layout), self.layout[0],
+                       self.layout * (model.MAX_PACK_SIGNALS + 1)):
+            refusal = refusal_of(lambda layout=layout: model.ScheduleEntry(
+                name="door_status", slot_index=0, frame_id=17, data_length=2, layout=layout))
+            self.assertEqual(refusal.reason, "SIGNAL_INVENTORY_INVALID", repr(layout)[:24])
+            self.assertIn("door_status layout", refusal.where)
+
+    def test_pack_signals_refuses_a_value_object_that_is_not_a_mapping(self):
+        for values in ([("low_nibble", 1)], "low_nibble=1", ("low_nibble", 1)):
+            refusal = refusal_of(lambda values=values: model.pack_signals(
+                self.layout, values, data_length=1))
+            self.assertEqual(refusal.reason, "SIGNAL_VALUE_MAP_INVALID", repr(values)[:24])
+            self.assertIn("pack_signals values of", refusal.where)
+            self.assertIn("name-to-int mapping", str(refusal))
+
+    def test_run_schedule_refuses_a_values_object_that_is_not_a_mapping(self):
+        entry = model.ScheduleEntry(name="door_status", slot_index=0, frame_id=17, data_length=1)
+        for values in ([("door_status", {})], "door_status", 0):
+            refusal = refusal_of(lambda values=values: model.run_schedule((entry,), (None,),
+                                                                        values=values))
+            self.assertEqual(refusal.reason, "SIGNAL_VALUE_MAP_INVALID", repr(values)[:24])
+            self.assertIn("run_schedule values of", refusal.where)
+        # Measured dead branch: ``None`` is normalised to an empty mapping three lines above this
+        # guard, so the refusal can never name it. The call runs to a reply slot instead.
+        rows = model.run_schedule((entry,), (None,), values=None)
+        self.assertEqual(rows[0]["token"], "NO_SLAVE_RESPONSE")
+
+    def test_run_schedule_refuses_an_entry_value_object_that_is_not_a_mapping(self):
+        """The third site: the per-entry mapping, which the outer check cannot stand in for."""
+        entry = model.ScheduleEntry(name="door_status", slot_index=0, frame_id=17, data_length=2,
+                                   layout=self.layout)
+        for supplied in ([("low_nibble", 1)], "low_nibble", None):
+            refusal = refusal_of(lambda supplied=supplied: model.run_schedule(
+                (entry,), (None,), values={"door_status": supplied}))
+            self.assertEqual(refusal.reason, "SIGNAL_VALUE_MAP_INVALID", repr(supplied)[:24])
+            self.assertIn("values['door_status']", refusal.where)
+
+
+class TupleRowRefusalTests(unittest.TestCase):
+    """``TUPLE_SHAPE_INVALID`` and ``TUPLE_EDITION_INVALID``: the guards at the ledger seam.
+
+    Both numbers and both shapes come from the committed ``E6I-04-LIN`` row read at call time, so the
+    accepted-direction assertions here stay true if the row is amended, and the refused-direction
+    assertions are mutations of that row rather than invented literals.
+    """
+
+    def setUp(self):
+        self.row = ledger_row(ROW_ID)
+
+    def test_a_catalogue_object_that_is_not_a_mapping_refuses_as_shape(self):
+        for row in (["E6I-04-LIN"], ROW_ID, None, tuple(self.row.items())):
+            refusal = refusal_of(lambda row=row: model.tuple_row(row))
+            self.assertEqual(refusal.reason, "TUPLE_SHAPE_INVALID", repr(row)[:24])
+            self.assertIn("ledger row of", refusal.where)
+            self.assertIn("not a ledger row mapping", str(refusal))
+
+    def test_a_tuple_that_was_not_produced_by_tuple_row_refuses_as_shape(self):
+        """The second ``TUPLE_SHAPE_INVALID`` site, in :func:`signal_from_tuple`."""
+        for tuple_ in ({}, {"selector": self.row["selector"]},
+                       {"datatype": self.row["datatype"]}, list(self.row.items())):
+            refusal = refusal_of(lambda tuple_=tuple_: model.signal_from_tuple(tuple_))
+            self.assertEqual(refusal.reason, "TUPLE_SHAPE_INVALID", repr(tuple_)[:24])
+            self.assertIn("signal_from_tuple tuple_ of", refusal.where)
+            self.assertIn("call tuple_row() first", str(refusal))
+
+    def test_a_row_that_states_no_edition_refuses_as_edition_invalid(self):
+        for edition in ("", None, 6, ["2.2A"]):
+            refusal = refusal_of(lambda edition=edition: model.tuple_row(dict(self.row,
+                                                                             edition=edition)))
+            self.assertEqual(refusal.reason, "TUPLE_EDITION_INVALID", repr(edition))
+            self.assertIn("ledger row edition", refusal.where)
+        # A whitespace edition is a non-empty string, so the guard admits it: measured here, because
+        # the law as written is "a non-empty str", not "a spelling of a LIN revision". See findings.
+        self.assertEqual(model.tuple_row(dict(self.row, edition="  "))["edition"], "  ")
+        self.assertEqual(model.tuple_row(self.row)["edition"], self.row["edition"])
+
+
 if __name__ == "__main__":
     unittest.main()
