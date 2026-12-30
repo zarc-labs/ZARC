@@ -781,5 +781,174 @@ class FormatProbeTests(unittest.TestCase):
             self.assertNotIn(name, vars(schema_module))
 
 
+def register_record(row_id: str, *, drop: tuple[str, ...] = (), **changes) -> dict:
+    """The committed interoperability ledger with one covering row's fields replaced.
+
+    Nothing on disk is edited: `ledger.load_ledger()` is read, copied and handed to `resolve_tuple` as
+    its `record` argument, which is the seam the module documents for handing in a corrupted ledger.
+    `drop` stands in for a key the register never wrote, as distinct from a key it wrote badly.
+    """
+    record = ledger.load_ledger()
+    rows = []
+    for row in record["rows"]:
+        if row.get("id") == row_id:
+            row = {key: value for key, value in dict(row, **changes).items() if key not in drop}
+        rows.append(row)
+    return dict(record, rows=rows)
+
+
+class RefusalTokenPinningTests(unittest.TestCase):
+    """Wave B pinning: five tokens that no assertion in this file dereferenced before.
+
+    Each method drives one guard in :mod:`engineering.integration.oaif.edition6_document_projection` or
+    :mod:`engineering.integration.oaif.edition6_document_schema` and asserts both the machine token and
+    that the detail names the operand, so a swapped-token regression fails rather than passing on prose.
+    """
+
+    def test_openapi_document_refuses_when_a_schema_mounts_no_recoverable_unit(self):
+        # DOCUMENT_INVALID, projection:107. The emitter re-validates what it built; a unit that cannot be
+        # read back is exactly the hole the round-trip law refuses to ship, so the document is withheld.
+        tuple_row = dict(row_document(OPENAPI_TARGET), unit="km per h")
+        self.assertNotEqual(tuple_row["unit"], row_document(OPENAPI_TARGET)["unit"])
+        with self.assertRaises(ProjectionRefusal) as caught:
+            openapi_document([tuple_row])
+        self.assertEqual(caught.exception.reason, "DOCUMENT_INVALID")
+        self.assertIn("mounts no recoverable x-oaif-unit", str(caught.exception))
+        self.assertIn(json_schema_for(tuple_row)["name"], str(caught.exception))
+        self.assertIn("components.schemas.", str(caught.exception))
+        self.assertTrue(caught.exception.missing_authority)
+
+    def test_asyncapi_document_refuses_a_quality_promotion_it_emitted(self):
+        # DOCUMENT_INVALID, projection:184 -- the AsyncAPI leg of the same self-check, caught on the
+        # channels branch rather than the paths branch.
+        tuple_row = dict(row_document(ASYNCAPI_TARGET), quality="valid")
+        self.assertNotEqual(tuple_row["quality"], QUALITY_TOKEN)
+        with self.assertRaises(ProjectionRefusal) as caught:
+            asyncapi_document([tuple_row])
+        self.assertEqual(caught.exception.reason, "DOCUMENT_INVALID")
+        self.assertIn("quality 'valid'", str(caught.exception))
+        self.assertIn(channel_key(tuple_row["selector"]), str(caught.exception))
+
+    def test_round_trip_refuses_a_document_that_yields_two_tuples(self):
+        # TUPLE_UNREADABLE, projection:603. `round_trip` projects exactly one tuple, so the extractor
+        # counting two is a disagreement between the emitter and the reader about what was written. The
+        # injected document is a real emitted document with the same operation under a second path key,
+        # which is the shape the guard names; no corpus row can make the emitter produce it (see findings).
+        emitted = project_document(*OPENAPI_ROW)
+        doubled = dict(emitted, paths=dict(emitted["paths"],
+                                          **{"/vehicle/aux": emitted["paths"][OPENAPI_ROW[2]]}))
+        self.assertEqual(2, len(doubled["paths"]))
+        with mock.patch.object(projection, "project_document", return_value=doubled):
+            with self.assertRaises(ProjectionRefusal) as caught:
+                round_trip(*OPENAPI_ROW)
+        self.assertEqual(caught.exception.reason, "TUPLE_UNREADABLE")
+        self.assertIn("yields 2 tuples, expected exactly 1", str(caught.exception))
+        self.assertIn(OPENAPI_ROW[2], str(caught.exception))
+
+    def test_round_trip_refuses_a_document_that_yields_no_tuples(self):
+        # TUPLE_UNREADABLE, projection:603, the zero side of `!= 1`: an empty `paths` member is a document
+        # that describes no interface, so the comparison has nothing to compare.
+        emitted = project_document(*OPENAPI_ROW)
+        emptied = dict(emitted, paths={})
+        with mock.patch.object(projection, "project_document", return_value=emptied):
+            with self.assertRaises(ProjectionRefusal) as caught:
+                round_trip(*OPENAPI_ROW)
+        self.assertEqual(caught.exception.reason, "TUPLE_UNREADABLE")
+        self.assertIn("yields 0 tuples, expected exactly 1", str(caught.exception))
+
+    def test_resolve_tuple_refuses_a_covering_ledger_row_with_a_blank_id(self):
+        # LEDGER_ROW_UNNAMED, schema:280 -- the second disjunct, `not ledger_row_id`. A document whose
+        # ledger row is unnamed cannot be attributed, which is the whole claim the projection makes.
+        tuple_row = row_document(OPENAPI_TARGET)
+        record = register_record(tuple_row["ledger_row_id"], id="")
+        with self.assertRaises(ProjectionRefusal) as caught:
+            resolve_tuple(*OPENAPI_ROW, record=record)
+        self.assertEqual(caught.exception.reason, "LEDGER_ROW_UNNAMED")
+        self.assertIn(OPENAPI_ROW[2], str(caught.exception))
+        self.assertIn("carries no id", str(caught.exception))
+
+    def test_resolve_tuple_refuses_a_covering_ledger_row_that_never_named_itself(self):
+        # LEDGER_ROW_UNNAMED, schema:280 -- the first disjunct, `not isinstance(ledger_row_id, str)`.
+        tuple_row = row_document(ASYNCAPI_TARGET)
+        record = register_record(tuple_row["ledger_row_id"], drop=("id",))
+        self.assertNotIn("id", [row for row in record["rows"]
+                               if row.get("selector") == ASYNCAPI_ROW[2]][0])
+        with self.assertRaises(ProjectionRefusal) as caught:
+            resolve_tuple(*ASYNCAPI_ROW, record=record)
+        self.assertEqual(caught.exception.reason, "LEDGER_ROW_UNNAMED")
+        self.assertIn("carries no id", str(caught.exception))
+
+    def test_source_revision_refuses_an_authority_block_naming_no_document(self):
+        # SOURCE_REVISION_INCOMPLETE, schema:215 -- the `document` disjunct.
+        record = {"authority": {"catalogue_git_blob": "e831fae"}, "schema": "s", "recorded": "r",
+                  "provenance": "p"}
+        with self.assertRaises(ProjectionRefusal) as caught:
+            source_revision(record, ledger.CATALOGUE)
+        self.assertEqual(caught.exception.reason, "SOURCE_REVISION_INCOMPLETE")
+        self.assertIn(ledger.CATALOGUE, str(caught.exception))
+        self.assertIn("'document': None", str(caught.exception))
+
+    def test_source_revision_refuses_an_authority_block_naming_no_git_blob(self):
+        # SOURCE_REVISION_INCOMPLETE, schema:215 -- the `git_blob` disjunct: the document path is there,
+        # the pinned blob it hashes to is not.
+        record = {"authority": {"catalogue_document": ledger.CATALOGUE}, "schema": "s",
+                  "recorded": "r", "provenance": "p"}
+        with self.assertRaises(ProjectionRefusal) as caught:
+            source_revision(record, ledger.CATALOGUE)
+        self.assertEqual(caught.exception.reason, "SOURCE_REVISION_INCOMPLETE")
+        self.assertIn("'git_blob': None", str(caught.exception))
+        self.assertIn("'document': " + repr(ledger.CATALOGUE), str(caught.exception))
+
+    def test_resolve_tuple_refuses_a_projection_with_no_attributable_source(self):
+        # SOURCE_REVISION_INCOMPLETE reached through the route a caller takes: the ledger record carries
+        # an empty authority block, so every row check passes and only the source revision fails.
+        record = dict(ledger.load_ledger(), authority={})
+        with self.assertRaises(ProjectionRefusal) as caught:
+            resolve_tuple(*OPENAPI_ROW, record=record)
+        self.assertEqual(caught.exception.reason, "SOURCE_REVISION_INCOMPLETE")
+        self.assertIn(ledger.CATALOGUE, str(caught.exception))
+        self.assertTrue(caught.exception.missing_authority)
+
+    def test_canonical_type_refuses_a_primitive_absent_from_the_vocabulary_it_read(self):
+        # TYPE_NOT_DECLARED, schema:178. The guard fires on a disagreement between the two authority
+        # reads canonical_type makes: the vocabulary it captured and the vocabulary the resolver used.
+        # No pinned corpus can produce that disagreement (pinned by the next test), so the reads are
+        # staged at the same ledger seam the corrupted-row tests above use.
+        vocabulary = frozenset(ledger.schema_primitive_type_names())
+        datatype = row_document(OPENAPI_TARGET)["datatype"]
+        narrow = vocabulary - {datatype}
+        self.assertIn(datatype, vocabulary)
+        with mock.patch.object(ledger, "schema_primitive_type_names", side_effect=[narrow, vocabulary]):
+            with self.assertRaises(ProjectionRefusal) as caught:
+                canonical_type(OPENAPI_TARGET, datatype)
+        self.assertEqual(caught.exception.reason, "TYPE_NOT_DECLARED")
+        self.assertIn(repr(datatype), str(caught.exception))
+        self.assertIn("not in the pinned primitive vocabulary", str(caught.exception))
+
+    def test_every_declared_primitive_leaves_the_type_not_declared_guard_unfired(self):
+        # The reachability half of the finding: against the real pinned vocabulary, `resolve_named_type`
+        # only ever hands back a name it just checked membership in, so the guard cannot fire from corpus
+        # data. If it ever did -- a resolver/schema drift -- this method names the datatype and the token.
+        vocabulary = sorted(ledger.schema_primitive_type_names())
+        outcomes = {}
+        for datatype in vocabulary + ["quantity", "@spec/Speed", "float"]:
+            # `canonical_type` re-raises the ledger's own refusal for a name the resolver rejects, so the
+            # handler is the parent type: catching ProjectionRefusal alone would hide it.
+            try:
+                outcomes[datatype] = canonical_type(OPENAPI_TARGET, datatype)[0]
+            except ledger.InteropRefusal as error:
+                outcomes[datatype] = error.reason
+        self.assertNotIn("TYPE_NOT_DECLARED", set(outcomes.values()),
+                         f"TYPE_NOT_DECLARED became reachable for {outcomes}")
+        refusal_tokens = {"TYPE_NOT_EXPRESSIONABLE", "TYPE_NOT_PROJECTABLE", "TYPE_UNSUPPORTED",
+                          "DATATYPE_INVALID"}
+        for datatype, outcome in outcomes.items():
+            with self.subTest(datatype=datatype):
+                if outcome not in vocabulary:
+                    self.assertIn(outcome, refusal_tokens,
+                                  f"{datatype} left canonical_type with {outcome!r}, which is neither a "
+                                  "declared primitive nor a token this guard family emits")
+
+
 if __name__ == "__main__":
     unittest.main()

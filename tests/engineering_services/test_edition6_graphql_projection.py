@@ -724,5 +724,53 @@ class Edition6GraphqlProjectionTest(unittest.TestCase):
         self.assertEqual(read_back(pinned_sdl()), extract_rows(projection.parse_sdl(pinned_sdl())))
 
 
+    # ------------------------------------------------------- wave B token pinning
+
+    def test_extract_rows_refuses_a_member_group_missing_the_projected_field(self):
+        # MEMBER_FIELD_AMBIGUOUS, projection:406 -- the zero side of `len(matches) != 1`. The Query field
+        # names the tuple and the group is where the second copy lives; a group that carries no field of
+        # that name leaves the projection claiming a tuple it cannot read back from both channels.
+        sdl = pinned_sdl()
+        head, sep, tail = sdl.partition("type property {")
+        self.assertTrue(sep, "the pinned document must carry the member group")
+        forged = head + sep + tail.replace("Speed: Int", "Other: Int", 1)
+        self.assertNotEqual(sdl, forged, "the rename must be visible in the member group")
+        self.assertEqual(2, sdl.count("Speed: Int"), "the document carries the field in both channels")
+        error = self.refuse("MEMBER_FIELD_AMBIGUOUS", lambda: extract_rows(parse_sdl(forged)))
+        self.assertIn("member group 'property' carries 0 fields named 'Speed'", str(error))
+        self.assertIn("exactly one is required", str(error))
+
+    def test_a_parsed_group_cannot_hold_two_fields_of_one_name(self):
+        # The other side of the same guard: `len(matches) > 1` is unreachable through the reader, because
+        # the parser registers every field name in a per-type namespace (``claim_field`` inside
+        # ``parse_sdl``). This pins the shadowing rather than pretending the guard fires: if the reader
+        # ever accepted a duplicate field, ``extract_rows`` would have to say so and this method goes red.
+        self.refuse("NAME_COLLISION",
+                    lambda: parse_sdl("type property {\n  Speed: Int\n  Speed: Float\n}\n"))
+        self.refuse("NAME_COLLISION",
+                    lambda: parse_sdl("type property {\n  Speed: Int\n  speed: Float\n}\n"))
+
+    def test_a_builtin_scalar_name_is_refused_by_the_name_law_not_the_redeclaration_guard(self):
+        # BUILTIN_SCALAR_REDECLARED (schema:457, schema:492) is shadowed: both branches call
+        # ``check_graphql_name`` first, and that law refuses any built-in name as a name, so the token is
+        # unreachable from a declaration. The input class is still pinned to the guard that does fire.
+        for body in ("scalar Int\n", "type String {\n  a: Int\n}\n",
+                     "scalar Boolean @oaif6(target: \"GraphQL\")\n"):
+            with self.subTest(body=body.splitlines()[0]):
+                error = self.refuse("NAME_TAKEN_BY_BUILT_IN", lambda value=body: parse_sdl(value))
+                self.assertIn("built-in scalar name", str(error))
+
+    def test_tokens_after_the_last_definition_refuse_before_the_trailing_guard(self):
+        # SDL_TRAILING_TOKENS (schema:532) cannot fire: the outer loop runs while ``state[0] <
+        # len(tokens)`` and ``take`` refuses instead of advancing past the end, so the post-loop
+        # inequality is false for every input. These are the inputs the guard was written for, pinned to
+        # the refusal that actually stops them.
+        for body, token in (("type Query {\n  a: Int\n}\n}\n", "SDL_KEYWORD_EXPECTED"),
+                            ("type Query {\n  a: Int\n}\nscalar\n", "SDL_TRUNCATED"),
+                            ("type Query {\n  a: Int\n}\ntype\n", "SDL_TRUNCATED")):
+            with self.subTest(body=body.splitlines()[-1]):
+                self.refuse(token, lambda value=body: parse_sdl(value))
+
+
 if __name__ == "__main__":
     unittest.main()
