@@ -44,8 +44,8 @@ jobs:
           persist-credentials: false
       - name: Provision graphical test host
         run: |
-          sudo apt-get update
-          sudo apt-get install -y xvfb xauth python3-tk
+          bash .github/scripts/apt-run.sh update
+          bash .github/scripts/apt-run.sh install -y xvfb xauth python3-tk
       - name: Exercise local desktop recording journey
         env:
           ZARC_STUDIO_GUI_TEST: '1'

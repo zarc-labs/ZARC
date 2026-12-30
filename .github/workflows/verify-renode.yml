@@ -313,8 +313,8 @@ jobs:
       - name: Provision isolated virtual Linux and Renode tools
         run: |
           set -euxo pipefail
-          sudo apt-get update
-          sudo apt-get install -y qemu-system-arm gcc-aarch64-linux-gnu libc6-dev-arm64-cross build-essential bc bison flex cpio rsync unzip wget file libncurses-dev python3-venv iproute2
+          bash .github/scripts/apt-run.sh update
+          bash .github/scripts/apt-run.sh install -y qemu-system-arm gcc-aarch64-linux-gnu libc6-dev-arm64-cross build-essential bc bison flex cpio rsync unzip wget file libncurses-dev python3-venv iproute2
           python3 -m venv "$RUNNER_TEMP/p01-venv"
           echo "$RUNNER_TEMP/p01-venv/bin" >> "$GITHUB_PATH"
           cd "$RUNNER_TEMP"
@@ -409,8 +409,8 @@ jobs:
         timeout-minutes: 35
         run: |
           set -euxo pipefail
-          sudo apt-get update
-          sudo apt-get install -y bubblewrap
+          bash .github/scripts/apt-run.sh update
+          bash .github/scripts/apt-run.sh install -y bubblewrap
           GIT_FETCH_ATTEMPTS=2 GIT_FETCH_ATTEMPT_TIMEOUT=300 GIT_FETCH_RETRY_DELAY=10 \
             bash "$GITHUB_WORKSPACE/.github/scripts/git-fetch.sh" clone --no-checkout https://github.com/zarc-labs/ZARC-Studio.git "$RUNNER_TEMP/native-studio"
           git -C "$RUNNER_TEMP/native-studio" checkout --detach 3dbe794982599fc3d6eacae5e38b927e3cbe7677
