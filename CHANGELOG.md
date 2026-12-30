@@ -729,6 +729,23 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   admitted: both classes are tool availability and kernel capability, the two families the policy names
   as dominant. No reviewer, approval or acceptance is recorded by this entry.
 
+- **The assessment-pin drift ledger was re-generated from the tree, dated 2026-12-30.**
+  `python -m engineering pipeline verify-assessment-pins` reported four `FINDING`s against
+  `docs/design/engineering-services/implementation-assessment-pin-drift.json` — ledger `drifted_pins`
+  recorded 2,441 against 2,486 observed, the state split recorded `{CONTENT_CHANGED_AT_HEAD: 1584,
+  PATH_ABSENT_AT_HEAD: 857}` against `{1629, 857}`, 44 records with differing per-record counts, and
+  `drift_manifest_sha256` `7451454400b2…` against `7f611f271389…`. `--refresh-ledger` rewrote that one
+  file (47 insertions, 47 deletions, no other path touched) and the same command then reports **PASS**,
+  with the load-bearing half of the result unchanged throughout: **3,961 pins reproduce against the bases
+  they declare, `identity_failures: 0`** — the drift is that the assessed content has moved away from
+  `HEAD`, not that any evidence points at a revision that does not contain it. 2,486 drifted pins over
+  423 of 428 records are enumerated as current content that has not been reviewed; no pin was refreshed
+  to the current tree and no behaviour was re-tested by this act, which is what the tool's own closing
+  sentence says and what this entry preserves. The ledger names `90611aa85e53127325e1fef3da13916f2f2f3013`
+  as its `source_commit`, and `tests/test_assessment_pin_verification.py` runs 13 tests, OK, against it.
+  `acceptance` stays `NOT RUN` in the emitted report: re-generating a drift ledger records how far the
+  reviewed evidence has moved, and is not an assessment of the content it now describes.
+
 ## [6.0.0] - 2026-12-29
 
 The owner directive of 2026-12-27 names this release: "put a final 6.0.0 version of zarc and
