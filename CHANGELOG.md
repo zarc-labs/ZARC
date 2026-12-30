@@ -15,6 +15,23 @@ prose it stranded, now followed through at every site that restates a pin.
 
 ### Added
 
+- **Vendored OAIF 6.0.0 link navigation, dated 2026-12-30.** The full-estate review of 2026-12-30 left one
+  finding open: twenty inline Markdown links inside `docs/upstream/oaif-6.0.0/` name a path the mirror does
+  not carry. Measured at `dc5b26d8e9a` with `python -m unittest tests.test_oaif6_vendor_navigation`, fourteen
+  of the twenty resolve to bytes this build already holds and digest-pins in
+  `src/engineering/integration/oaif/contract/` — the vendor splits the release by use, so the prose mirrors
+  under `docs/upstream/` and the payloads it cites live beside the consumer — and six name an upstream path
+  that `docs/upstream/oaif-6.0.0/VENDOR-MANIFEST.json` inventories without mirroring: four `informative`
+  edition-6 sample leaves the vendor tool excludes by design, and upstream's own release checklist. No
+  mirrored byte was edited, because editing one would make `authority.json` describe bytes that do not exist
+  at the commit it names. `docs/governance/oaif6-vendored-link-navigation-2026-12-30.md` states, per link,
+  where the target is or why it is not vendored, and `tests/test_oaif6_vendor_navigation.py` (11 tests)
+  re-derives that table from the tree in both directions: a new dangling link fails, a stale row fails, an
+  executed row must land on bytes whose SHA-256 reproduces the pin, and an un-vendored row must link the
+  commit `authority.json` actually pins. Perturbation control: one appended link in a mirrored document
+  turned the gate red with two named findings, and the restored file left `git status --porcelain
+  docs/upstream/` empty, so no pinned byte moved.
+
 - **Edition 6 interoperability wave A: six scoped-subset ledger rows over twenty new codec modules,
   dated 2026-12-30.** The owner directive of 2026-12-30 asked for the Edition 6 interoperability surface
   to be implemented rather than declared. Measured against `b9269c6a261`, this branch adds 20 modules
