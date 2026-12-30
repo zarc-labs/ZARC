@@ -19,7 +19,7 @@ accepts the output. `LANGUAGE.md:46` states that mapping acceptance confers no n
 emitted document says so in its own body (:data:`SCOPE_TOKEN`, :data:`NOT_RUN_TOKEN`), so a consumer cannot
 mistake the artifact for support.
 
-The validator is ZARC's own structural check, not a conformance harness. It reports findings for a wrong
+The validator is ZARC's own structural check, not a third-party suite. It reports findings for a wrong
 root version, empty `paths` or `channels`, a missing or duplicated `operationId`, a `$ref` to a component
 that is not there, a channel key that is not the slug of its own address, an operation action that
 contradicts the projected direction, a schema that mounts no recoverable unit, and a description mirror
