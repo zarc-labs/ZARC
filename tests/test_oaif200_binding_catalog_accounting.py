@@ -21,6 +21,14 @@ possible and this file closes both:
   oaif/contract/` and a scanned .json file enumerates them; IFEX and YANG fell silent when the era
   packages carrying their conformance vectors were deleted. Neither direction is a coverage claim. On 2026-12-28 GitHub CI for the Genesis integration
   measured 51 named ids: UPROTOCOL and VISS joined the planned residue, not the executable set.
+  Re-measured 2026-12-30 on the interoperability wave branch with this same scanner: 54 named, 33
+  of the 48 slices, 15 silent, 21 planned ids. Three executable slices entered -- ASYNCAPI and
+  GRAPHQL and OPCUA -- because the wave's document-schema, GraphQL-projection and OPC-UA-service
+  modules write those ids into code and their tests name them. The base revision `b9269c6a261` was
+  re-scanned with the identical predicate in the same pass and diffed against this tree to prove
+  that exactly three entered and none left, so this is a tree movement, not a widened net. The
+  planned set did not move, although the wave added a LIN codec and LIN stays in
+  `PLANNED_NAMED_IN_CODE`: naming a binding upstream marks planned is still only naming.
 
 The counts are asserted as explicit lists rather than as magic integers so that a change names the
 bindings it moves. The third class of assertion is arithmetic on the dated delta observation in
@@ -47,11 +55,18 @@ KINDS = ("WIRE", "MODEL", "NATIVE")
 #: for exact id matches. The 2026-12-23 pass measured 40 here; the tree moved (era packages deleted,
 #: the vendored 4.0.0 contract generation added under src/engineering/integration/oaif/contract/),
 #: not the predicate — see the dated passes in docs/governance/oaif-binding-catalog-delta-2026-12-23.json.
-NAMED_IN_CODE = 51
-EXECUTABLE_NAMED_IN_CODE = 30
+#: Re-measured 2026-12-30 on the interoperability wave branch: 54 named, 33 of the 48 slices named,
+#: 15 silent, 21 planned ids named. Same scanner, same exclusion of this file, base re-scanned in
+#: the same pass to prove the movement is three entries and zero departures.
+NAMED_IN_CODE = 54
+EXECUTABLE_NAMED_IN_CODE = 33
 #: The residue, named so a later reader can see which slices ZARC does not mention at all.
-EXECUTABLE_UNNAMED = ("ASYNCAPI", "AUTOMOTIVE-ETH", "C-ABI", "CAN-XL", "CAPNP", "DLPACK",
-                      "FLATBUFFERS", "GRAPHQL", "HDF5", "IFEX", "MCP", "OMG-IDL", "OPCUA",
+#: ASYNCAPI, GRAPHQL and OPCUA left this list on 2026-12-30 when the interoperability wave gave
+#: each of them ZARC-authored code and a test; the three are named by that code, exercised by that
+#: test, and still not claimed as conformance evidence. See the dated passes in
+#: docs/governance/oaif-binding-catalog-delta-2026-12-23.json for what "named" may and may not carry.
+EXECUTABLE_UNNAMED = ("AUTOMOTIVE-ETH", "C-ABI", "CAN-XL", "CAPNP", "DLPACK",
+                      "FLATBUFFERS", "HDF5", "IFEX", "MCP", "OMG-IDL",
                       "PARQUET", "WIT-WASI", "WOT", "YANG", "ZENOH")
 #: Upstream calls these planned; ZARC code still names them. Naming is not coverage. Measured
 #: 2026-12-27 with this file excluded from the scan (see `mentions()`), because this module
@@ -227,8 +242,8 @@ class DeltaRecordTests(unittest.TestCase):
         self.assertIsNone(carried["REGIONAL-OEM"].get("exercise_kind"))
         self.assertEqual(self.record["delta"]["removed_ids"], ["REGIONAL-OEM"])
         self.assertNotIn("REGIONAL-OEM", mentions(),
-                         "REGIONAL-OEM is named outside this test file; the count of 51 named "
-                         "bindings (measured 2026-12-28) is no longer measured with this module "
+                         "REGIONAL-OEM is named outside this test file; the count of 54 named "
+                         "bindings (re-measured 2026-12-30) is no longer measured with this module "
                          "excluded")
 
     def test_the_growth_statement_names_the_exercise_class_that_grew(self):

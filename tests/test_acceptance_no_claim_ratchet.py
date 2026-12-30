@@ -180,6 +180,27 @@ class LedgerInvariantTests(unittest.TestCase):
                                 hashlib.sha256(canonical(content).encode("utf-8")).hexdigest())
         return row
 
+    def bound(self, content, **overrides):
+        """A row shaped the way the append path shapes one: `entry()` plus the digest half.
+
+        `entry()` alone is not a committed ledger entry. `main()` adds
+        `derived["record_sha256"] = record_sha256(record_path)` at execution_ledger.py:211, and the
+        shape validation added by `1cdbbe9a9` refuses any row missing it at execution_ledger.py:129 --
+        which runs BEFORE the acceptance law at :144, the PASS arithmetic at :151 and the
+        duplicate/order laws at :116-118. A fixture built from `derived()` alone therefore reaches the
+        wrong refusal: the test named for one law is satisfied by another, and the determinism test is
+        simply an error. Each case below stages the record file and binds the row to its real digest so
+        the refusal it asserts is the refusal it names.
+        """
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        path = Path(directory.name, "unit-execution.json")
+        path.write_text(json.dumps(content), encoding="utf-8")
+        row = self.derived(content)
+        row["record_sha256"] = record_sha256(path)
+        row.update(overrides)
+        return row
+
     def ledger(self, entries):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
@@ -209,10 +230,11 @@ class LedgerInvariantTests(unittest.TestCase):
         self.assertEqual(self.derived(record("FAIL"))["outcome"], "FAIL")
 
     def test_the_ledger_refuses_duplicate_and_disordered_entries(self):
-        first = dict(self.derived(record("FAIL")), commit="a" * 40)
-        second = dict(self.derived(record("FAIL")), commit="b" * 40)
-        for label, rows in (("duplicated", [first, first]),
-                            ("disordered", [second, first, dict(first, gate="other")])):
+        first = self.bound(record("FAIL"), commit="a" * 40)
+        second = self.bound(record("FAIL"), commit="b" * 40)
+        for label, rows, named in (("duplicated", [first, first], "duplicate"),
+                                   ("disordered", [second, first, dict(first, gate="other")],
+                                    "canonical order")):
             with self.subTest(case=label):
                 directory = tempfile.TemporaryDirectory()
                 self.addCleanup(directory.cleanup)
@@ -220,8 +242,25 @@ class LedgerInvariantTests(unittest.TestCase):
                 path.write_text(json.dumps({"schema": "zarc.execution-ledger/1",
                                             "acceptance": "NOT RUN", "entries": rows},
                                            indent=2, sort_keys=True) + chr(10), encoding="utf-8")
-                with self.assertRaises(ValueError):
+                with self.assertRaises(ValueError) as caught:
                     load_ledger(path)
+                self.assertIn(named, str(caught.exception))
+
+    def test_an_unbound_row_is_refused_by_shape_before_any_named_law(self):
+        """The positive control for `derived`: without the digest half, no named law is reached.
+
+        execution_ledger.py:129 refuses a row missing a derived field, and that runs before the
+        acceptance law at :144. So a fixture that claims a law while omitting record_sha256 is
+        satisfied by a shape error instead, and the suite would stay green with the real invariant
+        deleted. `derived()` now supplies the digest the way the append path does, which is what the
+        acceptance and recompute cases need; this case takes it back out to state the ordering.
+        """
+        row = self.derived(record("FAIL"))
+        del row["record_sha256"]
+        unbound = dict(row, acceptance="ACCEPTED")
+        with self.assertRaises(ValueError) as caught:
+            load_ledger(self.ledger([unbound]))
+        self.assertIn("missing derived fields", str(caught.exception))
 
     def test_the_committed_ledger_is_canonical_and_free_of_acceptance_claims(self):
         path = ROOT / DEFAULT_LEDGER

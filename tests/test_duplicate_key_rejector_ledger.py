@@ -216,7 +216,21 @@ SHARED_USERS = 19
 # tooling/verification/oaif_candidate_authority.py and tooling/verification/oaif_read_dialect_readers.py.
 # No wording was reworded or absorbed into the helper, and none was added, so the number falls for
 # the one reason the comment above allows: the refusal text left with the module that stated it.
-LITERAL_BASELINE = 47
+# 47 -> 50 on 2026-12-30 (Edition 6 interoperability wave A), measured rather than typed. Three wordings
+# entered the tree and none left unaccounted: "MEMBER_DUPLICATE"
+# (src/engineering/simulation/oaif6_xcdr_codec.py:364, a CDR struct member-name check over a parsed
+# sequence, so not the object_pairs_hook idiom the helper owns), "TABLE_KEY_DUPLICATE"
+# (src/engineering/simulation/oaif6_amqp_frames.py:336, the same accumulate-and-refuse shape but over a
+# byte cursor with a per-entry offset and a `where` prefix, which the pairs-shaped helper cannot take
+# without changing when the offset advances), and "DUPLICATE_MEMBER"
+# (src/engineering/integration/oaif/edition6_document_schema.py, whose hand-written hook *was* the
+# helper's idiom and was routed through it in this same commit -- the token survives the conversion
+# because the module still raises its own typed refusal through the guard, while its former docstring
+# "JSON parse hook that refuses a duplicate member..." left with the body it described and is now a
+# comment, which the census does not read). The body ledger is unchanged by all three: census() bodies
+# equal LEDGER exactly, and the helper now reaches 20 modules against a floor of 19. Re-measure with
+# `python -c "import tests.test_duplicate_key_rejector_ledger as m; print(len(m.census()[2]))"`.
+LITERAL_BASELINE = 50
 
 
 def tracked_sources():

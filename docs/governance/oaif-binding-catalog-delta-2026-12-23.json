@@ -75,30 +75,27 @@
     "removed_id_status_in_zarc": "REGIONAL-OEM is a PLANNED_NOT_TESTED row in the vendored baseline (docs/upstream/oaif-2.0.0/bindings/catalog.json) and ZARC keeps carrying it: the retirement is upstream's at a revision ZARC has no authority to consume. Measured 2026-12-23, no tracked file under src, tests or .github names REGIONAL-OEM except this record and the accounting test, so the pair of files is the only reason the retirement stays visible."
   },
   "zarc_side": {
-    "measured_on": "2026-12-28",
-    "measured_at_commit": "c9991a2ac89eceb7c93643444463e3b3b71a520d",
-    "named_in_code": 51,
+    "measured_on": "2026-12-30",
+    "measured_at_commit": "d3a9a252aa7bb63478b368b46e0dd6b8657e74fb",
+    "named_in_code": 54,
     "named_in_code_roots": [
       "src",
       "tests",
       ".github"
     ],
-    "executable_slices_named_in_code": 30,
-    "executable_slices_never_named_in_code": 18,
+    "executable_slices_named_in_code": 33,
+    "executable_slices_never_named_in_code": 15,
     "unnamed_executable_slice_ids": [
-      "ASYNCAPI",
       "AUTOMOTIVE-ETH",
       "C-ABI",
       "CAN-XL",
       "CAPNP",
       "DLPACK",
       "FLATBUFFERS",
-      "GRAPHQL",
       "HDF5",
       "IFEX",
       "MCP",
       "OMG-IDL",
-      "OPCUA",
       "PARQUET",
       "WIT-WASI",
       "WOT",
@@ -129,8 +126,8 @@
       "VISS",
       "XCP"
     ],
-    "reading": "GitHub CI run 52261716990 measured 51 named ids: 30 executable slices named, 18 silent, 21 planned ids named. UPROTOCOL and VISS joined the planned residue in the Genesis integration candidate. Naming is not coverage, normative acceptance, adapter qualification or upstream cutover. The prior 2026-12-23 and 2026-12-27 measurements remain historical observations.",
-    "provenance": "Unchanged scanner in tests/test_oaif200_binding_catalog_accounting.py, GitHub Actions run 52261716990 (pre-merge integration tree); the exact failing named-set output establishes the two new ids. Both are explicitly present in src/engineering/integration/oaif/edition6_data_projection.py. No upstream-side number or state changes.",
+    "reading": "Measured 2026-12-30 at d3a9a252 on the interoperability wave branch: of the 48 executable slices the vendored catalog publishes, ZARC's own trees name 33 and are silent on 15, and 21 ids the catalog marks PLANNED_NOT_TESTED are named in ZARC code. Naming is not coverage, normative acceptance, adapter qualification or upstream cutover. Earlier passes stay readable as dated siblings: prior_pass_2026_12_23, prior_pass_2026_12_27 and prior_pass_2026_12_28.",
+    "provenance": "measured by scanning the file extensions .py .json .yaml .yml .mjs .sh .md under src, tests and .github for exact id matches, excluding the accounting test itself from the scan, with the positive control that module already carries (one known id pinned to one known file). Same predicate as the 2026-12-23, -12-27 and -12-28 passes; the base revision was re-scanned in the same session and the id sets diffed, so the movement is in re_measure_2026_12_30 and not an artifact of how the scan reads. Local measurement at a named commit, not a CI run; this branch had no verdict when the pass was taken.",
     "prior_pass_2026_12_23": {
       "measured_on": "2026-12-23",
       "named_in_code": 40,
@@ -212,6 +209,103 @@
         "src/engineering/integration/oaif/edition6_data_projection.py": "Explicit named projection catalog entries and non-claim boundaries; neither protocol is qualified by this accounting."
       },
       "reading": "49 -> 51, 30 executable slices named and 18 silent unchanged, 19 -> 21 planned ids named. Same historical scanner, no coverage assertion."
+    },
+    "prior_pass_2026_12_28": {
+      "measured_on": "2026-12-28",
+      "measured_at_commit": "c9991a2ac89eceb7c93643444463e3b3b71a520d",
+      "named_in_code": 51,
+      "named_in_code_roots": [
+        "src",
+        "tests",
+        ".github"
+      ],
+      "executable_slices_named_in_code": 30,
+      "executable_slices_never_named_in_code": 18,
+      "unnamed_executable_slice_ids": [
+        "ASYNCAPI",
+        "AUTOMOTIVE-ETH",
+        "C-ABI",
+        "CAN-XL",
+        "CAPNP",
+        "DLPACK",
+        "FLATBUFFERS",
+        "GRAPHQL",
+        "HDF5",
+        "IFEX",
+        "MCP",
+        "OMG-IDL",
+        "OPCUA",
+        "PARQUET",
+        "WIT-WASI",
+        "WOT",
+        "YANG",
+        "ZENOH"
+      ],
+      "planned_not_tested_ids_that_code_names": 21,
+      "planned_not_tested_ids_named_in_code": [
+        "A2L",
+        "AGL",
+        "AIDL",
+        "AMQP",
+        "BLE",
+        "CUDA",
+        "FLEXRAY",
+        "ISOBUS",
+        "J1939",
+        "LIN",
+        "ODX",
+        "OSI",
+        "OTX",
+        "PTP",
+        "SCORE",
+        "SOAFEE",
+        "SOVD",
+        "TSN",
+        "UPROTOCOL",
+        "VISS",
+        "XCP"
+      ],
+      "reading": "GitHub CI run 52261716990 measured 51 named ids: 30 executable slices named, 18 silent, 21 planned ids named. UPROTOCOL and VISS joined the planned residue in the Genesis integration candidate. Naming is not coverage, normative acceptance, adapter qualification or upstream cutover. The prior 2026-12-23 and 2026-12-27 measurements remain historical observations.",
+      "provenance": "Unchanged scanner in tests/test_oaif200_binding_catalog_accounting.py, GitHub Actions run 52261716990 (pre-merge integration tree); the exact failing named-set output establishes the two new ids. Both are explicitly present in src/engineering/integration/oaif/edition6_data_projection.py. No upstream-side number or state changes.",
+      "note": "The partition this record carried as live from 2026-12-28, copied verbatim before the 2026-12-30 pass moved the numbers above. Its basis is a GitHub Actions run, not a local scan, and it was correct against the tree it names."
+    },
+    "re_measure_2026_12_30": {
+      "actor": "DELEGATED_AGENT_REMEASURED_2026-12-30",
+      "measured_on": "2026-12-30",
+      "measured_at_commit": "d3a9a252aa7bb63478b368b46e0dd6b8657e74fb",
+      "measured_at_tree": "3bd8824d3353d844afdfda2350ab91bd1c358893",
+      "branch": "interop/oaif6-wave-a-2026-12-30 (unmerged at this writing)",
+      "instrument": "the unchanged scanner in tests/test_oaif200_binding_catalog_accounting.py, run locally against a clean checkout of the commit named above. Not a GitHub Actions measurement: no CI verdict for this branch is cited here, and none existed when this pass was taken.",
+      "base_re_scan": {
+        "commit": "b9269c6a261820220809b8f8b64d37592f4e540d",
+        "named_in_code": 51,
+        "executable_slices_named_in_code": 30,
+        "executable_slices_never_named_in_code": 18,
+        "planned_not_tested_ids_that_code_names": 21,
+        "method": "separate worktree checked out at the base revision and scanned in the same session with the same predicate, then the two id sets were diffed",
+        "purpose": "to prove the movement below is a change of tree contents and not a widened net: roots, extensions and the exclusion of the accounting module itself are byte-identical between the two runs"
+      },
+      "movement": "51 -> 54 ids named, 30 -> 33 of the 48 executable slices named, 18 -> 15 silent, 21 -> 21 planned ids named",
+      "entered_named": [
+        "ASYNCAPI",
+        "GRAPHQL",
+        "OPCUA"
+      ],
+      "left_named": [],
+      "attribution_by_file": {
+        "src/engineering/integration/oaif/edition6_document_schema.py": "New on this branch (git diff --name-status b9269c6a261 -- <path> answers A). Names ASYNCAPI: the module parses and validates an AsyncAPI document against the Edition 6 shape and refuses outside it. The id is a naming fact about a code path, not a qualified adapter.",
+        "src/engineering/integration/oaif/edition6_document_projection.py": "New on this branch. Names ASYNCAPI as one of the two document surfaces it projects.",
+        "tests/engineering_services/test_edition6_document_projection.py": "New on this branch. Names ASYNCAPI in the assertions that exercise the projector and its refusals.",
+        "src/engineering/integration/oaif/edition6_graphql_projection.py": "New on this branch. Names GRAPHQL: it projects pinned ledger rows into a GraphQL-shaped payload and refuses write-shaped queries. GraphQL remains in READ_ONLY_TARGETS, so the naming is of a read-only projection, not of a server.",
+        "tests/engineering_services/test_edition6_graphql_projection.py": "New on this branch; names GRAPHQL while pinning both ledger rows the projection cites.",
+        "tests/test_oaif6_interop_ledger.py": "Modified on this branch. Names GRAPHQL in the scoped-subset rows and refusal-surface assertions added by wave A. This file is a scan root, so its additions are part of the measurement; only the accounting module itself is excluded from the scan.",
+        "src/engineering/simulation/oaif6_opcua_service.py": "New on this branch. Names OPCUA for the OPC UA binary Variant subset codec and the read exchange it gates. No OPC UA endpoint is contacted by any test.",
+        "tests/simulation/test_oaif6_opcua_service.py": "New on this branch; names OPCUA while exercising that exchange over synthetic bytes."
+      },
+      "already_named_before_this_wave": "MQTT, DBC, MDF, PROTOBUF, DDS, AMQP, UDS, DOIP and FMI are catalog ids this wave's new modules also name, and all nine were already in the named set at b9269c6a; measured by intersecting mentions()[id] with the paths git reports as added on this branch (5, 2, 3, 4, 3, 3, 6, 2 and 2 wave-added files respectively). TSN, CAN-CLASSIC and HTTP-OPENAPI are named at the base and by no wave file. The delta therefore understates the wave: it measures which ids changed status, not how many protocols gained code.",
+      "known_limit_of_the_instrument": "Measured in this same pass, and the reason no count in this record may be read as coverage. The scanner matches each catalog id as a case-sensitive substring with no token boundary, and that property is load-bearing in both directions. It is required for genuine names written inside longer identifiers: ASYNCAPI is named only as ASYNCAPI_TARGET, ASYNCAPI_VERSION and ASYNCAPI_ROW, OPCUA only as OPCUA_BUILTIN_ENCODING_ROUND_TRIP_NOT_TRANSPORT, ARROW only as FLOW_ARROW, GRPC as GRPC_VERSION and CANOPEN as ZARC_REQUIRE_CANOPEN. It is also noise: a word-boundary variant of the identical scan over the identical roots names 48 ids instead of 54 and 27 of the 48 executable slices instead of 33, six ids lose every file (ARROW, ASYNCAPI, CANOPEN, GRPC, MPI, OPCUA) and others collapse -- BLE from 391 files to 3, its matches being UNAVAILABLE, AVAILABLE and APPLICABLE; OSI from 122 to 7, POSIX and DISPOSITIONS; LIN from 225 to 28, BASELINE_RECORD at src/engineering/cli.py:28 and every other BASELINE token; MPI from 5 to 0, COMPILE_COMMANDS. Tightening the pattern to a word boundary is therefore not a free repair: it would drop real bindings while removing real noise, and it would move every dated number above. This pass changed no predicate and records the limit instead. A token-aware match (split identifiers on underscore and camel case, then compare components) is the shape that satisfies both, and it belongs in its own change rather than folded into this wave.",
+      "why_the_three_entrants_survive_that_limit": "Each new id was read back rather than counted. ASYNCAPI is named by ASYNCAPI_TARGET at src/engineering/integration/oaif/edition6_document_schema.py:45, by ASYNCAPI_ACTIONS and ASYNCAPI_DIRECTIONS at :106 and :107 of the same module, and by ASYNCAPI_ROW in its test. GRAPHQL is named by the refusal token ZARC_EDITION6_GRAPHQL_SCHEMA_TEXT_PROJECTION_NOT_QUERYABLE in src/engineering/integration/oaif/edition6_graphql_projection.py and, as a standalone token, by tests/engineering_services/test_edition6_graphql_projection.py and tests/test_oaif6_interop_ledger.py. OPCUA is named by OPCUA_BUILTIN_ENCODING_ROUND_TRIP_NOT_TRANSPORT at src/engineering/simulation/oaif6_opcua_service.py:738, a string pinned by tests/simulation/test_oaif6_opcua_service.py:356. None of the three is a BASELINE-style accident: each token states which binding the code path is about. LIN, by contrast, was already in the planned residue at the base for reasons this scan cannot distinguish, and this pass does not claim the wave put it there.",
+      "reading": "Three executable slices ZARC had been silent on are now named by ZARC-authored code and by a tracked test that dereferences it, and no id left the set. That is the whole claim. Naming is not coverage, normative acceptance, adapter qualification or upstream cutover: the ledger tiers that do carry evidence are recorded in docs/governance/oaif6-interop-capability-ledger-2026-12-28.json, upstream.revision stays pinned at 932cdee7 with normative_admission NOT_APPROVED and consumer_cutover NOT_AUTHORIZED, and LIN in particular stays in planned_not_tested_ids_named_in_code even though this wave added a LIN codec -- the catalog, not ZARC, decides that class. The 2026-12-28 and 2026-12-27 passes are preserved verbatim above and were correct when taken."
     }
   },
   "re_measure": [

@@ -1,0 +1,603 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Executes ZARC's MDF 4.x subset against real bytes on disk and against the Edition 6 tuple.
+
+Every byte expectation below is computed by hand in the test, not by calling the writer, so the
+codec is pinned rather than self-consistent. Nothing here opens a socket or runs ASAM tooling: the
+only reader of these bytes is ZARC's own reader, which is exactly why the evidence tier of the
+binding stays at a synthetic exchange.
+
+The subset is two modules since the size census: :mod:`engineering.simulation.oaif6_mdf_record_data`
+holds the record data layer (channel spec, sample law, bit layout, record codec, refusal surface)
+and :mod:`engineering.simulation.oaif6_mdf_records` holds the block chain, the reader and the
+Edition 6 binding. Names are imported from where they now live; ``mdf.`` and ``mdfdata.`` attribute
+accesses reach the private block-shape tables on their own side of the seam.
+"""
+from __future__ import annotations
+
+import datetime
+import os
+import struct
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from engineering.integration.oaif import edition6_interop_ledger as ledger
+from engineering.simulation.oaif6_mdf_records import (
+    CC_SIZE, CG_SIZE, CN_SIZE, DG_SIZE, HEADER_SIZE, ID_SIZE, MAX_BYTES, SUPPORTED_VERSIONS,
+    bind_edition6_channel, edition6_tuple, plan_document, read_file, serialize_document,
+    write_edition6_file, write_file,
+)
+from engineering.simulation.oaif6_mdf_record_data import (
+    DTYPE_BOOL, DTYPE_DOUBLE, DTYPE_FLOAT, DTYPE_INT, DTYPE_TEXT, DTYPE_UINT, LAW_AFFINE,
+    LAW_IDENTITY, MDFRefusal, channel_spec, pack_record, physical_value, raw_for_physical,
+    unpack_record,
+)
+from engineering.simulation import oaif6_mdf_records as mdf
+from engineering.simulation import oaif6_mdf_record_data as mdfdata
+
+#: uint16 0x1234 little-endian at bit 0 is the bytes 34 12, big-endian is 12 34.
+UINT16_LITTLE = b"\x34\x12"
+UINT16_BIG = b"\x12\x34"
+
+#: The record bit layout for the seven-channel document, worked out by hand: multi-byte fields start
+#: on a byte boundary, a 1-bit boolean may sit anywhere, and the affine int16 follows the uint16.
+HAND_LAYOUT = {"Speed": (0, 16), "Torque": (16, 16), "Temp": (32, 32), "Batt": (64, 64),
+               "Key": (128, 8), "Alive": (136, 1), "Mode": (144, 32)}
+
+
+class BlockShapeTests(unittest.TestCase):
+    def test_documented_block_sizes_match_the_serializers(self):
+        self.assertEqual(ID_SIZE, 64)
+        self.assertEqual(HEADER_SIZE, 32)
+        self.assertEqual(DG_SIZE, 64)
+        self.assertEqual(CG_SIZE, 72)
+        self.assertEqual(struct.calcsize(mdf._CN_FORMAT), CN_SIZE)
+        self.assertEqual(struct.calcsize(mdf._CC_FORMAT), CC_SIZE)
+        self.assertEqual(struct.calcsize(mdf._CG_FORMAT), 44)
+        self.assertEqual(struct.calcsize(mdf._DG_FORMAT), 44)
+        self.assertEqual(struct.calcsize(mdf._HEADER_FORMAT), HEADER_SIZE)
+
+    def test_version_subset_is_a_single_validated_release(self):
+        self.assertEqual(SUPPORTED_VERSIONS, ("4.20",))
+
+    def test_channel_fields_sit_where_the_docstring_says(self):
+        spec = channel_spec("Speed", DTYPE_UINT, 16, [4], unit="1")
+        spec["bit_offset"] = 0
+        block = mdf._cn_block(spec, next_addr=0, tx_addr=0, cc_addr=0, flags=0)
+        self.assertEqual(len(block), CN_SIZE)
+        self.assertEqual(struct.unpack_from("<H", block, 2)[0], mdf.TAG_CN)
+        self.assertEqual(block[52:57], b"Speed")
+        self.assertEqual(struct.unpack_from("<64s", block, 148)[0].rstrip(b"\x00"), b"1")
+        self.assertEqual(struct.unpack_from("<H", block, 216)[0], 16)
+        self.assertEqual(block[219], DTYPE_UINT)
+        # The seam is one codec, not two: the block emitter builds from the data half's own
+        # channel-spec function and the data half's own refusal type.
+        self.assertIs(mdf.channel_spec, mdfdata.channel_spec)
+        self.assertIs(mdf.MDFRefusal, mdfdata.MDFRefusal)
+        self.assertTrue(mdfdata.pack_record.__module__.endswith("oaif6_mdf_record_data"))
+        self.assertTrue(mdf.serialize_document.__module__.endswith("oaif6_mdf_records"))
+
+
+class PackTests(unittest.TestCase):
+    def test_unsigned_integers_at_every_width(self):
+        rows = [(8, 0x5A, b"\x5a"), (16, 0x1234, b"\x34\x12"),
+                (32, 0x1369A100, b"\x00\xa1\x69\x13"),
+                (64, 0x0102030405060708, b"\x08\x07\x06\x05\x04\x03\x02\x01")]
+        for bits, value, expected in rows:
+            spec = channel_spec("U", DTYPE_UINT, bits, [value])
+            spec["bit_offset"] = 0
+            packed = pack_record([spec], 0, bits // 8)
+            self.assertEqual(packed, expected, f"uint{bits}")
+            self.assertEqual(unpack_record(packed, [spec], bits // 8)["U"], value)
+
+    def test_signed_integer_is_twos_complement(self):
+        spec = channel_spec("S", DTYPE_INT, 16, [-3])
+        spec["bit_offset"] = 0
+        packed = pack_record([spec], 0, 2)
+        self.assertEqual(packed, b"\xfd\xff")
+        self.assertEqual(unpack_record(packed, [spec], 2)["S"], -3)
+        self.assertEqual(pack_record([channel_spec("M", DTYPE_INT, 8, [-128])], 0, 1), b"\x80")
+
+    def test_big_endian_places_the_most_significant_byte_first(self):
+        spec = channel_spec("B", DTYPE_UINT, 16, [0x1234], byte_order=mdfdata.BYTE_ORDER_BIG)
+        spec["bit_offset"] = 0
+        self.assertEqual(pack_record([spec], 0, 2), UINT16_BIG)
+        self.assertNotEqual(pack_record([spec], 0, 2), UINT16_LITTLE)
+        self.assertEqual(unpack_record(UINT16_BIG, [spec], 2)["B"], 0x1234)
+
+    def test_float_storage_bits_are_hand_computed(self):
+        spec = channel_spec("F", DTYPE_FLOAT, 32, [3.5])
+        spec["bit_offset"] = 0
+        self.assertEqual(pack_record([spec], 0, 4), struct.pack("<f", 3.5))
+        self.assertEqual(unpack_record(struct.pack("<f", 3.5), [spec], 4)["F"], 3.5)
+        dbl = channel_spec("D", DTYPE_DOUBLE, 64, [-2.25])
+        dbl["bit_offset"] = 0
+        self.assertEqual(pack_record([dbl], 0, 8), struct.pack("<d", -2.25))
+        self.assertEqual(unpack_record(struct.pack("<d", -2.25), [dbl], 8)["D"], -2.25)
+
+    def test_boolean_occupies_the_named_bit_only(self):
+        spec = channel_spec("Flag", DTYPE_BOOL, 1, [True])
+        spec["bit_offset"] = 3
+        self.assertEqual(pack_record([spec], 0, 1), b"\x08")
+        self.assertEqual(unpack_record(b"\x08", [spec], 1)["Flag"], True)
+        off = channel_spec("Off", DTYPE_BOOL, 1, [False])
+        off["bit_offset"] = 7
+        self.assertEqual(pack_record([off], 0, 1), b"\x00")
+
+    def test_fixed_length_text_is_ascii_padded_with_nuls(self):
+        spec = channel_spec("T", DTYPE_TEXT, 64, ["ab"])
+        spec["bit_offset"] = 0
+        self.assertEqual(pack_record([spec], 0, 8), b"ab\x00\x00\x00\x00\x00\x00")
+        self.assertEqual(unpack_record(b"ab\x00\x00\x00\x00\x00\x00", [spec], 8)["T"], "ab")
+
+    def test_packed_bit_fields_share_one_byte_without_overlap(self):
+        low = channel_spec("Lo", DTYPE_UINT, 3, [5])
+        low["bit_offset"] = 0
+        high = channel_spec("Hi", DTYPE_UINT, 5, [0x11])
+        high["bit_offset"] = 3
+        self.assertEqual(pack_record([low, high], 0, 1), b"\x8d")
+        decoded = unpack_record(b"\x8d", [low, high], 1)
+        self.assertEqual((decoded["Lo"], decoded["Hi"]), (5, 0x11))
+
+
+class RoundTripTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.dir = Path(self._tmp.name)
+        self.clock = datetime.datetime(2026, 12, 30, 7, 42, 9)
+        self.channels = [
+            channel_spec("Speed", DTYPE_UINT, 16, [0, 1, 255, 65535], unit="1"),
+            channel_spec("Torque", DTYPE_INT, 16, [-32768, -1, 0, 4], unit="Nm",
+                         law=LAW_AFFINE, offset=-1024.0, factor=0.5),
+            channel_spec("Temp", DTYPE_FLOAT, 32, [0.0, 20.5, -3.25, 100.0], unit="degC"),
+            channel_spec("Batt", DTYPE_DOUBLE, 64, [12.75, 14.4, 0.5, -1.0], unit="V"),
+            channel_spec("Key", DTYPE_UINT, 8, [104, 101, 108, 111], unit="1"),
+            channel_spec("Alive", DTYPE_BOOL, 1, [True, False, True, True], unit="1"),
+            channel_spec("Mode", DTYPE_TEXT, 32, ["idle", "run", "run", "stop"], unit="1"),
+        ]
+
+    def test_round_trip_preserves_metadata_and_raw_values(self):
+        path = self.dir / "loop.mf4"
+        manifest = write_file(path, [dict(c) for c in self.channels], clock=self.clock)
+        self.assertTrue(path.is_file())
+        self.assertGreater(manifest["byte_length"], ID_SIZE)
+        self.assertEqual(path.stat().st_size, manifest["byte_length"])
+        with path.open("rb") as stream:
+            self.assertEqual(stream.read(8), mdf.FILE_MAGIC)
+        read = read_file(path)
+        self.assertEqual(read["mdf_version"], "4.20")
+        self.assertEqual(read["date"], "20261230")
+        self.assertEqual(read["time"], "07:42:09")
+        self.assertEqual(read["program_id"], "ZARC OAIF6 MDF/1")
+        self.assertEqual(read["records"], 4)
+        self.assertEqual([c["name"] for c in read["channels"]],
+                         [c["name"] for c in self.channels])
+        for expected, got in zip(self.channels, read["channels"]):
+            self.assertEqual(got["dtype"], expected["dtype"], expected["name"])
+            self.assertEqual(got["bit_count"], expected["bit_count"], expected["name"])
+            self.assertEqual(got["unit"], expected["unit"], expected["name"])
+            self.assertEqual(got["long_name"], expected["long_name"], expected["name"])
+            self.assertEqual(got["description"], expected["description"], expected["name"])
+            self.assertEqual((got["bit_offset"], got["bit_count"]),
+                             HAND_LAYOUT[expected["name"]], expected["name"])
+            self.assertEqual(got["law"], expected["law"], expected["name"])
+            self.assertEqual(got["raw_values"], expected["values"], expected["name"])
+
+    def test_round_trip_recomputes_physical_values_through_the_law(self):
+        path = self.dir / "law.mf4"
+        write_file(path, [dict(c) for c in self.channels])
+        read = read_file(path)
+        torque = next(c for c in read["channels"] if c["name"] == "Torque")
+        self.assertEqual(torque["law_name"], "affine")
+        self.assertEqual(torque["raw_values"], [-32768, -1, 0, 4])
+        self.assertEqual(torque["physical_values"], [-17408.0, -1024.5, -1024.0, -1022.0])
+        speed = next(c for c in read["channels"] if c["name"] == "Speed")
+        self.assertEqual(speed["law_name"], "identity")
+        self.assertEqual(speed["physical_values"], speed["raw_values"])
+
+    def test_bit_layout_matches_the_hand_computed_table(self):
+        copies = [dict(c, bit_offset=0) for c in self.channels]
+        extent = mdfdata.assign_offsets(copies)
+        self.assertEqual({c["name"]: (c["bit_offset"], c["bit_count"]) for c in copies}, HAND_LAYOUT)
+        self.assertEqual(extent, 176)
+        self.assertEqual((extent + 7) // 8, 22)
+
+    def test_affine_round_trip_is_exact_for_dyadic_vectors(self):
+        spec = channel_spec("Angle", DTYPE_INT, 32, [-4000, -7, 0, 7, 4000], unit="deg",
+                            law=LAW_AFFINE, offset=-500.0, factor=0.125)
+        self.assertEqual([physical_value(v, spec) for v in spec["values"]],
+                         [-1000.0, -500.875, -500.0, -499.125, 0.0])
+        for value in spec["values"]:
+            self.assertEqual(raw_for_physical(physical_value(value, spec), spec), value)
+        path = self.dir / "angle.mf4"
+        write_file(path, [dict(spec)])
+        got = read_file(path)["channels"][0]
+        self.assertEqual(got["raw_values"], spec["values"])
+        self.assertEqual(got["physical_values"], [physical_value(v, spec) for v in spec["values"]])
+        self.assertEqual(got["offset"], -500.0)
+        self.assertEqual(got["factor"], 0.125)
+
+    def test_affine_inversion_refuses_a_physical_value_with_no_integer_preimage(self):
+        spec = channel_spec("Angle", DTYPE_UINT, 16, [0, 2], unit="1",
+                            law=LAW_AFFINE, offset=0.0, factor=0.5)
+        self.assertEqual(raw_for_physical(1.5, spec), 3)
+        with self.assertRaises(MDFRefusal) as caught:
+            raw_for_physical(1.25, spec)
+        self.assertEqual(caught.exception.reason, "PHYSICAL_NOT_REPRESENTABLE")
+
+    def test_record_bytes_and_offsets_come_from_the_written_file(self):
+        path = self.dir / "links.mf4"
+        write_file(path, [dict(c) for c in self.channels])
+        blob = path.read_bytes()
+        read = read_file(path)
+        # ID block links to the header, the header to the data group: both are byte counts, not guesses.
+        self.assertEqual(struct.unpack_from("<H", blob, 40)[0], ID_SIZE)
+        self.assertEqual(struct.unpack_from("<H", blob, ID_SIZE)[0], HEADER_SIZE)
+        self.assertEqual(struct.unpack_from("<H", blob, ID_SIZE + 2)[0], mdf.TAG_HEADER)
+        self.assertEqual(struct.unpack_from("<Q", blob, ID_SIZE + 4)[0], ID_SIZE + HEADER_SIZE)
+        self.assertEqual(read["block_map"]["header"], ID_SIZE)
+        self.assertEqual(read["block_map"]["dg"], ID_SIZE + HEADER_SIZE)
+        self.assertEqual(read["block_map"]["cg"], ID_SIZE + HEADER_SIZE + DG_SIZE)
+        self.assertEqual(read["block_map"]["data"] + read["records"]
+                         * (read["record_bytes"] + read["record_id_bytes"]), len(blob))
+        for entry in read["block_map"]["cn"]:
+            self.assertEqual(struct.unpack_from("<H", blob, entry + 2)[0], mdf.TAG_CN)
+        self.assertEqual(read["record_bytes"], 22)
+
+    def test_truncating_the_data_block_refuses_as_sample_count_disagreement(self):
+        path = self.dir / "short.mf4"
+        write_file(path, [dict(c) for c in self.channels])
+        blob = path.read_bytes()
+        path.write_bytes(blob[:-1])
+        with self.assertRaises(MDFRefusal) as caught:
+            read_file(path)
+        self.assertEqual(caught.exception.reason, "SAMPLE_COUNT_MISMATCH")
+
+    def test_file_is_binary_not_json(self):
+        path = self.dir / "real.mf4"
+        write_file(path, [dict(c) for c in self.channels])
+        blob = path.read_bytes()
+        self.assertNotIn(b"\"schema\"", blob)
+        self.assertIn(b"\x00\x00\x00\x00", blob)
+        self.assertLessEqual(MAX_BYTES, 64 * 1024 * 1024)
+
+
+class EditionSixBindingTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.dir = Path(self._tmp.name)
+
+    def test_tuple_is_read_from_the_pinned_catalogue(self):
+        row = edition6_tuple("ASAM MDF")
+        self.assertEqual(row["target"], "ASAM MDF")
+        self.assertEqual(row["edition"], "4.20")
+        self.assertEqual(row["selector"], "Speed")
+        self.assertEqual(row["member"], "stream")
+        self.assertEqual(row["datatype"], "uint16")
+        self.assertEqual(row["unit"], "1")
+        self.assertEqual(row["meaning"], "sample")
+        self.assertTrue(row["unit_is_placeholder"])
+        self.assertEqual(row["row_id"], "E6I-16-ASAM-MDF")
+        self.assertIn("clock", row["loss"])
+        self.assertIn("meaning", row["mandatory"])
+        self.assertEqual(row["direction"], "out")
+
+    def test_tuple_survives_write_then_read(self):
+        row = edition6_tuple("ASAM MDF")
+        values = [0, 1, 42, 1000, 65535]
+        path = self.dir / "e6.mf4"
+        manifest = write_edition6_file(path, values)
+        read = read_file(path, expected_unit=row["unit"], channel_name=row["selector"],
+                         expect_law=LAW_IDENTITY)
+        channel = read["channels"][0]
+        self.assertEqual(read["mdf_version"], row["edition"])
+        self.assertEqual(channel["name"], row["selector"])
+        self.assertEqual(channel["unit"], row["unit"])
+        self.assertEqual(channel["dtype"], DTYPE_UINT)
+        self.assertEqual(channel["bit_count"], 16)
+        self.assertEqual(channel["law"], LAW_IDENTITY)
+        self.assertEqual(channel["raw_values"], values)
+        # The tuple's member survives as real MDF text: the CN description field, re-read from TX.
+        self.assertEqual(channel["description"], f"oaif6 member={row['member']}"[:31])
+        self.assertEqual(manifest["channels"][0], row["selector"])
+        self.assertEqual(manifest["mdf_version"], row["edition"])
+
+    def test_placeholder_unit_is_reported_as_a_placeholder(self):
+        row = edition6_tuple("ASAM MDF")
+        self.assertEqual(row["unit"], "1")
+        self.assertTrue(row["unit_convention"])
+        self.assertNotIn(row["unit"], ("m/s", "km/h"))
+
+    def test_bound_channel_carries_the_identity_law_only(self):
+        row = edition6_tuple("ASAM MDF")
+        spec = bind_edition6_channel([1, 2, 3], row)
+        self.assertEqual(spec["law"], LAW_IDENTITY)
+        self.assertEqual(spec["unit"], "1")
+        self.assertEqual(spec["dtype"], DTYPE_UINT)
+        with self.assertRaises(MDFRefusal) as caught:
+            bind_edition6_channel([1, 2, 3], row, unit="m/s")
+        self.assertEqual(caught.exception.reason, "UNIT_CONFLICT")
+
+    def test_reader_refuses_a_unit_that_conflicts_with_the_tuple(self):
+        row = edition6_tuple("ASAM MDF")
+        path = self.dir / "conflict.mf4"
+        write_file(path, [channel_spec("Speed", DTYPE_UINT, 16, [1, 2], unit="km/h")])
+        with self.assertRaises(MDFRefusal) as caught:
+            read_file(path, expected_unit=row["unit"], channel_name=row["selector"])
+        self.assertEqual(caught.exception.reason, "UNIT_CONFLICT")
+
+    def test_unknown_target_has_no_tuple(self):
+        with self.assertRaises(MDFRefusal) as caught:
+            edition6_tuple("No Such Target")
+        self.assertEqual(caught.exception.reason, "TUPLE_UNRESOLVED")
+
+    def test_governance_half_names_the_catalogue_row_of_a_shared_tuple(self):
+        """The tuple now has two ledger rows, so the returned identity is a measured fact.
+
+        ``E6I-S-ASAM-MDF-FWD`` was recorded against the same ("ASAM MDF", "4.20", "Speed") tuple on
+        2026-12-30, which is what made the old tuple-only match return nothing. The declaration
+        supplies the identity and the unit convention; the evidence row's tier is not this tuple's
+        authority and must not leak in as ``row_id``.
+        """
+        rows = [r for r in ledger.load_ledger()["rows"] if r.get("target") == "ASAM MDF"]
+        self.assertEqual(len(rows), 2, "the test assumes the two-row tuple it was written against")
+        self.assertEqual({r["kind"] for r in rows}, {"catalogue", "scoped_subset"})
+        row = edition6_tuple("ASAM MDF")
+        self.assertEqual(row["governance_source"], "LEDGER")
+        self.assertEqual(row["row_id"], "E6I-16-ASAM-MDF")
+        self.assertEqual(row["evidence_tier"], "DECLARATION")
+        self.assertEqual(row["binding_surface"], "FIXTURE_ONLY")
+        self.assertTrue(row["external_owner"])
+        self.assertNotIn("E6I-S-ASAM-MDF-FWD", row["row_id"])
+
+    def test_two_catalogue_rows_refuse_instead_of_blanking_the_provenance(self):
+        """A projection with no nameable authority is a refusal, not a silent empty field."""
+        doubled = ledger.load_ledger()
+        original = next(r for r in doubled["rows"] if r["id"] == "E6I-16-ASAM-MDF")
+        clone = dict(original, id="E6I-16-ASAM-MDF-DUPLICATE")
+        doubled["rows"].append(clone)
+        with patch.object(ledger, "load_ledger", return_value=doubled):
+            with self.assertRaises(MDFRefusal) as caught:
+                edition6_tuple("ASAM MDF")
+        self.assertEqual(caught.exception.reason, "TUPLE_AUTHORITY_AMBIGUOUS")
+        self.assertIn("2", str(caught.exception))
+
+    def test_no_catalogue_row_refuses_rather_than_inventing_one(self):
+        stripped = ledger.load_ledger()
+        stripped["rows"] = [r for r in stripped["rows"]
+                           if not (r.get("target") == "ASAM MDF" and r.get("kind") == "catalogue")]
+        with patch.object(ledger, "load_ledger", return_value=stripped):
+            with self.assertRaises(MDFRefusal) as caught:
+                edition6_tuple("ASAM MDF")
+        self.assertEqual(caught.exception.reason, "TUPLE_AUTHORITY_AMBIGUOUS")
+
+    def test_an_unreadable_ledger_is_labelled_not_mistaken_for_a_declaration(self):
+        """Graceful degradation stays visible: the tuple still writes, and says where it came from."""
+        with patch.object(ledger, "load_ledger",
+                          side_effect=ledger.InteropRefusal("LEDGER_UNREADABLE", "digest pinned")):
+            row = edition6_tuple("ASAM MDF")
+        self.assertEqual(row["governance_source"], "LEDGER_UNREADABLE")
+        self.assertEqual(row["row_id"], "")
+        self.assertEqual(row["unit"], "1")
+        self.assertTrue(row["unit_is_placeholder"])
+
+    def test_a_name_filling_the_field_is_refused_because_the_reader_needs_a_terminator(self):
+        """The writer's bound and the reader's requirement are one law, measured from both sides."""
+        self.assertEqual(mdfdata.NAME_LIMIT, 32)
+        fits = "S" * (mdfdata.NAME_LIMIT - 1)
+        spec = channel_spec(fits, DTYPE_UINT, 16, [1, 2])
+        path = self.dir / "boundary.mf4"
+        write_file(path, [spec])
+        read = read_file(path)
+        self.assertEqual(read["channels"][0]["name"], fits)
+        # The stored span is the name plus at least one NUL, which is what the reader insists on.
+        blob = path.read_bytes()
+        self.assertIn(fits.encode("ascii") + b"\x00", blob)
+        self.assertNotIn(b"S" * mdfdata.NAME_LIMIT, blob)
+        full = "S" * mdfdata.NAME_LIMIT
+        with self.assertRaises(MDFRefusal) as caught:
+            write_file(self.dir / "over.mf4", [channel_spec(full, DTYPE_UINT, 16, [1, 2])])
+        self.assertEqual(caught.exception.reason, "NAME_INVALID")
+
+
+class RefusalTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.dir = Path(self._tmp.name)
+        self.path = self.dir / "corrupt.mf4"
+        write_file(self.path, [channel_spec("Speed", DTYPE_UINT, 16, [7, 8], unit="1"),
+                              channel_spec("Temp", DTYPE_FLOAT, 32, [1.5, 2.5], unit="degC")])
+        self.clean = self.path.read_bytes()
+
+    def patch(self, at: int, raw: bytes) -> None:
+        self.path.write_bytes(self.clean[:at] + raw + self.clean[at + len(raw):])
+
+    def assert_refusal(self, reason: str, **kwargs) -> None:
+        with self.assertRaises(MDFRefusal) as caught:
+            read_file(self.path, **kwargs)
+        self.assertEqual(caught.exception.reason, reason,
+                         f"expected {reason}, saw {caught.exception.reason}: {caught.exception}")
+
+    def test_truncated_id_block(self):
+        self.path.write_bytes(self.clean[:40])
+        self.assert_refusal("ID_TRUNCATED")
+
+    def test_file_signature_mismatch(self):
+        self.patch(0, b"MF4!!!!")
+        self.assert_refusal("SIGNATURE_MISMATCH")
+
+    def test_version_outside_the_claimed_subset(self):
+        self.patch(8, b"3.30\x00\x00\x00\x00")
+        self.assert_refusal("VERSION_UNSUPPORTED")
+        for bad in ("4.10", "4.00", "5.00", "6.00", ""):
+            self.patch(8, bad.encode("ascii").ljust(8, b"\x00"))
+            self.assert_refusal("VERSION_UNSUPPORTED")
+        self.patch(8, b"4.20\x00\x00\x00\x00")
+        self.assertEqual(len(read_file(self.path)["channels"]), 2)
+
+    def test_block_offset_outside_the_file(self):
+        read = read_file(self.path)
+        self.patch(read["block_map"]["dg"] + 4, struct.pack("<Q", len(self.clean) + 4096))
+        self.assert_refusal("OFFSET_OUT_OF_RANGE")
+
+    def test_link_into_the_id_block_is_refused(self):
+        self.patch(ID_SIZE + HEADER_SIZE + 4, struct.pack("<Q", 8))
+        self.assert_refusal("OFFSET_OUT_OF_RANGE")
+
+    def test_block_signature_mismatch(self):
+        read = read_file(self.path)
+        cn_at = read["block_map"]["cn"][1]
+        self.patch(cn_at + 2, struct.pack("<H", mdf.TAG_TX))
+        self.assert_refusal("BLOCK_SIGNATURE_MISMATCH")
+
+    def test_record_length_inconsistent_with_channel_bit_layout(self):
+        read = read_file(self.path)
+        cn_at = read["block_map"]["cn"][0]
+        self.patch(cn_at + 216, struct.pack("<H", 60000))
+        self.assert_refusal("RECORD_LENGTH_MISMATCH")
+
+    def test_cg_buffer_smaller_than_the_layout(self):
+        read = read_file(self.path)
+        self.patch(read["block_map"]["cg"] + 28, struct.pack("<I", 1))
+        self.assert_refusal("RECORD_LENGTH_MISMATCH")
+
+    def test_record_id_prefix_disagrees_with_the_buffer_size(self):
+        read = read_file(self.path)
+        self.patch(read["block_map"]["data"], struct.pack("<I", read["record_bytes"] + 7))
+        self.assert_refusal("RECORD_LENGTH_MISMATCH")
+
+    def test_sample_count_disagrees_with_the_data_block_size(self):
+        read = read_file(self.path)
+        self.patch(read["block_map"]["cg"] + 20, struct.pack("<Q", 9))
+        self.assert_refusal("SAMPLE_COUNT_MISMATCH")
+
+    def test_unsupported_data_type(self):
+        read = read_file(self.path)
+        for bad in (0, 7, 8, 9, 10, 12, 16, 21, 23, 24, 25, 26, 27):
+            self.patch(read["block_map"]["cn"][0] + 219, bytes([bad]))
+            self.assert_refusal("DTYPE_UNSUPPORTED")
+
+    def test_unsupported_conversion_law(self):
+        read = read_file(self.path)
+        cc_at = struct.unpack_from("<Q", self.clean, read["block_map"]["cn"][0] + 36)[0]
+        self.patch(cc_at + 109, bytes([2]))
+        self.assert_refusal("LAW_CONFLICT")
+
+    def test_writer_refuses_an_unsupported_law(self):
+        with self.assertRaises(MDFRefusal) as caught:
+            channel_spec("X", DTYPE_UINT, 16, [1], law=3)
+        self.assertEqual(caught.exception.reason, "LAW_UNSUPPORTED")
+        with self.assertRaises(MDFRefusal) as caught:
+            channel_spec("X", DTYPE_TEXT, 16, ["ab"], law=LAW_AFFINE, offset=1.0, factor=2.0)
+        self.assertEqual(caught.exception.reason, "LAW_UNSUPPORTED")
+
+    def test_compression_flag_refuses_on_write(self):
+        with self.assertRaises(MDFRefusal) as caught:
+            plan_document([channel_spec("X", DTYPE_UINT, 8, [1])], flags=mdf.FLAG_COMPRESSED)
+        self.assertEqual(caught.exception.reason, mdf.COMPRESSION_REFUSAL)
+
+    def test_compression_flag_refuses_on_read(self):
+        read = read_file(self.path)
+        self.patch(read["block_map"]["cn"][0] + 220, bytes([mdf.FLAG_COMPRESSED]))
+        self.assert_refusal(mdf.COMPRESSION_REFUSAL)
+
+    def test_unit_string_conflict_between_channel_and_conversion_block(self):
+        read = read_file(self.path)
+        cc_at = struct.unpack_from("<Q", self.clean, read["block_map"]["cn"][0] + 36)[0]
+        self.patch(cc_at + 12, mdf._fixed("km/h", mdfdata.UNIT_LIMIT, "unit"))
+        self.assert_refusal("UNIT_CONFLICT")
+
+    def test_tx_unit_text_conflicts_with_the_inline_unit(self):
+        read = read_file(self.path)
+        tx_at = struct.unpack_from("<Q", self.clean, read["block_map"]["cn"][0] + 12)[0]
+        third = tx_at
+        for _ in range(2):
+            third = struct.unpack_from("<q", self.clean, third + 4)[0]
+        self.patch(third + 12, b"K\x00\x00")
+        self.assert_refusal("UNIT_CONFLICT")
+
+    def test_tx_long_name_conflicts_with_the_inline_mirror(self):
+        read = read_file(self.path)
+        tx_at = struct.unpack_from("<Q", self.clean, read["block_map"]["cn"][0] + 12)[0]
+        self.patch(tx_at + 12, b"Other\x00")
+        self.assert_refusal("NAME_INVALID")
+
+    def test_channel_group_flag_compression_refuses(self):
+        read = read_file(self.path)
+        self.patch(read["block_map"]["cg"] + 32, bytes([mdf.FLAG_COMPRESSED]))
+        self.assert_refusal(mdf.COMPRESSION_REFUSAL)
+
+    def test_write_time_refusals(self):
+        for bad, reason in (
+            (lambda: channel_spec("9bad", DTYPE_UINT, 8, [1]), "NAME_INVALID"),
+            (lambda: channel_spec("Ok", DTYPE_UINT, 65, [1]), "BIT_COUNT_INVALID"),
+            (lambda: channel_spec("Ok", DTYPE_UINT, 12, [4096]), "RAW_OUT_OF_RANGE"),
+            (lambda: channel_spec("Ok", DTYPE_UINT, 8, [256]), "RAW_OUT_OF_RANGE"),
+            (lambda: channel_spec("Ok", DTYPE_UINT, 8, ["1"]), "SAMPLE_TYPE_INVALID"),
+            (lambda: channel_spec("Ok", DTYPE_INT, 8, [128]), "RAW_OUT_OF_RANGE"),
+            (lambda: channel_spec("Ok", DTYPE_FLOAT, 64, [1.0]), "BIT_COUNT_INVALID"),
+            (lambda: channel_spec("Ok", DTYPE_BOOL, 1, [2]), "SAMPLE_TYPE_INVALID"),
+            (lambda: channel_spec("Ok", DTYPE_TEXT, 8, ["abc"]), "TEXT_TOO_LONG"),
+            (lambda: channel_spec("Ok", DTYPE_TEXT, 8, ["a\x00b"]), "TEXT_TOO_LONG"),
+            (lambda: channel_spec("Ok", DTYPE_UINT, 8, [1], unit="\u00e9"), "UNIT_INVALID"),
+            (lambda: channel_spec("Ok", 99, 8, [1]), "DTYPE_UNSUPPORTED"),
+            (lambda: channel_spec("Ok", DTYPE_UINT, 8, []), "SAMPLES_INVALID"),
+            (lambda: channel_spec("Ok", DTYPE_UINT, 8, [1], law=LAW_AFFINE, offset=0.0, factor=0.0),
+             "CONVERSION_INVALID"),
+            (lambda: channel_spec("Ok", DTYPE_UINT, 8, [200], raw_min=0, raw_max=100),
+             "RAW_LIMIT_INVALID"),
+        ):
+            with self.assertRaises(MDFRefusal) as caught:
+                bad()
+            self.assertEqual(caught.exception.reason, reason, f"{reason} for {bad}")
+        self.assertEqual(MDFRefusal("X", "y").reason, "X")
+
+    def test_mixed_sample_counts_refuse(self):
+        with self.assertRaises(MDFRefusal) as caught:
+            write_file(self.dir / "mix.mf4", [channel_spec("A", DTYPE_UINT, 8, [1, 2]),
+                                              channel_spec("B", DTYPE_UINT, 8, [1])])
+        self.assertEqual(caught.exception.reason, "SAMPLE_COUNT_MISMATCH")
+
+    def test_unsupported_record_id_size_refuses(self):
+        with self.assertRaises(MDFRefusal) as caught:
+            plan_document([channel_spec("A", DTYPE_UINT, 8, [1])], record_id_size=3)
+        self.assertEqual(caught.exception.reason, "REC_ID_UNSUPPORTED")
+
+    def test_unsupported_written_version_refuses(self):
+        with self.assertRaises(MDFRefusal) as caught:
+            plan_document([channel_spec("A", DTYPE_UINT, 8, [1])], version="4.10")
+        self.assertEqual(caught.exception.reason, "VERSION_UNSUPPORTED")
+
+    def test_truncating_the_tail_refuses_before_trusting_a_link(self):
+        self.path.write_bytes(self.clean[:len(self.clean) - 40])
+        self.assert_refusal("OFFSET_OUT_OF_RANGE")
+
+    def test_big_endian_text_refuses(self):
+        with self.assertRaises(MDFRefusal) as caught:
+            channel_spec("T", DTYPE_TEXT, 16, ["ab"], byte_order=mdfdata.BYTE_ORDER_BIG)
+        self.assertEqual(caught.exception.reason, "BYTE_ORDER_UNSUPPORTED")
+
+    def test_serializer_offset_guard(self):
+        plan = plan_document([channel_spec("A", DTYPE_UINT, 8, [1, 2])])
+        self.assertTrue(len(serialize_document(plan)) > ID_SIZE)
+
+
+class NoArtifactTests(unittest.TestCase):
+    def test_nothing_is_written_inside_the_repository(self):
+        root = Path(mdf.__file__).resolve().parents[3]
+        before = {p for p in (root / "build").glob("**/*")} if (root / "build").is_dir() else set()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "x.mf4"
+            write_file(path, [channel_spec("A", DTYPE_UINT, 8, [1])])
+            read_file(path)
+        self.assertEqual({p for p in (root / "build").glob("**/*")}
+                         if (root / "build").is_dir() else set(), before)
+        self.assertNotIn(os.sep + "build" + os.sep, str(Path(mdf.__file__)))
+
+
+if __name__ == "__main__":
+    unittest.main()
