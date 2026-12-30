@@ -1,0 +1,343 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Sparkplug B payload, topic grammar and session-law tests for the ZARC Edition 6 codec.
+
+Expected byte strings are derived in the comments from the field tables, not read back out of the
+codec, so the codec is pinned. This exercises ZARC's encoder against ZARC's decoder only: no MQTT
+broker, no Eclipse Tahu host and no Ignition/Sparkplug server has ever seen these bytes, which is why
+the tier stops at SYNTHETIC_EXCHANGE and why ``transport`` stays NOT RUN.
+"""
+import sys
+import unittest
+
+from engineering.integration.oaif.edition6_interop_ledger import (
+    InteropRefusal, require_admitted,
+)
+from engineering.simulation.oaif6_protobuf_wire import WireRefusal
+from engineering.simulation.oaif6_sparkplug_b import (
+    BDSEQ_METRIC, DATATYPE_CODES, DEVICE_MESSAGE_TYPES, METRIC_SCHEMA, MESSAGE_TYPES,
+    NODE_MESSAGE_TYPES,
+    PAYLOAD_SCHEMA, SparkplugSession, decode_metric, decode_payload, decode_topic,
+    edition6_sparkplug_exchange, encode_metric, encode_payload, encode_topic, ledger_row,
+    metric_value_encode, parse_topic, sparkplug_metric_for,
+)
+
+GROUP, NODE, DEVICE = "Factory1", "plc1", "pump1"
+DEVICE_SPEED = "vehicle/speed"
+#: seq is one octet, so 256 admissible values: 0 through 255.
+SEQ_WRAP_VALUE = 256
+#: The carrier kind each Metric slot is declared with, transcribed from the field table.
+SLOT_KINDS = {"int_value": "uint32", "long_value": "uint64", "float_value": "float",
+              "double_value": "double", "boolean_value": "bool", "string_value": "string",
+              "bytes_value": "bytes", "dataset_value": "message", "property_value": "message"}
+
+
+def payload_of(metrics, seq=0, **extra):
+    record = {"metrics": metrics, "seq": seq}
+    record.update(extra)
+    return encode_payload(record)
+
+
+class OAIF6SparkplugBTests(unittest.TestCase):
+    """Topic strings, payload bytes, the value oneof and the birth/data/death state machine."""
+
+    def assert_refusal(self, token, call, *arguments, **keyword):
+        with self.subTest(token=token):
+            try:
+                call(*arguments, **keyword)
+            except WireRefusal as error:
+                self.assertEqual(error.token, token, str(error))
+            else:
+                self.fail(f"{getattr(call, '__name__', call)} accepted input that must refuse {token}")
+
+    def test_topic_grammar_is_a_plain_string_codec(self):
+        self.assertEqual(encode_topic(GROUP, "NBIRTH", NODE), f"spBv1.0/{GROUP}/NBIRTH/{NODE}")
+        self.assertEqual(encode_topic(GROUP, "DDATA", NODE, DEVICE),
+                         f"spBv1.0/{GROUP}/DDATA/{NODE}/{DEVICE}")
+        self.assertEqual(parse_topic("spBv1.0/g/DBIRTH/n/d"),
+                         {"group_id": "g", "message_type": "DBIRTH", "node_id": "n", "device_id": "d"})
+        # decode_topic is the codec's paired name for the same contract, so it reads the encode output.
+        self.assertEqual(decode_topic(encode_topic("g", "NDEATH", "n")),
+                         {"group_id": "g", "message_type": "NDEATH", "node_id": "n", "device_id": None})
+        for message_type in MESSAGE_TYPES:
+            device_scoped = message_type in DEVICE_MESSAGE_TYPES
+            topic = encode_topic(GROUP, message_type, NODE, DEVICE if device_scoped else None)
+            self.assertEqual(topic.split("/")[0], "spBv1.0")
+            self.assertEqual(parse_topic(topic)["message_type"], message_type)
+        self.assertTrue(NODE_MESSAGE_TYPES + DEVICE_MESSAGE_TYPES == MESSAGE_TYPES)
+        # No transport object anywhere: a topic is a str, and no MQTT client library is loaded.
+        self.assertIsInstance(encode_topic(GROUP, "NDATA", NODE), str)
+        self.assertFalse([name for name in sys.modules if name.partition(".")[0] in
+                          ("paho", "gmqtt", "async_mqtt", "hbmqtt")])
+
+    def test_topic_refusals(self):
+        # 'NDATH' and 'DDATH' are not message types; the grammar spells NDEATH and DDEATH.
+        self.assert_refusal("TOPIC_MESSAGE_TYPE_UNKNOWN", encode_topic, GROUP, "NDATH", NODE)
+        self.assert_refusal("TOPIC_MESSAGE_TYPE_UNKNOWN", encode_topic, GROUP, "DDATH", NODE, DEVICE)
+        self.assert_refusal("TOPIC_MESSAGE_TYPE_UNKNOWN", parse_topic, "spBv1.0/g/BDEATH/n")
+        self.assert_refusal("TOPIC_ROOT_MISMATCH", parse_topic, "spAv1.0/g/NBIRTH/n")
+        self.assert_refusal("TOPIC_SHAPE", encode_topic, GROUP, "NBIRTH", NODE, DEVICE)
+        self.assert_refusal("TOPIC_SHAPE", encode_topic, GROUP, "DBIRTH", NODE)
+        self.assert_refusal("TOPIC_SHAPE", parse_topic, "spBv1.0/g/NBIRTH")
+        self.assert_refusal("TOPIC_SHAPE", parse_topic, "spBv1.0/g/NBIRTH/n/d/extra")
+        self.assert_refusal("TOPIC_SEGMENT_UNSAFE", encode_topic, "bad/group", "NBIRTH", NODE)
+        self.assert_refusal("TOPIC_SEGMENT_UNSAFE", encode_topic, GROUP, "NBIRTH", "wild#card")
+        self.assert_refusal("TOPIC_SEGMENT_UNSAFE", encode_topic, GROUP, "NBIRTH", "")
+        self.assert_refusal("TOPIC_SEGMENT_UNSAFE", encode_topic, GROUP, "NBIRTH", "n d")
+        self.assert_refusal("TOPIC_TYPE", parse_topic, b"spBv1.0/g/NBIRTH/n")
+
+    def test_payload_exact_bytes(self):
+        # Metric{name="a"(1,LEN) datatype=UInt16->6(4,VARINT) int_value=7(9,VARINT)} = 7 octets,
+        # framed as Payload.metrics(4,LEN) -> 22 07 .., then Payload.seq(6,VARINT)=0 -> 30 00.
+        raw = payload_of([{"name": "a", "datatype": "UInt16", "value": 7}])
+        self.assertEqual(raw, b"\x22\x07\x0a\x01a\x20\x06\x48\x07\x30\x00")
+        self.assertEqual(raw, payload_of([{"name": "a", "datatype": "UInt16", "value": 7}], seq=0))
+        # An alias-only metric: alias(2,VARINT)=1, datatype(4)=7 UInt32, int_value(9)=250 -> fa 01.
+        alias_bytes = payload_of([{"alias": 1, "datatype": "UInt32", "value": 250}], seq=3)
+        self.assertEqual(alias_bytes, b"\x22\x07\x10\x01\x20\x07\x48\xfa\x01\x30\x03")
+        # is_null(7,VARINT)=1 with datatype String(12) and no carrier: 20 0c 38 01.
+        null_bytes = payload_of([{"name": "n", "datatype": "String", "is_null": True, "value": None}])
+        self.assertEqual(null_bytes, b"\x22\x07\x0a\x01n\x20\x0c\x38\x01\x30\x00")
+        self.assertEqual(decode_payload(null_bytes)["metrics"][0],
+                         {"name": "n", "datatype": "String", "is_null": True, "unknown_fields": 0})
+        # Payload timestamp(5) = 1 -> 28 01, ahead of the seq field because the schema declares it first.
+        stamped = payload_of([{"name": "a", "datatype": "UInt16", "value": 7}], seq=1, timestamp=1)
+        self.assertEqual(stamped, b"\x22\x07\x0a\x01a\x20\x06\x48\x07\x28\x01\x30\x01")
+        self.assertEqual(decode_payload(stamped)["timestamp"], 1)
+
+    def test_metric_encoding_is_the_declared_field_table(self):
+        numbers = {field.name: (field.number, field.kind) for field in METRIC_SCHEMA.fields}
+        self.assertEqual(numbers["name"], (1, "string"))
+        self.assertEqual(numbers["alias"], (2, "uint64"))
+        self.assertEqual(numbers["timestamp"], (3, "uint64"))
+        self.assertEqual(numbers["datatype"], (4, "uint32"))
+        self.assertEqual(numbers["is_null"], (7, "bool"))
+        for slot, number in (("int_value", 9), ("long_value", 10), ("float_value", 11),
+                             ("double_value", 12), ("boolean_value", 13), ("string_value", 14),
+                             ("bytes_value", 15), ("dataset_value", 16), ("property_value", 17)):
+            self.assertEqual(numbers[slot], (number, SLOT_KINDS[slot]), slot)
+            self.assertIn(METRIC_SCHEMA.field(slot).wire, (0, 1, 2, 5), slot)
+        payload_numbers = {field.name: field.number for field in PAYLOAD_SCHEMA.fields}
+        self.assertEqual(payload_numbers, {"metrics": 4, "timestamp": 5, "seq": 6, "uuid": 7})
+
+    def test_typed_value_oneof_carriers(self):
+        cases = (("Int8", -5), ("Int16", -300), ("Int32", -70000), ("Int64", -2**40),
+                 ("UInt8", 255), ("UInt16", 65535), ("UInt32", 2**32 - 1), ("UInt64", 2**64 - 1),
+                 ("Float", 1.5), ("Double", -2.25), ("Boolean", True), ("String", "sparkplug"),
+                 ("Text", "note"), ("DateTime", 1700000000000), ("ByteArray", b"\x00\xff"),
+                 ("Image", b"\x89PNG"))
+        for datatype, value in cases:
+            with self.subTest(datatype=datatype):
+                raw = payload_of([{"name": "m", "datatype": datatype, "value": value}])
+                parsed = decode_payload(raw)["metrics"][0]
+                self.assertEqual(parsed["datatype"], datatype)
+                self.assertEqual(parsed["value"], value)
+                self.assertEqual(parsed["unknown_fields"], 0)
+        # Signed integers travel inside the unsigned carrier as a 32-bit two's complement.
+        self.assertEqual(metric_value_encode("Int8", -5), ("int_value", "uint32", 4294967291))
+        self.assertEqual(metric_value_encode("UInt64", 2**64 - 1), ("long_value", "uint64", 2**64 - 1))
+
+    def test_nested_dataset_and_property_value(self):
+        data_set = {"columns": ["speed", "label"], "types": ["UInt16", "String"],
+                    "rows": [{"speed": 7, "label": "q"}, {"speed": 8, "label": "r"}]}
+        raw = payload_of([{"name": "ds", "datatype": "DataSet", "value": data_set}])
+        parsed = decode_payload(raw)["metrics"][0]
+        self.assertEqual(parsed["datatype"], "DataSet")
+        self.assertEqual(parsed["value"], data_set)
+        self.assertTrue(len(data_set["columns"]) == len(parsed["value"]["rows"][0]))
+        prop = {"key": "unit", "datatype": "String", "value": "1"}
+        prop_raw = payload_of([{"name": "pv", "datatype": "PropertyValue", "value": prop}])
+        self.assertEqual(decode_payload(prop_raw)["metrics"][0]["value"], prop)
+        self.assertEqual(decode_payload(payload_of([{"name": "pn", "datatype": "PropertyValue",
+                                                    "value": {"key": "k", "is_null": True}}]))
+                         ["metrics"][0]["value"], {"datatype": "Unknown", "key": "k", "is_null": True})
+
+    def test_metric_refusals(self):
+        self.assert_refusal("METRIC_DATATYPE_UNKNOWN", payload_of, [{"name": "m", "datatype": "Nope",
+                                                                    "value": 1}])
+        self.assert_refusal("METRIC_DATATYPE_UNSUPPORTED", payload_of,
+                            [{"name": "m", "datatype": "Template", "value": {}}])
+        self.assert_refusal("METRIC_DATATYPE_MISSING", payload_of, [{"name": "m", "value": 1}])
+        self.assert_refusal("METRIC_IDENTITY", payload_of, [{"datatype": "UInt16", "value": 1}])
+        self.assert_refusal("METRIC_ONEOF_MULTIPLE", decode_metric,
+                            bytes.fromhex("0a016d200648075009"))
+        self.assert_refusal("METRIC_VALUE_RANGE", payload_of,
+                            [{"name": "m", "datatype": "UInt8", "value": 256}])
+        self.assert_refusal("METRIC_VALUE_RANGE", payload_of,
+                            [{"name": "m", "datatype": "Int8", "value": 128}])
+        self.assert_refusal("METRIC_VALUE_TYPE", payload_of,
+                            [{"name": "m", "datatype": "UInt16", "value": "7"}])
+        self.assert_refusal("METRIC_ISNULL_TYPE", payload_of,
+                            [{"name": "m", "datatype": "String", "is_null": "yes", "value": None}])
+        self.assert_refusal("METRIC_ISNULL_VALUE_CONFLICT", payload_of,
+                            [{"name": "m", "datatype": "String", "is_null": True, "value": "x"}])
+        self.assert_refusal("METRIC_KEYS", payload_of, [{"name": "m", "datatype": "UInt16", "value": 1,
+                                                          "quality": "valid"}])
+        self.assert_refusal("METRIC_NAME_TYPE", payload_of, [{"name": 3, "datatype": "UInt16", "value": 1}])
+        self.assert_refusal("PAYLOAD_KEYS", encode_payload, {"metrics": [], "seq": 0, "alias": 1})
+        self.assert_refusal("PAYLOAD_FIELD_RANGE", encode_payload, {"metrics": [], "seq": 2**64})
+        self.assert_refusal("PAYLOAD_TYPE", encode_payload, [])
+        self.assert_refusal("INPUT_TYPE", decode_payload, "2200")
+        self.assert_refusal("DATASET_SHAPE", payload_of, [{"name": "d", "datatype": "DataSet",
+                                                            "value": {"columns": ["a"], "types": (),
+                                                                      "rows": [{"a": 1}]}}])
+        self.assert_refusal("DATASET_ROW_KEYS", payload_of, [{"name": "d", "datatype": "DataSet",
+                                                              "value": {"columns": ["a"],
+                                                                        "types": ("UInt16",),
+                                                                        "rows": [{"nope": 1}]}}])
+        self.assert_refusal("PROPERTY_VALUE_KEYS", payload_of, [{"name": "p", "datatype": "PropertyValue",
+                                                                 "value": {"key": "k", "extra": 1}}])
+        self.assertEqual(DATATYPE_CODES["Unknown"], 0)
+        self.assertEqual(decode_payload(payload_of([{"name": "m", "datatype": "Boolean",
+                                                    "value": False}]))["metrics"][0]["value"], False)
+
+    def test_session_birth_data_death_law(self):
+        session = SparkplugSession()
+        birth = payload_of([{"name": BDSEQ_METRIC, "datatype": "Int64", "value": 7}], seq=0)
+        self.assertEqual(session.note_publish(encode_topic(GROUP, "NBIRTH", NODE), birth),
+                         {"state": "NBIRTH_ACCEPTED", "seq": 0, "bd_seq": 7, "aliases": 0})
+        device_birth = payload_of([{"name": DEVICE_SPEED, "alias": 1, "datatype": "UInt16",
+                                     "value": 100}], seq=1)
+        self.assertEqual(session.note_publish(encode_topic(GROUP, "DBIRTH", NODE, DEVICE), device_birth),
+                         {"state": "DBIRTH_ACCEPTED", "seq": 1, "aliases": 1})
+        data = payload_of([{"alias": 1, "datatype": "UInt16", "value": 101}], seq=2)
+        topic = encode_topic(GROUP, "DDATA", NODE, DEVICE)
+        self.assertEqual(session.note_publish(topic, data),
+                         {"state": "SEQ_ACCEPTED", "seq": 2, "scope": "device"})
+        # The alias resolves back to the Edition 6 selector the birth declared.
+        self.assertEqual(session.resolve(topic, {"alias": 1}), DEVICE_SPEED)
+        death = payload_of([{"name": BDSEQ_METRIC, "datatype": "Int64", "value": 7}], seq=3)
+        self.assertEqual(session.note_publish(encode_topic(GROUP, "DDEATH", NODE, DEVICE), death),
+                         {"state": "DDEATH_ACCEPTED", "seq": 3, "bd_seq": 7})
+        node_death = payload_of([{"name": BDSEQ_METRIC, "datatype": "Int64", "value": 7}], seq=4)
+        self.assertEqual(session.note_publish(encode_topic(GROUP, "NDEATH", NODE), node_death),
+                         {"state": "NDEATH_ACCEPTED", "seq": 4, "bd_seq": 7})
+        self.assertFalse(session.born)
+        self.assertEqual(len(session.accepted), 5)
+
+    def test_session_refusals(self):
+        fresh = SparkplugSession()
+        data = payload_of([{"alias": 1, "datatype": "UInt16", "value": 1}], seq=0)
+        self.assert_refusal("BIRTH_REQUIRED", fresh.note_publish,
+                            encode_topic(GROUP, "DDATA", NODE, DEVICE), data)
+        self.assert_refusal("SEQ_MISSING", fresh.note_publish, encode_topic(GROUP, "NBIRTH", NODE),
+                            encode_payload({"metrics": []}))
+        self.assert_refusal("NBIRTH_SEQ", fresh.note_publish, encode_topic(GROUP, "NBIRTH", NODE),
+                            payload_of([], seq=4))
+        session = SparkplugSession()
+        session.note_publish(encode_topic(GROUP, "NBIRTH", NODE),
+                             payload_of([{"name": BDSEQ_METRIC, "datatype": "Int64", "value": 7}], seq=0))
+        self.assert_refusal("SESSION_ALREADY_BORN", session.note_publish,
+                            encode_topic(GROUP, "NBIRTH", NODE), payload_of([], seq=0))
+        self.assert_refusal("BIRTH_REQUIRED", session.note_publish,
+                            encode_topic(GROUP, "DDATA", NODE, DEVICE), data)
+        birth = payload_of([{"name": DEVICE_SPEED, "alias": 1, "datatype": "UInt16", "value": 100}], seq=1)
+        session.note_publish(encode_topic(GROUP, "DBIRTH", NODE, DEVICE), birth)
+        self.assert_refusal("DBIRTH_REPLAY", session.note_publish,
+                            encode_topic(GROUP, "DBIRTH", NODE, DEVICE), birth)
+        # A data message naming an alias no birth declared refuses rather than guessing a name.
+        self.assert_refusal("ALIAS_UNKNOWN", session.resolve, encode_topic(GROUP, "DDATA", NODE, DEVICE),
+                            {"alias": 9})
+        # A seq gap refuses; it never silently resyncs.
+        self.assert_refusal("SEQ_GAP", session.note_publish, encode_topic(GROUP, "DDATA", NODE, DEVICE),
+                            payload_of([{"alias": 1, "datatype": "UInt16", "value": 102}], seq=9))
+        self.assert_refusal("SEQ_RANGE", session.note_publish, encode_topic(GROUP, "DDATA", NODE, DEVICE),
+                            payload_of([{"alias": 1, "datatype": "UInt16", "value": 102}], seq=256))
+        # Alias reuse across two devices under the same node refuses.
+        other = payload_of([{"name": "other/metric", "alias": 1, "datatype": "UInt16", "value": 5}], seq=2)
+        self.assert_refusal("ALIAS_REUSED", session.note_publish,
+                            encode_topic(GROUP, "DBIRTH", NODE, "valve1"), other)
+        # A death certificate must repeat the announced birth datum.
+        self.assert_refusal("DEATH_BDSEQ_MISSING", session.note_publish,
+                            encode_topic(GROUP, "NDEATH", NODE), payload_of([], seq=2))
+        self.assert_refusal("DEATH_BDSEQ_MISMATCH", session.note_publish,
+                            encode_topic(GROUP, "NDEATH", NODE),
+                            payload_of([{"name": BDSEQ_METRIC, "datatype": "Int64", "value": 8}], seq=2))
+        silent = SparkplugSession()
+        silent.note_publish(encode_topic(GROUP, "NBIRTH", NODE), payload_of([], seq=0))
+        self.assert_refusal("BDSEQ_NOT_ANNOUNCED", silent.note_publish,
+                            encode_topic(GROUP, "NDEATH", NODE),
+                            payload_of([{"name": BDSEQ_METRIC, "datatype": "Int64", "value": 0}],
+                                       seq=1))
+        # Two contradicting birth datums in one birth refuse on a session of their own: the open-birth
+        # rule is graded first, so a second NBIRTH on a live session is SESSION_ALREADY_BORN.
+        dup = SparkplugSession()
+        self.assert_refusal("BDSEQ_DUPLICATE", dup.note_publish, encode_topic(GROUP, "NBIRTH", NODE),
+                            payload_of([{"name": BDSEQ_METRIC, "datatype": "Int64", "value": 1},
+                                        {"name": BDSEQ_METRIC, "datatype": "Int64", "value": 2}], seq=0))
+        self.assert_refusal("ALIAS_NAMELESS", session.note_publish,
+                            encode_topic(GROUP, "DBIRTH", NODE, "valve2"),
+                            payload_of([{"alias": 4, "datatype": "UInt16", "value": 1}], seq=2))
+        self.assert_refusal("DBIRTH_VALUE_MISSING", session.note_publish,
+                            encode_topic(GROUP, "DBIRTH", NODE, "valve3"),
+                            payload_of([{"name": "bare", "alias": 11}], seq=2))
+
+    def test_seq_wraps_at_256_and_a_stale_seq_refuses(self):
+        session = SparkplugSession()
+        session.note_publish(encode_topic(GROUP, "NBIRTH", NODE),
+                             payload_of([{"name": BDSEQ_METRIC, "datatype": "Int64", "value": 0}], seq=0))
+        topic = encode_topic(GROUP, "NDATA", NODE)
+        for seq in range(1, SEQ_WRAP_VALUE):
+            session.note_publish(topic, payload_of([{"name": "m", "datatype": "UInt16", "value": 1}],
+                                                    seq=seq))
+        self.assertEqual(session.last_seq, SEQ_WRAP_VALUE - 1)
+        self.assertEqual(session.next_seq, 0)
+        session.note_publish(topic, payload_of([{"name": "m", "datatype": "UInt16", "value": 1}], seq=0))
+        # Repeating an accepted sequence is a gap, not a resync.
+        self.assert_refusal("SEQ_GAP", session.note_publish, topic,
+                            payload_of([{"name": "m", "datatype": "UInt16", "value": 1}], seq=0))
+
+    def test_edition6_rows_survive_the_exchange(self):
+        for row_id in ("E6I-21-SPARKPLUG", "E6I-31-PROTOBUF"):
+            row = ledger_row(row_id)
+            self.assertEqual(row["id"], row_id)
+            self.assertIsNone(row["implementation"])
+            topic = encode_topic(GROUP, "DDATA", NODE, DEVICE)
+            value = 123 if row["datatype"] == "uint32" else 45
+            result = edition6_sparkplug_exchange(topic, row, value, alias=1, seq=0)
+            # value -> protobuf bytes -> parsed value -> metric name, with the unit on the record.
+            self.assertTrue(result["round_trip"], str(result))
+            self.assertEqual(result["reparsed_value"], value)
+            self.assertEqual(result["metric_name"], row["selector"])
+            self.assertEqual(result["metric_alias"], 1)
+            self.assertEqual(result["selector"], row["selector"])
+            self.assertEqual(result["member"], row["member"])
+            self.assertEqual(result["datatype"], row["datatype"])
+            self.assertEqual(result["meaning"], row["meaning"])
+            self.assertEqual(result["unit"], row["unit"])
+            self.assertFalse(result["unit_on_wire"])
+            self.assertEqual(result["declared_loss"], list(row["permitted_loss"]))
+            self.assertEqual(result["topic_parts"]["message_type"], "DDATA")
+            self.assertEqual(result["conversion_law"]["identity_factor"], "1")
+            self.assertEqual(result["conversion_law"]["row_unit_to_km_per_h"], "CONVERSION_UNSUPPORTED")
+            self.assertEqual(result["conversion_law"]["km_per_h_to_m_per_s"],
+                             "0.2777777777777777777777777778")
+            self.assertEqual(result["scope"],
+                             "SPARKPLUG_B_PAYLOAD_AND_TOPIC_CODEC_INPROCESS_NO_MQTT_TRANSPORT")
+            self.assertEqual(result["target_validated"], "NO_EXTERNAL_PARTY")
+            self.assertEqual(result["acceptance"], "NOT RUN")
+            self.assertEqual(result["transport"], "NOT RUN")
+            # Both rows are still graded below SYNTHETIC_EXCHANGE, so the shared gate refuses them.
+            with self.subTest(row=row_id):
+                with self.assertRaises(InteropRefusal) as caught:
+                    require_admitted(row["target"], row["edition"], row["selector"], "out")
+                self.assertEqual(caught.exception.reason, "INTEROP_UNSUPPORTED")
+
+    def test_sparkplug_metric_carries_the_row_tuple(self):
+        row = ledger_row("E6I-21-SPARKPLUG")
+        metric = sparkplug_metric_for(row, 45, alias=2, timestamp=1)
+        self.assertEqual(metric["name"], row["selector"])
+        self.assertEqual(metric["datatype"], "UInt16")
+        self.assertEqual(metric["alias"], 2)
+        raw = encode_metric(metric)
+        self.assertEqual(raw, b"\x0a\x0d" + DEVICE_SPEED.encode("utf-8")
+                         + b"\x10\x02\x18\x01\x20\x06\x48\x2d")
+        self.assertEqual(decode_metric(raw)["value"], 45)
+        self.assert_refusal("LEDGER_DATATYPE_UNMAPPED", sparkplug_metric_for, {"selector": "s",
+                                                                             "datatype": "int128",
+                                                                             "unit": "1"}, 1)
+        self.assert_refusal("LEDGER_ROW_FIELDS", sparkplug_metric_for, {"selector": "s"}, 1)
+        self.assert_refusal("LEDGER_ROW_UNRESOLVED", ledger_row, "E6I-00-NOPE")
+
+
+if __name__ == "__main__":
+    unittest.main()
