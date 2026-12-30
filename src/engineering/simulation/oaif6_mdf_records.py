@@ -46,6 +46,7 @@ a physical unit. ``conversion_factor()`` is deliberately *not* used to manufactu
 Compression refuses (:data:`COMPRESSION_REFUSAL`): ZARC has no way to test an encoder against ASAM's
 LZ4 block law, so faking one would be the fixture-passed-off-as-implementation failure this wave
 exists to remove.
+
 Split surface. The record data layer this file writes and reads -- the channel descriptor,
 the sample law, the record bit layout, the record codec and the refusal surface they share --
 is :mod:`engineering.simulation.oaif6_mdf_record_data`, imported and re-exported below so every
