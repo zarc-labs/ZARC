@@ -728,6 +728,35 @@ class FMUContainerTests(unittest.TestCase):
                              [item["path"] for item in read_fmu_container(again)["entries"]])
             self.assertEqual(archive.read(DESCRIPTOR), PINNED)
 
+    def test_a_pinned_descriptor_digest_refuses_a_substituted_member(self):
+        # fmi:757 DESCRIPTOR_DIGEST, repaired in wave C. The manifest arm was the whole guard and it
+        # compared sha256_hex(body) against a manifest entry built from that same body, so no archive
+        # -- patched, truncated or rebuilt -- could falsify it. That arm stays as the serialization
+        # self-check it honestly is; the input law is now the caller's pin. RICH is canonical for its
+        # own tree, so a container rebuilt around it passes parse and DESCRIPTOR_CANONICAL alike and
+        # only a pinned digest can name the swap.
+        rich_sha256 = hashlib.sha256(RICH).hexdigest()
+        swapped = craft([(DESCRIPTOR, RICH), ("sources/note.txt", b"no native build ran")])
+        with zipfile.ZipFile(io.BytesIO(swapped)) as archive:
+            self.assertEqual(archive.read(DESCRIPTOR), RICH)
+        self.assertEqual(serialize_model_description(parse_model_description(RICH)["model"]), RICH)
+        caught = refusal(lambda: read_fmu_container(swapped, pinned_descriptor_sha256=PINNED_SHA256))
+        self.assertEqual(caught.reason, "DESCRIPTOR_DIGEST")
+        self.assertIn(rich_sha256, str(caught))
+        self.assertIn(PINNED_SHA256, str(caught))
+        mismatched = refusal(lambda: read_fmu_container(self.container,
+                                                        pinned_descriptor_sha256="0" * 64))
+        self.assertEqual(mismatched.reason, "DESCRIPTOR_DIGEST")
+        # Positive controls: the pin that matches accepts, and a caller that pins nothing keeps the
+        # behaviour the wave-B suite already pinned for this reader.
+        report = read_fmu_container(swapped, pinned_descriptor_sha256=rich_sha256)
+        self.assertEqual(report["model_description_sha256"], rich_sha256)
+        self.assertEqual(report["descriptor"]["model_identifier"], "Probe")
+        self.assertEqual(read_fmu_container(swapped)["model_description_sha256"], rich_sha256)
+        self.assertEqual(read_fmu_container(self.container,
+                                            pinned_descriptor_sha256=PINNED_SHA256)["entries"],
+                         read_fmu_container(self.container)["entries"])
+
     def test_container_records_a_foreign_binary_entry_without_loading_it(self):
         with_binary = craft([(DESCRIPTOR, PINNED), ("binaries/linux64/Probe.so", b"\x7fELF stand-in")])
         report = read_fmu_container(with_binary, platform="linux64")
