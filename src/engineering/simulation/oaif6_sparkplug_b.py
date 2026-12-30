@@ -91,7 +91,7 @@ def carrier_declared(datatype, slot, kind):
     false. The real drift is between the two tables someone edits apart -- :data:`DATATYPE_SLOTS`, the
     ledger's :data:`LEDGER_DATATYPES`, and ``METRIC_SCHEMA`` above -- so the drift assertions compare a
     declared carrier against the field table that has to carry it. They refuse under their own token,
-    :class:`CARRIER_TABLE_DRIFT`, which keeps ``METRIC_ONEOF_DATATYPE`` saying the one thing an input can
+    :data:`CARRIER_TABLE_DRIFT`, which keeps ``METRIC_ONEOF_DATATYPE`` saying the one thing an input can
     reach: this metric names a datatype and a carrier that contradict each other.
     """
     declared = DATATYPE_SLOTS.get(datatype)
@@ -103,6 +103,7 @@ def carrier_declared(datatype, slot, kind):
 
 #: The refusal a table drift raises: the tables disagree with each other, not the input with the tables.
 CARRIER_TABLE_DRIFT = "CARRIER_TABLE_DRIFT"
+
 
 def decode_topic(topic):
     """The paired decoder of :func:`encode_topic`, so the topic grammar reads as a codec.
