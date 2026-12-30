@@ -16,7 +16,7 @@ from engineering.integration.oaif.edition6_interop_ledger import (
 )
 from engineering.simulation.oaif6_protobuf_wire import (
     MAX_FIELD_NUMBER, WIRE_LENGTH_DELIMITED, WIRE_VARINT, DecodedMessage, Field, MessageSchema,
-    UnknownField, WireRefusal, decode_message, decode_tag,
+    UnknownField, WireRefusal, _decode_element, decode_fixed_scalar, decode_message, decode_tag,
     decode_varint, decode_zigzag, edition6_protobuf_exchange, encode_message, encode_tag,
     encode_varint, encode_zigzag, ledger_protobuf_row, protobuf_schema_for, reencode_message,
     schema_from_table, encode_dropping_unknown, validate_field_number,
@@ -24,6 +24,10 @@ from engineering.simulation.oaif6_protobuf_wire import (
 
 UINT32 = schema_from_table("u", [("v", 1, "uint32")])
 STRING = schema_from_table("s", [("v", 2, "string")])
+#: The row shape ``protobuf_schema_for`` accepts, written here so a selector-only guard test proves
+#: which field it is the selector law that fires and not the key or datatype law ahead of it.
+PRO_ROW = {"target": "Protobuf", "edition": "Edition 6", "selector": "123", "member": "field",
+           "datatype": "uint32", "unit": "1"}
 
 
 class OAIF6ProtobufWireTests(unittest.TestCase):
@@ -37,6 +41,23 @@ class OAIF6ProtobufWireTests(unittest.TestCase):
                 self.assertEqual(error.token, token, str(error))
             else:
                 self.fail(f"{getattr(call, '__name__', call)} accepted input that must refuse {token}")
+
+    def assert_refusal_names(self, token, operands, call, *arguments, **keyword):
+        """Refuse with this token and name the operand in the detail, so a swapped token cannot pass.
+
+        Returning the refusal lets a method pin the expectation text as well where the width or the
+        bound is the substance of the law.
+        """
+        with self.subTest(token=token):
+            try:
+                call(*arguments, **keyword)
+            except WireRefusal as error:
+                self.assertEqual(error.token, token, str(error))
+                for operand in operands:
+                    self.assertIn(operand, error.detail,
+                                  f"{token} detail {error.detail!r} does not name {operand!r}")
+                return error
+            self.fail(f"{getattr(call, '__name__', call)} accepted input that must refuse {token}")
 
     def test_varint_boundaries_exact_bytes(self):
         # One octet holds 0..127; each further octet adds seven bits, little-endian groups.
@@ -409,6 +430,106 @@ class OAIF6ProtobufWireTests(unittest.TestCase):
         with self.assertRaises(InteropRefusal) as caught:
             require_admitted("Protobuf", "proto3", "123", "out")
         self.assertEqual(caught.exception.reason, "INTEROP_UNSUPPORTED")
+
+    def test_reencode_message_refuses_a_value_that_is_not_a_decode_result(self):
+        # The lossless path needs the retained unknown fields and only a DecodedMessage carries them:
+        # a dict would drop them on the way out, so the type guard fires before a byte is written.
+        raw = encode_message(UINT32, {"v": 7}) + b"\x48\x01"
+        parsed = decode_message(UINT32, raw)
+        self.assertEqual([item.number for item in parsed.unknown], [9])
+        self.assertEqual(reencode_message(UINT32, parsed), raw)
+        error = self.assert_refusal_names("DECODED_TYPE", ["dict"], reencode_message, UINT32, {"v": 7})
+        self.assertIn("reencode_message", error.detail)
+
+    def test_encode_dropping_unknown_refuses_a_value_that_is_not_a_decode_result(self):
+        # The drop path carries the same guard: the acknowledgement flag qualifies a decode result, so
+        # a tuple that merely looks like one must refuse instead of encoding nothing.
+        error = self.assert_refusal_names("DECODED_TYPE", ["tuple"], encode_dropping_unknown, UINT32,
+                                          (b"", 0), acknowledge_unknown_loss=True)
+        self.assertIn("encode_dropping_unknown", error.detail)
+
+    def test_fixed_scalar_guard_refuses_a_body_shorter_than_the_declared_width(self):
+        # ``fixed32`` is four octets on the wire; two octets are a truncated element, never a short
+        # integer, so the helper refuses instead of letting struct raise out of the codec.
+        error = self.assert_refusal_names("FIXED_WIDTH", ["fixed32", "2 octets"], decode_fixed_scalar,
+                                          "fixed32", b"\x01\x02")
+        self.assertEqual(error.expectation, "exactly 4 octets")
+        self.assertEqual(decode_fixed_scalar("fixed32", b"\x01\x02\x03\x04"), 0x04030201)
+
+    def test_fixed_scalar_guard_refuses_a_body_wider_than_the_declared_width(self):
+        # The other half of the same law: surplus octets are a framing error too, and unpacking the
+        # head of the body would silently discard the tail.
+        error = self.assert_refusal_names("FIXED_WIDTH", ["double", "9 octets"], decode_fixed_scalar,
+                                          "double", b"\x00" * 9)
+        self.assertEqual(error.expectation, "exactly 8 octets")
+        self.assertEqual(decode_fixed_scalar("double", b"\x00" * 8), 0.0)
+
+    def test_element_guard_refuses_a_varint_that_stops_inside_its_field(self):
+        # Live against the helper's contract, dead through the codec: decode_message derives ``end`` at
+        # oaif6_protobuf_wire.py:553 from packed_span (421-423), which returns exactly the width
+        # decode_varint reports for wire type 0, so the re-decode at :603 can never disagree with the
+        # caller's ``end``. Reported as a dead guard; the assertions here pin what the helper itself
+        # promises a caller that miscounts the field span.
+        item = Field("v", 1, "uint32")
+        buffer = b"\x08\x01\x02"
+        self.assertEqual(_decode_element(item, buffer, 1, 2, b"\x01"), 1)
+        self.assert_refusal_names("FIELD_LENGTH_MISMATCH", ["'v'", "ends at 2", "runs to 3"],
+                                  _decode_element, item, buffer, 1, 3, b"\x01\x02")
+
+    def test_schema_table_guard_refuses_a_table_keyed_by_name(self):
+        # A dict is the shape a caller reaches for when rows are keyed by field name; iterating its
+        # keys would build fields out of strings, so the builder refuses the type outright.
+        table = {"a": (1, "uint32")}
+        error = self.assert_refusal_names("SCHEMA_TABLE_TYPE", ["dict"], schema_from_table, "m", table)
+        self.assertEqual(error.expectation, "a sequence of field rows")
+
+    def test_schema_field_type_guard_refuses_an_unbuilt_row(self):
+        # MessageSchema takes Field objects; handing it the row tuple that schema_from_table would have
+        # built names the offending entry by type rather than crashing on attribute access.
+        self.assert_refusal_names("SCHEMA_FIELD_TYPE", ["tuple"], MessageSchema, "m",
+                                  (("a", 1, "uint32"),))
+
+    def test_schema_nested_type_guard_refuses_a_plain_mapping_as_a_nested_schema(self):
+        # The nested option is a MessageSchema, not a description of one: a dict would encode nothing
+        # and decode into a refusal the caller cannot read.
+        self.assert_refusal_names("SCHEMA_NESTED_TYPE", ["dict"], schema_from_table, "outer",
+                                  [("kid", 1, "message", {"message": {"x": 1}})])
+
+    def test_schema_self_reference_guard_refuses_a_name_nested_in_itself(self):
+        inner = schema_from_table("Loop", [("a", 1, "uint32")])
+        error = self.assert_refusal_names("SCHEMA_SELF_REFERENCE", ["'kid'", "Loop"], schema_from_table,
+                                          "Loop", [("kid", 1, "message", {"message": inner})])
+        self.assertEqual(error.expectation, "a finite nesting depth")
+        # A differently-named nested schema is admitted, so the law is a name check and not a depth
+        # count: it bounds the transcription, which is what these Python tables are.
+        leaf = schema_from_table("Leaf", [("a", 1, "uint32")])
+        self.assertEqual(schema_from_table("Loop", [("kid", 1, "message", {"message": leaf})])
+                         .fields[0].schema.name, "Leaf")
+
+    def test_ledger_row_type_guard_refuses_a_row_id_instead_of_a_row(self):
+        # The realistic mistake is passing the id string that ledger_protobuf_row looks up rather than
+        # the mapping it returns.
+        error = self.assert_refusal_names("LEDGER_ROW_TYPE", ["str"], protobuf_schema_for,
+                                          "E6I-31-PROTOBUF")
+        self.assertEqual(error.expectation, "a mapping row")
+
+    def test_selector_guard_refuses_a_selector_that_is_not_a_decimal_number(self):
+        # ``selector`` is the field number in this row-binding, so a member name cannot stand in for it.
+        self.assert_refusal_names("SELECTOR_NOT_FIELD_NUMBER", ["'field'"], protobuf_schema_for,
+                                  dict(PRO_ROW, selector="field"))
+
+    def test_selector_guard_refuses_a_number_outside_the_field_number_range(self):
+        for selector in ("0", str(MAX_FIELD_NUMBER + 1)):
+            with self.subTest(selector=selector):
+                self.assert_refusal_names("SELECTOR_NOT_FIELD_NUMBER", [f"'{selector}'"],
+                                          protobuf_schema_for, dict(PRO_ROW, selector=selector))
+
+    def test_selector_law_accepts_the_ledger_row_and_its_maximum(self):
+        # The control the two guards above need: 123 is the row's own selector and the maximum field
+        # number both build, and the built field number is the selector read as an int.
+        self.assertEqual(protobuf_schema_for(PRO_ROW).fields[0].number, 123)
+        self.assertEqual(protobuf_schema_for(dict(PRO_ROW, selector=str(MAX_FIELD_NUMBER)))
+                         .fields[0].number, MAX_FIELD_NUMBER)
 
 
 if __name__ == "__main__":
