@@ -4,9 +4,11 @@
 Built directly on :mod:`engineering.simulation.oaif6_protobuf_wire`, the ZARC protobuf wire codec
 written in this same lane: the payload is encoded and parsed as protobuf wire fields against Python
 field tables, because there is no ``protoc`` here and this module vendors no ``.proto`` file. The field
-numbers below are the Sparkplug B payload grammar as it is widely published (the Tahu ``sparkplug_b``
-shape), transcribed by hand into ``schema_from_table`` rows. That transcription is what makes the bytes
-meaningful *inside ZARC*; it has not been checked against a published descriptor.
+numbers below are ZARC's own hand transcription of the Sparkplug B payload shape as it is publicly
+described (the Tahu ``sparkplug_b`` family), written from that description rather than from a descriptor:
+this repository holds no ``sparkplug_b.proto`` to diff them against, so a number here may differ from the
+one a host implementation uses. That possibility is assumed, not excluded. The transcription is what
+makes the bytes meaningful *inside ZARC*, and nothing more.
 
 No transport. The MQTT packet layer is **not** implemented or imported here: another lane owns it and it
 does not exist in this worktree. A topic is a ``str`` --
