@@ -121,17 +121,48 @@ class ValidateProfileTests(unittest.TestCase):
 
 
 class ActualProfilesFileTests(unittest.TestCase):
+    """The committed fixture is the document this module exists to govern.
+
+    Checking only its schema string and list length let profiles naming an OS
+    outside VALID_OS pass for as long as the file carried them, so the validator
+    was never applied to the artifact it validates. A tracked fixture that is
+    absent is a broken checkout rather than a platform limitation, so it fails
+    the run instead of skipping out of it.
+    """
+
+    PATH = ROOT / "simulation" / "os-profiles" / "profiles.json"
+
+    def _document(self):
+        self.assertTrue(self.PATH.is_file(),
+                        f"tracked profile fixture is missing: {self.PATH}")
+        with self.PATH.open("r", encoding="utf-8") as stream:
+            return json.load(stream)
+
     def test_repo_profiles_json_validates(self):
-        path = ROOT / "simulation" / "os-profiles" / "profiles.json"
-        if not path.is_file():
-            self.skipTest("profiles.json not present")
-        with path.open("r", encoding="utf-8") as stream:
-            doc = json.load(stream)
-        # The actual file may have profiles with roles not in our enum yet;
-        # we validate structure only for known fields
-        self.assertEqual(doc.get("schema"), SCHEMA)
-        self.assertIsInstance(doc.get("profiles"), list)
-        self.assertGreater(len(doc["profiles"]), 0)
+        document = self._document()
+        self.assertEqual(document.get("schema"), SCHEMA)
+        validate_profiles_document(document)
+
+    def test_repo_profiles_declare_no_observed_run(self):
+        # virtual_lab_surface.os_profile_records refuses a state claiming a run
+        # this revision never observed; the same bound applies here so the two
+        # consumers of this file cannot disagree about what it asserts.
+        for profile in self._document()["profiles"]:
+            state = profile["state"].upper()
+            self.assertTrue(
+                any(word in state for word in ("NOT RUN", "BLOCKED", "UNAVAILABLE")),
+                f"{profile['id']}: state {profile['state']!r} claims a run")
+
+    def test_declared_runner_and_guest_exist(self):
+        # A profile naming a script nobody ships is declared-but-dead config:
+        # the field validates as an identifier and then resolves to nothing.
+        for profile in self._document()["profiles"]:
+            for field in ("runner", "guest"):
+                value = profile.get(field)
+                if value is None:
+                    continue
+                self.assertTrue((self.PATH.parent / value).is_file(),
+                                f"{profile['id']}: {field} {value!r} is not in the tree")
 
 
 if __name__ == "__main__":

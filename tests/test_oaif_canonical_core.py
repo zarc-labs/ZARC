@@ -817,10 +817,18 @@ class FileTerminatorTests(unittest.TestCase):
     def test_the_pinned_corpus_follows_the_declared_file_delimiter(self):
         # `digest-input-has-no-trailing-newline` is one of the six pinned rules, and the manifest
         # states the shipped form as "canonical document plus a single trailing LF". Measured on
-        # the 36 canonical artefacts the record pins, not on a hand-built example.
-        for relative in authority.load().executed_paths:
-            if not relative.endswith(".json"):
-                continue
+        # the shipped form as "canonical document plus a single trailing LF". Measured over the
+        # executed corpus the record pins, not on a hand-built example: 118 executed paths, of which
+        # 95 are `.json`. (The 36-file figure in CANONICAL_ROUND_TRIP_FILES is the narrower
+        # manifest-plus-vectors census used by the round-trip leg, not this walk.) The guard is
+        # here because emptying `executed_paths` inside `authority.load` left this leg printing
+        # `Ran 1 test ... OK` with no assertion executed at all.
+        json_paths = [relative for relative in authority.load().executed_paths
+                      if relative.endswith(".json")]
+        self.assertGreater(len(json_paths), 1,
+                           "the pinned authority record carries no .json artefact, so the "
+                           "delimiter rule below would be certified over nothing")
+        for relative in json_paths:
             with self.subTest(path=relative):
                 data = authority.artifact_bytes(relative)
                 self.assertFalse(data.endswith(b"\n\n"), relative)

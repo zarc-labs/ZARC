@@ -200,12 +200,16 @@ def read_json_source(text: str) -> Any:
     This is the composition the clause describes, not a new policy: the encoded-source
     ceiling, :func:`parse_json` under the structural refusals, then :func:`check_tree`.
     It is offered in text form, and without the top-level-object rule
-    :func:`load_document` layers on, so the same string can be handed to this parser and
-    to the designated read-dialect authority
-    (`engineering.integration.oaif.source.read_json_source`) and the two verdicts
-    compared case for case by `tests/test_oaif200_read_dialect_differential.py`. That
-    comparison is the point: this package rederives the dialect from the specification on
-    purpose, so it is the second opinion, not a caller of the first.
+    :func:`load_document` layers on, so one string can be handed to the JSON leg and to the YAML
+    leg of this module without either one re-encoding it first. The second reader this used to
+    name no longer exists: the designated read-dialect authority was
+    `engineering.integration.oaif_candidate.source` (not the `...oaif.source` cited here, which
+    never existed at that path), it was deleted at e93bdceb5, and
+    `tests/test_oaif200_read_dialect_differential.py`, which compared the two verdicts case for
+    case, was deleted at 0ed7ebc20. This is therefore the only ZARC implementation of the
+    `core.md` section 2 read dialect, not a second opinion on one; the independent check that
+    used to make that claim is `tests/test_oaif_yaml_subset_dialect.py` plus the pinned reference
+    behaviour the corpus vectors encode.
     """
     bound_encoded_source(text)
     value = parse_json(text)

@@ -72,6 +72,13 @@ jobs:
       # an edited record nor a flattering caller can turn a recorded FAIL into a PASS.
       # Exit 2 (refused record) still fails this step; a sound FAIL does not, because this
       # step is a messenger and must not become the blocking half of a non-blocking recorder.
+      # Measured at this revision: the tool's own main() returns 0 or 2 only
+      # (src/engineering/tooling/evidence/verdict_surface.py:146,160). Any other status is a
+      # crash before the document is written — a malformed record reaching a KeyError, a
+      # missing `git`, an unimportable module. Discriminating on `-eq 2` alone let such a
+      # crash through with a green step and no verdict document, which is the exact hole the
+      # comment above says this route exists to close. So the exit code is not trusted on its
+      # own: a zero status must be corroborated by the non-empty document it claims to publish.
       - name: Surface the recorded development verdict
         if: always()
         run: |
@@ -87,12 +94,24 @@ jobs:
             echo "::error::the execution record was refused, so no verdict could be surfaced"
             exit 1
           fi
+          if [ "$status" -ne 0 ]; then
+            echo "::error::the verdict surface exited $status, outside its documented 0/2 contract; nothing was surfaced"
+            exit 1
+          fi
+          if [ ! -s build/execution/development-verdict.json ]; then
+            echo "::error::the verdict surface exited 0 without writing build/execution/development-verdict.json; the verdict is unpublished"
+            exit 1
+          fi
       - name: State the surfaced verdict in the job summary
         if: always()
         run: |
           set -euo pipefail
+          if [ ! -s build/execution/development-verdict.json ]; then
+            echo "::error::no verdict document exists, so this run published no development verdict"
+            exit 1
+          fi
           verdict=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["surfaced_verdict"])' \
-            build/execution/development-verdict.json 2>/dev/null || echo "UNPUBLISHED")
+            build/execution/development-verdict.json)
           echo "## Surfaced development verdict: **$verdict**" >> "$GITHUB_STEP_SUMMARY"
           if [ "$verdict" = "FAIL" ]; then
             echo "::error::development_verdict=FAIL: this run is green and the record is not a pass"

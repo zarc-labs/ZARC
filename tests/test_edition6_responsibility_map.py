@@ -16,6 +16,7 @@ fails without anybody having to remember to look.
 Nothing executes here. These cases are authored and unrun; hosted CI runs them.
 """
 import json
+import os
 import pathlib
 import re
 import unittest
@@ -213,9 +214,29 @@ class RuntimeSplitTests(unittest.TestCase):
     def test_the_map_states_both_axes_of_the_split(self):
         split = rmap.matrix()["runtime_split"]
         self.assertEqual(split["target_side"]["path"], "src/runtime/core/")
-        self.assertTrue(isinstance(split["target_side"]["tracked_files"], int)
-                        and split["target_side"]["tracked_files"] > 0)
         self.assertIn("host_side", split)
+
+    def test_the_target_side_census_is_measured_and_not_restated(self):
+        # The published figure has to be the tree's, re-counted here with a second instrument.
+        # The assertion this replaces (`isinstance(int) and > 0`) could not go red on a wrong number,
+        # so a hand-copied measurement passed long after the directory it described had grown.
+        base = ROOT / "src" / "runtime" / "core"
+        walked = sum(1 for dirpath, _dirs, files in os.walk(base)
+                     for name in files if os.path.isfile(os.path.join(dirpath, name)))
+        self.assertGreater(walked, 200, "a vacuously small census makes the equality below meaningless")
+        split = rmap.matrix()["runtime_split"]["target_side"]
+        self.assertEqual(split["files_at_read_time"], walked,
+                         f"the matrix states {split['files_at_read_time']}, the tree holds {walked}")
+        self.assertTrue(split["count_basis"], "a published count must name how it was taken")
+        # The counter counts the tree it is pointed at, not a constant it was told about.
+        other = ROOT / "src" / "engineering" / "integration" / "oaif"
+        self.assertEqual(rmap.runtime_file_count(tree=other),
+                         sum(1 for dirpath, _dirs, files in os.walk(other)
+                             for name in files if os.path.isfile(os.path.join(dirpath, name))))
+        self.assertNotEqual(rmap.runtime_file_count(tree=other), rmap.runtime_file_count())
+        # An unreadable target is a refusal, never a zero.
+        with self.assertRaises(ValueError):
+            rmap.runtime_file_count(tree=ROOT / "no" / "such" / "tree")
 
 
 class ReportShapeTests(unittest.TestCase):

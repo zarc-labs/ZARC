@@ -1226,9 +1226,10 @@ class MappingAndCompareTests(RefusalTestCase):
         self.assert_refuses("MAPPING_UNRESOLVED", duplicated.mapping, "CAN", "1", "0:5:12")
 
     def test_inverse_requests_never_handed_back_a_forward_row(self):
-        # FINDING F-4: `inverse` is an allow/deny switch on hard-coded identifiers
-        # (edition6_candidate.py:385-387); no inverse direction is resolved at all. Where an
-        # inverse call is permitted it must not simply be the forward row.
+        # FINDING F-4: `inverse` is an allow/deny switch plus a label on a hard-coded identifier
+        # (edition6_candidate.py:620-635, where the only inverse resolution is
+        # `{**matches[0], "direction": "inverse"}`); no inverse direction is resolved at all. Where
+        # an inverse call is permitted it must not simply be the forward row.
         refused = refuse(self.bundle.mapping, "VSS", "1", "Vehicle.Speed", inverse=True)
         if refused is None:
             inverse = self.bundle.mapping("VSS", "1", "Vehicle.Speed", inverse=True)
@@ -1718,9 +1719,16 @@ class ModuleClaimTests(RefusalTestCase):
                          "authority record")
 
     def test_the_module_ships_no_redistributed_upstream_bytes(self):
-        # The comment at edition6_candidate.py:35-36 promises nothing from the blocked
-        # specification is redistributed: the 40-hex constants must be identities only.
-        for literal in re.findall(r'"([0-9a-f]{40})"', self.source):
+        # The comment at edition6_candidate.py:42 ("Nothing from the publication-blocked
+        # specification is redistributed here.") promises the 40-hex constants are identities only.
+        # Ten such literals exist in the module at this revision. The count is proved here because
+        # the walk is otherwise vacuous: rewriting the literals so `re.findall` returns nothing
+        # left this leg printing `Ran 1 test ... OK` without executing the assertion once.
+        literals = re.findall(r'"([0-9a-f]{40})"', self.source)
+        self.assertGreater(len(literals), 1,
+                           "no 40-hex literal is left in the module, so this leg certifies "
+                           "nothing about redistributed upstream bytes")
+        for literal in literals:
             self.assertNotIn(literal, self.source.replace(f'"{literal}"', ""))
 
     def test_module_file_is_lf_utf8_and_newline_terminated(self):
@@ -1734,6 +1742,12 @@ class ModuleClaimTests(RefusalTestCase):
         for label, report in (("summary", bundle.summary()),
                               ("compare", bundle.compare(make_bundle()))):
             with self.subTest(report=label):
+                # 15 keys in `summary`, 9 in `compare` at this revision. Without this the leg
+                # passes on an empty report: making `compare` return `{}` left it printing
+                # `Ran 1 test ... OK` with the key rule never applied.
+                self.assertGreater(len(report), 1,
+                                   f"the {label} report carries no field, so the naming rule "
+                                   "below is asserted over nothing")
                 for key in report:
                     self.assertIsNotNone(re.fullmatch(r"[a-z][a-z0-9_]*", key), key)
 

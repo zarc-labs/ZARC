@@ -27,9 +27,11 @@ jobs:
       - name: Provision the dedicated CAN FD virtual interface
         # This gate owns the kernel ISO-TP execution that the skip-tolerant aggregate
         # suite cannot prove; the fixture must exist and the selectors must run.
+        # The module load is therefore required, not advisory: the same rule
+        # verify-priority-batch.yml:53-55 records for this fixture.
         run: |
           sudo modprobe vcan
-          sudo modprobe can-isotp || true
+          sudo modprobe can-isotp
           sudo ip link add dev vcan-zarc type vcan
           sudo ip link set dev vcan-zarc mtu 72
           sudo ip link set dev vcan-zarc up
