@@ -73,8 +73,13 @@ permissions:
   contents: read
 concurrency:
   group: zarc-premerge-verification-${{ github.event.pull_request.number || github.ref }}
-  # Same rule as the consolidated caller and tests/test_workflow_triggers.py: a superseded
-  # run must still report, so a revision is never left with no verdict at all.
+  # Same `cancel-in-progress: false` as the consolidated caller and
+  # tests/test_workflow_triggers.py: a run that reached a revision must still report it.
+  # The GROUP is deliberately not the same, and this asymmetry is the point: a queued
+  # pre-merge run describes a PR head that a later push has already replaced, so
+  # superseding it discards a verdict nobody needs, whereas `main` is permanent and a
+  # discarded queued consolidated run leaves that revision with no verdict ever. Do not
+  # "align" the two groups; see the group comment in main-verification.yml (2026-12-30).
   cancel-in-progress: false
 jobs:
   # Each job calls an existing consolidated gate unchanged, so the pre-merge subset cannot

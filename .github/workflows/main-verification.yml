@@ -7,12 +7,18 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: zarc-main-verification-${{ github.ref }}
-  # Never discard a verdict for the commit that produced it. Measured on 2026-12-18:
-  # 22 of the last 25 Consolidated main verification runs ended "cancelled" because a
-  # later push to main superseded the run still in flight, so a revision could reach
-  # main with no completed verification. Runs still serialise per ref; they just finish.
-  # The other five workflows that declare concurrency already use false.
+  # Grouped per revision, not per ref. `cancel-in-progress: false` (set 2026-12-18, when 22 of
+  # the last 25 runs ended cancelled by a later push) only protects a run that has already
+  # started: GitHub keeps at most one *queued* run per group and discards the older one when a
+  # newer push arrives. Measured 2026-12-29, seven queued runs ended `cancelled` with zero jobs
+  # dispatched, each `updated_at` landing 1-2s after the next run's `created_at`, while the one
+  # run that had started survived. With ~40 minutes of queue latency against a burst merging
+  # every 7-15 minutes, a per-ref group therefore left `main` with no verdict at all. A
+  # revision-scoped group is this repository's existing convention for that case
+  # (`verify-renode-peripherals.yml`: `renode-peripherals-${{ github.sha }}`).
+  # Cost of the change, stated: runs for consecutive revisions may overlap, so a burst fans out
+  # instead of cancelling. Discarding a verdict is the failure being avoided.
+  group: zarc-main-verification-${{ github.sha }}
   cancel-in-progress: false
 # All original checks remain callable; lightweight offline gates share one
 # reusable workflow to respect the limit of 50 unique called workflows
