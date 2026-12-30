@@ -51,13 +51,17 @@ DOUBLE_ESCAPES = {
 
 
 #: The `specification/core.md:24` obligations this module's own wording refuses, named with
-#: the refusal codes of the designated read-dialect authority
-#: (`engineering.integration.oaif.source`). The package rederives the dialect on
-#: purpose, so it must not be routed through that module; carrying the same clause and code
-#: is what lets `tests/test_oaif200_read_dialect_differential.py` compare the two verdicts
-#: case for case instead of only comparing that both raised. Where the two disagree about
-#: which obligation an input violates, the difference is left visible and recorded as a
-#: declared divergence there; nothing here invents a code the authority does not use.
+#: the refusal codes this package attaches to them. They were aligned to a separate designated
+#: read-dialect authority, and that alignment no longer exists: the module was
+#: `engineering.integration.oaif_candidate.source` (not the `...oaif.source` this text used to
+#: name, which never existed at that path) and it was deleted at e93bdceb5, and the differential
+#: suite `tests/test_oaif200_read_dialect_differential.py` that fed the same vectors to both
+#: readers was deleted at 0ed7ebc20. So nothing compares these verdicts against a second
+#: implementation any more, and this table must not be read as an echo of an authority. What
+#: remains is narrower and is the only claim made here:
+#: `tests/test_oaif_yaml_subset_dialect.py` asserts that each message below carries exactly this
+#: code together with the `DIALECT_CLAUSE` citation, so loosening, rewording or reclassifying one
+#: turns that suite red. Nothing here invents a code the table does not use.
 DIALECT_CLAUSE = "core.md:24"
 SOURCE_REFUSAL_CODES = (
     ("duplicate key", "duplicate-member"),

@@ -9,8 +9,12 @@ parser silently *accepts* documents whose canonical digest then differs from wha
 the pinned reference checker computes: merge keys, anchors, `yes` as a boolean,
 `.inf` as a float, a non-integer structural number. Each case below names the
 construct and the refusal the module owes for it, including the read-dialect clause
-and refusal code shared with `engineering.integration.oaif.source`, so loosening,
-deleting or reclassifying one of them turns this suite red.
+and refusal code `ys.SOURCE_REFUSAL_CODES` declares for it, so loosening, deleting or
+reclassifying one of them turns this suite red. They were aligned to a separate
+read-dialect authority that no longer exists (`engineering.integration.oaif_candidate.source`,
+deleted at e93bdceb5, with the two-reader differential suite that compared them deleted at
+0ed7ebc20); this suite is now the only live check on the vocabulary, and it checks the module
+against its own table.
 """
 from __future__ import annotations
 
@@ -140,7 +144,7 @@ class AdmittedDocumentTests(unittest.TestCase):
 
 
 class DialectRefusalTests(unittest.TestCase):
-    """Each rejected construct is refused with the code the read-dialect authority uses."""
+    """Each rejected construct is refused with the code `SOURCE_REFUSAL_CODES` declares."""
 
     def test_tabs_in_indentation(self):
         refused(self, "a:\n\tb: 1\n", "tab used in indentation")
