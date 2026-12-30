@@ -24,6 +24,7 @@ import hashlib
 import socket
 import threading
 
+from . import oaif6_binding_seam as binding_seam
 from .oaif6_amqp_frames import (
     CHANNEL_CONNECTION, DATATYPE_TAGS, DEFAULT_CHANNEL_MAX, DEFAULT_FRAME_MAX, FIELD_RANGES,
     FIELD_TAGS, FRAME_BODY, FRAME_HEADER, FRAME_HEARTBEAT, FRAME_METHOD, FRAME_OVERHEAD,
@@ -35,7 +36,7 @@ from .oaif6_amqp_frames import (
 
 __all__ = ["Router", "topic_matches", "direct_matches", "split_topic_key", "Session", "serve", "Link",
            "bind_edition6_row", "edition6_record", "edition6_body", "edition6_exchange",
-           "SUPPORTED_EXCHANGE_TYPES", "STATE_ORDER", "ROW_FIELDS", "NOT_RUN"]
+           "SUPPORTED_EXCHANGE_TYPES", "STATE_ORDER", "NOT_RUN"]
 
 
 # --------------------------------------------------------------------------- #
@@ -656,17 +657,11 @@ class Link:
 # --------------------------------------------------------------------------- #
 # Edition 6 binding: the row is the source of the tuple, never this file
 # --------------------------------------------------------------------------- #
-#: The fields a catalogue or ledger row must state before ZARC will key a frame
-#: layer to it. Read from the row at call time, never restated from memory.
-#: ``direction`` is in this list deliberately: the law below reads it, and a row that
-#: omits it must arrive as a typed ``ROW_FIELD_MISSING`` refusal rather than a bare
-#: ``KeyError`` escaping through the ledger's own dict -- the module docstring's rule is
-#: that no stdlib exception type leaves this layer, and until the successor pass it did.
-ROW_FIELDS = ("id", "target", "edition", "selector", "member", "datatype", "unit", "meaning",
-              "direction")
-#: What an Edition 6 AMQP projection must name as lost. The row says ``delivery``.
-REQUIRED_ROW_LOSS = ("delivery",)
-REQUIRED_ROW_PRESERVATION = ("meaning",)
+#: The row-shape law and the tuple's obligation law are the register's, not this file's. They used to be
+#: ``ROW_FIELDS``, ``REQUIRED_ROW_LOSS = ("delivery",)`` and ``REQUIRED_ROW_PRESERVATION = ("meaning",)``
+#: here: tables hand-copied from the Edition 6 catalogue row for ``(AMQP, 1.0, vehicle/speed)``, which is
+#: why this target could not cite a resolved mapping row. :mod:`.oaif6_binding_seam` now reads them from
+#: the pinned corpus at call time and refuses ``MAPPING_ROW_ABSENT`` when the register has no such row.
 #: Printed wherever a claim would need a real server: ZARC cannot say a message was
 #: queued, so it says what it did not do instead of staying quiet.
 NOT_RUN = "NOT_RUN_NO_BROKER_IN_SCOPE"
@@ -675,60 +670,40 @@ NOT_RUN = "NOT_RUN_NO_BROKER_IN_SCOPE"
 def bind_edition6_row(row: dict, *, catalogue_row: dict | None = None, factor_for=None) -> dict:
     """Turn an Edition 6 row into the law a frame layer can be held to, or refuse.
 
-    ``row`` is the ledger row and ``catalogue_row`` the pinned catalogue mapping for
-    the same tuple: they must agree, because a projection keyed to two disagreeing
-    copies of one tuple is not keyed to anything. ``factor_for`` is the caller's unit
-    conversion authority -- the ledger's own ``conversion_factor`` -- so no unit rule
-    lives in this module.
+    ``row`` is the ledger row. With no ``catalogue_row`` the tuple's loss and obligation sets are read
+    from the pinned Edition 6 register through :mod:`.oaif6_binding_seam`, and a tuple the register does
+    not state refuses ``MAPPING_ROW_ABSENT``; a caller-supplied copy is checked against that read, since a
+    projection keyed to two disagreeing copies is keyed to nothing. ``factor_for`` is the unit
+    conversion authority -- the ledger's own -- so no unit rule lives in this module.
     """
     require(type(row) is dict, "ROW_TYPE", f"ledger row is {type(row).__name__}: expected the row dict")
-    missing = [name for name in ROW_FIELDS if name not in row]
+    missing = [name for name in binding_seam.ROW_FIELDS if name not in row]
     require(not missing, "ROW_FIELD_MISSING",
             f"row {row.get('id')!r} states no {missing}: ZARC keys nothing to a row that cannot name its"
             " own tuple")
     require(row["direction"] == "out", "DIRECTION_UNSUPPORTED",
             f"row {row['id']} declares direction {row['direction']!r}: this binding projects outward only,"
             " so an inbound or both-way row must not be cited as its evidence")
-    loss = tuple(row.get("permitted_loss", ()))
-    require(loss == REQUIRED_ROW_LOSS, "LOSS_NOT_DECLARED",
-            f"row {row['id']} permits loss {list(loss)}: ZARC's AMQP framing can only claim the row that"
-            f" names {list(REQUIRED_ROW_LOSS)}, because that is the only obligation a synthetic in-process"
-            " exchange genuinely cannot discharge")
-    preserved = tuple(row.get("required_preservation", ()))
-    require(set(REQUIRED_ROW_PRESERVATION) <= set(preserved), "PRESERVATION_UNDECLARED",
-            f"row {row['id']} requires preserving {list(preserved)}: meaning must be among them or the"
-            " projection has nothing to be checked against")
+    register = binding_seam.catalogue_row_for(row["target"], row["edition"], row["selector"])
     if catalogue_row is not None:
-        drift = [name for name in ("target", "edition", "selector", "member", "datatype", "unit", "meaning")
-                 if catalogue_row.get(name) != row.get(name)]
-        require(not drift, "ROW_DISAGREES_WITH_CATALOGUE",
-                f"row {row['id']} and the pinned catalogue mapping differ on {drift}: a projection refuses"
-                " rather than picking whichever copy was read first")
+        binding_seam.assert_row_agrees_with_register(catalogue_row, register, require)
+    law = binding_seam.obligations(register)
+    loss = tuple(row.get("permitted_loss", ()))
+    require(loss == law["loss"], "LOSS_NOT_DECLARED",
+            f"row {row['id']} permits loss {list(loss)}: the pinned Edition 6 register declares "
+            f"{list(law['loss'])} for {(row['target'], row['edition'], row['selector'])}, and ZARC's "
+            "framing may only claim an obligation the register itself says a leg cannot discharge")
+    preserved = tuple(row.get("required_preservation", ()))
+    require(law["mandatory"] <= set(preserved), "PRESERVATION_UNDECLARED",
+            f"row {row['id']} preserves {list(preserved)}: the register makes {sorted(law['mandatory'])}"
+            " mandatory for this tuple, so a projection that cannot name what it kept has nothing left"
+            " to be checked against")
     tag = DATATYPE_TAGS.get(row["datatype"])
     require(tag is not None, "DATATYPE_UNENCODABLE",
             f"row {row['id']} datatype {row['datatype']!r}: ZARC has field-table tags for"
             f" {sorted(DATATYPE_TAGS)} and will not widen a type to the nearest one")
     unit = row["unit"]
-    factor = None
-    if factor_for is not None:
-        require(callable(factor_for), "ARG_TYPE", "factor_for must be a callable unit-conversion authority")
-        try:
-            factor = factor_for(unit, unit)
-        except ValueError as error:
-            raise AmqpRefusal("UNIT_CONVERSION_REFUSED",
-                              f"the caller's conversion authority refuses even {unit!r} to {unit!r}:"
-                              f" {error}") from error
-        require(str(factor) == "1", "UNIT_CONVERSION_REFUSED",
-                f"unit {unit!r} to itself yields {factor}: a self-conversion must be exactly 1, or the"
-                " row is describing a scaling step this framing does not carry")
-        for other in ("m/s", "km/h"):
-            try:
-                foreign = factor_for(unit, other)
-            except ValueError:
-                foreign = None
-            require(foreign is None, "UNIT_CONVERSION_REFUSED",
-                    f"unit {unit!r} converts to {other!r} at {foreign}: this row's unit convention says no"
-                    " conversion is admissible from it, so a projected value must pass through unscaled")
+    factor = binding_seam.unscaled_unit_factor(unit, factor_for, require)
     return {"schema": "zarc.oaif6-amqp-binding/1", "row_id": row["id"], "target": row["target"],
             "edition": row["edition"], "selector": row["selector"], "member": row["member"],
             "datatype": row["datatype"], "unit": unit, "meaning": row["meaning"],
@@ -897,3 +872,21 @@ def edition6_exchange(row: dict, value, *, catalogue_row: dict | None = None, fa
             f" the row's tuple and the caller's named properties {sorted(declared)} are the obligations,"
             " and a framing layer that cannot carry all of them does not get to report the row as projected")
     return report
+
+
+def edition6_exchange_for_tuple(target: str, edition: str, selector: str, value, *, quality: str = "valid",
+                               sample_ns: int | None = None, exchange_type: str = "topic",
+                               properties: dict | None = None) -> dict:
+    """Project one value for a tuple the register states, refusing before any byte is formed.
+
+    Unlike :func:`edition6_exchange` the row is not an argument: :func:`.oaif6_binding_seam.amqp_row_for`
+    resolves ``(target, edition, selector)`` against the pinned Edition 6 register and the
+    interoperability ledger, so a tuple the authority does not state refuses ``MAPPING_ROW_ABSENT``
+    instead of binding to a copy this file used to keep from memory. The unit law arrives with the
+    resolution as the ledger's own callable, which is what keeps "no conversion is admissible from this
+    unit" the register's claim rather than a pair of unit strings written down here.
+    """
+    resolved = binding_seam.amqp_row_for(target, edition, selector)
+    return edition6_exchange(resolved["row"], value, catalogue_row=resolved["authority_row"],
+                             factor_for=resolved["unit_authority"], quality=quality,
+                             sample_ns=sample_ns, exchange_type=exchange_type, properties=properties)

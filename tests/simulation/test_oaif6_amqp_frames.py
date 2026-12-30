@@ -11,6 +11,7 @@ import hashlib
 import socket
 import unittest
 
+from engineering.simulation import oaif6_binding_seam as binding_seam
 from engineering.simulation.oaif6_amqp_frames import (
     DEFAULT_CHANNEL_MAX, DEFAULT_FRAME_MAX, FRAME_BODY, FRAME_END, FRAME_HEADER, FRAME_HEARTBEAT, FRAME_METHOD,
     FRAME_OVERHEAD, PROTOCOL_HEADER, TABLE_KEY_LIMIT, AmqpRefusal, FrameReader, chunk_body,
@@ -22,10 +23,18 @@ from engineering.simulation.oaif6_amqp_session import (
     Link, NOT_RUN, Router, Session, bind_edition6_row, edition6_body, edition6_exchange, edition6_record,
     topic_matches,
 )
+from engineering.integration.oaif import edition6_interop_ledger as ledger_module
 from engineering.integration.oaif.edition6_interop_ledger import (
     InteropRefusal, catalogue_rows, conversion_factor, load_ledger, require_admitted,
     schema_target_vocabulary,
 )
+
+# The Edition 6 binding reads the register through this seam. The seam reaches the ledger as a bound
+# authority rather than a static ``simulation -> integration`` import, because the generated layering
+# register documents eight such statements and a lane may not republish it. The authority handed over is
+# the real ledger module, so every row, obligation set and unit law below is the register's own reading
+# and not a table this file remembers.
+binding_seam.bind_ledger_authority(ledger_module)
 
 ROW_ID = "E6I-22-AMQP"
 #: The ledger's own row for this target, read at test time so no tuple is restated here.
