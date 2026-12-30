@@ -293,6 +293,75 @@ class OAIF6ProtobufWireTests(unittest.TestCase):
         self.assert_refusal("BOOL_VALUE_OUT_OF_RANGE", decode_message, flag, b"\x08\x02")
         self.assert_refusal("BOOL_VALUE_TYPE", encode_message, flag, {"v": 1})
 
+    def test_enum_carrier_uses_the_declared_thirty_two_bit_width(self):
+        # An enum travels as a varint whose ZARC carrier is 32 bits wide, exactly as ``uint32`` is, so
+        # the octet law must not differ between the two directions of the codec.
+        carrier = schema_from_table("en", [("v", 1, "enum")])
+        # Tag (1 << 3) | 0 = 0x08. 1000 = 104 + 7*128 -> e8 07.
+        self.assertEqual(encode_message(carrier, {"v": 1000}), b"\x08\xe8\x07")
+        self.assertEqual(decode_message(carrier, b"\x08\xe8\x07").values, {"v": 1000})
+        # 2**40 = 0x10000000000: five zero groups (each 0x80) then the final group 0x20 = 32.
+        wide_octets = b"\x80" * 5 + b"\x20"
+        self.assertEqual(encode_varint(2**40), wide_octets)
+        # The encoder refuses it for an enum, so the decoder must refuse those same octets: an input
+        # the codec parses but cannot re-emit would break the decode/re-encode law the module promises.
+        self.assert_refusal("VALUE_RANGE", encode_message, carrier, {"v": 2**40})
+        self.assert_refusal("VALUE_RANGE", decode_message, carrier, b"\x08" + wide_octets)
+        # A uint64 carrier is the same octets and does accept them, which is what pins the width as the
+        # schema's own declaration rather than a blanket decode limit.
+        sixty_four = schema_from_table("q64", [("v", 1, "uint64")])
+        self.assertEqual(decode_message(sixty_four, b"\x08" + wide_octets).values, {"v": 2**40})
+
+    def test_varint_and_length_law_edges(self):
+        # A ten-octet varint whose value is wider than 64 bits: nine 0xff groups then 0x7f, which is the
+        # largest spelling that still fits ten octets. 0x7f << 63 alone exceeds 2**64.
+        self.assert_refusal("VARINT_WIDTH_OVERFLOW", decode_varint, b"\xff" * 9 + b"\x7f", 0)
+        # A negative offset is outside the buffer as surely as one past the end.
+        self.assert_refusal("INPUT_TYPE", decode_varint, b"\x08\x07", -1)
+        # A packed blob that declares zero octets carries no element: the profile refuses the spelling
+        # rather than inventing an empty list.
+        packed = schema_from_table("pe", [("m", 4, "uint32", {"repeated": True, "packed": True})])
+        self.assert_refusal("PACKED_EMPTY", decode_message, packed, b"\x22\x00")
+        # A declared length of zero on a string is legal and yields the empty string, so the two
+        # zero-length spellings are not conflated.
+        self.assertEqual(decode_message(STRING, b"\x12\x00").values, {"v": ""})
+
+    def test_unknown_field_survival_against_hand_written_bytes(self):
+        """The retention claim, pinned against octets no ZARC encoder wrote."""
+        # Hand-written, not encoded: field 1 varint 7; 0x1a = (3 << 3) | 2 is field 3 length-delimited,
+        # two octets "hi"; 0x48 = (9 << 3) | 0 is field 9 varint 1. Eight octets, none from the codec.
+        raw = b"\x08\x07\x1a\x02hi\x48\x01"
+        parsed = decode_message(UINT32, raw)
+        # UINT32 declares field "v" = 1 only, so fields 3 and 9 are outside the schema entirely.
+        self.assertEqual(parsed.values, {"v": 7})
+        self.assertEqual(parsed.consumed, len(raw))
+        self.assertEqual([(item.number, item.wire, item.raw) for item in parsed.unknown],
+                         [(3, 2, b"\x02hi"), (9, 0, b"\x01")])
+        # The retained slice keeps the length header, so re-emission is byte-identical to the input.
+        self.assertEqual(reencode_message(UINT32, parsed), raw)
+        # And the drop path is visibly two octets shorter than the eight it started with.
+        self.assertEqual(encode_dropping_unknown(UINT32, parsed, acknowledge_unknown_loss=True),
+                         b"\x08\x07")
+
+    def test_unknown_field_order_and_nested_survival(self):
+        inner = schema_from_table("ninner", [("x", 1, "uint32")])
+        outer = schema_from_table("nouter", [("n", 2, "message", {"message": inner})])
+        # Written by hand: x = 5 as 08 05, then 0x2a = (5 << 3) | 2 -- a length-delimited field 5 that
+        # the Metric-shaped inner schema never declares -- holding two octets "bc".
+        nested = b"\x12\x06\x08\x05\x2a\x02bc"
+        parsed = decode_message(outer, nested)
+        self.assertEqual(parsed.values["n"].values, {"x": 5})
+        self.assertEqual([(item.number, item.wire, item.raw) for item in parsed.values["n"].unknown],
+                         [(5, 2, b"\x02bc")])
+        # Re-encoding a nested decode result writes its retained field back: the comment at
+        # oaif6_protobuf_wire.py:317 claims it, and these bytes are the proof.
+        self.assertEqual(encode_message(outer, parsed.values), nested)
+        # A field the schema knows, written after one it does not, moves to the front: the octets
+        # survive and only the position is normalised to the pinned declaration order.
+        shuffled = decode_message(UINT32, b"\x48\x01\x08\x07")
+        self.assertEqual(shuffled.values, {"v": 7})
+        self.assertEqual(reencode_message(UINT32, shuffled), b"\x08\x07\x48\x01")
+
     def test_edition6_row_resolves_through_the_ledger(self):
         row = ledger_protobuf_row()
         self.assertEqual(row["id"], "E6I-31-PROTOBUF")

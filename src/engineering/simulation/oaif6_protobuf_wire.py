@@ -362,7 +362,10 @@ def decode_varint_scalar(kind, raw):
                 f"an {kind} field carries the varint {raw}, which is outside "
                 f"{-limit}..{limit - 1}", "a value within the signed width")
         return signed
-    width = VARINT_WIDTHS.get(kind, 64)
+    # ``encode_body`` caps an ``enum`` at 32 bits, so the decode side must read the same width: a value
+    # this codec can parse but cannot re-emit would break the decode/re-encode losslessness the module
+    # promises, and ``VARINT_WIDTHS`` describes the signed/unsigned int kinds only.
+    width = 32 if kind == "enum" else VARINT_WIDTHS.get(kind, 64)
     require(raw < (1 << width), "VALUE_RANGE",
             f"a {kind} field carries the varint {raw}, wider than {width} bits",
             f"a value below 2**{width}")
