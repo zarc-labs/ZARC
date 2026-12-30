@@ -299,15 +299,18 @@ class DependencySharedAptTransportTests(unittest.TestCase):
         # anywhere in the workflow or script surface. Comments are skipped because apt-run.sh
         # and the installer document the failure using the very command they bound.
         #
-        # docker/dockerfile is deliberately outside this guard, not overlooked: its apt runs
-        # inside `docker build`, where a stall fails the image-build step of its own leg
-        # instead of eating a verification leg's bound, and routing it needs the wrapper
-        # COPYed ahead of that layer, which changes the published image content. That is
-        # tracked as residue rather than folded into this change silently.
+        # docker/dockerfile joined this guard on 2026-12-30. It used to be excluded on the
+        # reasoning that a stall there only costs the image-build leg; that reasoning was
+        # wrong in kind, not in degree - an unbounded `apt-get update` inside `docker build`
+        # has no ceiling of any sort, so a degraded mirror hangs a user's build forever
+        # rather than failing it. Routing it needed the wrapper COPYed ahead of the layer,
+        # which changes published image content, so it was done as its own change rather than
+        # smuggled into the CI edit that introduced the wrapper.
         root = Path(__file__).resolve().parents[1]
         bare = []
         sources = sorted(list((root / ".github" / "workflows").glob("*.yml"))
-                         + list((root / ".github" / "scripts").glob("*.sh")))
+                         + list((root / ".github" / "scripts").glob("*.sh"))
+                         + [root / "docker" / "dockerfile"])
         for source in sources:
             if source.name == "apt-run.sh":
                 continue
@@ -326,7 +329,102 @@ class DependencySharedAptTransportTests(unittest.TestCase):
                                     source.read_text(encoding="utf-8")))
         self.assertGreaterEqual(calls, 20,
                                 "the shared installer plus the nine provisioning workflows "
-                                "must all route through the wrapper")
+                                "and the container recipe must all route through the wrapper")
+
+    def test_the_container_recipe_provisions_apt_through_the_same_wrapper(self):
+        # The west recipe got exactly this treatment for exactly this reason (see
+        # test_west_update_runs_once_through_the_shared_wrapper): a file CI builds is not a
+        # user's private script, and an unbounded transport inside `docker build` has no
+        # ceiling of any kind - the layer neither finishes nor errors, it just never returns.
+        # CI measured the same shape at consolidated run 52682245390, where one index fetch
+        # printed nothing for 19m49s until the runner cancelled the leg.
+        root = Path(__file__).resolve().parents[1]
+        recipe = (root / "docker" / "dockerfile").read_text(encoding="utf-8")
+
+        copy = "COPY --chmod=0755 .github/scripts/apt-run.sh /opt/provision/apt-run.sh"
+        self.assertIn(copy, recipe,
+                      "the image build must provision through the repository's own bounded wrapper")
+        # BuildKit cannot call a file it has not copied yet, so the COPY has to precede both uses.
+        # Match the calls, not every mention: the COPY line names the wrapper twice as a path.
+        uses = [(m.group(1), m.start())
+                for m in re.finditer(r"bash /opt/provision/apt-run\.sh\s+(update|install)\b", recipe)]
+        self.assertEqual([kind for kind, _ in uses], ["update", "install"],
+                         "expected exactly the bounded index fetch and the bounded install")
+        self.assertLess(recipe.index(copy), min(pos for _, pos in uses),
+                        "the wrapper is called before the layer that copies it")
+
+        # apt itself may appear in this file only through the wrapper or inside a comment.
+        bare = [line.strip() for line in recipe.splitlines()
+                if not line.strip().startswith("#")
+                and re.search(r"\bapt-get\s+(?:update|install)\b", line)]
+        self.assertEqual(bare, [], "the recipe calls apt-get directly, with no timeout or retry")
+        # Positive control, because an empty list above is only a measurement if the pattern
+        # can fire: these are the two forms the layer actually used before it was bounded.
+        for form in ("RUN apt-get update", "    && apt-get install -y --no-install-recommends \\"):
+            self.assertTrue(re.search(r"\bapt-get\s+(?:update|install)\b", form), form)
+
+        # The layer builds as root and ubuntu:24.04 ships no sudo, so the wrapper's default
+        # transport aborts the build. This is the case apt-run.sh's ${VAR-default} exists for.
+        self.assertRegex(recipe, r'export APT_RUN_TRANSPORT=""',
+                         "the wrapper would prefix sudo and the apt layer would fail to start")
+
+        # The cache-cleaning half of the original layer must survive the rewrite, or the fix
+        # silently costs ~180 MB per image on the toolchain this repo publishes.
+        self.assertIn("rm -rf /var/lib/apt/lists", recipe)
+
+        # Explicit walls beat inherited defaults here: the wrapper's defaults are sized for the
+        # 15-minute verification legs, and this recipe belongs to a job with its own bound.
+        # Read that bound from the workflow instead of restating it, so tightening the job
+        # tightens this assertion rather than quietly falsifying it.
+        workflow_path = (root / ".github" / "workflows"
+                         / "verify-distribution-packaging.yml")
+        lines = workflow_path.read_text(encoding="utf-8").splitlines()
+        job = None            # (name, timeout_minutes) of the job that runs the docker build
+        current = [None, None]
+        for line in lines:
+            head = re.match(r"^  ([A-Za-z0-9_-]+):\s*$", line)
+            if head:
+                current = [head.group(1), None]
+            bound = re.match(r"^    timeout-minutes:\s*(\d+)", line)
+            if bound:
+                current[1] = int(bound.group(1))
+            if "-f docker/dockerfile" in line and current[0]:
+                self.assertIsNone(job, "two jobs build the image; re-anchor this test per job")
+                job = current
+        self.assertIsNotNone(job, "no job declares a bound around the image build")
+        name, minutes = job
+        wall = minutes * 60
+
+        text = self.wrapper_text()
+        default_deadline = int(re.search(r"APT_RUN_DEADLINE:-?(\d+)", text).group(1))
+        explicit = [int(n) for n in re.findall(r"APT_RUN_DEADLINE=(\d+)", recipe)]
+        self.assertEqual(len(explicit), 1,
+                         "each wall set here is a judgement about that call, not a global override")
+        effective = explicit + [default_deadline] * (len(uses) - len(explicit))
+        self.assertEqual(len(effective), len(uses), "a wall was set on a call that does not exist")
+        for value in effective:
+            self.assertLessEqual(value, wall // 2,
+                                 f"a {value}s apt wall in the {name} job leaves less than half "
+                                 f"of its own {wall}s bound for the rest of the leg")
+        # A per-attempt ceiling larger than the cumulative wall is decorative: the wall is what
+        # has to end the layer, so the attempt bound must sit strictly inside it.
+        attempts = [int(n) for n in re.findall(r"APT_RUN_ATTEMPT_TIMEOUT=(\d+)", recipe)]
+        for value in attempts:
+            self.assertLess(value, max(effective),
+                            f"an attempt ceiling of {value}s can outlive the {max(effective)}s wall")
+        # The sum is the number the layer can actually burn, and it is what the recipe's comment
+        # claims. A comment that disagrees with the parsed walls is the defect this test exists
+        # to prevent, not documentation.
+        total = sum(effective)
+        self.assertLessEqual(total, wall * 3 // 4,
+                             f"bounded apt can consume {total}s of the {name} job's {wall}s")
+        claimed = re.search(r"worst-case ([\d,]+) s of bounded apt against a ([\d,]+) s job wall",
+                            recipe)
+        self.assertIsNotNone(claimed, "the recipe must state its own ceiling arithmetic")
+        self.assertEqual(int(claimed.group(1).replace(",", "")), total,
+                         "the recipe documents a different apt ceiling than the walls it sets")
+        self.assertEqual(int(claimed.group(2).replace(",", "")), wall,
+                         "the recipe documents a job bound that the workflow no longer declares")
 
     def test_retry_budget_fits_inside_the_tightest_calling_job_bound(self):
         # The bound is what failed on 2026-12-30: the leg's own 20-minute ceiling was consumed
