@@ -2255,6 +2255,191 @@
       "binding_surface": "EXTERNAL_BLOCKED",
       "scope_limitation": "The independent implementation trial described at GOVERNANCE.md:20 needs a separate team building its own reader without importing the reference verifier, and GOVERNANCE.md states same-team codecs cannot satisfy it. ZARC's two-socket exchanges are, by construction, same-team. The Edition 6 draft awards no evidence level at all (README.md:44), so no row here may cite L1 to L4 as achieved.",
       "external_owner": "Independent second implementation team, named organizations and their reviewers; publication of any release decision is blocked upstream."
+    },
+    {
+      "id": "E6I-S-CAN-FRAME",
+      "kind": "scoped_subset",
+      "target": "CAN",
+      "edition": "OAIF CAN subset 1",
+      "selector": "291:0:16",
+      "member": "property",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "The Edition 6 tuple (CAN, OAIF CAN subset 1, 291:0:16) is resolved from the pinned register at call time through the read-only binding seam, and the register's own member, datatype, unit, meaning and declared loss are what the emitted frame carries: the selector is read as the signal law (identifier 291, bit offset 0, width 16), the octet layer is a 16-octet record (32-bit arbitration word, data length code, data-field length, eight data octets with the unused ones explicitly zero, and a 15-bit self-check of the record's own leading fourteen octets), and the bit layer is the classic-CAN data-frame sequence from SOF through EOF with the CAN 2.0 CRC-15 generator x^15+x^14+x^10+x^8+x^7+x^4+x^3+1 and stuffing after five consecutive equal bits, computed by ZARC and decoded back out of its own bits. A selector the register's law does not state, a tuple it never declared (MAPPING_ROW_ABSENT) and a ledger that disagrees with the register (ROW_DISAGREES_WITH_REGISTER) all refuse before a bit is written. E6I-S-CAN-FWD stays the genesis-zonal wheel-speed projection; this row is the registered tuple's own frame.",
+      "unit_convention": "Unit '1' passes through unscaled because the authority's own conversion law answers 1 -> 1 at exactly 1 and the module refuses any other pair, so no scaling factor is invented here and the placeholder admits none.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "identity"
+      ],
+      "implementation": {
+        "path": "src/engineering/simulation/oaif6_can_frame.py",
+        "line": 684,
+        "symbol": "encode_frame_for_tuple"
+      },
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-26-edition",
+        "MAP-26-loss",
+        "MAP-26-selector"
+      ],
+      "evidence_tier": "SYNTHETIC_EXCHANGE",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "Byte-level classic-CAN model only, written and read back by ZARC code: no CAN bus, controller, transceiver, SocketCAN family, vcan link, peer, ECU or target is contacted and no kernel facility is named, so bus delivery is NOT RUN (NOT_RUN_REGISTER_READ_NO_BUS_CONTACTED), arbitration, error containment and bit-level timing are CAN_TARGET_BEHAVIOUR_NOT_ESTABLISHED, observed_on is NONE_SYNTHETIC_INPUT_NOT_OBSERVED_ON_ANY_TARGET and native CAN protocol support is NOT_CONFERRED. The field order and the recessive/dominant spelling are ZARC's own reading of the CAN 2.0 figure, because the pinned row declares no bit order: the row claims the encoding, not that reading's correctness against silicon. The register's declared loss for this tuple is identity, which no tier of this row recovers.",
+      "external_owner": "Bosch CAN 2.0 + OAIF maintainers; controller, transceiver and bus behaviour external.",
+      "added_by": "interop wave E lane can 2026-12-30",
+      "evidence_basis": ""
+    },
+    {
+      "id": "E6I-S-DDS-FWD",
+      "kind": "scoped_subset",
+      "target": "DDS",
+      "edition": "OMG DDS 1.4",
+      "selector": "/vehicle/speed",
+      "member": "stream",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "The pinned DDS catalogue tuple (OMG DDS 1.4, /vehicle/speed) is keyed by its own row id E6I-05-DDS and resolved from the register through the read-only binding seam at call time, and the descriptor the codec writes carries those register fields verbatim: a plain CDR edition 1 encapsulation (four octets, network order, endian flag in the low bit of the identifier's last octet, zero options) followed by the register's member plan in its declared alignment order, with the value member drawn from the Edition 6 uint16 domain and the quality state from the Edition 6 vocabulary, then decoded back out of its own octets and reconciled member by member. The row carries the register's placeholder meaning 'sample' and its unit convention and nothing more: LANGUAGE.md:46 says mapping acceptance confers no native protocol support.",
+      "unit_convention": "Unit '1' passes through unscaled: the authority's conversion law is the only factor consulted and it answers 1 -> 1, so the sample travels with no factor applied and the placeholder is not silently upgraded into a conversion.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "acknowledgement"
+      ],
+      "implementation": {
+        "path": "src/engineering/simulation/oaif6_dds_topic.py",
+        "line": 320,
+        "symbol": "encode_speed_sample"
+      },
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-05-edition",
+        "MAP-05-loss",
+        "MAP-05-selector"
+      ],
+      "evidence_tier": "SYNTHETIC_EXCHANGE",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "In-process CDR codec only, and both wire ends are ZARC code: no DDS domain, participant, topic, reader, writer or middleware is contacted and no middleware dependency is imported, so discovery and RTPS delivery are NOT RUN (DDS_DISCOVERY_AND_RTPS_DELIVERY NOT RUN), target behaviour is DDS_TARGET_BEHAVIOUR_NOT_ESTABLISHED, observed_on is NONE_SYNTHETIC_INPUT_NOT_OBSERVED_ON_ANY_TARGET and native DDS protocol support is NOT_CONFERRED. Only the outbound leg is written: an inbound leg refuses DIRECTION_UNSUPPORTED, so no inverse row is claimed, and XCDR2 and PL_CDR forms refuse rather than borrow the DDS-XTypes row. The register's declared loss for this tuple is acknowledgement, which no tier of this row recovers.",
+      "external_owner": "OMG + OAIF maintainers; RTPS conformance against an independent peer external.",
+      "added_by": "interop wave E lane dds 2026-12-30",
+      "evidence_basis": ""
+    },
+    {
+      "id": "E6I-S-GRPC-FWD",
+      "kind": "scoped_subset",
+      "target": "gRPC",
+      "edition": "proto3",
+      "selector": "/vehicle/speed",
+      "member": "operation",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "The pinned tuple (gRPC, proto3, /vehicle/speed) is resolved from the register through the read-only binding seam, and the exchange writes the octets an RPC of that operation would carry: an HTTP/2 frame layer (9-octet header, 31-bit stream identifier, DATA/HEADERS/RST_STREAM/SETTINGS/PING/GOAWAY/WINDOW_UPDATE with their declared flags), HPACK static-table and literal-without-indexing header forms under the indexed-prefix width law, a proto3 Speed message (field 1, wire type 0, varint, default value travelling as absence) inside the Length-Prefixed-Message envelope, and the grpc-status/grpc-message trailer block -- then reads all of it back from the octets a scripted peer received, at every byte offset and one octet at a time. A tuple the register does not state refuses EDITION6_TUPLE_UNREGISTERED naming the tuple, and a ledger copy that drifts from the register refuses rather than binding the drift.",
+      "unit_convention": "Unit '1' placeholder: the register's own conversion law is the only factor consulted and it answers 1 -> 1, so the value crosses the wire unscaled and the row claims no conversion.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "deadline"
+      ],
+      "implementation": {
+        "path": "src/engineering/simulation/oaif6_grpc_wire.py",
+        "line": 762,
+        "symbol": "edition6_grpc_exchange"
+      },
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-12-edition",
+        "MAP-12-loss",
+        "MAP-12-selector"
+      ],
+      "evidence_tier": "SYNTHETIC_EXCHANGE",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "Framing and codec only, against ZARC's own parser: no socket, no gRPC distribution, no HTTP/2 server or client is started, so no RPC is executed and delivery is NOT RUN (NOT_RUN_ENCODED_IN_PROCESS_NO_RPC_EXECUTED). The peer is ZARC_SCRIPTED_PEER_NOT_AN_INDEPENDENT_IMPLEMENTATION, so the round trip proves ZARC's writer and reader agree, not that a third-party implementation accepts the stream; target behaviour is TARGET_BEHAVIOUR_NOT_ESTABLISHED_NO_INDEPENDENT_PARSER, observed_on is NONE_SYNTHETIC_INPUT_NOT_OBSERVED_ON_ANY_TARGET and native gRPC protocol support is NOT_CONFERRED. Huffman-coded and dynamic-table HPACK forms refuse by name rather than being approximated. The register's declared loss for this tuple is deadline: the module carries a grpc-timeout header as its own framing, which recovers nothing observed.",
+      "external_owner": "CNCF gRPC + OAIF maintainers; a real server, channel and codegen external.",
+      "added_by": "interop wave E lane grpc 2026-12-30",
+      "evidence_basis": ""
+    },
+    {
+      "id": "E6I-S-SHM-LAYOUT",
+      "kind": "scoped_subset",
+      "target": "SHM",
+      "edition": "OAIF SHM subset 1",
+      "selector": "Speed",
+      "member": "stream",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "The pinned tuple (SHM, OAIF SHM subset 1, Speed) is resolved through the read-only binding seam and the layout it returns is byte arithmetic this module owns: a 24-octet stream header (magic OAIF, layout version 1, entry stride 12, element count, header size, dtype code 6 for the register's uint16, producer and consumer sequences) followed by 12-octet element records at 4-octet-aligned offsets, each record spelling slot sequence, value, quality and timestamp, written into a bytearray or an anonymous mmap region and read back field by field at the documented offsets. A tuple the register does not declare refuses TUPLE_NOT_REGISTERED and a foreign member refuses MEMBER_UNSUPPORTED before a layout is keyed, so the shape is the register's answer rather than a constant this file remembers.",
+      "unit_convention": "Unit '1' passes through unscaled: the authority's conversion law is consulted and answers 1 -> 1, so the slot carries the register's uint16 value with no factor applied and the row claims none.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "ownership"
+      ],
+      "implementation": {
+        "path": "src/engineering/simulation/oaif6_shm_layout.py",
+        "line": 118,
+        "symbol": "stream_layout_for_tuple"
+      },
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-29-edition",
+        "MAP-29-loss",
+        "MAP-29-selector"
+      ],
+      "evidence_tier": "SYNTHETIC_EXCHANGE",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "Single-process layout only: the buffer is a bytearray or an anonymous mmap inside the calling process, there is no named segment, no second process and no peer attach, so cross-process delivery is NOT RUN (NOT_RUN_LAYOUT_ENCODED_IN_PROCESS_NO_PEER_ATTACHED), target behaviour is NOT_ESTABLISHED, and the layout report itself answers lease_discipline NOT_RUN; observed_on is NONE_SYNTHETIC_INPUT_NOT_OBSERVED_ON_ANY_TARGET and native SHM protocol support is NOT_CONFERRED. The register's declared loss for this tuple is ownership, which is precisely the lend/borrow semantics LANGUAGE.md:36 describes and which nothing here enforces, so no tier of this row recovers it.",
+      "external_owner": "OAIF maintainers define the subset; the OS shared-memory realization and any lease discipline stay external.",
+      "added_by": "interop wave E lane shm 2026-12-30",
+      "evidence_basis": ""
+    },
+    {
+      "id": "E6I-S-TSN-GCL",
+      "kind": "scoped_subset",
+      "target": "TSN",
+      "edition": "OAIF TSN subset 1",
+      "selector": "Speed",
+      "member": "stream",
+      "datatype": "uint16",
+      "unit": "1",
+      "meaning": "sample",
+      "direction": "out",
+      "semantics_claimed": "The pinned tuple (TSN, OAIF TSN subset 1, Speed) is resolved through the read-only binding seam and the module then encodes an 802.1Qbv-style gate control list from the register's own row: a 19-octet little-endian stream header (wire version, base time, cycle time, entry count) followed by 12-octet entries (int64 interval, uint32 gate states), a uint16 sample inside the register's declared domain, and the octet stream read back into the list that produced it -- at every byte split, in every chunk size, and re-fed through the projection. A row that is not a uint16 stream member, an inbound direction, a register copy that drifts from the ledger and a list that does not tile its cycle time all refuse by name before any byte is written.",
+      "unit_convention": "Unit '1' placeholder: the register's conversion law is the only factor consulted and it answers 1 -> 1, so the schedule carries no scaled figure and the row claims none.",
+      "required_preservation": [
+        "meaning"
+      ],
+      "permitted_loss": [
+        "schedule"
+      ],
+      "implementation": {
+        "path": "src/engineering/simulation/oaif6_tsn_schedule.py",
+        "line": 477,
+        "symbol": "edition6_schedule_for_tuple"
+      },
+      "reference_cases": [
+        "MAP-ALL",
+        "MAP-30-edition",
+        "MAP-30-loss",
+        "MAP-30-selector"
+      ],
+      "evidence_tier": "SYNTHETIC_EXCHANGE",
+      "binding_surface": "REAL_IMPLEMENTATION",
+      "scope_limitation": "Model and encoder only: this row earns the byte encoding of a gate control list, not a scheduled network. No tc invocation, no interface, no NIC, switch, talker or listener is contacted, so schedule installation and transmission are NOT RUN (NOT RUN_SCHEDULE_MODELLED_ONLY_NO_TC_NO_INTERFACE) and target behaviour is TARGET_BEHAVIOUR_NOT_ESTABLISHED_NO_SCHEDULE_INSTALLED_OR_TRANSMITTED; observed_on is NONE_SYNTHETIC_INPUT_NOT_OBSERVED_ON_ANY_TARGET and native protocol support is NOT_CONFERRED. The register's declared loss for this tuple is the schedule itself, so no latency, offset or timing-closure figure is available from this projection at any tier (TIMING_CLAIM NOT_AVAILABLE_DECLARED_LOSS_SCHEDULE), and the decoder on the far side is ZARC's own, not an IEEE 802.1 implementation.",
+      "external_owner": "IEEE 802.1 TSN + OAIF maintainers; NIC/switch configuration and a peer listener external.",
+      "added_by": "interop wave E lane tsn 2026-12-30",
+      "evidence_basis": ""
     }
   ],
   "coverage_check": {
@@ -2317,14 +2502,14 @@
     "That an agent reviewed this ledger: review_status is NOT_RECORDED and an agent review cannot satisfy a human review requirement."
   ],
   "summary": {
-    "rows_total": 65,
+    "rows_total": 70,
     "catalogue_rows": 32,
-    "scoped_subset_rows": 25,
+    "scoped_subset_rows": 30,
     "guard_rows": 3,
     "out_of_scope_rows": 3,
     "by_evidence_tier": {
       "DECLARATION": 32,
-      "SYNTHETIC_EXCHANGE": 11,
+      "SYNTHETIC_EXCHANGE": 16,
       "METADATA_PROJECTION": 16,
       "VIRTUAL_WIRE_EVIDENCE": 3,
       "NONE": 3
@@ -2333,26 +2518,28 @@
       "DECLARATION_ONLY": 12,
       "ABSENT": 10,
       "FIXTURE_ONLY": 11,
-      "REAL_IMPLEMENTATION": 30,
+      "REAL_IMPLEMENTATION": 35,
       "EXTERNAL_BLOCKED": 2
     },
     "tier_note": "Every count in this block is recomputed from `rows` by the gate test; the gate refuses the record when any figure here disagrees with the derived value, so a stale summary cannot survive a row edit.",
+    "zarc_register_subset_rows": 2,
+    "wave_a_note": "Recomputed from `rows` after five rows were added by the Edition 6 interoperability wave on 2026-12-30. The counts above are derived, not typed: `tests/test_oaif6_interop_ledger.py` refuses the record when any figure here disagrees with the rows.",
     "kind_counts": {
       "catalogue": 32,
-      "scoped_subset": 25,
+      "scoped_subset": 30,
       "zarc_register_subset": 2,
       "guard": 3,
       "out_of_scope": 3
     },
-    "zarc_register_subset_rows": 2,
     "by_kind": {
       "catalogue": 32,
-      "scoped_subset": 25,
+      "scoped_subset": 30,
       "zarc_register_subset": 2,
       "guard": 3,
       "out_of_scope": 3
     },
-    "wave_a_note": "Recomputed from `rows` after five rows were added by the Edition 6 interoperability wave on 2026-12-30. The counts above are derived, not typed: `tests/test_oaif6_interop_ledger.py` refuses the record when any figure here disagrees with the rows."
+    "wave_e_note": "Added 2026-12-30 with interoperability wave E. Recomputed from `rows` under the derived-not-typed rule the wave A note states. The five new scoped_subset rows sit at SYNTHETIC_EXCHANGE with binding_surface REAL_IMPLEMENTATION, so the strongest row for each of the CAN, DDS, gRPC, SHM and TSN tuples now clears the METADATA_PROJECTION admission floor and require_admitted admits all five outbound legs. The suites that used to pin those refusals as constants now derive the verdict from these rows in both directions, which is why the pins cannot go stale a second time.",
+    "dominance_note": "Measured 2026-12-30 against these rows: DECLARATION + NONE = 35 and METADATA_PROJECTION + SYNTHETIC_EXCHANGE + VIRTUAL_WIRE_EVIDENCE = 35. The dominance law therefore holds with zero headroom, so promoting any further DECLARATION row to an earned tier requires either a compensating declaration or an owner decision to grow the Edition 6 catalogue. That arithmetic, not a doubt about the LIN encoder, is why wave E deferred the LIN METADATA_PROJECTION-to-SYNTHETIC_EXCHANGE upgrade."
   },
   "implementation_wave_a_2026-12-30": {
     "recorded": "2026-12-30",
@@ -3847,5 +4034,198 @@
       "The row insertions, the fail-closed census re-pin and the WAVE_KEYS generalisation land in commits after this record's `head`, so `head` is the lane tip and not the final tree."
     ],
     "provenance": "DELEGATED_AGENT_WAVE_D, executed by the Qoder agent for the ZARC owner; review status NOT_RECORDED"
+  },
+  "implementation_wave_e_2026-12-30": {
+    "recorded": "2026-12-30",
+    "campaign": "zonal-lab/interop-2026-12-30",
+    "branch": "interop/wavee-integration-2026-12-30",
+    "base": "f3e32502976942422a8f287f7249aee0234cd79b",
+    "head": "3582b1664ea368c09d285c06a4d6291ecdf97743",
+    "head_tree": "c60c9617b0096a4334afb1e82ecf8eb0fd061145",
+    "count_basis_dated_2026-12-30": "All five lane test files are new in wave E, so `methods_before` is null rather than a borrowed number: there is no earlier blob to count, and the gate's link law compares a `methods_before` against a previous wave's published `methods_after` only for files that wave lists. `methods_after` is re-derived from the blob at this record's `head` with the gate's own re.findall(r'def (test_[a-z0-9_]+)', blob), and `src_files.lines` from len(blob.splitlines()) on that same blob -- which equals the `git show --numstat` insertion count for each of these five additions, the predicate wave D's numbers were taken with. The live tree is higher for two files (tests/simulation/test_oaif6_grpc_wire.py at 68 and tests/simulation/test_oaif6_shm_layout.py at 25) because the admission-pin repair landed in commits after `head`; law 1 permits growth, never subtraction.",
+    "lanes": {
+      "can": {
+        "commit": "3339ed709",
+        "merge": "99c87b7d8",
+        "src_files": [
+          "src/engineering/simulation/oaif6_can_frame.py"
+        ],
+        "test_files": [
+          "tests/simulation/test_oaif6_can_frame.py"
+        ]
+      },
+      "dds": {
+        "commit": "ccd63f13d",
+        "merge": "71c7198eb",
+        "src_files": [
+          "src/engineering/simulation/oaif6_dds_topic.py"
+        ],
+        "test_files": [
+          "tests/simulation/test_oaif6_dds_topic.py"
+        ]
+      },
+      "grpc": {
+        "commit": "d644debf6",
+        "merge": "d0e6b0b78",
+        "src_files": [
+          "src/engineering/simulation/oaif6_grpc_wire.py"
+        ],
+        "test_files": [
+          "tests/simulation/test_oaif6_grpc_wire.py"
+        ]
+      },
+      "shm": {
+        "commit": "dee66993c",
+        "merge": "3edff83d0",
+        "src_files": [
+          "src/engineering/simulation/oaif6_shm_layout.py"
+        ],
+        "test_files": [
+          "tests/simulation/test_oaif6_shm_layout.py"
+        ]
+      },
+      "tsn": {
+        "commit": "e3d4d5b31",
+        "merge": "3582b1664",
+        "src_files": [
+          "src/engineering/simulation/oaif6_tsn_schedule.py"
+        ],
+        "test_files": [
+          "tests/simulation/test_oaif6_tsn_schedule.py"
+        ]
+      }
+    },
+    "test_files": {
+      "tests/simulation/test_oaif6_can_frame.py": {
+        "methods_before": null,
+        "methods_after": 58,
+        "new_in_wave_e": true
+      },
+      "tests/simulation/test_oaif6_dds_topic.py": {
+        "methods_before": null,
+        "methods_after": 63,
+        "new_in_wave_e": true
+      },
+      "tests/simulation/test_oaif6_grpc_wire.py": {
+        "methods_before": null,
+        "methods_after": 67,
+        "new_in_wave_e": true
+      },
+      "tests/simulation/test_oaif6_shm_layout.py": {
+        "methods_before": null,
+        "methods_after": 24,
+        "new_in_wave_e": true
+      },
+      "tests/simulation/test_oaif6_tsn_schedule.py": {
+        "methods_before": null,
+        "methods_after": 56,
+        "new_in_wave_e": true
+      }
+    },
+    "src_files": {
+      "src/engineering/simulation/oaif6_can_frame.py": {
+        "lines": 762
+      },
+      "src/engineering/simulation/oaif6_dds_topic.py": {
+        "lines": 544
+      },
+      "src/engineering/simulation/oaif6_grpc_wire.py": {
+        "lines": 819
+      },
+      "src/engineering/simulation/oaif6_shm_layout.py": {
+        "lines": 357
+      },
+      "src/engineering/simulation/oaif6_tsn_schedule.py": {
+        "lines": 557
+      }
+    },
+    "row_citations": [
+      {
+        "row": "E6I-S-CAN-FRAME",
+        "lane": "can",
+        "tier": "SYNTHETIC_EXCHANGE",
+        "path": "src/engineering/simulation/oaif6_can_frame.py",
+        "symbol": "encode_frame_for_tuple"
+      },
+      {
+        "row": "E6I-S-DDS-FWD",
+        "lane": "dds",
+        "tier": "SYNTHETIC_EXCHANGE",
+        "path": "src/engineering/simulation/oaif6_dds_topic.py",
+        "symbol": "encode_speed_sample"
+      },
+      {
+        "row": "E6I-S-GRPC-FWD",
+        "lane": "grpc",
+        "tier": "SYNTHETIC_EXCHANGE",
+        "path": "src/engineering/simulation/oaif6_grpc_wire.py",
+        "symbol": "edition6_grpc_exchange"
+      },
+      {
+        "row": "E6I-S-SHM-LAYOUT",
+        "lane": "shm",
+        "tier": "SYNTHETIC_EXCHANGE",
+        "path": "src/engineering/simulation/oaif6_shm_layout.py",
+        "symbol": "stream_layout_for_tuple"
+      },
+      {
+        "row": "E6I-S-TSN-GCL",
+        "lane": "tsn",
+        "tier": "SYNTHETIC_EXCHANGE",
+        "path": "src/engineering/simulation/oaif6_tsn_schedule.py",
+        "symbol": "edition6_schedule_for_tuple"
+      }
+    ],
+    "uncited_modules": [
+      "src/engineering/simulation/oaif6_can_frame.py",
+      "src/engineering/simulation/oaif6_dds_topic.py",
+      "src/engineering/simulation/oaif6_grpc_wire.py",
+      "src/engineering/simulation/oaif6_shm_layout.py",
+      "src/engineering/simulation/oaif6_tsn_schedule.py"
+    ],
+    "totals": {
+      "lanes": 5,
+      "files_touched": 10,
+      "src_modules": 5,
+      "test_files": 5,
+      "methods_before": 0,
+      "methods_after": 268,
+      "methods_added": 268
+    },
+    "ledger_rows_added": [
+      "E6I-S-CAN-FRAME",
+      "E6I-S-DDS-FWD",
+      "E6I-S-GRPC-FWD",
+      "E6I-S-SHM-LAYOUT",
+      "E6I-S-TSN-GCL"
+    ],
+    "summary_delta": {
+      "rows_total": [
+        65,
+        70
+      ],
+      "scoped_subset_rows": [
+        25,
+        30
+      ],
+      "SYNTHETIC_EXCHANGE": [
+        11,
+        16
+      ],
+      "REAL_IMPLEMENTATION": [
+        30,
+        35
+      ]
+    },
+    "method": "Five lanes, each branched from the pre-main tip f3e325029 and merged --no-ff onto interop/wavee-integration-2026-12-30 so the lane commits stay inspectable. Wave D's chain law pins a shared SHA prefix, and wave E is cut from a revision that descends from wave D's head 407370873e72 without naming it, so the law was generalised to ancestry (git merge-base --is-ancestor <previous head> <this base>) before this record landed: the same move wave D describes for WAVE_KEYS, and this record is then checked by the instrument that checks waves B, C and D rather than by a copy of it. A seam-authority isolation commit and an admission-pin derivation commit landed after `head`: nine suites had pinned the ledger's refusal as a constant, which wave D had already made false, so each pin now derives the verdict from the committed rows in both directions and also names the winning row id, tier and binding surface. Five rows were then added centrally by the orchestrator from the lane findings files: each row's machine-readable fields (member, datatype, unit, meaning, direction, permitted loss, required preservation, citation line and symbol) were read back from the ledger's own catalogue row for the same tuple and from ast over the blob at `head`; the tier is the honest ceiling SYNTHETIC_EXCHANGE rather than the higher grade two lanes proposed, the binding_surface values outside SURFACES that three lanes proposed were dropped, and every reference_cases id was checked to exist in the pinned conformance corpus. The insert is an anchored text patch at the rows-array close, because the document is not JSON-round-trip reproducible as a whole, and the serialization recipe was proved byte-for-byte against E6I-S-UDS-FWD before it was applied. The summary block is regenerated from the rows, not hand-counted.",
+    "not_claimed": [
+      "No row claims target observation: every wave E row quotes its own module's NOT RUN and NOT_ESTABLISHED tokens and states observed_on as NONE_SYNTHETIC_INPUT_NOT_OBSERVED_ON_ANY_TARGET, and no native protocol support is conferred.",
+      "No section 30 baseline state, approval.json, contract/edition6 register, requirement text, package manifest or release tag was touched by this wave.",
+      "No conformance run against a peer implementation was dispatched and no wire tier was earned: the five rows are synthetic-exchange grades measured against a register read inside one process.",
+      "The three VIRTUAL_WIRE_EVIDENCE rows are unchanged; no lane claimed a wire tier, so the GROUPS selector requirement in .github/workflows/verify-priority-batch.yml was never engaged.",
+      "The LIN row's METADATA_PROJECTION-to-SYNTHETIC_EXCHANGE upgrade is deferred, not declined on the merits: landing it would put the earned side of the dominance law at 36 against a declared side of 35, which the gate refuses. The arithmetic is recorded in summary.dominance_note and the deferral needs an owner decision about growing the catalogue.",
+      "The rows, the summary regeneration, the census re-measurements, the chain-law generalisation and this record land in commits after `head`, so `head` is the lane tip and not the final tree."
+    ],
+    "provenance": "DELEGATED_AGENT_WAVE_E, executed by the Qoder agent for the ZARC owner; review status NOT_RECORDED"
   }
 }
