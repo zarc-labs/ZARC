@@ -1,0 +1,486 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Tests for the ZARC OPC UA service-layer subset and the ``E6I-11-OPC-UA`` row binding.
+
+The row is read from the interoperability ledger inside these tests, so the assertions below compare the
+codec against the committed Edition 6 tuple rather than against numbers restated here. Scope limitation,
+stated again because it is the point of the suite: every exchange happens between this encoder and this
+decoder in one process. No OPC UA stack, server, client, certificate or transport took part, so no test
+here can be read as interoperability, deployment or target behavior, and none of them asserts a wall clock.
+"""
+from __future__ import annotations
+
+from decimal import Decimal
+import struct
+import unittest
+
+from engineering.simulation import oaif6_opcua_service as svc
+from engineering.simulation.oaif6_opcua_binary import (
+    OpcuaRefusal, Cursor, decode_node_id, encode_node_id, minimal_node_id_encoding, node_id,
+    node_id_text, ticks_from_unix,
+)
+
+#: Hand-computed header for a 10-byte body on channel 1, token 2, request 3: "MSG" + NUL + "C" + 0x30,
+#: then UInt32 1, 2, 3 and the total message size 24 + 10 = 34 (0x22), then two reserved zero bytes.
+HEADER_HEX = "4d5347004330010000000200000003000000220000000000"
+#: 2000-01-01T00:00:00Z in UA ticks, from the epoch offset derived in the primitives suite.
+TICKS_2000 = 125_911_584_000_000_000
+
+
+class ChunkFraming(unittest.TestCase):
+    """The ``SecureChannel``-less message header and the chunk-size law."""
+
+    def test_header_exact_bytes(self):
+        self.assertEqual(svc.chunk_header("MSG", "C", 1, 2, 3, 34).hex(), HEADER_HEX)
+        self.assertEqual(len(svc.chunk_header("CLO", "A", 0, 0, 0, 24)), svc.CHUNK_HEADER_BYTES)
+        parsed = svc.parse_chunk_header(bytes.fromhex(HEADER_HEX))
+        self.assertEqual(parsed["tag"], "MSG")
+        self.assertEqual((parsed["channel_id"], parsed["token_id"], parsed["request_id"]), (1, 2, 3))
+        self.assertEqual(parsed["message_size"], 34)
+        self.assertEqual(parsed["chunk_class"], "final")
+
+    def test_unknown_tag_refuses(self):
+        for tag in ("XXX", "msg", "MS", ""):
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.chunk_header(tag, "C", 1, 1, 1, 24)
+            self.assertEqual(caught.exception.reason, "CHUNK_TAG_UNKNOWN")
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.parse_chunk_header(b"HEL\x00C0" + bytes(18))
+        self.assertEqual(caught.exception.reason, "CHUNK_TAG_UNKNOWN")
+
+    def test_chunk_type_and_reserved_bytes_refuse(self):
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.chunk_header("MSG", "Z", 1, 1, 1, 24)
+        self.assertEqual(caught.exception.reason, "CHUNK_TYPE_UNKNOWN")
+        for index, reason in ((5, "CHUNK_RESERVED_NONZERO"), (22, "CHUNK_RESERVED_TAIL_NONZERO")):
+            raw = bytearray(bytes.fromhex(HEADER_HEX))
+            raw[index] = 0x41
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.parse_chunk_header(bytes(raw))
+            self.assertEqual(caught.exception.reason, reason)
+
+    def test_chunk_size_zero_refuses(self):
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.chunk_header("MSG", "C", 1, 1, 1, 0)
+        self.assertEqual(caught.exception.reason, "CHUNK_SIZE_TOO_SMALL")
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.parse_chunk_header(b"MSG\x00C0" + struct.pack("<IIII", 1, 2, 3, 0) + b"\x00\x00")
+        self.assertEqual(caught.exception.reason, "CHUNK_SIZE_ZERO")
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.split_message(b"body", 0)
+        self.assertEqual(caught.exception.reason, "CHUNK_SIZE_ZERO")
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.decode_chunks([b"MSG\x00C0" + bytes(18)], maximum_chunk=0)
+        self.assertEqual(caught.exception.reason, "CHUNK_SIZE_ZERO")
+
+    def test_oversized_chunk_refuses(self):
+        chunk = b"MSG\x00C0" + struct.pack("<IIII", 1, 2, 3, 24 + 65) + b"\x00\x00" + b"y" * 65
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.decode_chunks([chunk], maximum_chunk=64)
+        self.assertEqual(caught.exception.reason, "CHUNK_EXCEEDS_MAXIMUM")
+
+    def test_fragmentation_round_trip(self):
+        body = bytes(range(256)) * 2
+        framed = svc.encode_chunks(body, channel_id=7, token_id=8, request_id=9, maximum_chunk=100)
+        self.assertEqual(framed["chunk_count"], 6)
+        self.assertEqual(framed["message_size"], 6 * svc.CHUNK_HEADER_BYTES + len(body))
+        for chunk in framed["chunks"][:-1]:
+            self.assertEqual(len(chunk) - svc.CHUNK_HEADER_BYTES, 100)
+        self.assertEqual(framed["chunks"][-1][3], 0x00)
+        self.assertEqual(framed["chunks"][-1][4:5], b"C")
+        self.assertEqual(framed["chunks"][0][4:5], b"A")
+        back = svc.decode_chunks(framed["chunks"], maximum_chunk=100)
+        self.assertEqual(bytes.fromhex(back["body_hex"]), body)
+        self.assertEqual(back["request_id"], 9)
+        self.assertEqual(back["secure_channel"], "NOT_IMPLEMENTED")
+
+    def test_reassembly_laws_refuse(self):
+        framed = svc.encode_chunks(b"z" * 200, maximum_chunk=64)
+        chunks = framed["chunks"]
+        # every header declares the same (wrong) total, so the size law is what catches it
+        lying = [chunk[:18] + struct.pack("<I", 4096) + chunk[22:] for chunk in chunks]
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.decode_chunks(lying, maximum_chunk=64)
+        self.assertEqual(caught.exception.reason, "CHUNK_SIZE_LIES")
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.decode_chunks(chunks + [chunks[-1]], maximum_chunk=64)
+        self.assertEqual(caught.exception.reason, "CHUNK_SIZE_LIES")
+        two_finals = [chunks[0][:4] + b"C" + chunks[0][5:]] + chunks[1:]
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.decode_chunks(two_finals, maximum_chunk=64)
+        self.assertEqual(caught.exception.reason, "CHUNK_FINAL_COUNT")
+        misplaced = [svc.chunk_header("MSG", "C", 0, 1, 1, 352) + b"z" * 64] \
+            + [svc.chunk_header("MSG", "A", 0, 1, 1, 352) + b"z" * 64 for _ in range(3)]
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.decode_chunks(misplaced, maximum_chunk=64)
+        self.assertEqual(caught.exception.reason, "CHUNK_FINAL_NOT_LAST")
+        # same total, but the first chunk is short while another follows it
+        body = b"z" * 200
+
+        def head(kind):
+            return svc.chunk_header("MSG", kind, 0, 1, 1, 296)
+
+        short = [head("A") + body[:54], head("A") + body[54:118], head("A") + body[118:182],
+                 head("C") + body[182:]]
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.decode_chunks(short, maximum_chunk=64)
+        self.assertEqual(caught.exception.reason, "CHUNK_INTERMEDIATE_SHORT")
+        other = [chunks[0][:6] + struct.pack("<I", 99) + chunks[0][10:]] + chunks[1:]
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.decode_chunks(other, maximum_chunk=64)
+        self.assertEqual(caught.exception.reason, "CHUNK_FIELDS_DISAGREE")
+        for probe, reason in (([], "CHUNK_LIST_REQUIRED"), ("MSG", "CHUNK_LIST_REQUIRED"),
+                             ([b"MSG\x00C0"], "CHUNK_HEADER_SHORT")):
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.decode_chunks(probe, maximum_chunk=64)
+            self.assertEqual(caught.exception.reason, reason)
+
+    def test_error_and_close_tags_are_single_chunk(self):
+        framed = svc.encode_chunks(b"e" * 200, tag="ERR", maximum_chunk=64)
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.decode_chunks(framed["chunks"], maximum_chunk=64)
+        self.assertEqual(caught.exception.reason, "CHUNK_TAG_SINGLE")
+
+
+class ServiceStructures(unittest.TestCase):
+    """Read and Browse request/response bodies, and the detection of a corrupted field."""
+
+    def test_read_request_round_trip(self):
+        request = svc.read_request(request_handle=9, node_ids=[node_id(2, 2)], index_range="1:4")
+        raw = svc.encode_struct("read_request", request)
+        back = svc.decode_struct("read_request", raw)
+        self.assertEqual(back["request_header"]["request_handle"], 9)
+        self.assertEqual(back["nodes_to_read"][0]["node_id"]["identifier"], 2)
+        self.assertEqual(back["nodes_to_read"][0]["index_range"], "1:4")
+        self.assertFalse(back["release_continuation_points"])
+        self.assertEqual(back["max_age"], 0.0)
+
+    def test_read_response_round_trip_exact_bytes(self):
+        body = svc.encode_struct("read_response", svc.read_response(
+            request_handle=7, data_values=[{"status": 0,
+                                            "value": {"value": 5, "type_name": "uint16"}}]))
+        self.assertEqual(body.hex(), "0700000000000000010000000305050000000000")
+        back = svc.decode_struct("read_response", body)
+        self.assertEqual(back["results"][0]["value"]["value"], 5)
+        self.assertEqual(back["results"][0]["status"]["class"], "good")
+        self.assertEqual(back["results"][0]["present"], ["value", "status"])
+
+    def test_data_value_optional_field_mask(self):
+        record = {"status": 0x40000000, "server_timestamp": TICKS_2000, "source_picoseconds": 5000}
+        back = svc.decode_struct("read_response", svc.encode_struct("read_response", {
+            "request_handle": 1, "service_result": 0, "results": [record]}))["results"][0]
+        self.assertEqual(back["mask"], 0x02 | 0x08 | 0x10)
+        self.assertIsNone(back["value"])
+        self.assertEqual(back["status"]["class"], "uncertain")
+        self.assertEqual(back["source_picoseconds"], 5000)
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.decode_data_value(Cursor(b"\x40"))
+        self.assertEqual(caught.exception.reason, "DATA_VALUE_MASK_UNKNOWN")
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.encode_data_value({"status": 0, "not_a_field": 1})
+        self.assertEqual(caught.exception.reason, "DATA_VALUE_FIELD_UNKNOWN")
+
+    def test_browse_round_trip(self):
+        request = svc.browse_request(request_handle=4, view_id=node_id(2, 1),
+                                     reference_type_id=node_id(0, 35), browse_direction=2,
+                                     continuation_point_id=b"\x07")
+        back = svc.decode_struct("browse_request", svc.encode_struct("browse_request", request))
+        self.assertEqual(back["view"]["view_id"]["identifier"], 1)
+        self.assertEqual(back["reference_type_id"]["identifier"], 35)
+        self.assertEqual(back["browse_direction"], 2)
+        self.assertEqual(back["continuation_point_id"], b"\x07")
+        response = svc.browse_response(request_handle=4, references=[{
+            "source_id": node_id(2, 2), "reference_type_id": node_id(0, 35), "is_forward": True,
+            "node_class": 2, "browse_name": {"namespace": 2, "name": "sample"},
+            "display_name": {"locale": "zarc", "text": "sample"}}])
+        decoded = svc.decode_struct("browse_response", svc.encode_struct("browse_response", response))
+        self.assertEqual(decoded["references"][0]["display_name"]["text"], "sample")
+        self.assertEqual(decoded["references"][0]["browse_name"]["name"], "sample")
+        self.assertTrue(decoded["references"][0]["is_forward"])
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.browse_request(request_handle=1, view_id=node_id(2, 1),
+                               reference_type_id=node_id(0, 35), browse_direction=7)
+        self.assertEqual(caught.exception.reason, "BROWSE_DIRECTION_UNKNOWN")
+
+    def test_corrupted_field_is_detected_and_named(self):
+        """Corrupting a constrained byte refuses, and the refusal cites the field path it broke.
+
+        Stated honestly because it is a real limit: nothing here digests these bytes, so flipping a bit of
+        a free numeric field (the handle, the UInt16 payload, the low bits of a code) changes a value
+        without contradicting any rule. What this test pins is the opposite case -- every byte that carries
+        a declared constraint fails loudly and names the field, so a silently re-ordered layout cannot
+        decode into something plausible.
+        """
+        body = svc.encode_struct("read_response", svc.read_response(
+            request_handle=7, data_values=[{"status": 0,
+                                            "value": {"value": 5, "type_name": "uint16"}}]))
+        free_numeric = 0
+        for index in range(len(body)):
+            mutated = bytearray(body)
+            mutated[index] ^= 0x80
+            try:
+                svc.decode_struct("read_response", bytes(mutated))
+                free_numeric += 1
+            except OpcuaRefusal:
+                pass
+        self.assertGreaterEqual(free_numeric, 1)
+        for index, replacement, reason, field in (
+                (12, b"\x43", "DATA_VALUE_MASK_UNKNOWN", "results"),
+                (13, b"\x3a", "VARIANT_TYPE_ID_UNKNOWN", "value"),
+                (19, b"\xc0", "STATUS_SEVERITY_RESERVED", "status"),
+                (8, b"\xff\xff\xff\x7f", "ARRAY_LENGTH_BOUNDS", "results")):
+            mutated = bytearray(body)
+            mutated[index:index + len(replacement)] = replacement
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.decode_struct("read_response", bytes(mutated))
+            self.assertEqual(caught.exception.reason, reason)
+            self.assertIn(field, str(caught.exception))
+            self.assertIn("read_response", str(caught.exception))
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.decode_struct("read_response", body[:-1])
+        self.assertEqual(caught.exception.reason, "BUFFER_TRUNCATED")
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.decode_struct("read_response", body + b"\x00")
+        self.assertEqual(caught.exception.reason, "BYTES_REMAINING")
+
+    def test_bad_field_input_refuses_with_the_field_named(self):
+        """A wrong Python value reaches a typed refusal, never a raw ``struct.error``."""
+        token = node_id(2, 2)
+
+        header = {"authentication_token": token, "timestamp": TICKS_2000, "request_handle": 1,
+                  "return_diagnostics": 0, "audit_entry_id": 0, "timeout_hint": 1000}
+
+        def baseline(name):
+            return {
+                "request_header": dict(header),
+                "browse_reference": {"source_id": token, "reference_type_id": token,
+                                     "is_forward": True, "node_class": 2,
+                                     "browse_name": {"namespace": 2, "name": "sample"},
+                                     "display_name": {"locale": "zarc", "text": "sample"}},
+                "read_request": {"request_header": dict(header), "max_age": 0.0,
+                                 "release_continuation_points": False,
+                                 "nodes_to_read": [{"node_id": token, "attribute_id": 13,
+                                                    "index_range": None, "data_encoding": None}]},
+                "read_response": {"request_handle": 1, "service_result": 0, "results": []},
+                "zarc_sample": {"node_id": token, "data_type_id": node_id(0, 5),
+                                "value": {"value": 1, "type_name": "uint16"}, "status": 0,
+                                "quality": "valid", "unit": "1",
+                                "meaning": {"locale": "zarc", "text": "sample"},
+                                "source_timestamp": TICKS_2000},
+            }[name]
+
+        probes = (
+            ("request_header", "request_handle", "9", "FIELD_VALUE_INVALID"),
+            ("request_header", "request_handle", 2**32, "FIELD_VALUE_RANGE"),
+            ("browse_reference", "is_forward", 1, "VALUE_NOT_BOOLEAN"),
+            ("read_request", "max_age", "0", "FIELD_VALUE_INVALID"),
+            ("read_response", "results", {"a": 1}, "ARRAY_INPUT_TYPE"),
+            ("zarc_sample", "value", 5, "VARIANT_SHAPE"),
+            ("zarc_sample", "status", {"class": "good"}, "FIELD_VALUE_INVALID"),
+        )
+        for name in ("request_header", "browse_reference", "read_request", "read_response",
+                     "zarc_sample"):
+            self.assertIsInstance(svc.encode_struct(name, baseline(name)), bytes)
+            self.assertEqual(set(svc.decode_struct(name, svc.encode_struct(name, baseline(name)))),
+                             {field for field, _ in svc.struct_fields(name)}, f"{name} field set")
+        for name, field, bad, reason in probes:
+            record = dict(baseline(name))
+            record[field] = bad
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.encode_struct(name, record)
+            self.assertEqual(caught.exception.reason, reason, f"{name}/{field}")
+            self.assertIn(field, str(caught.exception))
+        for name in ("request_header", "read_response"):
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.encode_struct(name, b"not a record")
+            self.assertEqual(caught.exception.reason, "STRUCT_INPUT_SHAPE")
+            self.assertIn(name, str(caught.exception))
+
+    def test_response_header_and_string_table(self):
+        raw = svc.encode_struct("response_header", {
+            "timestamp": TICKS_2000, "request_handle": 5, "service_result": 0x80010000,
+            "service_diagnostics": {"locale": "en", "text": "refused"}, "string_table": ["a", "bb"]})
+        back = svc.decode_struct("response_header", raw)
+        self.assertEqual(back["service_result"]["class"], "bad")
+        self.assertEqual(back["string_table"], ["a", "bb"])
+        self.assertEqual(back["timestamp"], TICKS_2000)
+        self.assertEqual(svc.decode_struct("response_header", svc.encode_struct("response_header", {
+            "timestamp": 0, "request_handle": 1, "service_result": 0, "service_diagnostics": None,
+            "string_table": None}))["string_table"], None)
+
+    def test_struct_field_laws(self):
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.encode_struct("read_response", {"request_handle": 1, "service_result": 0})
+        self.assertEqual(caught.exception.reason, "STRUCT_FIELDS_INVALID")
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.encode_struct("no_such_body", {})
+        self.assertEqual(caught.exception.reason, "STRUCT_UNKNOWN")
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.decode_struct("read_response", b"")
+        self.assertEqual(caught.exception.reason, "BUFFER_TRUNCATED")
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.decode_struct("read_response", struct.pack("<IIi", 1, 0, 0x7FFFFFFF))
+        self.assertEqual(caught.exception.reason, "ARRAY_LENGTH_BOUNDS")
+
+
+class EditionSixRowBinding(unittest.TestCase):
+    """The ``E6I-11-OPC-UA`` tuple, read from the ledger, surviving Variant bytes."""
+
+    def test_row_is_read_and_authorized(self):
+        row = svc.ledger_row()
+        self.assertEqual(row["id"], "E6I-11-OPC-UA")
+        self.assertEqual(row["target"], "OPC UA")
+        authority = svc.row_authority(row)
+        self.assertEqual(authority["tuple"], [row["target"], row["edition"], row["selector"]])
+        self.assertEqual(authority["datatype"], row["datatype"])
+        self.assertEqual(authority["ua_type"], "UInt16")
+        self.assertEqual(authority["ua_type_id"], 5)
+        self.assertEqual(authority["unit"], row["unit"])
+        self.assertEqual(authority["meaning"], row["meaning"])
+        self.assertEqual(authority["member"], row["member"])
+        self.assertIn("permissions", authority["loss"])
+        self.assertEqual(authority["mandatory"], ["meaning"])
+
+    def test_projection_preserves_value_type_unit_meaning_and_quality(self):
+        row = svc.ledger_row()
+        value = 4223
+        projection = svc.project_row_sample(value)
+        self.assertTrue(all(projection["preservation"].values()))
+        self.assertEqual(projection["decoded"]["value"]["value"], value)
+        self.assertEqual(projection["decoded"]["value"]["type_id"], 5)
+        self.assertEqual(projection["decoded"]["unit"], row["unit"])
+        self.assertEqual(projection["decoded"]["meaning"]["text"], row["meaning"])
+        self.assertEqual(projection["decoded"]["quality"], "valid")
+        self.assertEqual(projection["status_code"]["class"], "good")
+        self.assertEqual(projection["source_timestamp_iso"], "2023-11-14T22:13:20.0000000Z")
+        self.assertEqual(projection["row_selector"], row["selector"])
+        self.assertEqual(projection["scope"], "OPCUA_BUILTIN_ENCODING_ROUND_TRIP_NOT_TRANSPORT")
+        self.assertEqual(projection["security_model"], "NONE_DECLARED")
+        self.assertEqual(projection["acceptance"], "NOT RUN")
+        self.assertEqual(projection["observed_on_target"], "NOT_RUN")
+
+    def test_selector_maps_to_a_declared_synthetic_node_id(self):
+        row = svc.ledger_row()
+        binding = svc.selector_node_id(row)
+        self.assertTrue(binding["synthetic"])
+        self.assertEqual(binding["row_selector"], "ns=1;i=2")
+        self.assertEqual(binding["row_namespace"], 1)
+        self.assertEqual(binding["namespace_index"], 2)
+        self.assertEqual(binding["namespace_uri"], "urn:zarc-labs:oaif6:synthetic")
+        self.assertNotIn("opcfoundation", binding["namespace_uri"].lower())
+        self.assertEqual(node_id_text(binding["node_id"]), "ns=2;i=2")
+        projection = svc.project_row_sample(1)
+        self.assertEqual(projection["node_id"]["declaration"],
+                         "ZARC_SYNTHETIC_NODEID_NOT_ADDRESS_SPACE_RESOLVED")
+        self.assertEqual(projection["node_id"]["encoding"], "four_byte")
+        self.assertEqual(projection["decoded"]["node_id"]["identifier"], 2)
+
+    def test_quality_words_survive_and_never_promote(self):
+        """``valid`` is the only quality that gets a good severity; the other four never do."""
+        for quality, proven in (("uncertain", "uncertain"), ("stale", "uncertain"),
+                                ("invalid", "invalid"), ("unavailable", "invalid")):
+            projection = svc.project_row_sample(7, quality)
+            self.assertTrue(projection["preservation"]["quality"], quality)
+            self.assertEqual(projection["proven_quality"], proven)
+            self.assertEqual(projection["decoded_quality"], quality)
+            self.assertNotEqual(projection["status_code"]["class"], "good")
+        valid = svc.project_row_sample(7, "valid")
+        self.assertEqual(valid["status_code"]["class"], "good")
+        self.assertEqual(valid["proven_quality"], "valid")
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.project_row_sample(7, "fresh")
+        self.assertEqual(caught.exception.reason, "QUALITY_UNKNOWN")
+
+    def test_array_and_timestamp_survive_through_the_sample(self):
+        projection = svc.project_row_sample([1, 2, 3, 4], "valid", array=True, dimensions=(2, 2))
+        self.assertEqual(projection["decoded"]["value"]["value"], [1, 2, 3, 4])
+        self.assertEqual(projection["decoded"]["value"]["dimensions"], (2, 2))
+        self.assertTrue(projection["preservation"]["dimensions"])
+        zero = svc.project_row_sample(1, timestamp_seconds=0)
+        self.assertEqual(zero["source_timestamp_iso"], "1970-01-01T00:00:00.0000000Z")
+        self.assertEqual(zero["decoded"]["source_timestamp"], ticks_from_unix(0))
+
+    def test_value_domain_refusals(self):
+        for reason, call in (("VALUE_OUT_OF_RANGE", lambda: svc.project_row_sample(65536)),
+                             ("VALUE_OUT_OF_RANGE", lambda: svc.project_row_sample(-1)),
+                             ("VALUE_NOT_INTEGER", lambda: svc.project_row_sample("4223")),
+                             ("ARRAY_LENGTH_BOUNDS", lambda: svc.project_row_sample([1] * 70000,
+                                                                                    array=True))):
+            with self.assertRaises(OpcuaRefusal) as caught:
+                call()
+            self.assertEqual(caught.exception.reason, reason)
+
+    def test_unregistered_namespace_refuses(self):
+        row = svc.ledger_row()
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.selector_node_id(row, namespace=7)
+        self.assertEqual(caught.exception.reason, "NAMESPACE_UNREGISTERED")
+        self.assertIn("7", str(caught.exception))
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.register_namespace(7, "http://example.invalid/UA")
+        self.assertEqual(caught.exception.reason, "NAMESPACE_URI_INVALID")
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.register_namespace(0, "urn:zarc-labs:other")
+        self.assertEqual(caught.exception.reason, "NAMESPACE_RESERVED")
+        self.assertEqual(svc.register_namespace(2, svc.ZARC_NAMESPACE_URI)["declaration"],
+                         "ZARC_SYNTHETIC_NAMESPACE")
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.register_namespace(2, "urn:zarc-labs:conflict")
+        self.assertEqual(caught.exception.reason, "NAMESPACE_CONFLICT")
+        svc.REGISTERED_NAMESPACES[2] = svc.ZARC_NAMESPACE_URI
+
+    def test_unit_law(self):
+        row = svc.ledger_row()
+        self.assertEqual(row["unit"], "1")
+        self.assertEqual(svc.unit_factor(row["unit"], row["unit"]), Decimal(1))
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.unit_factor(row["unit"], "km/h")
+        self.assertEqual(caught.exception.reason, "UNIT_CONVERSION_REFUSED")
+
+    def test_datatype_outside_the_builtin_table_names_the_type(self):
+        for name in ("float16", "duration", "void", "XmlElement", "Structure"):
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.data_type_id(name)
+            self.assertEqual(caught.exception.reason, "DATATYPE_UNSUPPORTED")
+            self.assertIn(name, str(caught.exception))
+        self.assertEqual(svc.data_type_id("uint16")["identifier"], 5)
+        self.assertEqual(svc.data_type_id("Boolean")["identifier"], 1)
+
+    def test_read_exchange_survives_chunking(self):
+        exchange = svc.project_row_read_exchange(4223, "valid", request_handle=11, maximum_chunk=8)
+        self.assertGreater(exchange["chunk_count"], 1)
+        self.assertTrue(exchange["body_matches"])
+        self.assertEqual(exchange["decoded_result"]["value"]["value"], 4223)
+        self.assertEqual(exchange["decoded_result"]["value"]["type_name"], "UInt16")
+        self.assertEqual(exchange["decoded_result"]["status"]["class"], "good")
+        self.assertEqual(exchange["request_id"], 11)
+        self.assertEqual(exchange["secure_channel"], "NOT_IMPLEMENTED")
+        self.assertEqual(exchange["acceptance"], "NOT RUN")
+
+    def test_ledger_still_holds_the_ceiling(self):
+        ceiling = svc.ledger_ceiling()
+        self.assertEqual(ceiling["row_evidence_tier"], "DECLARATION")
+        self.assertEqual(ceiling["row_binding_surface"], "ABSENT")
+        self.assertFalse(ceiling["implementation_present"])
+        self.assertEqual(ceiling["status"], "REFUSED")
+        self.assertEqual(ceiling["reason"], "INTEROP_UNSUPPORTED")
+
+
+class NodeIdDecodingBridge(unittest.TestCase):
+    """The primitives are reachable through the service module without a second codec."""
+
+    def test_service_reexports_are_the_same_objects(self):
+        self.assertIs(svc.OpcuaRefusal, OpcuaRefusal)
+        self.assertIs(svc.Cursor, Cursor)
+        self.assertIs(svc.node_id, node_id)
+        self.assertEqual(minimal_node_id_encoding(node_id(0, 4)), "two_byte")
+        self.assertEqual(decode_node_id(Cursor(encode_node_id(node_id(0, 4))))[0]["identifier"], 4)
+
+    def test_two_byte_decoded_through_the_service_reexports(self):
+        record, report = decode_node_id(Cursor(encode_node_id(node_id(0, 4))))
+        self.assertEqual(record["encoding"], "two_byte")
+        self.assertTrue(report["minimal"])
+        self.assertEqual(report["namespace_index_width"], "implicit_zero")
+
+
+if __name__ == "__main__":
+    unittest.main()
