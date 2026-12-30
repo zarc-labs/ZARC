@@ -659,6 +659,46 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   approval, and the earlier entry's "Verification boundary" sentence — that its outcome was never observed —
   remains true of that entry.
 
+- **Three pinned ledgers had gone stale against the tree, and each was repaired by the rule its own
+  tool states, dated 2026-12-30.** All three gates were red on `main` at `e4e6099c3` — measured in a
+  detached worktree at that commit, where `test_raise_message_census`, `test_identity_grammar_census`
+  and `test_runtime_include_direction` fail with the same assertions as here, so this is tree currency
+  and not a regression introduced by the work around it.
+  **Raise-message census:** recorded ceiling 273 against a measured reachable population of 274. The
+  274th site was enumerated, not guessed: the census was listed site by site with the module's own
+  `reachable_modules()` and `unactionable()` at `635af2681` (273) and at this branch (274), and the
+  single new row was `src/engineering/pipeline/generate_implementation_register.py:91`, the bare
+  message `unterminated CMake block` that arrived with `c93f3af18` ("wip(#1857): make compiled C
+  suites nameable as RTM unit selectors"). The ceiling was not moved. The message now names the line
+  the block opens at and the closer the reader has to add, which is the shape the module's own rule
+  treats as actionable (a colon, a quoted value, a remediation cue), and the population is 273 again —
+  equal to the number that was already recorded.
+  **Identity-grammar census:** 27 distinct grammars over 74 sites against a record of 26 over 73, and
+  20 unreviewed against 19. The newcomer is `[A-Za-z0-9_][A-Za-z0-9_.+-]*` at
+  `src/engineering/pipeline/generate_implementation_register.py:282` (`validated_ctest_selectors`),
+  from the same `c93f3af18`. It is entered in the register labelled `unreviewed` — the vocabulary's
+  honest label, "no record found; the divergence is a decision someone still has to make" — with its
+  origin commit, its site and the fact that it is the second unbounded grammar in the census, in the
+  style of the entry that already records `[A-Za-z0-9._/-]+`. No equality was loosened: the three
+  pinned counts still assert exact equality, and the test that refuses an unattributed grammar passes
+  because the grammar is now attributed rather than ignored.
+  **Runtime `#include` direction:** three pinned per-layer counts had drifted — `contract-api`
+  `contract_api` 99 → 100, `host-applications` 10 → 11, `host-test-harness` 110 → 111 — measured by
+  `python -m engineering.tooling.architecture.runtime_include_direction`, which printed `FAIL (308
+  sources, 520 includes)` with exactly those three `MODEL {"state": "class count drift", ...}` rows and
+  prints `PASS` now. The cause is the native log wire header arriving: `include/zarc/native_log_wire.h`
+  in `6546b6760`, included by `src/runtime/core/applications/p01-network/src/main.c:15` in `f0913b875`
+  and by `src/runtime/core/tests/test_core.c:3` in `b7a5d0e49`. The model file's own
+  `expect_classes_note` defines the correct action — "a change in one is a reviewable model diff, not a
+  silent drift" — and the diff is only the three counts: no layer's roots, forbidden classes,
+  forbidden reasons or exceptions changed, and none of the three new includes is a forbidden class in
+  its layer, which the same `--check` run would have reported as a `VIOLATION`.
+  **Verification boundary:** these are the repository's own instruments, run at this revision; the
+  verdict for the legs that host them is the next consolidated run on `main`. The remaining two
+  currency rows in that family — the skip budget and the assessment-pin drift ledger — are recorded in
+  their own entries rather than folded into this one. No reviewer, approval or acceptance is
+  recorded by this entry.
+
 ## [6.0.0] - 2026-12-29
 
 The owner directive of 2026-12-27 names this release: "put a final 6.0.0 version of zarc and
