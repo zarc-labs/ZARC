@@ -54,6 +54,7 @@ import subprocess
 import sys
 
 from engineering.local_exchange.serialization import sha256_bytes
+from engineering.tooling import run_bounded
 from engineering.tooling.pipeline.verify_assessment_pins import clean_checkout
 
 # Reused, not restated: the reached surface is computed by the same derivation the
@@ -93,6 +94,16 @@ NOT_EVIDENCE_OF = ["review", "re-test", "re-qualification", "re-verification",
                    "acceptance", "certification", "readiness"]
 
 
+class SurfacePinRefusal(RuntimeError):
+    """A git probe this register depends on did not answer.
+
+    Distinct from a refusal to *write*: this is the case where the derivation itself cannot
+    be trusted, so neither `--check` nor `--write` may report anything about the bytes. It
+    exists so a hung `git` is never read as "no committed blob" (which would invent a
+    divergence) or as "no divergence" (which would invent a clean).
+    """
+
+
 def derive_surface(root):
     """The reached automation surface as `(direct, reached, nested)` filename sets.
 
@@ -124,9 +135,21 @@ def surface_digests(root, reached):
 
 
 def committed_blob(root, relative):
-    """The bytes committed at HEAD for a repository-relative path; None if unreadable."""
-    proc = subprocess.run(["git", "cat-file", "blob", "HEAD:" + relative],
-                          cwd=str(root), capture_output=True, check=False)
+    """The bytes committed at HEAD for a repository-relative path; None if unreadable.
+
+    `None` means git answered "there is no such blob here", which is not the same answer as
+    "git did not reply". The second one is a refusal: a probe that hangs would otherwise be
+    read as a missing blob, and `--check` would report a divergence the tree does not have
+    while `--write` would refuse a checkout that is actually fine. Both are wrong in the
+    direction that costs trust, so the unbounded call is gone and a timeout raises.
+    """
+    try:
+        proc = run_bounded(["git", "cat-file", "blob", "HEAD:" + relative],
+                           cwd=str(root), capture_output=True, check=False)
+    except subprocess.TimeoutExpired as expired:
+        raise SurfacePinRefusal(
+            f"git cat-file for {relative} did not answer within "
+            f"{expired.timeout}s; the automation surface pin is unknown, not clean") from expired
     if proc.returncode != 0:
         return None
     return proc.stdout
@@ -149,8 +172,17 @@ def byte_divergences(root, relatives):
     exist.
     """
     root = Path(root)
-    probe = subprocess.run(["git", "rev-parse", "--is-inside-work-tree"],
-                           cwd=str(root), capture_output=True, check=False)
+    try:
+        probe = run_bounded(["git", "rev-parse", "--is-inside-work-tree"],
+                            cwd=str(root), capture_output=True, check=False)
+    except subprocess.TimeoutExpired as expired:
+        # Deliberately a refusal and not the `return []` below. A non-zero answer means this
+        # root has no git identity, so there is nothing to compare and no finding is owed. A
+        # hang means the question was never answered, and answering it with "no divergences"
+        # is exactly the silent-clean shape this register exists to prevent.
+        raise SurfacePinRefusal(
+            "git could not confirm a work tree within "
+            f"{expired.timeout}s; byte divergence is unmeasured, not absent") from expired
     if probe.returncode != 0 or probe.stdout.strip() != b"true":
         return []
     findings = []
