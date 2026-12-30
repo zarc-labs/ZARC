@@ -2,15 +2,15 @@
   "declared": {
     "EXPECTED_FAILURE": 2,
     "SKIP_CALL": 81,
-    "SKIP_CONDITION": 120,
+    "SKIP_CONDITION": 124,
     "SKIP_DECORATOR": 1
   },
-  "declared_total": 204,
-  "files_with_skips": 117,
-  "measured_at": "8d5adbc82129458401821549b1483db39bc3d273",
+  "declared_total": 208,
+  "files_with_skips": 118,
+  "measured_at": "21d79fad36e776b738919d6263116887d5b2ee3c",
   "measurement": {
     "AVAILABLE": 3,
-    "CC": 12,
+    "CC": 14,
     "HAS_PROTO": 4,
     "hasattr(os, 'openpty')": 3,
     "hasattr(socket, 'AF_UNIX')": 4,
@@ -22,7 +22,7 @@
     "shutil.which('openssl')": 3,
     "sys.platform == 'win32'": 14
   },
-  "measurement_revision": "8d5adbc82129458401821549b1483db39bc3d273",
+  "measurement_revision": "21d79fad36e776b738919d6263116887d5b2ee3c",
   "policy": "Ceilings on the declared skip surface of tests/, measured from the source by engineering.tooling.quality.skip_budget. A ceiling may fall and may not rise; adding a skip means recording why it is unavoidable here, never editing this file to match a new skip. Dominant conditions are tool availability and host platform rather than product state, which is why the population is bounded rather than accepted.",
   "recorded_additions": {
     "SKIP_CALL_70": {
@@ -112,6 +112,15 @@
       "reason": "Platform shape and vendor-runtime presence, both already recorded classes. test_communication_uart.py:164 guards UartServiceInteroperability, which opens a real PTY pair through os.openpty and has no Windows equivalent; test_service_ipc.py:281 guards UnixNamespaceTests, whose refusal contract is about abstract/private AF_UNIX namespace paths that this interpreter does not implement; test_typed_observation.py:218 guards ProtobufDocumentInteroperability, which needs the protobuf runtime to build the reference peer bytes it decodes. All three measure the same capability the recorded os.name == 'posix' family measures.",
       "recorded": "2026-12-29",
       "suppresses_failure": "No. The two interpreter-capability guards cannot fire on the provisioned Linux legs (AF_UNIX and openpty both exist there), and the protobuf guard was checked for real rather than assumed: `python -m unittest -v tests.simulation.test_typed_observation` runs 14 tests, OK, skipped=0 on this host, so HAS_PROTO is true here and ProtobufDocumentInteroperability executes and passes -- the new ceiling entry records a guard that is not even taken on the measuring host. Origin commits 52ac75c31, 6baa2fe55 and 94d09df21 are test-only additions and none edits or deletes a pre-existing assertion."
+    },
+    "SKIP_CONDITION_124": {
+      "condition": "@unittest.skipUnless on host toolchain or kernel capability: CC (shutil.which('cc')); EXCHANGE_CAPABLE = CONSTANTS_PRESENT and INTERFACE_READY and _kernel_creates_can_sockets()",
+      "file": "tests/test_md_d1_runtime_hardening.py:757 and :764 (class OrphanModuleRegressionPairTests); tests/simulation/test_oaif6_can_binding_virtual.py:465 and :484 (class LiveVcanExchangeTests), line numbers at this revision",
+      "measured": "120 -> 124. The population was enumerated with the module's own declared_census(per_file) rather than by keyword grep: at 6175f48ad (the commit that recorded 120) the states are {EXPECTED_FAILURE: 2, SKIP_CALL: 82, SKIP_CONDITION: 120, SKIP_DECORATOR: 1} total 205, and at 21d79fad36e776b738919d6263116887d5b2ee3c they are {EXPECTED_FAILURE: 2, SKIP_CALL: 81, SKIP_CONDITION: 124, SKIP_DECORATOR: 1} total 208 over 118 files. Exactly two files moved: tests/test_md_d1_runtime_hardening.py 12 -> 14, and tests/simulation/test_oaif6_can_binding_virtual.py, which did not exist at the recorded revision and arrives with 2. The +1 file count is that same module, which is why files_with_skips moves 117 -> 118. SKIP_CALL 82 -> 81 in the same window is already accounted for by SKIP_CALL_82_RETIREMENT_2026-12-29. top_conditions moves with the additions and is re-published from the tool's own counter rather than typed: CC 12 -> 14; the other eleven guard groups are unchanged, including shutil.which('cc') at 14.",
+      "provenance": "DEEPREVIEW_NATIVE_GREEN_2026-12-30",
+      "reason": "Both classes are the already-recorded dominant families, not product state. The two OrphanModuleRegressionPairTests cases compile and run the broker-quota and model-deploy C suites through the host C compiler; with no compiler there is no binary to execute, which is the same tool-availability class as the recorded shutil.which('cc') group. The two LiveVcanExchangeTests cases need a kernel SocketCAN stack and a provisioned CAN FD link, which this host's interpreter does not have; their SKIP_REASON states the three probes it checked and adds 'until this case runs, the VIRTUAL_WIRE_EVIDENCE tier is not earned', so the skip is a recorded absence of evidence rather than a claim of coverage.",
+      "recorded": "2026-12-30",
+      "suppresses_failure": "Partly, and measured rather than assumed. On this host `python -m unittest -v tests.test_md_d1_runtime_hardening.OrphanModuleRegressionPairTests` runs 4 tests, OK, skipped=0 -- cc resolves to the WinLibs mingw64 wrapper here, so those two guards do not fire and the two new tests execute and pass. `tests.simulation.test_oaif6_can_binding_virtual.LiveVcanExchangeTests` runs 2 tests, OK (skipped=2) with the reason naming constants present=False, interface vcan-zarc ready=False, kernel AF_CAN probe=False. On the Linux legs the second pair is the exact fixture that commit a37eea1ee provisions in three more jobs, so those two declared skips are expected to become executions there rather than stay cheap. Origin commits 3c94fbb71 ('test(core): make the Python gate the executor of two orphan C suites') and adb92222b ('test(oaif6): drive the virtual CAN exchange instead of citing it') are test-only additions: neither edits, deletes or skips a pre-existing assertion, and the ceiling is a record of what they declare, not an admission that skipping is correct."
     }
   },
   "recorded_retirements": {

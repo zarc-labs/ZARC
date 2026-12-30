@@ -699,6 +699,36 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   their own entries rather than folded into this one. No reviewer, approval or acceptance is
   recorded by this entry.
 
+- **The skip budget was re-recorded as a ledger act, with the four new guards enumerated, dated
+  2026-12-30.** `src/engineering/tooling/quality/skip-budget.json` held `SKIP_CONDITION: 120` while the
+  suite declared 124, so both `test_skip_budget` assertions failed: the ceiling-equals-census one and
+  the whole-suite bounds one. The file's `policy` says a ceiling "may fall and may not rise; adding a
+  skip means recording why it is unavoidable here, never editing this file to match a new skip", so the
+  recording came first and the number last, in `recorded_additions.SKIP_CONDITION_124`, in the form the
+  nine existing entries already use (`SKIP_CONDITION_111/113/117/120` each raised it the same way).
+  Which four sites, enumerated rather than estimated: `skip_budget.declared_census(tests)` was run at
+  `6175f48ad` — the commit that recorded 120 — and at this revision, and `per_file` was diffed. Two
+  files moved: `tests/test_md_d1_runtime_hardening.py` 12 → 14, the two `OrphanModuleRegressionPairTests`
+  cases at `:757` and `:764` that compile and run the broker-quota and model-deploy C suites through
+  `shutil.which('cc')` (added by `3c94fbb71`), and `tests/simulation/test_oaif6_can_binding_virtual.py`,
+  which did not exist at the recorded revision and arrives with two `EXCHANGE_CAPABLE` guards at `:465`
+  and `:484` in `LiveVcanExchangeTests` (added by `adb92222b`). That second file is also the whole of
+  `files_with_skips` 117 → 118. `measurement.CC` moves 12 → 14 with them and the other eleven guard
+  groups are unchanged; `SKIP_CALL` 82 → 81 in the same window was already retired by
+  `SKIP_CALL_82_RETIREMENT_2026-12-29`.
+  **The guards were checked for what they hide before being admitted, not after.** On this host
+  `OrphanModuleRegressionPairTests` runs 4 tests, OK, skipped=0 — a host compiler exists here, so those
+  two guards do not fire and the tests execute. `LiveVcanExchangeTests` runs 2 tests, OK (skipped=2),
+  and its own reason string states the three probes that failed. Those two are precisely the cases the
+  same day's workflow change makes executable on Linux, because the leg now provisions `vcan-zarc`, so
+  this entry records declared skips that the next consolidated run should convert into executions rather
+  than keep as coverage. `declared_total` is 208, `measurement_revision` and `measured_at` are
+  `21d79fad36e776b738919d6263116887d5b2ee3c`, and `test_skip_budget` passes 11 tests here — including the
+  assertion that re-derives the ceilings by archiving `tests/` at the revision the record itself names,
+  which is what makes the citation auditable instead of merely plausible. No product-state skip was
+  admitted: both classes are tool availability and kernel capability, the two families the policy names
+  as dominant. No reviewer, approval or acceptance is recorded by this entry.
+
 ## [6.0.0] - 2026-12-29
 
 The owner directive of 2026-12-27 names this release: "put a final 6.0.0 version of zarc and
