@@ -78,6 +78,25 @@ python -m http.server 8760 --bind 127.0.0.1 --directory build/requirements-site
 # Open http://127.0.0.1:8760/
 ```
 
+## Explore the Genesis virtual-lab scenario records
+
+With the source checkout and the Python path above, inspect the lab surface and one
+committed scenario without installing an emulator:
+
+```bash
+python simulation/virtual-lab/surface_report.py
+python simulation/virtual-lab/surface_report.py --scenario SCN-FUNC-002
+python simulation/virtual-lab/surface_report.py --snapshot SCN-FUNC-002 --snapshot-document
+```
+
+The two option names select the same scenario. The first snapshot lists its parameter
+identity; the second emits its digest document. These are descriptive records only,
+not simulated vehicle runs. Check the separate operation, terminal result, provider
+health and frontend display axes before using any report as engineering evidence.
+Continue to the [OAIF Genesis demonstration](../oaif-consumption.md#genesis-demonstration-edition-2026-12-28)
+for the separately provisioned candidate contract exercise. These commands do not
+establish installation, native execution or product acceptance.
+
 ## Understanding the Baseline Status
 
 **Critical**: This is a development baseline, not an approved product.

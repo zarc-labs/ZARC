@@ -566,6 +566,14 @@ class ConsumerReachabilityTests(unittest.TestCase):
         code, _, err = self.run_cli(["--compare", "missing-a.json", "missing-b.json"])
         self.assertEqual(code, 2)
 
+    def test_documented_snapshot_alias_preserves_scenario_output(self):
+        for suffix in ([], ["--snapshot-document"]):
+            with self.subTest(suffix=suffix):
+                canonical = self.run_cli(["--scenario", PARENT, *suffix])
+                alias = self.run_cli(["--snapshot", PARENT, *suffix])
+                self.assertEqual(canonical[0], 0)
+                self.assertEqual(alias, canonical)
+
     def test_a_draft_is_validated_without_being_written(self):
         directory = Path(tempfile.mkdtemp(prefix="zarc-genesis2-draft-"))
         try:
