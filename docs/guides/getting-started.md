@@ -2,6 +2,22 @@
 
 This guide helps new contributors and external reviewers navigate the ZARC repository effectively.
 
+## Two ways to be here
+
+Everything below this heading is the **source checkout**: a `git clone` of the full history, the
+repository documents on disk, and `PYTHONPATH` pointed at the tree. That is what every command in this
+guide is, and it is what the verification gates need.
+
+The other way is the **installed distribution**, `pip install zarc-engineering`, which ships the
+`engineering` and `website` Python packages and the `zarc` console command and nothing else. It is not
+a shorter route to the commands below. Measured on 2026-12-31 by running every command an installed
+`zarc list` advertises from a clean environment outside any repository: **2 of 139 completed** — the
+offline OAIF authority read — while 40 raised tracebacks against paths they mistook for a repository
+root. So: contribute from a checkout, run the gates from a checkout, and read
+[Installation and supported surface](installation.md) before treating an installed wheel as a way to
+verify anything. The wheel exists, it installs and uninstalls cleanly, and its supported surface is
+narrow and deliberate.
+
 ## Prerequisites
 
 - **Git** for version control

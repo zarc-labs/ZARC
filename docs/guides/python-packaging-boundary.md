@@ -310,6 +310,39 @@ distribution and asserts:
    material distributed under the original MIT grant; it is not an installed
    source package or an additional import surface.
 
+   Dated measurement 2026-12-31 (this revision, `python -m build` with the declared
+   `setuptools==84.2.1` resolved in an isolated environment, Windows 11 AMD64): the
+   archive holds 1 042 files — `src/engineering` 743, `src/website` 16, `tests` 270
+   (all top-level `tests/*.py`, zero nested), and **zero** files under `src/runtime`,
+   `docs`, `simulation`, `interfaces`, `docker`, `.github` or the repository-root
+   `website`. The excluded-tree rows above are therefore accurate as stated. The
+   allowance sentence is not complete: the sdist additionally carries `README.md`,
+   `pyproject.toml`, a generated `setup.cfg` and the generated
+   `src/zarc_engineering.egg-info/` directory (6 files). None of those is an import
+   surface and none is installed — the wheel built alongside it holds no egg-info at
+   all — but "nothing beyond the documented allowance" overstates the check. The
+   archive is build metadata plus source, not a distribution of the repository.
+
+## What being installed buys, measured
+
+Being in the wheel and being runnable from the wheel are different claims, and only the second one
+matters to a person who installed the product. Running every command that the installed `zarc list`
+prints, from a clean environment with the working directory outside any checkout: **2 of 139 complete**
+(`oaif authority`, `oaif contract`), 1 issues the designed checkout refusal (`requirements verify`),
+40 raise a raw traceback, 73 fall out as argument-usage errors whose required arguments name
+repository files, and the remaining 23 fail against a site-packages path that they mistake for a
+repository root. `zarc --version`, `zarc --help`, `zarc list` and plain `import engineering` /
+`import website` are correct, and `zarc doctor` reports `UNKNOWN python: {"declared": null}` because
+it reads `requires-python` out of a `pyproject.toml` no wheel ships.
+
+This is the boundary the description at `pyproject.toml:70` asserts, and it is why the two commands
+that do work are the two whose required bytes are declared as package data. `zarc list` does not
+label its entries, so it is a catalogue of the checkout surface reached through an installed
+dispatcher, not an installed-capability list. The census, the per-outcome counts and the clean
+install/uninstall record are in `docs/verification/clean-install-2026-12-31.json`; the user-facing
+statement of the supported surface, its operating systems and architectures, its install and removal
+procedure and its limitations is [Installation and supported surface](installation.md).
+
 The gate deletes stale `build/lib` and egg-info output before each build.
 `bdist_wheel` archives whatever is under `build/lib`, so a module left by an
 earlier build would otherwise still look installed after its package marker was
