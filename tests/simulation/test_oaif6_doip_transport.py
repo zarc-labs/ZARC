@@ -1,0 +1,497 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Tests for the ZARC DoIP-shaped transport codec and route state machine.
+
+Every exchange runs in-process: encode, decode, and two local kernel sockets created
+with ``socket.socketpair()`` (the announcement leg additionally uses a datagram pair).
+Nothing here claims interoperability with a real DoIP stack; the wire vectors below are
+hand-computed from this module's own wave-brief type table and pinned as literals. All
+VINs, GTs, addresses and OEM bytes in this file are synthetic test values named as such.
+"""
+from __future__ import annotations
+
+import socket
+import unittest
+
+from engineering.integration.oaif.edition6_interop_ledger import load_ledger
+from engineering.simulation.oaif6_doip_transport import (
+    DoipConnection,
+    DoipRefusal,
+    DoipStreamReader,
+    PROTOCOL_VERSION,
+    build_header,
+    decode_keyed_diagnostic,
+    decode_message,
+    edition6_key,
+    encode_keyed_diagnostic,
+    encode_message,
+    message_activation_request,
+    message_activation_response,
+    message_alive_check_request,
+    message_alive_check_response,
+    message_announcement_request,
+    message_diagnostic,
+    message_diagnostic_ack,
+    message_diagnostic_negative_ack,
+    message_diagnostic_positive_ack,
+    message_error,
+    message_identification_request,
+    message_vehicle_announcement,
+    parse_header,
+    pump_socket,
+    TYPE_SHAPES,
+)
+
+# Synthetic values, deliberately named. VIN "W1VSYNTH6KA000001" is a fixture string,
+# 17 characters of the pinned shape; it is not and must not be read as a real vehicle.
+SYNTHETIC_VIN = "W1VSYNTH6KA000001"
+SYNTHETIC_GT = b"\x0a\x14\x1e"
+ENTITY_ADDRESS = 0x0028
+TESTER_ADDRESS = 0x0E80
+SECOND_TESTER_ADDRESS = 0x0E81
+ECU_TARGET = 0x0F43
+# Opaque to this lane: the byte pair is only a carrier; the UDS lane owns meaning.
+OPAQUE_USER_DATA = b"\x3e\x00"
+
+
+def refusal_reason(callable_value):
+    """Run a call that must raise DoipRefusal and return the raised refusal."""
+    try:
+        callable_value()
+    except DoipRefusal as refusal:
+        return refusal
+    raise AssertionError("expected DoipRefusal was not raised")
+
+
+def make_connection(transport="tcp", clock_box=None, alive_check_seconds=50.0,
+                    ack_timeout_seconds=2.0, allowed_targets=None):
+    return DoipConnection(entity_address=ENTITY_ADDRESS, vin=SYNTHETIC_VIN, gt=SYNTHETIC_GT,
+                          allowed_targets=allowed_targets if allowed_targets is not None
+                          else {ECU_TARGET},
+                          transport=transport, alive_check_seconds=alive_check_seconds,
+                          ack_timeout_seconds=ack_timeout_seconds,
+                          clock=(lambda: clock_box[0]) if clock_box is not None else None)
+
+
+def activate(connection, tester=TESTER_ADDRESS, now=None, oem=b"\x11\x22\x33\x44"):
+    raw = message_activation_request(0x00, tester, oem)
+    return connection.handle(decode_message(raw), now=now)
+
+
+class TestHeaderLaw(unittest.TestCase):
+    def test_inverse_byte_law_and_header_shape(self):
+        self.assertEqual(build_header(0x0005, 9), b"\x02\xfd\x00\x05\x00\x00\x00\x09")
+        parsed = parse_header(b"\x02\xfd\x00\x05\x00\x00\x00\x09")
+        self.assertEqual(parsed, {"version": PROTOCOL_VERSION, "inverse": 0xFD,
+                                  "payload_type": 0x0005, "payload_length": 9})
+
+    def test_version_mismatch_reports_both_values(self):
+        refusal = refusal_reason(lambda: parse_header(b"\x03\xfc\x00\x01\x00\x00\x00\x00"))
+        self.assertEqual(refusal.reason, "VERSION_MISMATCH")
+        self.assertIn("0x03", str(refusal))
+        self.assertIn("0x02", str(refusal))
+
+    def test_inverse_byte_inconsistency_refused(self):
+        refusal = refusal_reason(lambda: parse_header(b"\x02\xfe\x00\x01\x00\x00\x00\x00"))
+        self.assertEqual(refusal.reason, "HEADER_INVERSE_MISMATCH")
+
+    def test_header_size_refused(self):
+        refusal = refusal_reason(lambda: parse_header(b"\x02\xfd\x00"))
+        self.assertEqual(refusal.reason, "HEADER_SIZE")
+
+    def test_unknown_payload_type_refused(self):
+        refusal = refusal_reason(lambda: parse_header(b"\x02\xfd\x12\x34\x00\x00\x00\x00"))
+        self.assertEqual(refusal.reason, "UNKNOWN_PAYLOAD_TYPE")
+        self.assertIn("0x1234", str(refusal))
+
+    def test_length_disagreeing_with_buffer_refused(self):
+        short = message_activation_request(0x00, TESTER_ADDRESS, b"\x00" * 4)
+        refusal = refusal_reason(lambda: decode_message(short[:12]))
+        self.assertEqual(refusal.reason, "PAYLOAD_LENGTH_MISMATCH")
+
+    def test_encode_rejects_shape_violations(self):
+        refusal = refusal_reason(lambda: encode_message(0x0006, b"\x00" * 8))
+        self.assertEqual(refusal.reason, "PAYLOAD_SHAPE")
+        refusal = refusal_reason(lambda: build_header(0x7777, 0))
+        self.assertEqual(refusal.reason, "UNKNOWN_PAYLOAD_TYPE")
+
+
+class TestExactWireVectors(unittest.TestCase):
+    """Hand-computed bytes, pinned so the codec is tested rather than self-consistent."""
+
+    def test_identification_request_vector(self):
+        self.assertEqual(message_identification_request(),
+                         b"\x02\xfd\x00\x01\x00\x00\x00\x00")
+
+    def test_routing_activation_request_vector(self):
+        expected = (b"\x02\xfd\x00\x05\x00\x00\x00\x09"  # header, 9-byte payload
+                    b"\x00"                              # activation type default
+                    b"\x0e\x80"                          # tester 0x0E80
+                    b"\x00\x00"                          # reserved zero
+                    b"\x00\x00\x00\x00")                 # oem data
+        self.assertEqual(message_activation_request(0x00, TESTER_ADDRESS, b"\x00\x00\x00\x00"),
+                         expected)
+
+    def test_routing_activation_response_vector(self):
+        expected = (b"\x02\xfd\x00\x06\x00\x00\x00\x09"
+                    b"\x00\x28"                          # entity 0x0028
+                    b"\x0e\x80"                          # tester 0x0E80
+                    b"\x00"                              # requested type
+                    b"\x10"                              # accepted
+                    b"\x00\x00\x00")                     # reserved
+        self.assertEqual(message_activation_response(ENTITY_ADDRESS, TESTER_ADDRESS, 0x00, 0x10),
+                         expected)
+
+    def test_diagnostic_message_vector(self):
+        expected = (b"\x02\xfd\x00\x03\x00\x00\x00\x07"
+                    b"\x0e\x80\x0f\x43"                  # SA -> TA
+                    b"\x01"                              # ack required
+                    b"\x3e\x00")                         # opaque bytes
+        self.assertEqual(message_diagnostic(TESTER_ADDRESS, ECU_TARGET, OPAQUE_USER_DATA, True),
+                         expected)
+
+    def test_alive_check_vectors(self):
+        self.assertEqual(message_alive_check_request(TESTER_ADDRESS),
+                         b"\x02\xfd\x00\x07\x00\x00\x00\x02\x0e\x80")
+        self.assertEqual(message_alive_check_response(ENTITY_ADDRESS),
+                         b"\x02\xfd\x00\x08\x00\x00\x00\x02\x00\x28")
+
+    def test_vehicle_announcement_vector(self):
+        vin_bytes = b"W1VSYNTH6KA000001"  # synthetic, pinned 17-char shape
+        self.assertEqual(len(vin_bytes), 17)
+        expected = (b"\x02\xfd\x00\x02\x00\x00\x00\x16"   # 22-byte payload
+                    + vin_bytes + b"\x0a\x14\x1e" + b"\x00\x28")
+        self.assertEqual(message_vehicle_announcement(SYNTHETIC_VIN, SYNTHETIC_GT, ENTITY_ADDRESS),
+                         expected)
+
+    def test_ack_and_error_vectors(self):
+        self.assertEqual(message_diagnostic_ack(ENTITY_ADDRESS, TESTER_ADDRESS, 0x00),
+                         b"\x02\xfd\x00\x04\x00\x00\x00\x05\x00\x28\x0e\x80\x00")
+        self.assertEqual(message_diagnostic_positive_ack(TESTER_ADDRESS, ENTITY_ADDRESS),
+                         b"\x02\xfd\x40\x01\x00\x00\x00\x04\x0e\x80\x00\x28")
+        self.assertEqual(message_diagnostic_negative_ack(TESTER_ADDRESS, ENTITY_ADDRESS, 0x02),
+                         b"\x02\xfd\x40\x04\x00\x00\x00\x05\x0e\x80\x00\x28\x02")
+        self.assertEqual(message_error(0x02, TESTER_ADDRESS),
+                         b"\x02\xfd\x00\x09\x00\x00\x00\x03\x02\x0e\x80")
+
+
+class TestRoundTrip(unittest.TestCase):
+    def test_every_type_round_trips(self):
+        samples = {
+            0x0000: message_announcement_request(),
+            0x0001: message_identification_request(),
+            0x0002: message_vehicle_announcement(SYNTHETIC_VIN, SYNTHETIC_GT, ENTITY_ADDRESS),
+            0x0003: message_diagnostic(TESTER_ADDRESS, ECU_TARGET, OPAQUE_USER_DATA, True),
+            0x0004: message_diagnostic_ack(ENTITY_ADDRESS, TESTER_ADDRESS),
+            0x0005: message_activation_request(0x00, TESTER_ADDRESS, b"\xab\xcd\xef\x01"),
+            0x0006: message_activation_response(ENTITY_ADDRESS, TESTER_ADDRESS, 0x00, 0x10),
+            0x0007: message_alive_check_request(TESTER_ADDRESS),
+            0x0008: message_alive_check_response(ENTITY_ADDRESS),
+            0x0009: message_error(0x00),
+            0x4001: message_diagnostic_positive_ack(TESTER_ADDRESS, ENTITY_ADDRESS),
+            0x4004: message_diagnostic_negative_ack(TESTER_ADDRESS, ENTITY_ADDRESS, 0x01),
+        }
+        self.assertEqual(sorted(samples), sorted(TYPE_SHAPES))
+        for payload_type, raw in samples.items():
+            decoded = decode_message(raw)
+            self.assertEqual(decoded["payload_type"], payload_type)
+            self.assertEqual(decoded["payload"], raw[8:])
+            self.assertEqual(encode_message(payload_type, decoded["payload"]), raw)
+
+    def test_opaque_user_data_survives_byte_for_byte(self):
+        for user_data in (b"\x22\xf1\x00\x55", b"\x00", bytes(range(64))):
+            decoded = decode_message(message_diagnostic(TESTER_ADDRESS, ECU_TARGET, user_data, False))
+            self.assertEqual(decoded["user_data"], user_data)
+            self.assertNotIn("uds_service", decoded)
+            self.assertEqual(decoded["user_data_scope"], "USER_DATA_OPAQUE_NO_UDS_PARSING")
+
+
+class TestVinGtLaw(unittest.TestCase):
+    def test_vin_shape_refusals(self):
+        for bad in ("W1VSYNTH6KA00001",           # 16 chars
+                    "W1VSYNTH6KA0000012",         # 18 chars
+                    "w1vsynth6ka000001",          # lowercase
+                    "W1VSINTH6KA00000A",          # forbidden letter I
+                    "W1VSYNTH6KO00000A",          # forbidden letter O
+                    "W1VSYNTH6KQ00000A",          # forbidden letter Q
+                    "W1VSYNTH6KA00000Ä"):        # non-ASCII
+            refusal = refusal_reason(
+                lambda bad=bad: message_vehicle_announcement(bad, SYNTHETIC_GT, ENTITY_ADDRESS))
+            self.assertEqual(refusal.reason, "VIN_SHAPE")
+
+    def test_gt_length_law(self):
+        for bad in (b"\x0a\x14", b"\x0a\x14\x1e\x05", "ab"):
+            refusal = refusal_reason(
+                lambda bad=bad: message_vehicle_announcement(SYNTHETIC_VIN, bad, ENTITY_ADDRESS))
+            self.assertEqual(refusal.reason, "GT_LENGTH")
+
+    def test_announcement_decode_refuses_malformed_vin_on_wire(self):
+        raw = (b"\x02\xfd\x00\x02\x00\x00\x00\x16" + b"lowercasevin12345"
+               + b"\x00\x01\x02" + b"\x00\x28")
+        refusal = refusal_reason(lambda: decode_message(raw))
+        self.assertEqual(refusal.reason, "VIN_SHAPE")
+
+    def test_reserved_and_flag_laws(self):
+        bad_activation = (b"\x02\xfd\x00\x05\x00\x00\x00\x09"
+                          b"\x00\x0e\x80\x11\x22\x00\x00\x00\x00")
+        refusal = refusal_reason(lambda: decode_message(bad_activation))
+        self.assertEqual(refusal.reason, "RESERVED_NONZERO")
+        bad_flag = (b"\x02\xfd\x00\x03\x00\x00\x00\x06"
+                    b"\x0e\x80\x0f\x43\x02\x3e")
+        refusal = refusal_reason(lambda: decode_message(bad_flag))
+        self.assertEqual(refusal.reason, "FLAG_RANGE")
+        bad_reason = (b"\x02\xfd\x40\x04\x00\x00\x00\x05"
+                      b"\x0e\x80\x00\x28\x77")
+        refusal = refusal_reason(lambda: decode_message(bad_reason))
+        self.assertEqual(refusal.reason, "VALUE_UNNAMED")
+
+
+class TestStreamReader(unittest.TestCase):
+    def build_triple(self):
+        return (message_identification_request()
+                + message_alive_check_request(TESTER_ADDRESS)
+                + message_diagnostic(TESTER_ADDRESS, ECU_TARGET, OPAQUE_USER_DATA, False))
+
+    def test_split_header_and_multiple_messages(self):
+        reader = DoipStreamReader()
+        wire = self.build_triple()
+        got = []
+        for start in range(0, len(wire), 3):        # headers split across feeds
+            reader.feed(wire[start:start + 3])
+            got.extend(reader.pop_all())
+        self.assertEqual([m["payload_type"] for m in got], [0x0001, 0x0007, 0x0003])
+        self.assertEqual(reader.pending_bytes(), 0)
+
+    def test_partial_message_waits(self):
+        reader = DoipStreamReader()
+        reader.feed(b"\x02\xfd\x00\x03\x00\x00\x00")
+        self.assertIsNone(reader.pop())
+        reader.feed(b"\x07")
+        self.assertIsNone(reader.pop())             # header complete, payload still short
+        reader.feed(b"\x0e\x80\x0f\x43\x00\x3e\x00")
+        message = reader.pop()
+        self.assertEqual(message["payload_type"], 0x0003)
+        self.assertEqual(message["user_data"], b"\x3e\x00")
+
+    def test_socketpair_splits_header_across_kernel_reads(self):
+        entity_side, tester_side = socket.socketpair()
+        with entity_side, tester_side:
+            entity_side.settimeout(5)
+            tester_side.settimeout(5)
+            wire = self.build_triple()
+            for start in range(0, len(wire), 7):    # odd writes across the kernel buffer
+                tester_side.sendall(wire[start:start + 7])
+            reader = DoipStreamReader()
+            got = pump_socket(entity_side, reader, expect=3, chunk_size=3)
+            self.assertEqual([m["payload_type"] for m in got], [0x0001, 0x0007, 0x0003])
+
+    def test_truncated_stream_refused(self):
+        entity_side, tester_side = socket.socketpair()
+        with entity_side, tester_side:
+            entity_side.settimeout(5)
+            tester_side.sendall(message_alive_check_request(TESTER_ADDRESS)[:5])
+            tester_side.shutdown(socket.SHUT_WR)
+            refusal = refusal_reason(
+                lambda: pump_socket(entity_side, DoipStreamReader(), expect=1, chunk_size=2))
+            self.assertEqual(refusal.reason, "STREAM_TRUNCATED")
+
+
+class TestRouteStateMachine(unittest.TestCase):
+    def test_announcement_over_loopback_udp(self):
+        # Datagram leg: an in-process UDP socket bound to loopback on an ephemeral port.
+        entity_side = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        tester_side = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        with entity_side, tester_side:
+            entity_side.bind(("127.0.0.1", 0))
+            entity_side.settimeout(5)
+            tester_side.sendto(message_identification_request(), entity_side.getsockname())
+            connection = make_connection(transport="udp")
+            raw, _addr = entity_side.recvfrom(4096)
+            record = connection.handle(decode_message(raw))
+            self.assertEqual(record["kind"], "announcement_response")
+            self.assertEqual(record["bytes"],
+                             message_vehicle_announcement(SYNTHETIC_VIN, SYNTHETIC_GT,
+                                                          ENTITY_ADDRESS))
+            tester_side.sendto(record["bytes"], entity_side.getsockname())
+            echoed, _addr = entity_side.recvfrom(4096)
+            self.assertEqual(decode_message(echoed)["vin"], SYNTHETIC_VIN)
+
+    def test_diagnostic_before_activation_refused(self):
+        connection = make_connection()
+        refusal = refusal_reason(lambda: connection.handle(
+            decode_message(message_diagnostic(TESTER_ADDRESS, ECU_TARGET, OPAQUE_USER_DATA))))
+        self.assertEqual(refusal.reason, "DIAGNOSTIC_BEFORE_ACTIVATION")
+
+    def test_activation_without_tcp_refused(self):
+        connection = make_connection(transport="udp")
+        refusal = refusal_reason(lambda: connection.handle(
+            decode_message(message_activation_request(0x00, TESTER_ADDRESS, b"\x00" * 4))))
+        self.assertEqual(refusal.reason, "ACTIVATION_REQUIRES_TCP")
+
+    def test_activation_precedes_diagnostics_and_wrong_sources(self):
+        connection = make_connection()
+        record = activate(connection, now=1000.0)
+        self.assertEqual(record["kind"], "routing_activation_response")
+        self.assertEqual(connection.state, "ROUTE_ACTIVE")
+        refusal = refusal_reason(lambda: connection.handle(decode_message(
+            message_diagnostic(SECOND_TESTER_ADDRESS, ECU_TARGET, OPAQUE_USER_DATA)), now=1001.0))
+        self.assertEqual(refusal.reason, "WRONG_SOURCE_ADDRESS")
+        refusal = refusal_reason(lambda: connection.handle(decode_message(
+            message_diagnostic(TESTER_ADDRESS, 0x1234, OPAQUE_USER_DATA)), now=1001.0))
+        self.assertEqual(refusal.reason, "UNKNOWN_TARGET")
+        refusal = refusal_reason(lambda: connection.handle(decode_message(
+            message_diagnostic(TESTER_ADDRESS, TESTER_ADDRESS, OPAQUE_USER_DATA)), now=1001.0))
+        self.assertEqual(refusal.reason, "PAIR_CONTRADICTS_ACTIVATION")
+
+    def test_reactivation_with_different_tester(self):
+        connection = make_connection()
+        activate(connection, tester=TESTER_ADDRESS, now=1000.0)
+        second = activate(connection, tester=SECOND_TESTER_ADDRESS, now=1001.0)
+        self.assertEqual(second["replaced_tester"], TESTER_ADDRESS)
+        self.assertEqual(second["tester_address"], SECOND_TESTER_ADDRESS)
+        self.assertEqual(connection.route_epoch, 2)
+        refusal = refusal_reason(lambda: connection.handle(decode_message(
+            message_diagnostic(TESTER_ADDRESS, ECU_TARGET, OPAQUE_USER_DATA)), now=1002.0))
+        self.assertEqual(refusal.reason, "WRONG_SOURCE_ADDRESS")
+        kept = connection.handle(decode_message(
+            message_diagnostic(SECOND_TESTER_ADDRESS, ECU_TARGET, OPAQUE_USER_DATA)), now=1002.0)
+        self.assertEqual(kept["kind"], "diagnostic_accepted")
+
+    def test_alive_check_timeout_semantics_are_data(self):
+        clock_box = [1000.0]
+        connection = make_connection(clock_box=clock_box, alive_check_seconds=50.0)
+        activate(connection, now=1000.0)
+        status = connection.status(1010.0)
+        self.assertTrue(status["tester_present"])
+        self.assertEqual(status["alive_check_seconds"], 50.0)
+        clock_box[0] = 1050.0
+        first = connection.expire()
+        self.assertEqual(first["kind"], "alive_check_request")
+        self.assertEqual(first["bytes"], message_alive_check_request(TESTER_ADDRESS))
+        kept = connection.handle(decode_message(message_alive_check_response(ENTITY_ADDRESS)))
+        self.assertEqual(kept["kind"], "route_kept_alive")
+        self.assertTrue(connection.status()["tester_present"])
+        clock_box[0] = 1201.0
+        request_again = connection.expire()
+        self.assertEqual(request_again["kind"], "alive_check_request")
+        closed = connection.expire()
+        self.assertEqual(closed["kind"], "route_closed")
+        self.assertEqual(closed["reason"], "ALIVE_CHECK_TIMEOUT")
+        self.assertEqual(connection.state, "AWAITING_ACTIVATION")
+        refusal = refusal_reason(lambda: connection.handle(decode_message(
+            message_diagnostic(TESTER_ADDRESS, ECU_TARGET, OPAQUE_USER_DATA))))
+        self.assertEqual(refusal.reason, "DIAGNOSTIC_BEFORE_ACTIVATION")
+
+    def test_ack_lifecycle_and_timeout(self):
+        clock_box = [2000.0]
+        connection = make_connection(clock_box=clock_box, ack_timeout_seconds=2.0)
+        activate(connection, now=2000.0)
+        record = connection.handle(decode_message(
+            message_diagnostic(TESTER_ADDRESS, ECU_TARGET, OPAQUE_USER_DATA, True)), now=2000.0)
+        self.assertEqual(record["ack_bytes"],
+                         message_diagnostic_ack(ENTITY_ADDRESS, TESTER_ADDRESS, 0x00))
+        self.assertEqual(record["ack_deadline"], 2002.0)
+        clock_box[0] = 2003.0
+        refusal = refusal_reason(connection.expire)
+        self.assertEqual(refusal.reason, "ACK_TIMEOUT")
+        # Re-activate and confirm an observed ack clears the pending timer instead.
+        activate(connection, now=2010.0)
+        connection.handle(decode_message(
+            message_diagnostic(TESTER_ADDRESS, ECU_TARGET, OPAQUE_USER_DATA, True)), now=2010.0)
+        acked = connection.handle(decode_message(
+            message_diagnostic_ack(TESTER_ADDRESS, ENTITY_ADDRESS, 0x00)), now=2010.5)
+        self.assertEqual(acked["kind"], "ack_observed")
+        self.assertEqual(connection.expire(2013.0)["kind"], "alive_check_request"
+                         if 2013.0 - 2010.5 >= connection.alive_check_seconds else "within_window")
+
+    def test_negative_ack_is_observed_on_active_route(self):
+        connection = make_connection()
+        activate(connection, now=10.0)
+        record = connection.handle(decode_message(
+            message_diagnostic_negative_ack(TESTER_ADDRESS, ENTITY_ADDRESS, 0x02)), now=11.0)
+        self.assertEqual(record["kind"], "ack_observed")
+        self.assertEqual(record["status"]["activated_tester"], TESTER_ADDRESS)
+
+
+class TestSocketExchange(unittest.TestCase):
+    def test_full_activation_diagnostic_exchange_over_socketpair(self):
+        entity_side, tester_side = socket.socketpair()
+        with entity_side, tester_side:
+            entity_side.settimeout(5)
+            tester_side.settimeout(5)
+            connection = make_connection()
+            reader = DoipStreamReader()
+            tester_side.sendall(message_activation_request(0x00, TESTER_ADDRESS,
+                                                           b"\x11\x22\x33\x44"))
+            inbound = pump_socket(entity_side, reader, expect=1, chunk_size=2)
+            reply = connection.handle(inbound[0])
+            entity_side.sendall(reply["bytes"])
+            outbound = pump_socket(tester_side, DoipStreamReader(), expect=1, chunk_size=5)
+            self.assertEqual(outbound[0]["payload_type"], 0x0006)
+            self.assertEqual(outbound[0]["response_code_name"], "accepted")
+            self.assertEqual(outbound[0]["tester_address"], TESTER_ADDRESS)
+            tester_side.sendall(message_diagnostic(TESTER_ADDRESS, ECU_TARGET,
+                                                   OPAQUE_USER_DATA, True))
+            inbound = pump_socket(entity_side, reader, expect=1, chunk_size=3)
+            record = connection.handle(inbound[0])
+            entity_side.sendall(record["ack_bytes"])
+            outbound = pump_socket(tester_side, DoipStreamReader(), expect=1, chunk_size=4)
+            self.assertEqual(outbound[0]["payload_type"], 0x0004)
+            self.assertEqual(outbound[0]["payload"],
+                             message_diagnostic_ack(ENTITY_ADDRESS, TESTER_ADDRESS, 0x00)[8:])
+
+
+class TestEdition6Keying(unittest.TestCase):
+    """The exchange is keyed to the pinned E6I-09-DOIP ledger row, read at test time."""
+
+    def doip_row(self):
+        rows = [row for row in load_ledger()["rows"] if row.get("id") == "E6I-09-DOIP"]
+        self.assertEqual(len(rows), 1)
+        return rows[0]
+
+    def test_ledger_tuple_survives_encode_transport_decode(self):
+        row = self.doip_row()
+        key = edition6_key(row)
+        self.assertEqual((key["target"], key["edition"]), ("DoIP", "ISO 13400-2:2019"))
+        self.assertEqual(key["datatype"], "uint16")
+        selector_value = int(key["selector"])          # 1234 -> uint16 0x04D2
+        raw, _key = encode_keyed_diagnostic(row, selector_value, OPAQUE_USER_DATA,
+                                            TESTER_ADDRESS, ECU_TARGET)
+        # Hand-computed: header(3|9) + SA 0E80 + TA 0F43 + flag 01 + selector 04D2 + 3E00.
+        self.assertEqual(raw, bytes.fromhex("02fd0003000000090e800f430104d23e00"))
+        entity_side, tester_side = socket.socketpair()
+        with entity_side, tester_side:
+            entity_side.settimeout(5)
+            tester_side.settimeout(5)
+            tester_side.sendall(raw)
+            messages = pump_socket(entity_side, DoipStreamReader(), expect=1, chunk_size=3)
+        recovered = decode_keyed_diagnostic(row, messages[0])
+        self.assertEqual(recovered["selector"], key["selector"])
+        self.assertEqual(recovered["member"], key["member"])
+        self.assertEqual(recovered["unit"], key["unit"])
+        self.assertEqual(recovered["target"], key["target"])
+        self.assertEqual(recovered["edition"], key["edition"])
+        self.assertEqual(recovered["user_data_remainder"], OPAQUE_USER_DATA)
+
+    def test_keying_refuses_value_disagreeing_with_row(self):
+        row = self.doip_row()
+        refusal = refusal_reason(lambda: encode_keyed_diagnostic(row, 4321, OPAQUE_USER_DATA,
+                                                                 TESTER_ADDRESS, ECU_TARGET))
+        self.assertEqual(refusal.reason, "KEY_SELECTOR")
+        forged = dict(row, selector="")
+        refusal = refusal_reason(lambda: edition6_key(forged))
+        self.assertEqual(refusal.reason, "LEDGER_FIELD")
+
+    def test_keyed_wire_bytes_enter_active_route(self):
+        row = self.doip_row()
+        raw, _key = encode_keyed_diagnostic(row, int(row["selector"]), OPAQUE_USER_DATA,
+                                            TESTER_ADDRESS, ECU_TARGET)
+        connection = make_connection()
+        activate(connection, now=5.0)
+        record = connection.handle(decode_message(raw), now=6.0)
+        self.assertEqual(record["kind"], "diagnostic_accepted")
+        self.assertEqual(decode_keyed_diagnostic(row, decode_message(raw))["selector"],
+                         row["selector"])
+
+
+if __name__ == "__main__":
+    unittest.main()
