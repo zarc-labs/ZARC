@@ -271,7 +271,9 @@ class Session:
                     f" {FRAME_OVERHEAD}-octet envelope")
             if agreed:
                 self.frame_max = min(self.frame_max, agreed)
-            _whole(args["channel-max"], 0, 65535, "channel-max", "connection.tune-ok",
+            # Bound is the ceiling this session advertised in its own connection.tune, not the u16
+            # wire domain the codec enforced: 0-9-1 negotiates down, so a peer cannot widen a limit.
+            _whole(args["channel-max"], 0, self.channel_max, "channel-max", "connection.tune-ok",
                    "CHANNEL_MAX_OUT_OF_DOMAIN")
             if args["channel-max"]:
                 self.channel_max = min(self.channel_max, args["channel-max"])
@@ -857,7 +859,7 @@ def edition6_exchange(row: dict, value, *, catalogue_row: dict | None = None, fa
         reports["header"] = header
         reports["frames_read"] = link.reader.frames_read
         state = link.session
-    held = reports["decoded"]
+    held, arrived, declared = reports["decoded"], header["properties"], dict(properties or {})
     checks = {name: held.get(name, (None, None))[1] for name in ("meaning", "unit", "datatype", "quality",
                                                                 "value", "selector", "member")}
     report = {"schema": "zarc.oaif6-amqp-exchange/1", "row_id": binding["row_id"],
@@ -870,13 +872,14 @@ def edition6_exchange(row: dict, value, *, catalogue_row: dict | None = None, fa
               "received_octets": len(received), "body_sha256": hashlib.sha256(received).hexdigest(),
               "negotiated_frame_max": reports["negotiated"]["frame-max"],
               "content_properties": header["properties"],
-              "preserved": {"meaning": checks["meaning"] == binding["meaning"],
-                            "unit": checks["unit"] == binding["unit"],
-                            "type": checks["datatype"] == binding["datatype"]
+              "preserved": {"meaning": checks["meaning"] == row["meaning"],
+                            "unit": checks["unit"] == row["unit"],
+                            "type": checks["datatype"] == row["datatype"]
                             and held.get("value", (None, None))[0] == binding["field_tag"],
                             "quality": checks["quality"] == quality,
                             "value": checks["value"] == value,
-                            "selector": checks["selector"] == binding["selector"]},
+                            "selector": checks["selector"] == row["selector"],
+                            "properties": all(n in arrived and arrived[n] == v for n, v in declared.items())},
               "declared_loss": list(binding["declared_loss"]),
               "loss_reason": ("delivery: nothing outside this process confirmed that a message was"
                               " queued, routed, delivered or acknowledged, because no server is in scope"),
@@ -891,6 +894,6 @@ def edition6_exchange(row: dict, value, *, catalogue_row: dict | None = None, fa
               "native_protocol_support": "NOT_CONFERRED", "independent_peer": "NOT_ESTABLISHED"}
     require(all(report["preserved"].values()), "PRESERVATION_FAILED",
             f"the round trip lost {sorted(k for k, v in report['preserved'].items() if not v)}:"
-            " meaning, unit, type, quality and value are the row's obligations and a framing layer that"
-            " cannot carry all of them does not get to report the row as projected")
+            f" the row's tuple and the caller's named properties {sorted(declared)} are the obligations,"
+            " and a framing layer that cannot carry all of them does not get to report the row as projected")
     return report

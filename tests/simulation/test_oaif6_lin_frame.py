@@ -38,6 +38,21 @@ def refusal_token(action) -> str:
     raise AssertionError("expected a LinRefusal and the call returned normally")
 
 
+def refusal_of(action) -> model.LinRefusal:
+    """Run `action`, insist it refused, and hand back the refusal so its operand text is readable.
+
+    The census predicate that counted a token as untested was textual, so a docstring that names a
+    token would have satisfied it. Nothing here is satisfied by a name: every case drives an input to
+    the guard and then reads the refusal, so a guard that stops firing fails the test and a guard that
+    swaps its token for a neighbour's fails the token assertion.
+    """
+    try:
+        action()
+    except model.LinRefusal as refusal:
+        return refusal
+    raise AssertionError("expected a LinRefusal and the call returned normally")
+
+
 class IdentifierParityTests(unittest.TestCase):
     def test_both_parity_laws_are_computed_separately(self):
         # Identifier 5 is 0b000101: P0 = ID0^ID1^ID2^ID4 = 1^0^1^0 = 0,
@@ -718,6 +733,540 @@ class NamingReconciliationTests(unittest.TestCase):
         self.assertTrue(report["refusals"], "the LIN register leg was expected to refuse")
         self.assertEqual(report["payload_hex"], "")
         self.assertEqual(model.TUPLE_DECLARED_LOSS, "schedule")
+
+
+class SignalGeometryRefusalTests(unittest.TestCase):
+    """The constructor guards on :class:`Signal`, one operand per case, token and text both read.
+
+    These five tokens -- ``SIGNAL_OFFSET_INVALID``, ``SIGNAL_SIGN_INVALID``, ``SCALE_NOT_A_NUMBER``,
+    ``SCALE_NOT_INVERTIBLE``, ``UNIT_TOKEN_INVALID`` -- sit next to each other in ``__post_init__`` and
+    none of them was named anywhere under ``tests/`` before this lane. Adjacent guards that refuse with
+    each other's tokens are exactly what a suite has to be able to tell apart, so each case asserts the
+    refusal text names its own operand as well as asserting the token.
+    """
+
+    def test_start_bit_outside_the_addressable_field_refuses_as_offset(self):
+        for start_bit in (-1, model.MAX_SIGNAL_BITS):
+            refusal = refusal_of(lambda start_bit=start_bit: model.Signal(
+                name="probe_field", start_bit=start_bit, bit_count=1))
+            self.assertEqual(refusal.reason, "SIGNAL_OFFSET_INVALID", f"start_bit {start_bit}")
+            self.assertIn("probe_field start_bit", refusal.where)
+        # The boundary the guard is drawn at, so a widened bound is caught and not praised.
+        self.assertEqual(model.Signal(name="probe_field", start_bit=model.MAX_SIGNAL_BITS - 1,
+                                     bit_count=1).high_bit, model.MAX_SIGNAL_BITS - 1)
+
+    def test_a_start_bit_that_is_not_an_int_refuses_rather_than_being_coerced(self):
+        # ``True`` is an int instance and a bool at the same time; bounded_int refuses it, which is
+        # the difference between a layout law and a coincidence of the type hierarchy.
+        for start_bit in (True, 0.0, "0"):
+            refusal = refusal_of(lambda start_bit=start_bit: model.Signal(
+                name="probe_field", start_bit=start_bit, bit_count=8))
+            self.assertEqual(refusal.reason, "SIGNAL_OFFSET_INVALID", repr(start_bit))
+            self.assertIn("probe_field start_bit", refusal.where)
+
+    def test_a_sign_that_is_not_a_bool_refuses_as_sign_not_as_width(self):
+        refusal = refusal_of(lambda: model.Signal(name="probe_field", start_bit=0, bit_count=8,
+                                                 signed=1))
+        self.assertEqual(refusal.reason, "SIGNAL_SIGN_INVALID")
+        self.assertIn("probe_field signed", refusal.where)
+        self.assertEqual(model.Signal(name="probe_field", start_bit=0, bit_count=8,
+                                     signed=False).signed, False)
+
+    def test_a_zero_factor_refuses_as_not_invertible(self):
+        # The factor is a legitimate finite Decimal, so the number guard lets it through and the
+        # inversion guard is the one that must fire; the two tokens are not interchangeable.
+        refusal = refusal_of(lambda: model.Signal(name="probe_field", start_bit=0, bit_count=8,
+                                                 factor=Decimal(0)))
+        self.assertEqual(refusal.reason, "SCALE_NOT_INVERTIBLE")
+        self.assertIn("probe_field factor", refusal.where)
+        self.assertIn("raw_from_physical", str(refusal))
+
+    def test_a_scaling_operand_that_is_not_a_decimal_refuses_as_not_a_number(self):
+        for field, value in (("factor", 0.5), ("offset", 0.5)):
+            refusal = refusal_of(lambda field=field, value=value: model.Signal(
+                name="probe_field", start_bit=0, bit_count=8, **{field: value}))
+            self.assertEqual(refusal.reason, "SCALE_NOT_A_NUMBER", field)
+            self.assertIn(f"probe_field {field}=", refusal.where)
+
+    def test_a_non_finite_decimal_scale_refuses_as_not_a_number(self):
+        # A Decimal that spells NaN or Infinity is the type the law wants and the value it does not:
+        # ``is_finite()`` is the half of the guard the float cases above never reach.
+        for field in ("factor", "offset"):
+            for value in (Decimal("NaN"), Decimal("Infinity")):
+                refusal = refusal_of(lambda field=field, value=value: model.Signal(
+                    name="probe_field", start_bit=0, bit_count=8, **{field: value}))
+                self.assertEqual(refusal.reason, "SCALE_NOT_A_NUMBER", f"{field} {value}")
+                self.assertIn(f"probe_field {field}=", refusal.where)
+
+    def test_a_physical_value_that_is_not_a_decimal_refuses_at_the_inversion_guard(self):
+        """The second ``SCALE_NOT_A_NUMBER`` site: :func:`raw_from_physical`, not the constructor."""
+        signal = model.Signal(name="probe_field", start_bit=0, bit_count=8,
+                              factor=Decimal("0.5"))
+        for physical in (1.5, "1.5", Decimal("NaN")):
+            refusal = refusal_of(lambda physical=physical: model.raw_from_physical(signal,
+                                                                                  physical))
+            self.assertEqual(refusal.reason, "SCALE_NOT_A_NUMBER", repr(physical))
+            self.assertIn("probe_field", refusal.where)
+            self.assertIn("physical value", refusal.where)
+
+    def test_a_unit_outside_the_bounded_token_form_refuses(self):
+        for unit in ("", "km/h s", "_" + "x" * 20, "1" * 33):
+            refusal = refusal_of(lambda unit=unit: model.Signal(name="probe_field", start_bit=0,
+                                                               bit_count=8, unit=unit))
+            self.assertEqual(refusal.reason, "UNIT_TOKEN_INVALID", repr(unit))
+            self.assertIn("probe_field unit", refusal.where)
+        self.assertEqual(model.Signal(name="probe_field", start_bit=0, bit_count=8,
+                                     unit="km/h").unit, "km/h")
+
+    def test_a_unit_that_is_not_a_string_refuses_before_the_token_form(self):
+        refusal = refusal_of(lambda: model.Signal(name="probe_field", start_bit=0, bit_count=8,
+                                                 unit=1))
+        self.assertEqual(refusal.reason, "UNIT_TOKEN_INVALID")
+        self.assertIn("probe_field unit", refusal.where)
+        self.assertEqual(model.UNIT_TOKEN.pattern, r"[A-Za-z0-9][A-Za-z0-9_./%-]{0,31}")
+
+
+class _DuckEntry:
+    """Something that walks like a schedule row: has ``name`` and ``slot_index``, is not one.
+
+    :func:`validate_schedule` guards on ``isinstance`` rather than on attribute access, so the live
+    witness for ``SCHEDULE_ENTRY_INVALID`` has to be an object the later code in the same function
+    could happily read. A string would satisfy the guard's refusal without proving the check.
+    """
+
+    def __init__(self, name: str, slot_index: int) -> None:
+        self.name = name
+        self.slot_index = slot_index
+        self.frame_id = 17
+        self.data_length = 1
+        self.checksum_mode = "classic"
+        self.kind = "unconditional"
+        self.layout = ()
+        self.idle_data = b""
+
+
+class ScheduleLayerRefusalTests(unittest.TestCase):
+    """The schedule-table guards the census counted as never named under ``tests/``.
+
+    Four tokens, each reached by the smallest table that drives it, and each read for the operand it
+    names as well as the token: ``SCHEDULE_ENTRY_NAME_INVALID``, ``SCHEDULE_SLOT_INVALID``,
+    ``SCHEDULE_ENTRY_INVALID``, ``SCHEDULE_ENTRY_DUPLICATE``.
+    """
+
+    def setUp(self):
+        self.entry = model.ScheduleEntry(name="door_status", slot_index=0, frame_id=17,
+                                        data_length=2, checksum_mode="classic")
+
+    def test_schedule_entry_name_outside_the_identifier_form_refuses(self):
+        for name in ("Door_Status", "1door", "", "door status"):
+            refusal = refusal_of(lambda name=name: model.ScheduleEntry(
+                name=name, slot_index=0, frame_id=17, data_length=2))
+            self.assertEqual(refusal.reason, "SCHEDULE_ENTRY_NAME_INVALID", repr(name))
+            self.assertIn("schedule entry name", refusal.where)
+            self.assertIn("snake_case", str(refusal))
+        # The bound the shared identifier pattern actually draws, so a widened pattern is caught.
+        self.assertEqual(model.ScheduleEntry(name="d" * 64, slot_index=0, frame_id=17,
+                                           data_length=1).name, "d" * 64)
+        self.assertEqual(refusal_of(lambda: model.ScheduleEntry(name="d" * 65, slot_index=0,
+                                                              frame_id=17,
+                                                              data_length=1)).reason,
+                         "SCHEDULE_ENTRY_NAME_INVALID")
+
+    def test_slot_index_outside_the_table_bound_refuses_as_slot_not_as_shape(self):
+        for slot_index in (-1, model.MAX_SCHEDULE_ENTRIES):
+            refusal = refusal_of(lambda slot_index=slot_index: model.ScheduleEntry(
+                name="door_status", slot_index=slot_index, frame_id=17, data_length=2))
+            self.assertEqual(refusal.reason, "SCHEDULE_SLOT_INVALID", slot_index)
+            self.assertIn("door_status slot_index", refusal.where)
+        self.assertEqual(model.ScheduleEntry(name="door_status",
+                                           slot_index=model.MAX_SCHEDULE_ENTRIES - 1,
+                                           frame_id=17, data_length=2).slot_index,
+                         model.MAX_SCHEDULE_ENTRIES - 1)
+
+    def test_a_slot_index_that_is_not_an_exact_int_refuses(self):
+        # ``True`` sits inside 0..1023 for an ``int`` comparison; only the exact-type test refuses it,
+        # and a slot that silently means "position 1" is a schedule the reader cannot audit.
+        for slot_index in (True, 0.0, "0"):
+            refusal = refusal_of(lambda slot_index=slot_index: model.ScheduleEntry(
+                name="door_status", slot_index=slot_index, frame_id=17, data_length=2))
+            self.assertEqual(refusal.reason, "SCHEDULE_SLOT_INVALID", repr(slot_index))
+            self.assertIn("slot_index", refusal.where)
+
+    def test_a_table_holding_something_that_is_not_an_entry_refuses(self):
+        for intruder in (_DuckEntry("door_status", 1), {"name": "lamp", "slot_index": 1}, None):
+            table = (self.entry, intruder)
+            refusal = refusal_of(lambda table=table: model.validate_schedule(table))
+            self.assertEqual(refusal.reason, "SCHEDULE_ENTRY_INVALID", repr(intruder))
+            self.assertIn("schedule table", refusal.where)
+            self.assertIn("ScheduleEntry", str(refusal))
+
+    def test_the_executor_refuses_a_foreign_row_before_it_counts_replies(self):
+        """``run_schedule`` reaches ``SCHEDULE_ENTRY_INVALID`` through its own call to the validator."""
+        refusal = refusal_of(lambda: model.run_schedule((self.entry, _DuckEntry("door_status", 1)),
+                                                       (None, None)))
+        self.assertEqual(refusal.reason, "SCHEDULE_ENTRY_INVALID")
+        self.assertIn("schedule table", refusal.where)
+
+    def test_two_rows_with_one_name_refuse_the_table(self):
+        twin = model.ScheduleEntry(name="door_status", slot_index=1, frame_id=5, data_length=1)
+        refusal = refusal_of(lambda: model.validate_schedule((self.entry, twin)))
+        self.assertEqual(refusal.reason, "SCHEDULE_ENTRY_DUPLICATE")
+        self.assertIn("door_status", refusal.where)
+        self.assertIn("repeated entry name", str(refusal))
+
+    def test_a_repeated_name_and_a_repeated_slot_are_different_refusals(self):
+        """The two table-level laws are adjacent in ``validate_schedule`` and must not swap tokens."""
+        same_name = (self.entry, model.ScheduleEntry(name="door_status", slot_index=1, frame_id=5,
+                                                   data_length=1))
+        same_slot = (self.entry, model.ScheduleEntry(name="lamp_command", slot_index=0, frame_id=5,
+                                                   data_length=1))
+        self.assertEqual(refusal_of(lambda: model.validate_schedule(same_name)).reason,
+                         "SCHEDULE_ENTRY_DUPLICATE")
+        self.assertEqual(refusal_of(lambda: model.validate_schedule(same_slot)).reason,
+                         "SCHEDULE_COLLISION")
+
+    def test_a_duplicate_entry_name_survives_to_refuse_the_execution_pass_too(self):
+        twin = model.ScheduleEntry(name="door_status", slot_index=7, frame_id=34, data_length=1,
+                                  checksum_mode="enhanced")
+        refusal = refusal_of(lambda: model.run_schedule((self.entry, twin), (None, None)))
+        self.assertEqual(refusal.reason, "SCHEDULE_ENTRY_DUPLICATE")
+        self.assertIn("schedule entry names", refusal.where)
+
+
+class SignalInventoryAndValueMapTests(unittest.TestCase):
+    """``SIGNAL_INVENTORY_INVALID`` and ``SIGNAL_VALUE_MAP_INVALID`` at each of their sites.
+
+    Both tokens are raised from two functions -- ``pack_signals`` and the schedule layer -- and
+    ``SIGNAL_VALUE_MAP_INVALID`` from three, since :func:`run_schedule` checks the outer mapping and
+    the per-entry one separately. A test that only drove one of them would leave the other two guards
+    unfired, which is the situation the census counted.
+    """
+
+    def setUp(self):
+        self.layout = (model.Signal(name="low_nibble", start_bit=0, bit_count=4),)
+        self.values = {"low_nibble": 1}
+
+    def test_pack_signals_refuses_an_inventory_that_is_not_a_tuple(self):
+        for inventory in (list(self.layout), (), self.layout[0], "low_nibble", None):
+            refusal = refusal_of(lambda inv=inventory: model.pack_signals(
+                inv, self.values, data_length=1))
+            self.assertEqual(refusal.reason, "SIGNAL_INVENTORY_INVALID", repr(inventory))
+            self.assertIn("pack_signals signals of", refusal.where)
+
+    def test_an_inventory_past_the_pack_bound_refuses_as_inventory(self):
+        oversized = self.layout * (model.MAX_PACK_SIGNALS + 1)
+        refusal = refusal_of(lambda: model.pack_signals(oversized, self.values, data_length=8))
+        self.assertEqual(refusal.reason, "SIGNAL_INVENTORY_INVALID")
+        self.assertIn(f"1..{model.MAX_PACK_SIGNALS}", str(refusal))
+
+    def test_a_schedule_layout_that_is_not_a_bounded_tuple_refuses(self):
+        for layout in (list(self.layout), self.layout[0],
+                       self.layout * (model.MAX_PACK_SIGNALS + 1)):
+            refusal = refusal_of(lambda layout=layout: model.ScheduleEntry(
+                name="door_status", slot_index=0, frame_id=17, data_length=2, layout=layout))
+            self.assertEqual(refusal.reason, "SIGNAL_INVENTORY_INVALID", repr(layout)[:24])
+            self.assertIn("door_status layout", refusal.where)
+
+    def test_pack_signals_refuses_a_value_object_that_is_not_a_mapping(self):
+        for values in ([("low_nibble", 1)], "low_nibble=1", ("low_nibble", 1)):
+            refusal = refusal_of(lambda values=values: model.pack_signals(
+                self.layout, values, data_length=1))
+            self.assertEqual(refusal.reason, "SIGNAL_VALUE_MAP_INVALID", repr(values)[:24])
+            self.assertIn("pack_signals values of", refusal.where)
+            self.assertIn("name-to-int mapping", str(refusal))
+
+    def test_run_schedule_refuses_a_values_object_that_is_not_a_mapping(self):
+        entry = model.ScheduleEntry(name="door_status", slot_index=0, frame_id=17, data_length=1)
+        for values in ([("door_status", {})], "door_status", 0):
+            refusal = refusal_of(lambda values=values: model.run_schedule((entry,), (None,),
+                                                                        values=values))
+            self.assertEqual(refusal.reason, "SIGNAL_VALUE_MAP_INVALID", repr(values)[:24])
+            self.assertIn("run_schedule values of", refusal.where)
+        # Wave B measured this branch as dead: ``None`` was normalised to an empty mapping three lines
+        # above the guard, so the refusal could never name it. Wave C repaired it -- see
+        # test_run_schedule_refuses_an_explicit_none_value_map_naming_none -- so an explicit ``None``
+        # is now the fourth refused operand here rather than an accepted one.
+        self.assertEqual(refusal_token(lambda: model.run_schedule((entry,), (None,), values=None)),
+                         "SIGNAL_VALUE_MAP_INVALID")
+
+    def test_run_schedule_refuses_an_explicit_none_value_map_naming_none(self):
+        """The repaired normalisation: omitting ``values`` and passing ``None`` are different calls.
+
+        ``pack_signals`` refuses ``None`` as a value map, and :func:`run_schedule` is the same
+        parameter one layer up, yet it normalised ``None`` to ``{}`` before its own
+        ``SIGNAL_VALUE_MAP_INVALID`` guard, so the guard could not name the operand. An omitted
+        argument still means "no publisher values this pass".
+        """
+        entry = model.ScheduleEntry(name="door_status", slot_index=0, frame_id=17, data_length=1)
+        refusal = refusal_of(lambda: model.run_schedule((entry,), (None,), values=None))
+        self.assertEqual(refusal.reason, "SIGNAL_VALUE_MAP_INVALID")
+        self.assertIn("run_schedule values of NoneType", refusal.where)
+        self.assertIn("an entry-name-to-values mapping", str(refusal))
+        omitted = model.run_schedule((entry,), (None,))
+        self.assertEqual(omitted[0]["token"], "NO_SLAVE_RESPONSE")
+        empty = model.run_schedule((entry,), (None,), values={})
+        self.assertEqual(empty[0]["token"], omitted[0]["token"])
+
+    def test_run_schedule_refuses_an_entry_value_object_that_is_not_a_mapping(self):
+        """The third site: the per-entry mapping, which the outer check cannot stand in for."""
+        entry = model.ScheduleEntry(name="door_status", slot_index=0, frame_id=17, data_length=2,
+                                   layout=self.layout)
+        for supplied in ([("low_nibble", 1)], "low_nibble", None):
+            refusal = refusal_of(lambda supplied=supplied: model.run_schedule(
+                (entry,), (None,), values={"door_status": supplied}))
+            self.assertEqual(refusal.reason, "SIGNAL_VALUE_MAP_INVALID", repr(supplied)[:24])
+            self.assertIn("values['door_status']", refusal.where)
+
+
+class TupleRowRefusalTests(unittest.TestCase):
+    """``TUPLE_SHAPE_INVALID`` and ``TUPLE_EDITION_INVALID``: the guards at the ledger seam.
+
+    Both numbers and both shapes come from the committed ``E6I-04-LIN`` row read at call time, so the
+    accepted-direction assertions here stay true if the row is amended, and the refused-direction
+    assertions are mutations of that row rather than invented literals.
+    """
+
+    def setUp(self):
+        self.row = ledger_row(ROW_ID)
+
+    def test_a_catalogue_object_that_is_not_a_mapping_refuses_as_shape(self):
+        for row in (["E6I-04-LIN"], ROW_ID, None, tuple(self.row.items())):
+            refusal = refusal_of(lambda row=row: model.tuple_row(row))
+            self.assertEqual(refusal.reason, "TUPLE_SHAPE_INVALID", repr(row)[:24])
+            self.assertIn("ledger row of", refusal.where)
+            self.assertIn("not a ledger row mapping", str(refusal))
+
+    def test_a_tuple_that_was_not_produced_by_tuple_row_refuses_as_shape(self):
+        """The second ``TUPLE_SHAPE_INVALID`` site, in :func:`signal_from_tuple`."""
+        for tuple_ in ({}, {"selector": self.row["selector"]},
+                       {"datatype": self.row["datatype"]}, list(self.row.items())):
+            refusal = refusal_of(lambda tuple_=tuple_: model.signal_from_tuple(tuple_))
+            self.assertEqual(refusal.reason, "TUPLE_SHAPE_INVALID", repr(tuple_)[:24])
+            self.assertIn("signal_from_tuple tuple_ of", refusal.where)
+            self.assertIn("call tuple_row() first", str(refusal))
+
+    def test_a_minimal_hand_built_mapping_refuses_the_shape_naming_the_key(self):
+        """The escape wave B reported at ``oaif6_lin_frame.py:752``, closed by the widened shape law.
+
+        Before the repair the guard at ``:747`` asked for ``selector`` and ``datatype`` only, so the
+        two-key mapping below walked past it and the very next statement dereferenced
+        ``tuple_["row_id"]`` inside an eagerly built refusal text: a bare ``KeyError`` instead of a
+        machine token, outside the :class:`LinRefusal` contract the whole ledger seam is made of.
+        """
+        whole = model.tuple_row(self.row)
+        for tuple_, named in (({"selector": self.row["selector"], "datatype": self.row["datatype"]},
+                               "row_id"),
+                              ({"selector": self.row["selector"], "datatype": self.row["datatype"],
+                                "bit_count": whole["bit_count"]}, "row_id"),
+                              *(({key: value for key, value in whole.items() if key != lacking},
+                                 lacking) for lacking in ("row_id", "member", "datatype", "unit",
+                                                          "frame_id", "start_bit", "bit_count",
+                                                          "selector"))):
+            refusal = refusal_of(lambda tuple_=tuple_: model.signal_from_tuple(tuple_))
+            self.assertEqual(refusal.reason, "TUPLE_SHAPE_INVALID", repr(sorted(tuple_))[:64])
+            self.assertIn("signal_from_tuple tuple_ of", refusal.where)
+            self.assertIn("call tuple_row() first", str(refusal))
+            self.assertIn(f"'{named}'", str(refusal), str(refusal))
+
+    def test_a_mapping_carrying_a_key_tuple_row_never_returns_refuses_the_shape(self):
+        """The other half of the same law: a facsimile with an extra key is not a tuple_row result."""
+        polluted = dict(model.tuple_row(self.row), provenance="hand built")
+        refusal = refusal_of(lambda: model.signal_from_tuple(polluted))
+        self.assertEqual(refusal.reason, "TUPLE_SHAPE_INVALID")
+        self.assertIn("signal_from_tuple tuple_ of", refusal.where)
+        self.assertIn("'provenance'", str(refusal), str(refusal))
+        self.assertIn("call tuple_row() first", str(refusal))
+
+    def test_a_whole_tuple_row_result_still_yields_a_signal(self):
+        """Positive half of the widened law: the exact shape the module produces is accepted."""
+        whole = model.tuple_row(self.row)
+        self.assertEqual(sorted(model.TUPLE_ROW_FIELDS), sorted(whole),
+                         "the pinned shape and what tuple_row() actually returns have drifted, so "
+                         "signal_from_tuple would refuse the module's own rows")
+        signal = model.signal_from_tuple(whole)
+        self.assertEqual((signal.bit_count, signal.signed, signal.byte_order), (16, False, "little"))
+        self.assertEqual(signal.start_bit, whole["start_bit"])
+
+    def test_a_row_that_states_no_edition_refuses_as_edition_invalid(self):
+        for edition in ("", None, 6, ["2.2A"]):
+            refusal = refusal_of(lambda edition=edition: model.tuple_row(dict(self.row,
+                                                                             edition=edition)))
+            self.assertEqual(refusal.reason, "TUPLE_EDITION_INVALID", repr(edition))
+            self.assertIn("ledger row edition", refusal.where)
+        # Retargeted by wave C: wave B pinned a whitespace edition as an *acceptance* because the law
+        # as written was "a non-empty str". The module's other string-shaped laws -- SIGNAL_NAME,
+        # UNIT_TOKEN, SELECTOR_FORM -- are all fullmatch token laws, and every one of them refuses a
+        # blank, so "a non-empty str" was the outlier. The strengthened law is pinned below.
+        self.assertEqual(refusal_token(lambda: model.tuple_row(dict(self.row, edition="  "))),
+                         "TUPLE_EDITION_INVALID")
+        self.assertEqual(model.tuple_row(self.row)["edition"], self.row["edition"])
+
+    def test_the_edition_refusal_text_names_the_fault_the_guard_measured(self):
+        """One token, three different faults: each case has to say which one it hit.
+
+        Wave B finding 3 measured that the single detail sentence -- "an empty edition, so the frame
+        would not say which LIN revision it claims" -- was false for ``edition=6`` and ``edition=None``,
+        which are not empty and not even strings, while a genuinely blank edition was accepted. The
+        token stays ``TUPLE_EDITION_INVALID``; the text now follows the operand.
+        """
+        for edition, phrase in ((6, "states int"), (None, "states NoneType"), (["2.2A"], "states list"),
+                                ("", "is empty"), ("   ", "whitespace only"),
+                                ("2.2 A", "not a LIN revision token")):
+            refusal = refusal_of(lambda edition=edition: model.tuple_row(dict(self.row,
+                                                                             edition=edition)))
+            self.assertEqual(refusal.reason, "TUPLE_EDITION_INVALID", repr(edition))
+            self.assertIn("ledger row edition", refusal.where)
+            self.assertIn(phrase, str(refusal), repr(edition))
+        self.assertEqual(model.tuple_row(dict(self.row, edition="6.0.0"))["edition"], "6.0.0")
+
+
+class ProjectionPreservationTests(unittest.TestCase):
+    """``PRESERVATION_FAILURE``: one live witness for the attribute loop, one measured dead leg.
+
+    :func:`round_trip` compares two artifacts it built itself out of one ``tuple_`` mapping, so each
+    attribute the loop at ``oaif6_lin_projection.py:134`` reads is written into both legs from the same
+    value. Measured on this tree: 224 completed round trips over the four admissible widths, both
+    checksum laws, every admissible data length and boundary values fire neither site, and replacing any
+    string attribute of the row with another string fires neither. What does fire the loop is an
+    attribute whose equality is not reflexive -- a ``float("nan")`` label -- which is the smallest
+    honest witness that the comparison runs at all. The value leg at ``:138`` cannot be reached, and
+    the case that pins why is :meth:`test_the_encode_leg_bounds_the_value_the_decode_leg_could_lose`.
+    """
+
+    LOOP_KEYS = ("value", "unit", "datatype", "meaning", "quality", "selector", "member", "edition",
+                 "target")
+
+    def setUp(self):
+        self.row = ledger_row(ROW_ID)
+        self.tuple_ = model.tuple_row(self.row)
+
+    def test_the_attribute_loop_fires_on_a_meaning_the_two_legs_cannot_compare(self):
+        drifted = model.tuple_row(dict(self.row, meaning=float("nan")))
+        refusal = refusal_of(lambda: projection_model.round_trip(drifted, 0x1234,
+                                                                checksum_mode="enhanced",
+                                                                data_length=2))
+        self.assertEqual(refusal.reason, "PRESERVATION_FAILURE")
+        self.assertIn(self.row["id"], refusal.where)
+        self.assertIn("'meaning'", refusal.where)
+        self.assertIn("the encode and decode legs disagree", str(refusal))
+
+    def test_the_loop_walks_its_attributes_instead_of_checking_only_the_first_one(self):
+        """``member`` is sixth in the tuple, so reaching it proves the loop iterates."""
+        drifted = model.tuple_row(dict(self.row, member=float("nan")))
+        refusal = refusal_of(lambda: projection_model.round_trip(drifted, 0x1234,
+                                                                checksum_mode="enhanced",
+                                                                data_length=2))
+        self.assertEqual(refusal.reason, "PRESERVATION_FAILURE")
+        self.assertIn("'member'", refusal.where)
+        self.assertNotIn("'meaning'", refusal.where)
+
+    def test_the_row_s_own_preservation_demand_is_checked_against_the_row(self):
+        """Wave C repair: the loop has to read ``required_preservation``, not a fixed tuple of names.
+
+        The committed ``E6I-04-LIN`` row states ``required_preservation == ["meaning"]``, and the loop
+        at ``oaif6_lin_projection.py:134`` never looked at that list: it walked nine names it chose
+        itself and compared the encode artifact with the decode artifact, both of which are copies of
+        the same row. A row demanding an attribute the codec does not carry therefore came back
+        ``preserved: True``, which is the decorative claim wave B reported as finding 2.
+        """
+        dropped = model.tuple_row(dict(self.row, required_preservation=["permitted_loss"]))
+        refusal = refusal_of(lambda: projection_model.round_trip(dropped, 0x1234,
+                                                                checksum_mode="enhanced",
+                                                                data_length=2))
+        self.assertEqual(refusal.reason, "PRESERVATION_FAILURE")
+        self.assertIn("'permitted_loss'", refusal.where)
+        self.assertIn("the decode leg carries nothing", str(refusal))
+        invented = model.tuple_row(dict(self.row, required_preservation=["bogus_attribute"]))
+        refusal = refusal_of(lambda: projection_model.round_trip(invented, 0x1234,
+                                                                checksum_mode="enhanced",
+                                                                data_length=2))
+        self.assertEqual(refusal.reason, "PRESERVATION_FAILURE")
+        self.assertIn("'bogus_attribute'", refusal.where)
+        self.assertIn("the row states no such attribute", str(refusal))
+
+    def test_the_row_s_demand_for_the_value_is_anchored_on_the_caller_s_value(self):
+        """The live half of the dead ``:138`` leg: a row that names ``value`` is measured, not waved.
+
+        ``:138`` itself cannot fire for any accepted input -- ``encode_projection`` bounds the value to
+        the field and ``signal_from_tuple`` forces ``signed=False`` -- so the value law only becomes
+        the row's own when the row asks for it by name.
+        """
+        demanding = model.tuple_row(dict(self.row, required_preservation=["value"]))
+        result = projection_model.round_trip(demanding, 0x1234, checksum_mode="enhanced",
+                                             data_length=2)
+        self.assertEqual(result["preserved"], True)
+        self.assertEqual(result["decoded"]["value"], 0x1234)
+
+    def test_the_committed_row_s_demand_still_passes_and_is_actually_read(self):
+        """Positive half: the real row's ``meaning`` demand survives, and is the reason it returns."""
+        self.assertIn("meaning", self.tuple_["required_preservation"])
+        result = projection_model.round_trip(self.tuple_, 0x1234, checksum_mode="enhanced",
+                                             data_length=2)
+        self.assertEqual(result["preserved"], True)
+        for key in self.tuple_["required_preservation"]:
+            self.assertEqual(result["decoded"][key], self.tuple_[key], key)
+
+    def test_no_well_typed_row_drifts_between_the_projection_legs(self):
+        """The positive half of the same law: the guard stays silent for every value it can type."""
+        completed = 0
+        for selector, datatype in (("17:0:8", "uint8"), ("17:0:16", "uint16"),
+                                   ("17:8:16", "uint16"), ("17:0:32", "uint32")):
+            crossing = model.tuple_row(dict(self.row, selector=selector, datatype=datatype))
+            for checksum_mode in ("classic", "enhanced"):
+                min_length = (crossing["start_bit"] + crossing["bit_count"] + 7) // 8
+                for data_length in (min_length, 8):
+                    for value in (0, 1, (1 << crossing["bit_count"]) - 1):
+                        result = projection_model.round_trip(crossing, value,
+                                                            checksum_mode=checksum_mode,
+                                                            data_length=data_length)
+                        completed += 1
+                        self.assertEqual(result["preserved"], True)
+                        self.assertEqual(result["decoded"]["value"], value)
+                        for key in self.LOOP_KEYS:
+                            self.assertEqual(result["decoded"][key], result["encoded"][key],
+                                             f"{key} across {selector} {checksum_mode} "
+                                             f"{data_length} {value}")
+        self.assertGreaterEqual(completed, 48)
+
+    def test_the_encode_leg_bounds_the_value_the_decode_leg_could_lose(self):
+        """Why ``:138`` is dead: the encode bound plus ``signed=False`` make the read-back a copy.
+
+        ``encode_projection`` calls ``bounded_int(value, 0, (1 << bit_count) - 1, ...)`` and
+        ``signal_from_tuple`` builds the signal with ``signed=False``, so no accepted value can come
+        back different. One above the field is a range refusal, never a preservation failure.
+        """
+        boundary = 1 << self.tuple_["bit_count"]
+        refusal = refusal_of(lambda: projection_model.encode_projection(
+            self.tuple_, boundary, checksum_mode="enhanced", data_length=2))
+        self.assertEqual(refusal.reason, "SIGNAL_VALUE_OUT_OF_RANGE")
+        self.assertIn("encode_projection", refusal.where)
+        result = projection_model.round_trip(self.tuple_, boundary - 1, checksum_mode="enhanced",
+                                            data_length=2)
+        self.assertEqual((result["decoded"]["value"], result["encoded"]["raw"]),
+                         (boundary - 1, boundary - 1))
+
+
+class GuardBoundPinsTests(unittest.TestCase):
+    """The numbers and patterns the guards above measure against, pinned at their literal values.
+
+    Every case in this lane reads its bound from the module, so a constant widened in ``src`` would
+    move the test with it instead of refusing. These two methods close that hole: the bound is stated
+    here as a literal, which is what turns "the guard fired" into "the guard fired at the boundary the
+    law names".
+    """
+
+    def test_the_numeric_bounds_are_the_ones_the_refusal_texts_promise(self):
+        self.assertEqual((model.MIN_DATA_BYTES, model.MAX_DATA_BYTES), (1, 8))
+        self.assertEqual(model.MAX_SIGNAL_BITS, 64)
+        self.assertEqual(model.MAX_SCHEDULE_ENTRIES, 1024)
+        self.assertEqual(model.MAX_PACK_SIGNALS, 512)
+        self.assertEqual(model.TUPLE_FRAME_ID_LIMIT, 59)
+
+    def test_the_patterns_the_name_and_unit_guards_compile_are_pinned(self):
+        self.assertEqual(model.SIGNAL_NAME.pattern, r"[a-z][a-z0-9_]{0,63}")
+        self.assertEqual(model.UNIT_TOKEN.pattern, r"[A-Za-z0-9][A-Za-z0-9_./%-]{0,31}")
+        self.assertEqual(model.SELECTOR_FORM.pattern, r"([0-9]{1,4}):([0-9]{1,3}):([0-9]{1,2})")
+        self.assertEqual(model.DATATYPE_FORM.pattern, r"(u?int)([0-9]{1,2})")
 
 
 if __name__ == "__main__":

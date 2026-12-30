@@ -282,6 +282,20 @@ def parse_session_timing(payload):
                              int.from_bytes(payload[4:6], "big"))}
 
 
+def _require_record_value(did, value, where=""):
+    """The ``RECORD_BOUNDS`` law, stated once so the store keeps it after a write.
+
+    A record holds between one byte and the transport bound. The guard used to live only
+    in :meth:`Record.__init__`, which asserted the store's invariant when a record was
+    created and never again -- :meth:`UdsEndpoint._write` replaced ``record.value``
+    outright. Naming the law here gives construction and mutation one check, and ``where``
+    lets the write route say what broke it instead of minting a second token.
+    """
+    require(type(value) is bytes and 1 <= len(value) <= MAX_MESSAGE, "RECORD_BOUNDS",
+            f"record {did:#06x} carries {len(value) if type(value) is bytes else '?'} bytes;"
+            f" expected 1..{MAX_MESSAGE}{where}")
+
+
 class Record:
     """One identifier in the ZARC-owned data store."""
 
@@ -291,9 +305,7 @@ class Record:
                  condition=None):
         require(type(did) is int and 0 <= did <= 0xFFFF, "DID_DOMAIN",
                 f"identifier {did!r} is not a 16-bit value")
-        require(type(value) is bytes and 1 <= len(value) <= MAX_MESSAGE, "RECORD_BOUNDS",
-                f"record {did:#06x} carries {len(value) if type(value) is bytes else '?'} bytes;"
-                f" expected 1..{MAX_MESSAGE}")
+        _require_record_value(did, value)
         require(type(min_security) is int and 0 <= min_security <= 3, "SECURITY_DOMAIN",
                 f"minimum security level {min_security!r} is outside 0..3")
         self.did, self.value = did, value
@@ -393,6 +405,12 @@ class UdsEndpoint:
                 f"ready_at {ready_at!r} is not a non-negative int")
         require(type(final) is bytes, "PENDING_FINAL",
                 f"the final response body is {type(final).__name__}, not bytes")
+        # The budget bounds the whole frame: the released answer carries the positive SID
+        # as well as this body, and ZARC's transport refuses any message above MAX_MESSAGE.
+        require(len(final) + 1 <= self.max_response_bytes, "P2_PAYLOAD_TOO_LONG",
+                f"a pending final response of {len(final)} bytes needs {len(final) + 1} bytes"
+                f" on the wire, above the negotiated budget of {self.max_response_bytes} bytes"
+                f" and at risk of the {MAX_MESSAGE}-byte transport bound", nrc=0x14)
         self.pending = {"sid": sid, "ready_at": ready_at, "final": final}
 
     # -- the exchange ------------------------------------------------------
@@ -468,9 +486,14 @@ class UdsEndpoint:
         if suppress:
             self.log.append({"sid": sid, "kind": "suppressed", "addressing": addressing})
             return Answer("suppressed", b"", sid=sid, session=self.session, addressing=addressing)
-        if len(body) > self.max_response_bytes:
-            return self._refuse(sid, 0x14, f"the positive response is {len(body)} bytes against a"
-                                           f" negotiated budget of {self.max_response_bytes}",
+        # The negotiated budget bounds the frame the endpoint sends, not just the body it
+        # was handed: the answer carries ``SID + 0x40`` ahead of the body. Bounding only the
+        # body let an endpoint configured at the transport ceiling build a frame one byte
+        # longer than any message the transport will carry, and refuse it downstream.
+        if len(body) + 1 > self.max_response_bytes:
+            return self._refuse(sid, 0x14, f"the positive response frame is {len(body) + 1}"
+                                           f" bytes against a negotiated budget of"
+                                           f" {self.max_response_bytes} bytes",
                                 addressing, raw)
         if addressing == "functional":
             # ZARC's addressing law: a functional request never produces a
@@ -582,10 +605,25 @@ class UdsEndpoint:
         if record.condition and not self.conditions_met:
             return self._refuse(0x2E, 0x22, f"identifier {did:#06x} requires the"
                                             f" {record.condition!r} condition", addressing, raw)
+        _require_record_value(record.did, raw[3:], " after the 0x2e write")
         record.value = raw[3:]
         return raw[1:3]
 
     def _dtc(self, raw):
+        """Answer a 0x19 request, refusing a trouble code that cannot be read.
+
+        Two laws meet on the sub-function 0x04 route, and they differ in kind. The *value*
+        half of :func:`_validate_dtc` is an invariant here rather than a live refusal: the
+        code is read from three wire bytes, and three bytes are always ``<= 0xFFFFFF``, which
+        is that guard's own upper bound, so no request this method accepts can falsify it. It
+        is kept because it states the domain the answer is built in, and because the same
+        guard does refuse on the routes where the caller supplies the code -- the store built
+        from ``dtc_records`` and the status byte in :meth:`UdsEndpoint.__init__`. What *is*
+        live for bytes off the wire is the field's width: the service table admits both a
+        3-byte and a 6-byte 0x19 request, so a short request reaches this point with fewer
+        than three bytes to read, and it is now refused as a malformed trouble code instead
+        of walking on to the record-number byte and raising an untyped ``IndexError``.
+        """
         subfunction = raw[1] & 0x7F
         if not self.dtc_store_available:
             return self._refuse(0x19, 0x24, "the DTC record component does not answer",
@@ -604,7 +642,11 @@ class UdsEndpoint:
             rows = [item for item in self.dtc if item[1] & mask]
             return head + b"".join(
                 dtc.to_bytes(3, "big") + bytes((status,)) for dtc, status in rows)
-        dtc = int.from_bytes(raw[2:5], "big")
+        field = raw[2:5]
+        require(len(field) == 3, "DTC_DOMAIN",
+                f"the snapshot request carries {len(field)} of the 3 bytes a 24-bit diagnostic"
+                " trouble code is read from")
+        dtc = int.from_bytes(field, "big")
         _validate_dtc(dtc)
         record_number = raw[5]
         if record_number not in DTC_RECORD_NUMBERS:
@@ -663,8 +705,13 @@ def interpret_answer(answer, *, addressing="physical", expected_sid=None, timing
                 "the negative response does not carry 0x7f, the requested SID and one NRC")
         return {"kind": "negative", "nrc": answer.nrc, "label": nrc_label(answer.nrc),
                 "payload": answer.payload}
-    require(answer.payload[:1] and answer.payload[0] == answer.sid + POSITIVE_RESPONSE_OFFSET,
-            "RESPONSE_SHAPE",
+    # Two guards, not one conjunct plus a detail that presumes it: an answer with no bytes at
+    # all has no identifier to print, and reading payload[0] to build the message raised
+    # IndexError out of the guard written precisely to report that case.
+    require(answer.payload[:1], "RESPONSE_SHAPE",
+            f"the positive answer carries {len(answer.payload)} bytes, so it names"
+            " no response identifier at all")
+    require(answer.payload[0] == answer.sid + POSITIVE_RESPONSE_OFFSET, "RESPONSE_SHAPE",
             f"positive response identifier {answer.payload[0]:#04x} is not SID"
             f" {answer.sid:#04x} + 0x40")
     if timing is not None:
@@ -730,7 +777,8 @@ def edition6_did_binding(row):
 
 def edition6_read_projection(binding, value):
     """The store record for an Edition 6 property row: a uint16, MSB-first, 2 bytes."""
-    require(type(binding) is dict, "EDITION6_ROW_TYPE", "pass the dict edition6_did_binding made")
+    require(type(binding) is dict, "EDITION6_ROW_TYPE",
+            f"keyed binding is {type(binding).__name__}, not the dict edition6_did_binding made")
     require(type(value) is int and not isinstance(value, bool), "EDITION6_VALUE_TYPE",
             f"value {value!r} is {type(value).__name__}; the row's datatype uint16 takes an int")
     require(0 <= value <= 0xFFFF, "EDITION6_VALUE_OUT_OF_DOMAIN",

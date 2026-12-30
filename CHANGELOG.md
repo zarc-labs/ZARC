@@ -51,6 +51,95 @@ prose it stranded, now followed through at every site that restates a pin.
   agrees with the presence of a tiered row for that tuple, pinned at 11 admitting and 21 refusing so an
   empty partition still fails.
 
+- **Edition 6 interoperability wave B: 327 new test methods make 185 refusal laws falsifiable, dated
+  2026-12-30.** Wave A shipped the codecs; this wave made their stated refusals falsifiable, tests-only by
+  construction. Eleven lanes, one per codec family, each in a detached worktree off the wave-A tip, with no
+  lane allowed to edit `src/`, `docs/`, `.github/` or a generated artifact and none running a generator. The
+  integration run re-measured every claim on the merged tree instead of transcribing a lane report: 15 test
+  files touched, one of them new (`tests/simulation/test_oaif6_uds_transport.py`, 30 methods where the
+  transport module had previously been tested only through the UDS service suite), and test methods across
+  those files 614 to 941 under the repository's own predicate `re.findall(r'def (test_[a-z0-9_]+)', blob)`.
+  The battery over all 415 tracked test modules at the merged tip is 405 green and 10 red, and the ten are
+  host-conditional and untouched by this wave -- `git diff --name-only 05551e01b..HEAD` returns fifteen paths
+  all beginning `tests/`, and the failures are an unsupported PyTorch runtime, `WinError 1314` for symlink
+  privilege, and missing native/reference-host fixtures.
+- **The measured residue that wave C now owns.** A new instrument, `refusal-census-waveb.py`, resolves every
+  raisable machine token (AST: a string literal call argument, or a module-level `UPPER_SNAKE` constant
+  passed to a call) against `tests/` under two predicates -- textual, so the wave-A baseline is directly
+  comparable, and asserted, meaning the token appears in a non-docstring constant inside a `def test_*` that
+  dereferences the refusal itself (`.reason`/`.detail`/`.token`, `assertRaises`, or a `refus*`/`reason*`/
+  `require*` helper, with one hop of indirection for the table-driven idiom). Raisable codes 959 to 964 (the
+  delta is the LIN projection split plus a wider constant rule, recorded rather than smoothed); tokens with
+  no mention in any test 201 occurrences to 3, which are 195 distinct tokens to 3, the six shared by two
+  modules named in the record. Of those 195: 185 are now asserted with a dereference, 7 are named without
+  one, and 3 remain absent because their guard cannot be false for any input its module accepts --
+  `PRESERVATION_FAILED` at `src/engineering/simulation/oaif6_amqp_session.py:892`, `DESCRIPTOR_DIGEST` at
+  `src/engineering/simulation/oaif6_fmi_description.py:757`, `EXPANDED_NODE_ID_MASK` at
+  `src/engineering/simulation/oaif6_opcua_binary.py:573-576`. Three lanes proved that independently and,
+  under their brief, reported instead of faking a passing test; the repair wave carries them.
+- **What wave B does not claim.** No catalogue row moved tier and none could: adding a test that makes an
+  existing law falsifiable is not evidence of a new capability, it is the precondition for ever claiming the
+  old one. The ledger gained a `test_hardening_wave_b_2026-12-30` block carrying the counts above with the
+  predicate that produced each, and its `tiers_after` is read from the wave-A block rather than restated.
+
+- **Edition 6 interoperability wave C: eighteen modules hardened to real codecs, and the instrument that
+  keeps a wave record from rotting, dated 2026-12-30.** Eleven lanes (`mqtt`, `lin`, `uds-transport`,
+  `uds-service`, `doip`, `opcua-binary`, `protobuf-sparkplug`, `amqp-fmi`, `document`, `mdf`,
+  `opcua-service`), each branched from `148d06254` and merged `--no-ff` onto the wave-B tip so lane commits
+  stay inspectable; the serial integration loop reported 11 of 11 CLEAN with zero conflicts outside the
+  tree-bound register, so it never halted. Against `origin/pre-main 093f45804`: 65 commits, `39 files
+  changed, 6699 insertions(+), 176 deletions(-)`, and exactly one file is an addition
+  (`tests/simulation/test_oaif6_uds_transport.py`) -- wave A landed the modules, this wave is depth, not
+  file count. Test methods in the fifteen files wave C touched moved 941 to 1,051 under the repository's own
+  predicate `re.findall(r'def (test_[a-z0-9_]+)', blob)`, and over the whole interop simulation surface
+  (`tests/simulation/test_oaif6_*.py`, counted per committed blob with `grep -cE "^[[:space:]]*def test_"`)
+  pre-main's 599 becomes 1,012 here.
+  Two cross-campaign collisions were repaired rather than budgeted: PR #1894's `SocketPairPortabilityTests`
+  refused the mqtt lane's explicit `socket.socketpair(socket.AF_INET, ...)` at
+  `tests/simulation/test_oaif6_mqtt_transport.py:645` (now the family-less form every sibling fixture uses,
+  and that module then ran `Ran 51 tests OK` on a Windows host, which is a portability confirmation rather
+  than a Linux-only green), and one ledger citation drifted -- `E6I-S-MQTT-FWD` / `read_event_publish`
+  moved 929 to 936 because the lane inserted lines above the symbol the citation names.
+- **A wave record is now a claim the tree answers.** Wave A's and wave B's records sat in the ledger with
+  nothing reading them (`grep -rn "test_hardening_wave_b_2026-12-30" tests/` returned no hits), so a count in
+  either could stop being true and the suite would stay green. `implementation_wave_c_2026-12-30` is
+  published additively (+308 lines, ledger 148,206 to 159,518 bytes, nothing rewritten) and is derived from
+  git objects by `zonal-lab/interop-2026-12-30/wave-c-record.py` -- `methods_before` through
+  `git show 148d06254:<path>`, `methods_after` from the committed blob at HEAD -- and the writer aborts
+  unless its lane table reconciles with `git diff --name-only origin/pre-main..HEAD`, so a touched file
+  cannot be omitted. `WaveRecordCurrencyTest` (+174 lines, 9 tests, of which 7 are mutation controls) then
+  enforces five laws as exact equality: the after-counts equal the disk census, the map and the lane table
+  name the same files, the chain law `waveC[file].methods_before == waveB[file].methods_after` holds for
+  every shared file, wave B's published counts reproduce at `148d06254` (all 15 files, re-checked at the
+  wave-B head `312000851` too, zero mismatches), and the totals derive from their maps instead of being
+  typed beside them. It also refuses a tier that moved in `rows` without a wave record saying so.
+  `tests.test_oaif6_interop_ledger` went 45 to 54 tests.
+- **The residue wave C records instead of hiding.** Four ledger rows carry a wave-C citation and fourteen
+  hardened modules are cited by **no** row, which is lawful at the DECLARATION tier -- a catalogue row is
+  capped there by `CATALOGUE_CEILING` because LANGUAGE.md:46 says mapping acceptance confers no native
+  protocol support -- so the exact set is pinned in `uncited_modules` rather than left as prose, and the day
+  a citation is added the validator forces the record to move. Separately, the sixteen unmerged wave-A-era
+  `interop/*-2026-12-30` heads were adjudicated rather than assumed stale: every file each created exists on
+  `origin/pre-main` (zero `ABSENT` rows), pre-main's test-method count is `>=` the lane's for all nine
+  differing test files, and the three source files that read longer on a lane head are accounted for --
+  `graphql`'s 995-line monolith and `mdf`'s 980-line module were split into the two-module shape pre-main
+  carries, and the LIN lane's `decode_projection`, `encode_projection`, `round_trip` were moved into
+  `src/engineering/simulation/oaif6_lin_projection.py` rather than lost, which closes the LIN byte-divergence
+  item opened the same day.
+- **What wave C does not claim.** No row's `evidence_tier`, status, decision value, selector or ceiling moved,
+  no schema, catalogue row or generated artifact was widened, and acceptance remains NOT RUN; the record's own
+  `not_claimed` field states that a census of what code does is not a verdict on whether it conforms. Gates as
+  measured on `7ad471d83`: the sixteen-module union
+  (`test_review_register_currency`, `test_skip_budget`, `test_tooling_layout`, `test_module_size_ledger`,
+  `test_automation_surface_pins`, `test_package_layering`, `test_generate_test_command_map`,
+  `test_acceptance_no_claim_ratchet`, `test_terminology_inventory`, `test_assessment_pin_verification`,
+  `test_assessment_identities`, `test_assessment_reconciliation`, `test_oaif6_interop_ledger`,
+  `test_header_status_surface`, `test_overview_claims`, `test_portal_claims`) reports `Ran 373 tests` / `OK`
+  with zero failures, errors or skips, and three generators were confirmed current rather than assumed --
+  `package_layering --check` (21 edges over 7 packages), `automation_surface_pins --check` (50 workflows) and
+  `generate_test_command_map --check` (734 suites, 56 rules) each answered *already current*, so no no-op
+  regeneration commit was made.
+
 - **Edition 6 interoperability tiers now have to be earned by executed code, dated 2026-12-29.**
   `tests/test_oaif6_interop_ledger.py` graded what a cited function *does* and never asked whether
   anything *ran* it; a census on this revision found three rows above DECLARATION citing code no test
@@ -474,21 +563,31 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   assertion was relaxed, no test was skipped or deleted, and no `noqa` or `xfail` was introduced.
 
 - **A third ratchet the same full-suite discovery names, dated 2026-12-30.** Run 52702000573
-  (`Consolidated main verification` at main 44be878e1c82) reports Ran 7709 tests, failures=5, errors=6:
-  the four assertions above and `tests/test_tooling_layout.py::BoundedProcessTests::
-  test_the_ledger_is_exactly_the_measured_debt`, which fails identically in three legs because the same
-  ledger is read by `smoke`, `declared_python_floor` and `verify-distribution-packaging / boundary`. The
-  test enumerates every `subprocess.run/check/call/check_output` in `src/engineering/**` that carries no
-  `timeout=` keyword, and requires the measured dict to equal the reviewed ledger exactly; the census
-  measured 76 against a ledger of 74, and the diff is one path with no entry at all --
-  `tooling/verification/automation_surface_pins.py`, two sites. Its message offers two repairs, "bound
-  the site or review the ledger", and the ledger option was declined: a gate that hangs is
+  (`Consolidated main verification` at main 44be878e1c82, completed/failure) reports Ran 7709 tests,
+  failures=5, errors=6: the four assertions above and `tests/test_tooling_layout.py::BoundedProcessTests::
+  test_the_ledger_is_exactly_the_measured_debt`, which fails identically in four legs. This entry said
+  "three legs" when it was first written; corrected 2026-12-30 by counting the `FAIL:` row for that
+  method in each job log -- the same ledger is read by the full-suite leg (7,709 tests), `smoke` (689),
+  `declared_python_floor` (285) and `verify-distribution-packaging / boundary` (69). The test enumerates
+  every `subprocess.run/check/call/check_output` in `src/engineering/**` carrying no `timeout=` keyword
+  and requires the measured dict to equal the reviewed ledger exactly; the census measured 76 sites over
+  49 paths against a ledger of 74 over 48, and the per-path diff is exactly one path with no entry at
+  all -- `tooling/verification/automation_surface_pins.py`, `None -> 2`. Its message offers two repairs,
+  "bound the site or review the ledger", and the ledger option was declined: a gate that hangs is
   indistinguishable from a gate that cleared nothing, which is the reason `git-fetch.sh` and
   `apt-run.sh` exist. Both calls now pass `timeout=GIT_TIMEOUT_SECONDS` (120 s, generous against any
-  healthy local object read), so the measured census returns to 74 and the debt ledger is untouched
-  rather than widened. `tests.test_tooling_layout`, `tests.test_automation_surface_pins` and
+  healthy local object read), so the measured census returns to 74 over 48 and the debt ledger is
+  untouched rather than widened. `tests.test_tooling_layout`, `tests.test_automation_surface_pins` and
   `tests.test_duplication_baseline_gate` report Ran 50 tests OK.
-  **Corrected on the merge of PR #1894, same day.** The paragraph above describes `a10dd7d0143`, and the merged tree does not carry that shape: the two probes in `automation_surface_pins.py` now route through `engineering.tooling.run_bounded`, which refuses `timeout=None` rather than accepting any bound the caller picks, and a stalled probe raises `SurfacePinRefusal` instead of returning a value that either verdict could be read from. The measured conclusion is unchanged -- the file contributes zero unbounded sites under either repair, so the census is still 74 against the ledger's 74 and the debt ledger stays untouched -- and the merged tree was re-measured rather than inferred: `Ran 40 tests OK` over `tests.test_automation_surface_pins` and `tests.test_tooling_layout`.
+  **Corrected again on the merge of PR #1894, same day.** The shape above describes `a10dd7d0143`;
+  the merged tree does not carry it. The two probes in `automation_surface_pins.py` now route through
+  `engineering.tooling.run_bounded`, which refuses `timeout=None` rather than accepting any bound the
+  caller picks, and a stalled probe raises `SurfacePinRefusal` instead of returning a value that
+  either verdict could be read from. The measured conclusion is unchanged under that shape: the file
+  contributes zero unbounded sites either way, so the census stays 74 sites over 48 paths against the
+  ledger's 74 over 48, and the reviewed debt ledger was not widened. The merged tree was re-measured
+  rather than inferred -- `Ran 40 tests OK` over `tests.test_automation_surface_pins` and
+  `tests.test_tooling_layout`.
 
 - **Two projections that named one ledger row where the ledger now holds two, dated 2026-12-30.**
   Interoperability wave A added a tiered row beside the catalogue row for six Edition 6 tuples, and two

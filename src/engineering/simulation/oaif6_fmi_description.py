@@ -719,8 +719,14 @@ def build_fmu_container(model: Any, *, platform: str = "linux64",
     return stream.getvalue()
 
 
-def read_fmu_container(raw: bytes, *, platform: str = "linux64") -> dict[str, Any]:
-    """Read an FMU ZIP's layout and digest manifest, and name the native entry that is absent."""
+def read_fmu_container(raw: bytes, *, platform: str = "linux64",
+                       pinned_descriptor_sha256: str | None = None) -> dict[str, Any]:
+    """Read an FMU ZIP's layout and digest manifest, and name the native entry that is absent.
+
+    ``pinned_descriptor_sha256`` is the digest the caller vouched for elsewhere. When it is given,
+    the descriptor the archive actually holds has to digest to it, so a member substituted after the
+    container was written refuses by name instead of being reported as the pinned model.
+    """
     require(isinstance(raw, bytes) and 1 <= len(raw) <= MAX_ZIP, "ZIP_SIZE",
             f"container is {len(raw) if isinstance(raw, bytes) else type(raw).__name__} bytes;"
             f" expected 1..{MAX_ZIP} bytes")
@@ -754,8 +760,16 @@ def read_fmu_container(raw: bytes, *, platform: str = "linux64") -> dict[str, An
                 descriptor_bytes = body
     parsed = parse_model_description(descriptor_bytes)
     root = parsed["model"]
-    require(sha256_hex(descriptor_bytes) == entries[[item["path"] for item in entries].index(DESCRIPTOR)]["sha256"],
-            "DESCRIPTOR_DIGEST", "the descriptor digest recorded in the manifest disagrees with its bytes")
+    descriptor_digest = sha256_hex(descriptor_bytes)
+    require(descriptor_digest == entries[[item["path"] for item in entries].index(DESCRIPTOR)]["sha256"],
+            "DESCRIPTOR_DIGEST", "the descriptor digest recorded in the manifest disagrees with its own"
+            " bytes. Both sides come from the same read, so this arm is an invariant self-check on"
+            " sha256_hex and the member reader, kept to catch a future codec change, not an input law")
+    require(pinned_descriptor_sha256 is None or descriptor_digest == pinned_descriptor_sha256,
+            "DESCRIPTOR_DIGEST", f"the archive's {DESCRIPTOR} digests to {descriptor_digest}, not the"
+            f" {pinned_descriptor_sha256!r} the caller pinned: the member was substituted after the"
+            " container was written, and a descriptor that reproduces cleanly from its own tree is still"
+            " not the descriptor the caller vouched for")
     require(descriptor_bytes == serialize_model_description(root), "DESCRIPTOR_CANONICAL",
             f"the container's {DESCRIPTOR} does not reproduce byte-for-byte from the tree read out of it,"
             " so the archive carries structure this reader did not account for")
@@ -765,7 +779,7 @@ def read_fmu_container(raw: bytes, *, platform: str = "linux64") -> dict[str, An
     present = [item for item in entries if item["path"] == expected]
     return {"schema": "zarc.fmi2.fmu-container/1", "container_sha256": sha256_hex(raw),
             "entry_count": len(entries), "entries": entries,
-            "model_description_sha256": sha256_hex(descriptor_bytes),
+            "model_description_sha256": descriptor_digest,
             "descriptor": {"fmi_version": root["fmi_version"], "model_name": root["model_name"],
                            "guid": root["guid"], "model_identifier": identifier, "platform": platform,
                            "implementations": [name for name in ("CoSimulation", "ModelExchange")

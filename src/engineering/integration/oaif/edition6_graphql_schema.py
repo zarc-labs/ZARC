@@ -325,7 +325,16 @@ def parse_sdl(text: object) -> dict[str, object]:
     type or no name, an empty object type, a duplicate type or scalar name, a re-declared built-in
     scalar or built-in directive, a directive used with no declaration or at an undeclared location, a
     description with nothing after it, a schema definition, a value the writer never emits, trailing
- tokens, an interface or union.
+    tokens, an interface or union. Two ordering laws, each pinned by a test in
+    ``tests/engineering_services/test_edition6_graphql_projection.py``. (1) A declaration taking a
+    built-in scalar name refuses with the specific ``BUILTIN_SCALAR_REDECLARED``, tested before the
+    general ``NAME_TAKEN_BY_BUILT_IN`` of :func:`check_graphql_name` -- both refuse; the specific law
+    names the fault. The general law keeps every other name slot (a field, a directive definition, the
+    writer's selector and member). (2) The definition loop ends at a document boundary as well as at
+    token exhaustion: once a definition is complete, a bare top-level ``{`` is an executable selection
+    set -- a second document root glued onto the schema text -- refused by the trailing-token guard
+    rather than read into the definition-keyword slot or ignored. A ``{`` before any completed
+    definition, and every other non-keyword start, keep their existing refusals.
     """
     tokens = tokenize(text)
     document: dict[str, object] = {"scalars": {}, "types": {}}
@@ -337,6 +346,11 @@ def parse_sdl(text: object) -> dict[str, object]:
     declared[OAIF6_DIRECTIVE] = OAIF6_LOCATIONS
     written: set[str] = set()
     state = [0]
+    # True once at least one definition has parsed. A top-level '{' after that point is not a malformed
+    # definition keyword: the type-system document is complete and an executable selection set -- a
+    # second document root -- has been glued after it. The loop ends there so the trailing-token guard
+    # below refuses the remainder; nothing past the boundary is re-read or ignored.
+    complete = False
 
     def peek() -> tuple[str, str] | None:
         return tokens[state[0]] if state[0] < len(tokens) else None
@@ -436,6 +450,8 @@ def parse_sdl(text: object) -> dict[str, object]:
         return found
 
     while state[0] < len(tokens):
+        if complete and peek() == ("punct", "{"):
+            break
         description = read_description()
         if peek() is None:
             raise GraphqlRefusal("SDL_DANGLING_DESCRIPTION", "a description is not followed by a "
@@ -452,15 +468,20 @@ def parse_sdl(text: object) -> dict[str, object]:
                                  "rule, and a Mutation or Subscription root would be a write path into "
                                  f"{TARGET}, which LANGUAGE.md:48 declares read-only")
         if word == "scalar":
-            name = check_graphql_name(name_token("scalar"), "scalar")
+            # The redeclaration law is tested before the general name law on purpose (wave C ordering
+            # repair): a scalar declaration that takes a built-in name redefines the specification's own
+            # type, which is the fault the reader should report. Both orders refuse the same inputs.
+            name = name_token("scalar")
             if name in BUILT_IN_SCALARS:
                 raise GraphqlRefusal("BUILTIN_SCALAR_REDECLARED", f"scalar {name!r} is built in; the "
                                      "specification does not allow a document to redefine it")
+            name = check_graphql_name(name, "scalar")
             if name in scalars or name in types:
                 raise GraphqlRefusal("DUPLICATE_TYPE_NAME", f"scalar {name!r} duplicates a definition "
                                      "already in this document")
             read_directives(f"scalar {name}")
             scalars[name] = {"description": description}
+            complete = True
             continue
         if word == "directive":
             expect(("punct", "@"), "directive definition")
@@ -483,14 +504,18 @@ def parse_sdl(text: object) -> dict[str, object]:
                     break
                 take()
             declared[name] = frozenset(locations)
+            complete = True
             continue
         if word != "type":
             raise GraphqlRefusal("SDL_KEYWORD_UNKNOWN", f"{word!r} is not a keyword this reader covers "
                                  "(scalar, type, directive, schema)")
-        name = check_graphql_name(name_token("type"), "type")
+        # Same wave C ordering as the scalar site: the redefinition law speaks before the general name
+        # law, and both orders refuse.
+        name = name_token("type")
         if name in BUILT_IN_SCALARS:
             raise GraphqlRefusal("BUILTIN_SCALAR_REDECLARED", f"type {name!r} takes a built-in scalar "
                                  "name")
+        name = check_graphql_name(name, "type")
         if name in scalars or name in types:
             raise GraphqlRefusal("DUPLICATE_TYPE_NAME", f"type {name!r} duplicates a definition already "
                                  "in this document")
@@ -528,6 +553,12 @@ def parse_sdl(text: object) -> dict[str, object]:
         if not fields:
             raise GraphqlRefusal("SDL_EMPTY_TYPE", f"type {name!r} declares no fields")
         types[name] = {"description": description, "fields": fields}
+        complete = True
+    # The boundary break in the loop above is what makes this guard live: a completed schema document
+    # followed by an executable selection set leaves genuinely unconsumed tokens, and refusing them is
+    # the law (the reader covers schema text; a second document root is neither re-read nor ignored).
+    # Stray '}' and a half-written keyword still stop earlier -- SDL_KEYWORD_EXPECTED and SDL_TRUNCATED
+    # -- which their wave B pins hold; deleting the check above turns this one red rather than silent.
     if state[0] != len(tokens):
         raise GraphqlRefusal("SDL_TRAILING_TOKENS", f"{len(tokens) - state[0]} tokens follow the last "
                              "definition")
