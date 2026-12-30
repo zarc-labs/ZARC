@@ -13,15 +13,16 @@ from decimal import Decimal
 from unittest import mock
 
 import engineering.simulation.oaif6_protobuf_wire as wire_module
+from engineering.integration.oaif import edition6_interop_ledger
 from engineering.integration.oaif.edition6_interop_ledger import (
-    InteropRefusal, conversion_factor, require_admitted,
+    InteropRefusal, catalogue_rows, conversion_factor, require_admitted,
 )
 from engineering.simulation.oaif6_protobuf_wire import (
     FIXED_SPECS, MAX_FIELD_NUMBER, MAX_SCHEMA_DEPTH, WIRE_LENGTH_DELIMITED, WIRE_VARINT,
     DecodedMessage, Field, MessageSchema, UnknownField, WireRefusal, _decode_element,
     decode_fixed_scalar, decode_message, decode_tag, decode_varint, decode_zigzag,
     edition6_protobuf_exchange, encode_message, encode_tag, encode_varint, encode_zigzag,
-    ledger_protobuf_row, packed_span, protobuf_schema_for, reencode_message, schema_depth,
+    packed_span, protobuf_schema_for, reencode_message, register_mapping_row, schema_depth,
     schema_from_table, encode_dropping_unknown, validate_field_number,
 )
 
@@ -33,6 +34,16 @@ TWO = schema_from_table("two", [("a", 1, "uint32"), ("b", 2, "uint32")])
 #: which field it is the selector law that fires and not the key or datatype law ahead of it.
 PRO_ROW = {"target": "Protobuf", "edition": "Edition 6", "selector": "123", "member": "field",
            "datatype": "uint32", "unit": "1"}
+#: The tuple the pinned Edition 6 register declares for this codec, transcribed from
+#: ``contract/edition6/mappings.json`` (measured 2026-12-30). ``test_edition6_tuple_resolves_to_the_
+#: register_row`` re-reads the corpus and refuses this literal the day it stops being what is filed.
+REGISTERED_TUPLE = ("Protobuf", "proto3", "123")
+#: Tuples that look plausible and are not in the register: the wrong edition, an unregistered field
+#: number, another target's selector under this edition, and a reserved field number. Each must refuse
+#: as an absent row rather than encode. ("Protobuf", "proto3", "19000") is the sharp one: the field
+#: number law would also refuse it, and the register refusal must come first.
+UNREGISTERED_TUPLES = (("Protobuf", "proto2", "123"), ("Protobuf", "proto3", "456"),
+                       ("Sparkplug", "3.0.0", "vehicle/other"), ("Protobuf", "proto3", "19000"))
 
 
 class OAIF6ProtobufWireTests(unittest.TestCase):
@@ -388,22 +399,31 @@ class OAIF6ProtobufWireTests(unittest.TestCase):
         self.assertEqual(shuffled.values, {"v": 7})
         self.assertEqual(reencode_message(UINT32, shuffled), b"\x08\x07\x48\x01")
 
-    def test_edition6_row_resolves_through_the_ledger(self):
-        row = ledger_protobuf_row()
-        self.assertEqual(row["id"], "E6I-31-PROTOBUF")
-        self.assertEqual(row["target"], "Protobuf")
-        self.assertEqual(row["member"], "field")
-        self.assertEqual(row["selector"], "123")
+    def test_edition6_tuple_resolves_to_the_register_row(self):
+        """The entrypoint binds the row the pinned register declares for the tuple it is handed.
+
+        Wave D replaced the module's private read: the tuple no longer arrives as a row the caller
+        asserts, and nothing in ``oaif6_protobuf_wire.py`` restates ``E6I-31-PROTOBUF``. The assertions
+        below are therefore against the corpus itself -- ``register_mapping_row`` must return the same
+        fields ``catalogue_rows`` holds for that key, and the wire identity has to follow them.
+        """
+        rows = catalogue_rows()
+        self.assertIn(REGISTERED_TUPLE, rows,
+                      "the pinned Edition 6 register no longer declares the tuple this codec binds, so "
+                      "the control below proves nothing and the module must refuse it")
+        row = register_mapping_row(*REGISTERED_TUPLE)
+        self.assertEqual(row, rows[REGISTERED_TUPLE])
+        for key in ("target", "edition", "selector", "member", "datatype", "unit", "meaning", "loss"):
+            self.assertEqual(row[key], rows[REGISTERED_TUPLE][key], f"resolved row disagrees on {key}")
         self.assertEqual(row["datatype"], "uint32")
         self.assertEqual(row["unit"], "1")
-        self.assertEqual(row["meaning"], "sample")
-        self.assertEqual(row["permitted_loss"], ["unit"])
+        self.assertEqual(row["loss"], ["unit"])
         schema = protobuf_schema_for(row)
         # The selector is the field number and the member is the field name: read, not remembered.
         self.assertEqual(schema.fields[0].number, int(row["selector"]))
         self.assertEqual(schema.fields[0].name, row["member"])
         self.assertEqual(schema.fields[0].kind, row["datatype"])
-        result = edition6_protobuf_exchange(row, 123)
+        result = edition6_protobuf_exchange(*REGISTERED_TUPLE, 123)
         # Hand-computed: tag = (123 << 3) | 0 = 984 -> varint d8 07; value 123 -> 0x7b.
         self.assertEqual(result["wire_hex"], "d8077b")
         self.assertEqual(result["wire_len"], 3)
@@ -411,6 +431,7 @@ class OAIF6ProtobufWireTests(unittest.TestCase):
         self.assertEqual(result["reparsed"], 123)
         self.assertEqual(result["member"], "field")
         self.assertEqual(result["meaning"], "sample")
+        self.assertEqual(result["mapping_source"], "contract/edition6/mappings.json")
         # The row declares the unit as a permitted loss, so the codec says plainly it is not carried.
         self.assertEqual(result["declared_loss"], ["unit"])
         self.assertFalse(result["unit_on_wire"])
@@ -419,8 +440,78 @@ class OAIF6ProtobufWireTests(unittest.TestCase):
         self.assertEqual(result["transport"], "NOT RUN")
         self.assertEqual(result["scope"], "PROTOBUF_WIRE_CODEC_ZARC_PROFILE_NOT_PROTOC_VALIDATED")
 
+    def test_unregistered_tuple_refuses_naming_the_absent_register_row(self):
+        """A tuple the register does not declare must refuse with its reason, not encode anyway.
+
+        The positive control is in the same method on purpose: a codec that refused everything would
+        satisfy the loop below, and the registered tuple is what shows the refusal is about the key.
+        """
+        rows = catalogue_rows()
+        for tuple_ in UNREGISTERED_TUPLES:
+            with self.subTest(tuple=tuple_):
+                self.assertNotIn(tuple_, rows, f"{tuple_} is in the register now, so expecting a refusal "
+                                               f"here would be a stale assertion rather than a control")
+                error = self.assert_refusal_names("MAPPING_ROW_ABSENT", [repr(tuple_[0]), repr(tuple_[1]),
+                                                                        repr(tuple_[2])],
+                                                  edition6_protobuf_exchange, *tuple_, 123)
+                self.assertIn("no mapping row", error.detail)
+        # Positive control on the same call shape and the same value: the registered tuple is accepted.
+        self.assertEqual(edition6_protobuf_exchange(*REGISTERED_TUPLE, 123)["reparsed"], 123)
+
+    def test_a_handed_row_is_refused_because_the_register_is_the_only_authority(self):
+        """The pre-wave-D call shape passed a mapping; a mapping is now a type error, not a shortcut.
+
+        Without this the entrypoint could keep honouring a caller-supplied row whenever the caller
+        guessed the shape, which is the exact hole the register read is there to close.
+        """
+        handed = dict(PRO_ROW, edition="proto3")
+        # The dict is handed where the target belongs: that is the mistake, and it names itself.
+        error = self.assert_refusal_names("MAPPING_TUPLE_TYPE", ["target", "dict"],
+                                          register_mapping_row, handed, "proto3", "123")
+        self.assertIn("never from a pre-supplied row", error.detail)
+        self.assertEqual(error.expectation, "a non-empty str")
+
+    def test_the_register_read_is_live_rather_than_a_table_of_its_own(self):
+        """Cut the register out and the codec loses the tuple: proof the row is not copied locally.
+
+        ``unittest.mock`` replaces the authority's reader, so a module that kept a private table would
+        keep encoding and this test would fail. The unreadable corpus is the second limb: a register
+        that cannot be read is a refusal, never a silent fallback to a remembered row.
+        """
+        with mock.patch.object(edition6_interop_ledger, "catalogue_rows",
+                               lambda: {("Other", "1", "1"): {"target": "Other"}}):
+            self.assert_refusal_names("MAPPING_ROW_ABSENT", ["'Protobuf'"], edition6_protobuf_exchange,
+                                      *REGISTERED_TUPLE, 123)
+
+        def refuse_corpus():
+            raise edition6_interop_ledger.InteropRefusal("CORPUS_UNREADABLE", "pinned bytes are gone",
+                                                         "the digest-pinned Edition 6 corpus")
+        with mock.patch.object(edition6_interop_ledger, "catalogue_rows", refuse_corpus):
+            error = self.assert_refusal_names("MAPPING_REGISTER_UNREADABLE", ["pinned bytes are gone"],
+                                              register_mapping_row, *REGISTERED_TUPLE)
+            self.assertEqual(error.expectation, "the digest-pinned contract/edition6/mappings.json corpus")
+        # Unpatched control: the same call returns the register's row.
+        self.assertEqual(register_mapping_row(*REGISTERED_TUPLE)["selector"], "123")
+
+    def test_edition6_wire_bytes_refuse_at_every_field_boundary(self):
+        """Wave C's lesson for this family: cut the stream at packet boundaries, because that is where
+        both defects hid. ``d8 07 7b`` is a two-octet tag varint and a one-octet value varint, so the
+        prefix of one octet, of two and of three are three different statements about the same message.
+        """
+        result = edition6_protobuf_exchange(*REGISTERED_TUPLE, 123)
+        raw = bytes.fromhex(result["wire_hex"])
+        self.assertEqual(len(raw), 3)
+        schema = protobuf_schema_for(register_mapping_row(*REGISTERED_TUPLE))
+        self.assertEqual(decode_message(schema, raw).values, {"field": 123})
+        self.assert_refusal("VARINT_TRUNCATED", decode_message, schema, raw[:1])
+        self.assert_refusal("VARINT_TRUNCATED", decode_message, schema, raw[:2])
+        # A caller whose frame stops inside the value octet gets the disagreement, not a short read.
+        self.assert_refusal_names("FIELD_LENGTH_MISMATCH", ["'field'", "ends at 3", "runs to 2"],
+                                  decode_message, schema, raw, bound=2)
+        self.assert_refusal("INPUT_TYPE", decode_message, schema, raw, bound=4)
+
     def test_unit_law_stays_inside_the_ledger_rule(self):
-        row = ledger_protobuf_row()
+        row = register_mapping_row(*REGISTERED_TUPLE)
         # Unit '1' to itself is the identity factor; Edition 6 admits no other conversion from it.
         self.assertEqual(conversion_factor(row["unit"], row["unit"]), Decimal(1))
         with self.assertRaises(InteropRefusal) as caught:

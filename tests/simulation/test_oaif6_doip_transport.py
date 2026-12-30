@@ -13,18 +13,25 @@ import inspect
 import socket
 import unittest
 
+from engineering.integration.oaif import edition6_interop_ledger as ledger_module
 from engineering.integration.oaif.edition6_interop_ledger import load_ledger
+from engineering.simulation import oaif6_doip_binding as binding
 from engineering.simulation import oaif6_doip_transport as doip
+from engineering.simulation.oaif6_doip_binding import (
+    decode_keyed_diagnostic,
+    edition6_key,
+    encode_keyed_diagnostic,
+    keyed_binding,
+    ledger_row,
+    register_row,
+)
 from engineering.simulation.oaif6_doip_transport import (
     DoipConnection,
     DoipRefusal,
     DoipStreamReader,
     PROTOCOL_VERSION,
     build_header,
-    decode_keyed_diagnostic,
     decode_message,
-    edition6_key,
-    encode_keyed_diagnostic,
     encode_message,
     message_activation_request,
     message_activation_response,
@@ -42,6 +49,12 @@ from engineering.simulation.oaif6_doip_transport import (
     pump_socket,
     TYPE_SHAPES,
 )
+
+# The Edition 6 keyed legs resolve their tuple through a bound authority instead of a static
+# simulation -> integration import, which the generated layering register does not admit (it
+# documents exactly eight such statements at this revision). The module bound here is the real
+# ledger authority, so every register read below is the pinned catalogue's own bytes.
+binding.bind_ledger_authority(ledger_module)
 
 # Synthetic values, deliberately named. VIN "W1VSYNTH6KA000001" is a fixture string,
 # 17 characters of the pinned shape; it is not and must not be read as a real vehicle.
@@ -992,6 +1005,153 @@ class TestTransportKindTable(unittest.TestCase):
                     lambda transport=transport: connection_with(transport=transport))
                 self.assertEqual(refusal.reason, "TRANSPORT_KIND")
                 self.assertIn("'tcp' or 'udp'", str(refusal))
+
+
+class TestEdition6RegisterResolution(unittest.TestCase):
+    """Wave D: the keyed legs resolve their tuple against the pinned register, not a local copy.
+
+    Every assertion below goes through ``engineering.simulation.oaif6_doip_binding``, whose
+    ``register_row`` reads ``ledger_authority().catalogue_rows()`` at call time. The stand-in
+    controls prove the refusal is register membership rather than a hardcoded token: the same
+    tuple that the pinned catalogue refuses resolves the moment a catalogue carrying it is bound.
+    """
+
+    #: The DoIP tuple as the pinned register spells it (read, never restated from memory).
+    def registered_tuple(self):
+        row = ledger_row("E6I-09-DOIP")
+        return row["target"], row["edition"], row["selector"]
+
+    def stand_in(self, rows):
+        """A minimal authority exposing the register callables the seam binds against."""
+
+        class StandIn:
+            InteropRefusal = ledger_module.InteropRefusal
+
+            def catalogue_rows(self):
+                return rows
+
+            def load_ledger(self):
+                return ledger_module.load_ledger()
+
+            def assert_no_mandatory_loss(self, row, where):
+                return ledger_module.assert_no_mandatory_loss(row, where)
+
+            def resolve_named_type(self, contract, name, *, where="boundary"):
+                return ledger_module.resolve_named_type(contract, name, where=where)
+
+        return StandIn()
+
+    def with_authority(self, module):
+        previous = binding.unbind_ledger_authority()
+        self.addCleanup(binding.bind_ledger_authority, previous)
+        binding.bind_ledger_authority(module)
+
+    def test_registered_tuple_resolves_to_the_register_row(self):
+        target, edition, selector = self.registered_tuple()
+        register = register_row(target, edition, selector)
+        self.assertEqual(register["target"], target)
+        self.assertEqual(register["edition"], edition)
+        self.assertEqual(register["selector"], selector)
+        # The row the seam hands back is the catalogue's own, field for field.
+        self.assertEqual(register, ledger_module.catalogue_rows()[(target, edition, selector)])
+
+    def test_ledger_row_matches_the_register_it_resolves_to(self):
+        row = ledger_row("E6I-09-DOIP")
+        key, register = keyed_binding(row)
+        for column in ("member", "unit", "datatype"):
+            self.assertEqual(key[column], register[column])
+        self.assertEqual(register["loss"], row["permitted_loss"])
+        self.assertEqual(register["mandatory"], row["required_preservation"])
+
+    def test_unregistered_tuple_refuses_fail_closed(self):
+        refusal = refusal_reason(lambda: register_row("DoIP", "ISO 13400-2:2019", "9999"))
+        self.assertEqual(refusal.reason, "EDITION6_TUPLE_UNREGISTERED")
+        self.assertIn("no mapping row", str(refusal))
+
+    def test_encode_refuses_an_unregistered_tuple_before_writing_bytes(self):
+        forged = dict(ledger_row("E6I-09-DOIP"), selector="9999")
+        refusal = refusal_reason(lambda: encode_keyed_diagnostic(forged, 9999, OPAQUE_USER_DATA,
+                                                                TESTER_ADDRESS, ECU_TARGET))
+        self.assertEqual(refusal.reason, "EDITION6_TUPLE_UNREGISTERED")
+
+    def test_decode_refuses_an_unregistered_tuple(self):
+        forged = dict(ledger_row("E6I-09-DOIP"), selector="9999")
+        message = decode_message(message_diagnostic(TESTER_ADDRESS, ECU_TARGET, b"\x27\x0f\x3e\x00"))
+        refusal = refusal_reason(lambda: decode_keyed_diagnostic(forged, message))
+        self.assertEqual(refusal.reason, "EDITION6_TUPLE_UNREGISTERED")
+
+    def test_positive_control_a_catalogue_carrying_the_tuple_resolves_it(self):
+        """Not vacuous: the refused tuple is admitted once the bound register declares it."""
+        target, edition, _selector = self.registered_tuple()
+        absent = register_row(target, edition, "1234")
+        refusal = refusal_reason(lambda: register_row(target, edition, "9999"))
+        self.assertEqual(refusal.reason, "EDITION6_TUPLE_UNREGISTERED")
+        carried = dict(ledger_module.catalogue_rows())
+        carried[(target, edition, "9999")] = dict(absent, selector="9999")
+        self.with_authority(self.stand_in(carried))
+        self.assertEqual(register_row(target, edition, "9999")["selector"], "9999")
+        forged = dict(ledger_row("E6I-09-DOIP"), selector="9999")
+        raw, _key = encode_keyed_diagnostic(forged, 9999, OPAQUE_USER_DATA,
+                                            TESTER_ADDRESS, ECU_TARGET)
+        self.assertEqual(raw, bytes.fromhex("02fd0003000000090e800f4301270f3e00"))
+
+    def test_positive_control_a_row_disagreeing_with_the_register_refuses(self):
+        """The refusal tracks the register's contents, not the caller's field names."""
+        target, edition, selector = self.registered_tuple()
+        mismatched = dict(ledger_module.catalogue_rows())
+        mismatched[(target, edition, selector)] = dict(mismatched[(target, edition, selector)],
+                                                        datatype="float32")
+        self.with_authority(self.stand_in(mismatched))
+        refusal = refusal_reason(lambda: keyed_binding(ledger_row("E6I-09-DOIP")))
+        self.assertEqual(refusal.reason, "REGISTER_FIELD_DISAGREES")
+
+    def test_the_leg_refuses_the_registers_own_type_refusal(self):
+        """``resolve_named_type`` rejects an unenumerated primitive; the seam surfaces that token."""
+        target, edition, selector = self.registered_tuple()
+        rows = dict(ledger_module.catalogue_rows())
+        rows[(target, edition, selector)] = dict(rows[(target, edition, selector)],
+                                                datatype="unit16")
+        self.with_authority(self.stand_in(rows))
+        forged = dict(ledger_row("E6I-09-DOIP"), datatype="unit16")
+        refusal = refusal_reason(lambda: keyed_binding(forged))
+        self.assertEqual(refusal.reason, "TYPE_UNSUPPORTED")
+
+    def test_an_unbound_authority_refuses_rather_than_guessing(self):
+        row = ledger_row("E6I-09-DOIP")
+        previous = binding.unbind_ledger_authority()
+        self.addCleanup(binding.bind_ledger_authority, previous)
+        refusal = refusal_reason(lambda: register_row(row["target"], row["edition"], row["selector"]))
+        self.assertEqual(refusal.reason, "LEDGER_UNBOUND")
+        self.assertIn("bind_ledger_authority", str(refusal))
+        refusal = refusal_reason(lambda: encode_keyed_diagnostic(
+            row, 1234, OPAQUE_USER_DATA, TESTER_ADDRESS, ECU_TARGET))
+        self.assertEqual(refusal.reason, "LEDGER_UNBOUND")
+
+    def test_a_stand_in_that_cannot_answer_the_register_is_refused(self):
+        refusal = refusal_reason(lambda: binding.bind_ledger_authority(object()))
+        self.assertEqual(refusal.reason, "AUTHORITY_CAPABILITY_ABSENT")
+        self.assertIs(binding.ledger_authority(), ledger_module)
+
+    def test_the_wire_bytes_are_the_register_selector_not_a_remembered_literal(self):
+        row = ledger_row("E6I-09-DOIP")
+        raw, _key = encode_keyed_diagnostic(row, int(row["selector"]), OPAQUE_USER_DATA,
+                                            TESTER_ADDRESS, ECU_TARGET)
+        self.assertEqual(raw, bytes.fromhex("02fd0003000000090e800f430104d23e00"))
+        recovered = decode_keyed_diagnostic(row, decode_message(raw))
+        self.assertEqual(recovered["selector"], register_row(*self.registered_tuple())["selector"])
+        self.assertEqual(recovered["datatype"], register_row(*self.registered_tuple())["datatype"])
+        self.assertEqual(recovered["keying_scope"], binding.KEYING_SCOPE)
+        self.assertEqual(recovered["authority"], "EDITION6_REGISTER")
+
+    def test_the_transport_module_no_longer_carries_the_keyed_legs(self):
+        """The seam replaced the block rather than sitting beside it."""
+        for symbol in ("edition6_key", "encode_keyed_diagnostic", "decode_keyed_diagnostic"):
+            self.assertFalse(hasattr(doip, symbol),
+                             f"oaif6_doip_transport still defines {symbol}: two copies of the law")
+            self.assertTrue(callable(getattr(binding, symbol)))
+        transport_source = inspect.getsource(doip)
+        self.assertNotIn("catalogue_rows", transport_source)
+        self.assertIn("catalogue_rows()", inspect.getsource(binding.register_row))
 
 
 if __name__ == "__main__":

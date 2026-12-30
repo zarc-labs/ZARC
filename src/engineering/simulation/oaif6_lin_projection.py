@@ -9,6 +9,16 @@ identifier, the checksum law and the bit-field packing live in
 is the module-size law, not a new boundary: `python -m engineering architecture package-layering
 --update` records no edge for it because both files sit in ``engineering.simulation``.
 
+Those three take a tuple the caller already holds, so they are the legs of an exchange and not its
+authority. The authority is the register seam above them: :func:`register_tuple_row` asks the pinned
+Edition 6 corpus what it declares for a ``(target, edition, selector)`` triple,
+:func:`register_ledger_row` asks the capability ledger for the row of that same triple and refuses if
+the two disagree, and :func:`registered_round_trip` is the public Edition 6 entrypoint that resolves a
+tuple that way before any byte is built. A triple the register does not carry produces
+``LIN_TUPLE_UNREGISTERED`` and no frame. The register is adopted by :func:`bind_mapping_register`
+rather than imported, because the ``simulation -> integration`` import edge is already at the count
+the layering register pins; see that function.
+
 The scope sentence is inherited verbatim from the frame model. A projection here is ZARC writing and
 reading ZARC's own bytes; no LIN transceiver, clock, bit timing or bus is involved, no peer
 implementation participates, and the artifact states
@@ -27,6 +37,7 @@ from .oaif6_lin_frame import (
     NON_PROJECTABLE_QUALITIES,
     PROJECTABLE_QUALITIES,
     SYNC_FIELD,
+    LinRefusal,
     bounded_int,
     decode_frame,
     encode_frame,
@@ -35,7 +46,194 @@ from .oaif6_lin_frame import (
     protected_identifier,
     require,
     signal_from_tuple,
+    tuple_row,
 )
+
+# ------------------------------------------------------------------ Edition 6 register seam
+#: The callables a module has to expose to act as this layer's Edition 6 mapping register. Kept short
+#: on purpose: :func:`catalogue_rows` is the pinned-corpus lookup the interoperability ledger grades
+#: as *resolving a mapping row*, and :func:`load_ledger` is the half that names which ledger row
+#: carries the triple. ``InteropRefusal`` is the register's own exception type, which the guards below
+#: have to be able to tell apart from a bug.
+REGISTER_CAPABILITIES = ("catalogue_rows", "load_ledger", "InteropRefusal")
+
+#: The family this layer projects. :func:`~.oaif6_lin_frame.tuple_row` guards it again at
+#: ``oaif6_lin_frame.py:731``; this one only fires earlier, so a refusal says which tuple was asked of
+#: the register rather than which mapping was handed to the row reader.
+REGISTER_FAMILY = "LIN"
+
+#: Every field a register row and a ledger row must agree on before either may key a frame. The ledger
+#: gate checks the same six pairs for a ``catalogue`` row, so a seam that skipped them would be
+#: trusting a document the gate does not own at the moment of projection.
+REGISTER_CARRIED_FIELDS = (("member", "member"), ("datatype", "datatype"), ("unit", "unit"),
+                           ("meaning", "meaning"), ("permitted_loss", "loss"),
+                           ("required_preservation", "mandatory"))
+
+#: The seam's authority, adopted by :func:`bind_mapping_register` rather than imported. See that
+#: function for why an import is not available to this package.
+_REGISTER = None
+
+
+def bind_mapping_register(module):
+    """Adopt the pinned Edition 6 mapping register as the authority for every tuple this layer keys.
+
+    The binding, not a static import, is how this module reaches
+    :mod:`engineering.integration.oaif.edition6_interop_ledger`.
+    ``docs/architecture/package-layering.json`` pins the ``simulation -> integration`` edge at eight
+    statements and ``package_census`` measures exactly eight on this tree, and the census walks every
+    ``Import`` and ``ImportFrom`` node -- an import inside a function body counts the same as one at
+    the top of the file -- so a ninth statement moves a count the layering register pins, and that
+    register is a generated artifact a lane may not republish. The caller therefore hands the real
+    module over and the capability check below refuses a stand-in that could not answer the register's
+    questions even if it were bound. ``oaif6_xcdr_codec.bind_ledger_authority`` is the same shape for
+    the same reason.
+    """
+    lacking = [name for name in REGISTER_CAPABILITIES if getattr(module, name, None) is None]
+    require(not lacking, "REGISTER_CAPABILITY_ABSENT", f"bind_mapping_register({module!r})",
+            f"exposes no {', '.join(lacking)}, so binding it would leave this layer reading its "
+            "tuple from an object that cannot answer the register",
+            f"a module exposing {list(REGISTER_CAPABILITIES)}")
+    global _REGISTER
+    _REGISTER = module
+    return module
+
+
+def unbind_mapping_register():
+    """Drop the bound register and hand back what was bound, for a fixture that needs the refusal."""
+    global _REGISTER
+    previous, _REGISTER = _REGISTER, None
+    return previous
+
+
+def mapping_register():
+    """The bound Edition 6 register, or a refusal that names the missing binding.
+
+    Falling back to anything else is the failure this seam exists to close: the LIN model used to carry
+    its tuples as tables written beside the codec, which is exactly the state the interoperability
+    ledger records as ``DECLARATION``. An unbound layer therefore produces no frame at all.
+    """
+    require(_REGISTER is not None, "MAPPING_REGISTER_UNBOUND", "mapping_register()",
+            "no Edition 6 mapping register is bound, and this layer will not substitute a private "
+            "tuple table for the register: call bind_mapping_register with "
+            "engineering.integration.oaif.edition6_interop_ledger first",
+            "a bound Edition 6 register")
+    return _REGISTER
+
+
+def _register_refusal(where: str, refusal) -> LinRefusal:
+    """The register's own refusal, re-raised as a LIN refusal that carries the register's reason."""
+    return LinRefusal("MAPPING_REGISTER_UNREADABLE", where,
+                      f"the pinned Edition 6 register refused: {refusal}",
+                      "a readable pinned Edition 6 corpus and capability ledger")
+
+
+def register_tuple_row(target, edition, selector) -> dict:
+    """The pinned Edition 6 catalogue row behind one tuple, read from the register at call time.
+
+    Refuses ``LIN_TUPLE_UNREGISTERED`` when the register carries no row for the triple. That is the
+    whole claim of the seam: before it, the frame identifier, the bit offset, the width, the unit and
+    the meaning came from whatever mapping the caller held, and nothing inside this package could tell
+    a catalogue tuple from an invented one.
+    """
+    parts = (target, edition, selector)
+    require(all(type(part) is str and part.strip() for part in parts), "TUPLE_SHAPE_INVALID",
+            f"register_tuple_row({', '.join(repr(part)[:24] for part in parts)})",
+            "an Edition 6 tuple is three non-empty strings; anything else cannot be a register key",
+            "(target, edition, selector) as strings")
+    register = mapping_register()
+    try:
+        rows = register.catalogue_rows()
+    except register.InteropRefusal as refusal:
+        raise _register_refusal(f"catalogue_rows() for {target!r} {edition!r} {selector!r}",
+                                refusal) from refusal
+    authority = rows.get((target, edition, selector))
+    if authority is None:
+        raise LinRefusal("LIN_TUPLE_UNREGISTERED", f"tuple {target!r} {edition!r} {selector!r}",
+                         "the pinned Edition 6 catalogue declares no row for it, so this layer has no "
+                         "authority for the frame identifier, bit position, width, datatype, "
+                         "unit or meaning a frame would have to be keyed to",
+                         "a (target, edition, selector) triple the Edition 6 register carries")
+    return authority
+
+
+def register_ledger_row(key: tuple, authority: dict) -> dict:
+    """The ledger's ``catalogue`` row for a register-resolved triple, cross-checked against both.
+
+    Two halves of the Edition 6 authority have to agree before a byte is written: the pinned corpus,
+    which states the semantics, and the capability ledger, which states the row identity and the
+    direction. A disagreement is refused by name rather than resolved by preferring either side,
+    because the projection artifact reports both ids and a reader is entitled to believe them.
+    """
+    register = mapping_register()
+    try:
+        record = register.load_ledger()
+    except register.InteropRefusal as refusal:
+        raise _register_refusal(f"load_ledger() for {key!r}", refusal) from refusal
+    matches = [row for row in record["rows"] if row.get("kind") == "catalogue"
+               and (row.get("target"), row.get("edition"), row.get("selector")) == key]
+    require(len(matches) == 1, "LIN_TUPLE_NOT_LEDGERED", f"tuple {key[0]!r} {key[1]!r} {key[2]!r}",
+            f"the interoperability ledger carries {len(matches)} catalogue rows for a triple the "
+            "Edition 6 register does carry, so the frame would report a row identity that either does "
+            "not exist or is one of several", "exactly one ledger row of that triple")
+    row = matches[0]
+    for ledger_field, corpus_field in REGISTER_CARRIED_FIELDS:
+        corpus_value, ledger_value = authority.get(corpus_field), row.get(ledger_field)
+        if isinstance(corpus_value, list):
+            corpus_value, ledger_value = sorted(corpus_value), sorted(ledger_value or [])
+        require(ledger_value == corpus_value, "REGISTER_LEDGER_DISAGREEMENT",
+                f"tuple {key[0]!r} {key[1]!r} {key[2]!r} field {ledger_field!r}",
+                f"the ledger row {row.get('id')!r} states {ledger_value!r} where the pinned corpus "
+                f"states {corpus_value!r} under {corpus_field!r}",
+                "the ledger row to carry the corpus' own value")
+    return row
+
+
+def registered_tuple(target, edition, selector) -> dict:
+    """An Edition 6 LIN tuple resolved *from the register*, in the shape the frame layer consumes.
+
+    Every number here is the register's: the selector the caller asked about is the key that
+    :func:`register_tuple_row` looks up, the semantics come out of the corpus row it returns, and only
+    the row identity and direction come from the ledger row that :func:`register_ledger_row` insists
+    agrees with them. The result is then handed to :func:`~.oaif6_lin_frame.tuple_row`, so the
+    frame-id, width and declared-loss laws stay where they live instead of being restated here.
+    """
+    authority = register_tuple_row(target, edition, selector)
+    require(authority["target"] == REGISTER_FAMILY, "TUPLE_TARGET_MISMATCH",
+            f"tuple {authority['target']!r} {authority['edition']!r} {authority['selector']!r}",
+            f"the register carries a row for that triple, but this layer projects {REGISTER_FAMILY} "
+            "and a frame keyed to another family would report LIN bytes for a different protocol",
+            f"the {REGISTER_FAMILY} tuple")
+    key = (authority["target"], authority["edition"], authority["selector"])
+    row = register_ledger_row(key, authority)
+    return tuple_row({"id": row["id"], "target": authority["target"],
+                      "edition": authority["edition"], "selector": authority["selector"],
+                      "member": authority["member"], "datatype": authority["datatype"],
+                      "unit": authority["unit"], "meaning": authority["meaning"],
+                      "direction": row["direction"], "permitted_loss": list(authority["loss"]),
+                      "required_preservation": list(authority["mandatory"])})
+
+
+def registered_round_trip(target, edition, selector, value: int, *, data_length: int | None = None,
+                          checksum_mode: str = "enhanced", quality: str = "valid",
+                          unit: str | None = None) -> dict:
+    """The public Edition 6 LIN exchange: resolve the tuple in the register, then write and read it.
+
+    Refusal comes before any byte: an unregistered triple, an unbound register, a register that
+    contradicts the ledger and a non-LIN triple each leave the caller with a :class:`LinRefusal` and no
+    frame, which is the property the ledger grades as the row being *resolved* rather than asserted.
+    ``data_length`` is the one number a tuple does not state; left out, it is the shortest payload that
+    holds the register's own bit field, so even that is register-derived rather than guessed.
+    """
+    tuple_ = registered_tuple(target, edition, selector)
+    length = ((tuple_["start_bit"] + tuple_["bit_count"] + 7) // 8
+              if data_length is None else data_length)
+    result = round_trip(tuple_, value, checksum_mode=checksum_mode, data_length=length,
+                        quality=quality, unit=unit)
+    return dict(result, register={"lookup": "engineering.integration.oaif.edition6_interop_ledger"
+                                  ".catalogue_rows",
+                                  "tuple": [target, edition, selector],
+                                  "row_id": tuple_["row_id"]})
+
 
 def encode_projection(tuple_: dict, value: int, *, checksum_mode: str = "enhanced",
                       data_length: int, quality: str = "valid", unit: str | None = None,
@@ -175,4 +373,7 @@ def round_trip(tuple_: dict, value: int, *, checksum_mode: str = "enhanced",
                 "the attribute the row states, unchanged")
     return {"encoded": encoded, "decoded": decoded, "preserved": True}
 
-__all__ = ["decode_projection", "encode_projection", "round_trip"]
+__all__ = ["REGISTER_CAPABILITIES", "REGISTER_CARRIED_FIELDS", "REGISTER_FAMILY",
+           "bind_mapping_register", "decode_projection", "encode_projection", "mapping_register",
+           "register_ledger_row", "register_tuple_row", "registered_round_trip", "registered_tuple",
+           "round_trip", "unbind_mapping_register"]

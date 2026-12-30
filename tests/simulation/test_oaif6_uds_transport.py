@@ -26,6 +26,8 @@ import unittest
 from engineering.simulation.communication_socketcan import CLASSIC, FD
 from engineering.simulation.oaif6_can_binding import abi_frame
 from engineering.simulation.oaif6_uds_transport import (
+    EDITION6_ABSENT_REASON,
+    EDITION6_AUTHORITY_REASON,
     FC_CONTINUE,
     FC_WAIT,
     MAX_MESSAGE,
@@ -34,6 +36,9 @@ from engineering.simulation.oaif6_uds_transport import (
     IsoTpSender,
     UdsRefusal,
     _pad,
+    edition6_did_binding,
+    edition6_register_row,
+    edition6_row_binding,
     parse_flow_control,
 )
 
@@ -455,6 +460,105 @@ class WireExchangeTests(unittest.TestCase):
         finally:
             writer.close()
             reader.close()
+
+
+class Edition6RegisterBindingTests(unittest.TestCase):
+    """The Edition 6 UDS leg resolves its tuple through the pinned register, or refuses.
+
+    Every tuple below is taken from the register itself, never transcribed into this file: that
+    is the point of the seam. :func:`edition6_did_binding` is handed the real
+    :mod:`engineering.integration.oaif.edition6_interop_ledger` module and the tuple, and it is
+    the register -- not this package -- that decides whether the tuple exists. The controls below
+    exist because an always-refusing entrypoint would pass a bare refusal test just as well as an
+    always-admitting one: the same call is shown to resolve for a tuple the authority carries and
+    to refuse for one it does not, and a stand-in authority holding a *different* tuple set is
+    shown to change the answer, which proves no tuple table survives in the module.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        from engineering.integration.oaif import edition6_interop_ledger
+        cls.ledger = edition6_interop_ledger
+        cls.rows = cls.ledger.catalogue_rows()
+        uds = [key for key in cls.rows if key[0] == "UDS"]
+        if len(uds) != 1:                                  # the census the seam is written against
+            raise AssertionError(f"expected exactly one UDS tuple in the pinned register, got {uds}")
+        cls.key = uds[0]
+        cls.row = cls.rows[cls.key]
+        # Any other selector for this target is absent, because Edition 6 keys the tuple exactly.
+        cls.absent = (cls.key[0], cls.key[1], str(int(cls.key[2]) + 1))
+        if cls.absent in cls.rows:
+            raise AssertionError(f"control tuple {cls.absent} is not absent from the register")
+
+    def test_the_tuple_in_the_register_resolves_to_that_row(self):
+        binding = edition6_did_binding(self.ledger, *self.key)
+        self.assertEqual(binding, edition6_row_binding(self.rows[self.key]))
+        self.assertEqual(binding["did"], int(self.row["selector"]))
+        self.assertEqual(binding["selector"], self.row["selector"])
+        self.assertEqual(binding["datatype"], self.row["datatype"])
+        self.assertEqual(binding["unit"], self.row["unit"])
+        self.assertEqual(binding["meaning"], self.row["meaning"])
+        # The obligation set is the register's own ``mandatory`` list, not a local constant.
+        self.assertEqual(binding["required_preservation"], tuple(self.row["mandatory"]))
+        self.assertTrue(binding["required_preservation"],
+                        "the register declares no mandatory obligation, so the read-leg "
+                        "preservation check would be vacuous")
+
+    def test_a_tuple_the_register_does_not_carry_refuses_naming_it(self):
+        with self.assertRaises(UdsRefusal) as caught:
+            edition6_did_binding(self.ledger, *self.absent, where="the absent UDS control tuple")
+        self.assertEqual(caught.exception.reason, "MAPPING_ROW_ABSENT")
+        self.assertEqual(caught.exception.reason, EDITION6_ABSENT_REASON)
+        message = str(caught.exception)
+        self.assertIn(str(self.absent), message, "the refusal must name the tuple it refused")
+        self.assertIn("no mapping row", message)
+        self.assertIn("the absent UDS control tuple", message)
+        self.assertIn(str(self.absent), caught.exception.missing_authority)
+
+    def test_the_refusal_is_not_vacuous_the_same_call_admits(self):
+        """Positive control: one argument apart, the identical entrypoint resolves."""
+        self.assertEqual(edition6_did_binding(self.ledger, *self.key)["did"], int(self.row["selector"]))
+        with self.assertRaises(UdsRefusal):
+            edition6_did_binding(self.ledger, *self.absent)
+        self.assertNotIn(self.absent, self.rows, "the register grew the control tuple into itself")
+
+    def test_the_leg_owns_no_tuple_table_of_its_own(self):
+        """The answer tracks the authority, which is what a private copied table could not do."""
+        decoy = ("UDS", "ISO 14229-1:2020", "7777")
+        stand_in_row = dict(self.row, selector="7777")
+
+        class StandIn:
+            def catalogue_rows(self):
+                return {decoy: dict(stand_in_row)}
+
+        stand_in = StandIn()
+        self.assertEqual(edition6_did_binding(stand_in, *decoy)["did"], 7777)
+        with self.assertRaises(UdsRefusal) as caught:
+            edition6_did_binding(stand_in, *self.key)
+        self.assertEqual(caught.exception.reason, EDITION6_ABSENT_REASON)
+        self.assertEqual(edition6_did_binding(self.ledger, *self.key)["did"],
+                         int(self.row["selector"]), "the real register must still answer for its own tuple")
+
+    def test_an_authority_that_cannot_answer_the_register_is_refused(self):
+        class Silent:
+            pass
+
+        with self.assertRaises(UdsRefusal) as caught:
+            edition6_register_row(Silent(), *self.key, where="the silent authority")
+        self.assertEqual(caught.exception.reason, "AUTHORITY_CAPABILITY_ABSENT")
+        self.assertEqual(caught.exception.reason, EDITION6_AUTHORITY_REASON)
+        self.assertIn("catalogue_rows", str(caught.exception))
+
+    def test_the_register_is_read_on_every_call_not_from_a_cached_copy(self):
+        poisoned = self.ledger.catalogue_rows()
+        poisoned[self.key]["selector"] = "4321"
+        poisoned[self.key]["datatype"] = "uint32"
+        binding = edition6_did_binding(self.ledger, *self.key)
+        self.assertEqual(binding["did"], int(self.row["selector"]),
+                         "the seam served a mutated copy instead of re-reading the pinned corpus")
+        self.assertEqual(binding["datatype"], self.row["datatype"])
+        self.assertEqual(edition6_register_row(self.ledger, *self.key, where="re-read control"),
+                         self.rows[self.key])
 
 
 if __name__ == "__main__":

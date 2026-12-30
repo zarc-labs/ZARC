@@ -235,10 +235,17 @@ def asyncapi_document(tuple_rows: list[dict[str, Any]], *, title: str | None = N
 def project_document(target: str, edition: str, selector: str, *, direction: str = "out",
                      record: dict[str, Any] | None = None,
                      title: str | None = None) -> dict[str, Any]:
-    """One Edition 6 tuple in, one validated document out -- the route a ledger row cites."""
+    """One Edition 6 tuple in, one validated document out -- the route a ledger row cites.
+
+    :func:`document_binding` is consulted first, so the tuple has to exist in the pinned register before
+    this module will emit anything that claims to project it; the root version and the emitter both come
+    from that binding rather than from a private default. :func:`resolve_tuple` then applies the rest of
+    the edition's law to the same tuple, which is why the register gap and the format/selector/unit
+    refusals stay separately nameable.
+    """
+    binding = document_binding(target, edition, selector)
     tuple_row = resolve_tuple(target, edition, selector, direction=direction, record=record)
-    builder = openapi_document if target == OPENAPI_TARGET else asyncapi_document
-    return builder([tuple_row], title=title)
+    return binding["emitter"]([tuple_row], title=title, version=binding["version"])
 
 def _ref_findings(document: dict[str, Any], root: str) -> list[str]:
     findings = []
@@ -563,6 +570,71 @@ def tuples_from_asyncapi(document: dict[str, Any]) -> list[dict[str, Any]]:
     return tuples
 
 
+#: Which leg of this module projects a register target, keyed by the target spelling the pinned register
+#: uses. This is a route table, not a tuple table: it holds no Edition 6 selector, edition or datatype, and
+#: membership means nothing until :func:`document_binding` has found the tuple in the register. Wave D
+#: replaced the three `target == OPENAPI_TARGET else ...` ternaries this module routed on -- the emitter in
+#: :func:`project_document`, the validator and the re-extractor in :func:`round_trip` -- with this one table
+#: read against the register, and took the emitted root document version off the private
+#: :data:`OPENAPI_VERSION`/:data:`ASYNCAPI_VERSION` defaults onto the register row's own `edition` text.
+#: Those constants stay where they are load-bearing: they are the version the structural validators accept
+#: back, which is a law of the emitted format rather than a fact about one tuple.
+_DOCUMENT_ROUTES: dict[str, tuple] = {
+    OPENAPI_TARGET: (openapi_document, validate_openapi, tuples_from_openapi),
+    ASYNCAPI_TARGET: (asyncapi_document, validate_asyncapi, tuples_from_asyncapi),
+}
+
+
+def document_binding(target: str, edition: str, selector: str) -> dict[str, Any]:
+    """The pinned register's row for one document tuple, plus the leg that projects it.
+
+    This is the seam the document surface is anchored to. Before any bytes are emitted the exact
+    `(target, edition, selector)` tuple is looked up in the Edition 6 register the rest of the repository
+    treats as authority -- the catalogue document plus the bundles ZARC actually projects, the same two
+    halves :func:`ledger.assess` reads -- and the emitter, the validator and the re-extractor come from the
+    target the register names. A tuple the register does not hold refuses here, with
+    :cdata:`REGISTER_TUPLE_ABSENT`, before there is a document that could carry the claim; a tuple the
+    register holds for a target with no document emitter refuses with :cdata:`TARGET_FORMAT_UNSUPPORTED`,
+    naming the targets this module can spell.
+
+    Nothing is copied out of the register into a table kept here: :data:`_DOCUMENT_ROUTES` maps a target to
+    this module's own functions, and `version` is the row's `edition` field read at call time. That is why
+    the emitted root version tracks the corpus -- if a register edition and the version the format validator
+    accepts ever disagree, the document fails its own :cdata:`DOCUMENT_INVALID` self-check instead of quietly
+    shipping the constant.
+    """
+    key = (target, edition, selector)
+    catalogue = ledger.catalogue_rows()
+    row = catalogue.get(key)
+    authority_source = ledger.CATALOGUE
+    if row is None:
+        for bundle in ledger.PROJECTED_BUNDLES:
+            found = ledger.bundle_mapping_rows(bundle).get(key)
+            if found is not None:
+                row, authority_source = found, bundle
+                break
+    if row is None:
+        declared = sorted({known[2] for known in catalogue if known[0] == target})
+        near = declared or ["no selector this corpus declares for that target"]
+        refuse("REGISTER_TUPLE_ABSENT", f"the pinned Edition 6 register carries no mapping row for {key}; "
+                                       f"that target is declared at selectors {near}, so a document built "
+                                       "on it would attribute itself to a row that does not exist",
+               "an Edition 6 mapping row for that exact target, edition and selector tuple, which only the "
+               "OAIF maintainers can add")
+    route = _DOCUMENT_ROUTES.get(target)
+    if route is None:
+        refuse("TARGET_FORMAT_UNSUPPORTED", f"{key}: the register declares this tuple, but {target} has no "
+                                           f"document emitter here; this module projects "
+                                           f"{sorted(_DOCUMENT_ROUTES)} documents only",
+               f"a projector for {target} interface documents")
+    emitter, validator, extractor = route
+    return {"schema": "zarc.oaif6-document-binding/1", "key": key, "row": row,
+            "authority_source": authority_source, "emitter": emitter, "validator": validator,
+            "extractor": extractor, "version": row["edition"], "member": row["member"],
+            "unit": row["unit"], "datatype": row["datatype"], "scope": SCOPE_TOKEN,
+            "acceptance": NOT_RUN_TOKEN, "delivery": NOT_RUN_TOKEN}
+
+
 def extract_tuple(node: dict[str, Any], selector: str, document: dict[str, Any]) -> dict[str, Any]:
     """Pull one tuple out of a parsed document, cross-checking the extensions against the mirror.
 
@@ -636,6 +708,10 @@ def round_trip(target: str, edition: str, selector: str, *, direction: str = "ou
     `tuple_matches` is computed against the resolved Edition 6 tuple, not against a copy of this module's
     own output, so a projection that is merely self-consistent still fails here.
 
+    Which validator reads the document back and which extractor re-yields the tuple come from
+    :func:`document_binding`, i.e. from the target the register names for the tuple, not from a comparison
+    this function makes against its own arguments.
+
     `TUPLE_UNREADABLE` is an internal invariant of this function, not an input-reachable refusal, and
     wave C re-confirmed that from the code: `project_document` hands the builder exactly one tuple, the
     builders write one operation per tuple and refuse before returning a document with an empty
@@ -646,14 +722,13 @@ def round_trip(target: str, edition: str, selector: str, *, direction: str = "ou
     pins), and both go red if the check is deleted.
     """
     source = resolve_tuple(target, edition, selector, direction=direction, record=record)
+    binding = document_binding(target, edition, selector)
     document = project_document(target, edition, selector, direction=direction, record=record,
                                 title=None)
     raw = encode_json(document)
     parsed = decode_document(raw)
-    findings = (validate_openapi(parsed) if target == OPENAPI_TARGET
-                else validate_asyncapi(parsed))
-    extracted = (tuples_from_openapi(parsed) if target == OPENAPI_TARGET
-                 else tuples_from_asyncapi(parsed))
+    findings = binding["validator"](parsed)
+    extracted = binding["extractor"](parsed)
     if len(extracted) != 1:
         raise ProjectionRefusal("TUPLE_UNREADABLE", f"{target} {edition} {selector}: the document yields "
                                     f"{len(extracted)} tuples, expected exactly 1",
@@ -690,7 +765,7 @@ def admission_state(target: str, edition: str, selector: str, *,
 
 
 __all__ = ["ProjectionRefusal", "openapi_document", "asyncapi_document", "project_document",
-           "validate_openapi", "validate_asyncapi", "tuples_from_openapi", "tuples_from_asyncapi",
+           "document_binding", "validate_openapi", "validate_asyncapi", "tuples_from_openapi", "tuples_from_asyncapi",
            "extract_tuple", "assert_preserved", "round_trip", "admission_state",
            "resolve_tuple", "canonical_type", "json_schema_for", "encode_json", "decode_document",
            "channel_key", "parse_description", "pointer_node", "is_pointer_resolvable", "iter_refs",

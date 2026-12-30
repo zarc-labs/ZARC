@@ -804,55 +804,8 @@ def _word_value(value, label):
     return _check_uint16(value, label, "constructor argument")
 
 
-def edition6_key(row):
-    """Extract the Edition 6 tuple this exchange must be keyed to from a ledger row dict.
-
-    Reads ``id``, ``target``, ``edition``, ``selector``, ``member``, ``unit`` and
-    ``datatype`` from the row the caller obtained via
-    ``engineering.integration.oaif.edition6_interop_ledger.load_ledger``; nothing here
-    opens files or hardcodes the values.
-    """
-    require(type(row) is dict, "LEDGER_ROW", f"row is {type(row).__name__}: expected the ledger row dict")
-    key = {}
-    for field in ("id", "target", "edition", "selector", "member", "unit", "datatype"):
-        value = row.get(field)
-        require(type(value) is str and value != "", "LEDGER_FIELD",
-                f"ledger row field {field!r} is {value!r}: expected a non-empty str")
-        key[field] = value
-    return key
-
-
-def encode_keyed_diagnostic(row, keying_selector_value, user_data, source, target, **kwargs):
-    """Encode the ledger selector as the row's datatype inside opaque user data.
-
-    The pinned ``E6I-09-DOIP`` row is ``datatype uint16`` with ``selector "1234"``, so
-    the uint16 big-endian of ``int(selector)`` travels in the wire payload. ``member``
-    and ``unit`` are ZARC-side record metadata (they have no DoIP header field) and are
-    carried verbatim on the returned record for the decode-side comparison.
-    """
-    key = edition6_key(row)
-    require(type(keying_selector_value) is int and 0 <= keying_selector_value <= 0xFFFF,
-            "KEY_VALUE", f"keying value {keying_selector_value!r}: expected uint16 for datatype "
-            f"{key['datatype']!r}")
-    require(str(keying_selector_value) == key["selector"], "KEY_SELECTOR",
-            f"keying value {keying_selector_value} does not spell ledger selector {key['selector']!r}")
-    framed = struct.pack(">H", keying_selector_value) + user_data
-    raw = message_diagnostic(source, target, framed, **kwargs)
-    return raw, key
-
-
-def decode_keyed_diagnostic(row, message):
-    """Recover the Edition 6 tuple from a decoded diagnostic message, or refuse."""
-    key = edition6_key(row)
-    require(message["payload_type"] == TYPE_DIAGNOSTIC_MESSAGE, "KEY_PAYLOAD_TYPE",
-            f"decoded message is {message['payload_type_name']!r}: the keyed leg is a diagnostic message")
-    framed = message["user_data"]
-    require(len(framed) >= 2, "KEY_VALUE", "framed user data shorter than the uint16 selector")
-    selector_value = struct.unpack(">H", framed[:2])[0]
-    recovered = {"selector": str(selector_value), "member": key["member"], "unit": key["unit"],
-                 "target": key["target"], "edition": key["edition"],
-                 "user_data_remainder": framed[2:],
-                 "keying_scope": "SELECTOR_AND_DATATYPE_ON_WIRE_MEMBER_UNIT_IN_RECORD"}
-    require(recovered["selector"] == key["selector"], "KEY_SELECTOR",
-            f"wire selector {recovered['selector']!r} vs ledger selector {key['selector']!r}")
-    return recovered
+# The Edition 6 keyed legs (``edition6_key``, ``encode_keyed_diagnostic``,
+# ``decode_keyed_diagnostic``) live in ``oaif6_doip_binding.py``. They were removed from this module
+# rather than left beside a register read, because here they accepted *any* dict with the right
+# field names and never resolved the tuple it encoded against the pinned Edition 6 mapping register;
+# the seam in that module refuses an unregistered tuple with ``EDITION6_TUPLE_UNREGISTERED`` instead.
