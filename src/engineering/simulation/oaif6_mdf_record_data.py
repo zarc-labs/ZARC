@@ -83,7 +83,9 @@ def channel_spec(name: str, dtype: int, bit_count: int, values: list[Any], *,
 
     ``values`` are raw storage values -- ``int`` for the integer types, finite numbers for
     float/double, ``bool``/0/1 for boolean, ASCII ``str`` for text. Physical values are always
-    derived through :func:`physical_value`, never stored independently.
+    derived through :func:`physical_value`, never stored independently. A declared ``phys_min`` or
+    ``phys_max`` is a law, not a label: every sample is checked against it here, so a channel that
+    would make its own file unreadable cannot be built in the first place.
     """
     require(type(name) is str and _NAME.fullmatch(name) is not None, "NAME_INVALID",
             f"channel short name {name!r}: expected ASCII [A-Za-z_][A-Za-z0-9_.-] of 1..32 chars")
@@ -161,11 +163,13 @@ def channel_spec(name: str, dtype: int, bit_count: int, values: list[Any], *,
             require(float(raw_min) <= float(value) <= float(raw_max), "RAW_LIMIT_INVALID",
                     f"channel {name!r} sample {value!r} lies outside its declared raw range "
                     f"{raw_min}..{raw_max}")
-    return {"name": name, "dtype": dtype, "bit_count": bit_count, "unit": unit,
+    spec = {"name": name, "dtype": dtype, "bit_count": bit_count, "unit": unit,
             "long_name": long_name or name, "description": description, "byte_order": byte_order,
             "law": law, "offset": float(offset), "factor": float(factor), "raw_min": raw_min,
             "raw_max": raw_max, "phys_min": phys_min, "phys_max": phys_max, "values": list(values),
             "bit_offset": 0}
+    _check_physical_limits(spec)
+    return spec
 
 
 def _check_sample(name: str, dtype: int, bit_count: int, value: Any, index: int) -> None:
@@ -197,6 +201,46 @@ def _check_sample(name: str, dtype: int, bit_count: int, value: Any, index: int)
         require(encoded is not None and len(encoded) <= bit_count // 8, "TEXT_TOO_LONG",
                 f"{where} = {value!r} exceeds the {bit_count // 8}-byte fixed-length text field")
         require(b"\x00" not in encoded, "TEXT_TOO_LONG", f"{where} = {value!r} contains a NUL")
+
+
+def _check_physical_limits(spec: dict[str, Any]) -> None:
+    """Refuse a channel whose own samples fall outside the physical limits that channel declares.
+
+    This is the write-time half of the law that :func:`engineering.simulation.oaif6_mdf_records.read_file`
+    enforces on read under ``PHYSICAL_OUT_OF_RANGE``. Until now the law was one-sided: the writer
+    stored ``cn_phys_min``/``cn_phys_max`` and every sample without ever comparing the two, so
+    ``write_file`` returned a manifest for a document its own reader refused the moment it was opened
+    (measured at the wave-C base: a 699-byte file accepted, then ``PHYSICAL_OUT_OF_RANGE: channel
+    'Temp' physical 20.5 is outside 100.0..200.0``). Refusing on read is right for a file someone else
+    handed ZARC and wrong for a file ZARC just reported as written, which is why the same token is
+    checked here before any byte exists.
+
+    The comparison is made on :func:`physical_value` output, in physical units, because that is what a
+    declared limit denotes; comparing the raw storage instead would let an affine channel write a scale
+    its own limits exclude. The caller's dtype restriction is why a text channel is refused outright:
+    text has no numeric physical scale, so a limit on it is a claim the file could not keep, and
+    ``_cn_block`` would have raised out of the serializer on it.
+    """
+    low, high = spec.get("phys_min"), spec.get("phys_max")
+    if low is None and high is None:
+        return
+    name = spec["name"]
+    require(spec["dtype"] != DTYPE_TEXT, "PHYS_LIMIT_INVALID",
+            f"channel {name!r} declares physical limits {low!r}..{high!r}: text storage has no numeric "
+            "physical scale, so the subset can neither honour nor record one, and ZARC refuses to "
+            "write a limit no reader could check")
+    for label, bound in (("phys_min", low), ("phys_max", high)):
+        require(bound is None or (type(bound) in (int, float) and not isinstance(bound, bool)
+                                  and math.isfinite(bound)), "PHYS_LIMIT_INVALID",
+                f"channel {name!r} {label} {bound!r}: a declared physical limit is a finite number or "
+                "absent; ZARC refuses it here rather than raise untyped from its own serializer")
+    for index, raw in enumerate(spec["values"]):
+        physical = physical_value(raw, spec)
+        require((low is None or float(low) <= physical) and (high is None or physical <= float(high)),
+                "PHYSICAL_OUT_OF_RANGE",
+                f"channel {name!r} sample {index} = {raw!r} is physical {physical!r}, outside the "
+                f"limits {low}..{high} the channel itself declares: ZARC refuses to write a file its "
+                "own reader rejects")
 
 
 def _raw_domain(dtype: int, bit_count: int) -> tuple[Any, Any]:

@@ -47,6 +47,13 @@ Compression refuses (:data:`COMPRESSION_REFUSAL`): ZARC has no way to test an en
 LZ4 block law, so faking one would be the fixture-passed-off-as-implementation failure this wave
 exists to remove.
 
+Range law, both directions. A channel's declared ``phys_min``/``phys_max`` is enforced where it is
+written and again where it is read: :func:`plan_document` refuses samples that violate the limits the
+same channel declares (``PHYSICAL_OUT_OF_RANGE``, naming the channel, the sample index and the value),
+and :func:`read_file` refuses a value it re-derived from the bytes under the same token. The write-time
+half is the one that makes the pair mean anything: without it the writer reported success on a document
+this module's own reader would not open, which is what wave B measured and wave C repaired.
+
 Split surface. The record data layer this file writes and reads -- the channel descriptor,
 the sample law, the record bit layout, the record codec and the refusal surface they share --
 is :mod:`engineering.simulation.oaif6_mdf_record_data`, imported and re-exported below so every
@@ -69,8 +76,8 @@ from engineering.simulation.oaif6_mdf_record_data import (
     DTYPE_FLOAT, DTYPE_INT, DTYPE_NAMES, DTYPE_TEXT, DTYPE_UINT, FLOAT_TYPES, LAW_AFFINE,
     LAW_IDENTITY, LAW_NAMES, LONG_LIMIT, MDFRefusal, NAME_LIMIT, PROGRAM_LIMIT, RECORD_BYTE_LIMIT, SAMPLE_LIMIT,
     SIGNED_TYPES, SUPPORTED_DTYPES, SUPPORTED_LAWS, TEXT_BLOCK_LIMIT, UNIT_LIMIT, _UNIT,
-    _raw_domain, assign_offsets, channel_spec, pack_record, physical_value, raw_for_physical,
-    require, unpack_record)
+    _check_physical_limits, _raw_domain, assign_offsets, channel_spec, pack_record,
+    physical_value, raw_for_physical, require, unpack_record)
 
 #: The only MDF version strings this writer emits and this reader accepts. One release is claimed
 #: because ZARC has validated no 4.x field table against ASAM tooling; broader support needs each
@@ -189,6 +196,9 @@ def plan_document(channels: list[dict[str, Any]], *, version: str = SUPPORTED_VE
         require(len(spec["values"]) == samples, "SAMPLE_COUNT_MISMATCH",
                 f"channel {spec['name']!r} carries {len(spec['values'])} samples while "
                 f"{channels[0]['name']!r} carries {samples}; one channel group has one record count")
+        # The physical-limit law binds the writer too, at the one point every write passes: a spec
+        # that reaches here without going through channel_spec is still refused before a byte exists.
+        _check_physical_limits(spec)
     ccs, texts, records = [], [], []
     for spec in channels:
         ccs.append(_cc_block(spec))
@@ -406,6 +416,9 @@ def read_file(path: Any, *, expected_unit: str | None = None, channel_name: str 
                         f"channel {spec['name']!r} decoded raw {raw!r} outside its declared "
                         f"{low}..{high}")
             physical = physical_value(raw, spec)
+            # The narrower half of the range law: it can still fire on a file someone else produced,
+            # and _read_channel can only report limits that survive the 0.0 "absent" sentinel, which is
+            # why the writer checks every declared bound on every numeric dtype (see plan_document).
             if spec["phys_min"] is not None and spec["dtype"] in (DTYPE_FLOAT, DTYPE_DOUBLE):
                 require(spec["phys_min"] <= physical <= (spec["phys_max"] or physical),
                         "PHYSICAL_OUT_OF_RANGE",
@@ -557,9 +570,24 @@ def _read_channel(stream: Any, block: bytes, size: int, at: int, buf_size: int) 
 
 
 def _decode_fixed(block: bytes, at: int, width: int, where: int, label: str) -> str:
+    """Read one NUL-padded ASCII field out of a block buffer that must already contain it.
+
+    Invariant, stated because wave B measured it: no file can make this requirement fail through
+    :func:`read_file`. The only caller hands this helper the CN block taken by
+    ``stream_peek(stream, at, CN_SIZE)``, and :func:`_read` refuses with ``OFFSET_OUT_OF_RANGE``
+    unless ``at + size`` lies inside the file, so the buffer is always the full :data:`CN_SIZE` and a
+    file truncated inside a channel block is reported by that guard, not here. It is kept because the
+    four field spans decoded below (52/84/116/148 with widths 32/32/32/64) are only sound while they
+    fit inside the block handed in, and slicing past the end of a buffer shrinks silently -- which is
+    the exact failure being refused. The condition is therefore written against the *buffer*, so it
+    can differ from true on its own terms for any caller; ``tests/simulation/test_oaif6_mdf_records.py
+    ::BlockLengthInvariantTests`` pins both halves: the short-buffer refusal here, and
+    ``OFFSET_OUT_OF_RANGE`` naming the address and the width on the public route.
+    """
+    require(len(block) >= at + width, "BLOCK_TRUNCATED",
+            f"the {label} field of the block at {where} is truncated: it needs bytes "
+            f"{at}..{at + width - 1}, and the block handed in is only {len(block)} bytes")
     raw = block[at:at + width]
-    require(len(raw) == width, "BLOCK_TRUNCATED",
-            f"the {label} field of the block at {where} is truncated")
     require(b"\x00" in raw, "NAME_INVALID",
             f"the {label} field at {where} is not NUL-terminated inside its {width}-byte span")
     cut = raw.find(b"\x00")
@@ -588,9 +616,22 @@ def _validate_dtype_layout(name: str, dtype: int, bit_count: int, byte_order: in
 
 
 def _check_layout(channels: list[dict[str, Any]], buf_size: int, cg_len: int) -> None:
-    """Refuse a record length that cannot be reconciled with the channel bit layout."""
+    """Refuse a record length that cannot be reconciled with the channel bit layout.
+
+    Invariant, stated because wave B measured it and this lane does not disturb it: through
+    :func:`read_file` the ``cg_len`` reaching this line is already *exactly* :data:`CG_SIZE`, because
+    the reader requires ``cg_len == CG_SIZE`` (``BLOCK_TRUNCATED``, the live law its test pins by
+    rewriting the length field of a real file) before it calls this helper. The weaker ``>=`` behind
+    that stronger one can therefore never fail on the reader route. It is kept as this layout layer's
+    own precondition -- the record extent, alignment and overlap arithmetic below reads CG fields up
+    to offset 46, and a caller that hands it a short group would be describing a block ZARC has no
+    layout for -- and ``BlockLengthInvariantTests`` falsifies it directly, so the branch is a guard
+    with a test rather than a comment.
+    """
     require(cg_len >= CG_SIZE, "BLOCK_TRUNCATED",
-            f"the channel group declares length {cg_len}, ZARC writes at least {CG_SIZE}")
+            f"the layout check was handed a channel group declaring {cg_len} bytes, shorter than the "
+            f"{CG_SIZE}-byte block whose fields this layout reads; through :func:`read_file` the "
+            "exact-length law there has already refused before this line is reached")
     extent = max(c["bit_offset"] + c["bit_count"] for c in channels)
     require(extent <= buf_size * 8, "RECORD_LENGTH_MISMATCH",
             f"the channels occupy {extent} bits but cg_buf_size says {buf_size * 8}; the record "

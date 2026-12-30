@@ -812,14 +812,29 @@ class RecordLayoutWriteRefusalTests(unittest.TestCase):
         self.assertIn("bit offset 4", str(caught.exception))
 
     def test_physical_value_outside_the_declared_limits_is_refused_on_read(self):
+        """The reader refuses a file whose own bytes declare limits their samples violate.
+
+        Retargeted by wave C. Wave B reached this refusal by asking ``write_file`` to emit the
+        violating channel, which pinned the asymmetry as the only route to the token. The writer now
+        refuses that request (:class:`PhysicalLimitWriteLawTests`), so the limits are rewritten into
+        the finished bytes instead -- the hostile-file route the guard exists for -- and the reader
+        half of the law keeps its real-bytes pin.
+        """
         path = self.dir / "limits.mf4"
-        write_file(path, [channel_spec("Temp", DTYPE_FLOAT, 32, [20.5, 21.0], unit="degC",
-                                      phys_min=100.0, phys_max=200.0)])
+        write_file(path, [channel_spec("Temp", DTYPE_FLOAT, 32, [20.5, 21.0], unit="degC")])
+        blob = path.read_bytes()
+        cn_at = read_file(path)["block_map"]["cn"][0]
+        # cn_phys_min and cn_phys_max are the third and fourth doubles of the <4d range field at 224.
+        path.write_bytes(blob[:cn_at + 240] + struct.pack("<2d", 100.0, 200.0) + blob[cn_at + 256:])
+        message = self.assert_refusal_token(path, "PHYSICAL_OUT_OF_RANGE")
+        self.assertIn("'Temp'", message)
+        self.assertIn("100.0..200.0", message)
+
+    def assert_refusal_token(self, path, reason: str) -> str:
         with self.assertRaises(MDFRefusal) as caught:
             read_file(path)
-        self.assertEqual(caught.exception.reason, "PHYSICAL_OUT_OF_RANGE")
-        self.assertIn("'Temp'", str(caught.exception))
-        self.assertIn("100.0..200.0", str(caught.exception))
+        self.assertEqual(caught.exception.reason, reason, str(caught.exception))
+        return str(caught.exception)
 
 
 class WriteVerifyTests(unittest.TestCase):
@@ -971,6 +986,184 @@ class RecordDataLayerRefusalTests(unittest.TestCase):
             read_file(path)
         self.assertEqual(caught.exception.reason, "TEXT_MALFORMED")
         self.assertIn("'Mode'", str(caught.exception))
+
+
+class PhysicalLimitWriteLawTests(unittest.TestCase):
+    """Wave C: the physical-limit law binds the writer, not only the reader.
+
+    ``read_file`` refuses a decoded physical value outside the limits that file declares
+    (``oaif6_mdf_records.py:409-413``) and nothing on the write side ever did. Measured at the
+    unfixed tree with ``findings/probe-wc-mdf.py``::
+
+        WRITE: accepted, produced 699 bytes at limits.mf4
+        READ: refused PHYSICAL_OUT_OF_RANGE | PHYSICAL_OUT_OF_RANGE: channel 'Temp' physical 20.5
+              is outside 100.0..200.0
+
+    -- so ``write_file`` could emit a document its own reader rejects. These methods pin the repaired
+    law: the same token, the offending channel *and value* named, and refusal before a single byte
+    exists. The write-side half is deliberately the broader of the two (it covers every numeric dtype
+    and a declared bound on either side, where the reader only checks float storage with a lower
+    bound), which is the direction soundness requires: nothing a writer may emit is something its
+    reader refuses.
+    """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.dir = Path(self._tmp.name)
+
+    def assert_refusal(self, reason: str, call, *needles: str) -> str:
+        with self.assertRaises(MDFRefusal) as caught:
+            call()
+        self.assertEqual(caught.exception.reason, reason, str(caught.exception))
+        message = str(caught.exception)
+        for needle in needles:
+            self.assertIn(needle, message, f"{reason} detail lost its operand: {message}")
+        return message
+
+    def test_write_file_refuses_rather_than_emitting_a_document_its_reader_rejects(self):
+        path = self.dir / "limits.mf4"
+        message = self.assert_refusal(
+            "PHYSICAL_OUT_OF_RANGE",
+            lambda: write_file(path, [channel_spec("Temp", DTYPE_FLOAT, 32, [20.5, 21.0],
+                                                   unit="degC", phys_min=100.0, phys_max=200.0)]),
+            "'Temp'", "20.5", "100.0..200.0")
+        self.assertIn("sample 0", message, "the refusal must say which sample violated the limit")
+        self.assertFalse(path.exists(), "the refusal must come before a byte is written")
+
+    def test_limits_the_samples_respect_still_write_and_read_back_through_the_round_trip(self):
+        path = self.dir / "respected.mf4"
+        write_file(path, [channel_spec("Temp", DTYPE_FLOAT, 32, [100.0, 200.0], unit="degC",
+                                      phys_min=100.0, phys_max=200.0)])
+        read = read_file(path)
+        self.assertEqual(read["channels"][0]["physical_values"], [100.0, 200.0],
+                         "the bounds are inclusive: a sample on a limit is inside it")
+        self.assertEqual(read["channels"][0]["phys_min"], 100.0)
+        self.assertEqual(read["channels"][0]["phys_max"], 200.0)
+
+    def test_plan_document_refuses_a_limit_attached_after_the_channel_was_built(self):
+        spec = dict(channel_spec("Temp", DTYPE_FLOAT, 32, [150.0, 21.0], unit="degC"),
+                    phys_min=100.0, phys_max=200.0)
+        message = self.assert_refusal("PHYSICAL_OUT_OF_RANGE", lambda: plan_document([spec]),
+                                      "'Temp'", "21.0", "100.0..200.0")
+        self.assertIn("sample 1", message, "the first sample is inside the limits; name the one that "
+                                          "is not")
+
+    def test_an_upper_bound_alone_is_checked_though_the_reader_never_looks_at_one(self):
+        spec = dict(channel_spec("Temp", DTYPE_FLOAT, 32, [300.0], unit="degC"), phys_max=200.0)
+        self.assert_refusal("PHYSICAL_OUT_OF_RANGE", lambda: plan_document([spec]),
+                            "'Temp'", "300.0", "..200.0")
+
+    def test_the_law_is_checked_in_physical_units_after_the_conversion_law(self):
+        good = channel_spec("Torque", DTYPE_INT, 16, [1990, 2010], unit="Nm", law=LAW_AFFINE,
+                            offset=-1024.0, factor=0.5, phys_min=-30.0, phys_max=-15.0)
+        self.assertEqual([physical_value(v, good) for v in good["values"]], [-29.0, -19.0])
+        out_of_scale = dict(good, values=[4000])
+        self.assert_refusal("PHYSICAL_OUT_OF_RANGE", lambda: plan_document([out_of_scale]),
+                            "'Torque'", "976.0", "-30.0..-15.0")
+
+    def test_an_integer_channel_cannot_write_limits_its_raw_storage_already_violates(self):
+        spec = dict(channel_spec("Speed", DTYPE_UINT, 16, [5000], unit="1"),
+                    phys_min=0.0, phys_max=1000.0)
+        self.assert_refusal("PHYSICAL_OUT_OF_RANGE", lambda: plan_document([spec]),
+                            "'Speed'", "5000", "0.0..1000.0")
+
+    def test_a_non_numeric_physical_limit_refuses_instead_of_escaping_the_serializer(self):
+        spec = dict(channel_spec("Temp", DTYPE_FLOAT, 32, [20.5], unit="degC"),
+                    phys_min="hot", phys_max=200.0)
+        self.assert_refusal("PHYS_LIMIT_INVALID", lambda: plan_document([spec]),
+                            "'Temp'", "phys_min")
+
+    def test_a_text_channel_cannot_declare_a_numeric_scale_it_has_no_storage_for(self):
+        spec = dict(channel_spec("Mode", DTYPE_TEXT, 32, ["run"], unit="1"),
+                    phys_min=0.0, phys_max=99.0)
+        self.assert_refusal("PHYS_LIMIT_INVALID", lambda: plan_document([spec]),
+                            "'Mode'", "text")
+
+    def test_the_reader_still_refuses_a_file_the_writer_never_saw(self):
+        path = self.dir / "rewritten.mf4"
+        write_file(path, [channel_spec("Temp", DTYPE_FLOAT, 32, [20.5], unit="degC")])
+        blob = path.read_bytes()
+        cn_at = read_file(path)["block_map"]["cn"][0]
+        path.write_bytes(blob[:cn_at + 240] + struct.pack("<2d", 100.0, 200.0) + blob[cn_at + 256:])
+        self.assert_refusal("PHYSICAL_OUT_OF_RANGE", lambda: read_file(path), "'Temp'", "20.5")
+
+
+class BlockLengthInvariantTests(unittest.TestCase):
+    """Wave C: the two ``BLOCK_TRUNCATED`` sites wave B measured as unreachable, stated honestly.
+
+    Wave B reported ``oaif6_mdf_records.py:561`` (``_decode_fixed``) and ``:592`` (``_check_layout``)
+    as guards no input the module accepts can make false. Wave C keeps both -- deleting a guard is
+    forbidden, and each states a precondition its helper depends on -- and pins what is actually true
+    around them: a file truncated inside a block *is* refused, by :func:`_read` and :func:`_tag`,
+    with ``OFFSET_OUT_OF_RANGE`` and the address and width in the detail, so the short-final-block
+    law is enforced on the public route by a live guard; and each kept condition can still differ,
+    which the direct-helper methods below falsify by turning the guard off.
+    """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.dir = Path(self._tmp.name)
+        self.path = self.dir / "truncate.mf4"
+        write_file(self.path, [
+            channel_spec("Speed", DTYPE_UINT, 16, [1, 2], unit="1"),
+            channel_spec("Temp", DTYPE_FLOAT, 32, [1.5, 2.5], unit="degC"),
+        ])
+        self.map = read_file(self.path)["block_map"]
+
+    def test_a_file_cut_inside_a_channel_block_refuses_as_an_out_of_range_read(self):
+        first = self.map["cn"][0]
+        self.path.write_bytes(self.path.read_bytes()[:first + 100])
+        with self.assertRaises(MDFRefusal) as caught:
+            read_file(self.path)
+        self.assertEqual(caught.exception.reason, "OFFSET_OUT_OF_RANGE", str(caught.exception))
+        self.assertIn(f"the block at {first}", str(caught.exception))
+        self.assertIn(f"for {CN_SIZE} bytes", str(caught.exception))
+
+    def test_a_file_cut_before_a_block_tag_refuses_as_an_out_of_range_link(self):
+        last = self.map["cn"][-1]
+        self.path.write_bytes(self.path.read_bytes()[:last + 2])
+        with self.assertRaises(MDFRefusal) as caught:
+            read_file(self.path)
+        self.assertEqual(caught.exception.reason, "OFFSET_OUT_OF_RANGE", str(caught.exception))
+        self.assertIn("past the end of a", str(caught.exception))
+
+    def test_decode_fixed_refuses_a_field_span_running_past_the_buffer_it_is_given(self):
+        spec = channel_spec("Speed", DTYPE_UINT, 16, [4], unit="1")
+        block = mdf._cn_block(spec, next_addr=0, tx_addr=0, cc_addr=0, flags=0)
+        self.assertEqual(mdf._decode_fixed(block, 52, mdf.NAME_LIMIT, 700, "short name"), "Speed")
+        with self.assertRaises(MDFRefusal) as caught:
+            mdf._decode_fixed(block[:90], 84, mdf.LONG_LIMIT, 700, "long name")
+        self.assertEqual(caught.exception.reason, "BLOCK_TRUNCATED", str(caught.exception))
+        self.assertIn("long name", str(caught.exception))
+        self.assertIn("115", str(caught.exception), "the detail must name the byte the span needs")
+        self.assertIn("90", str(caught.exception), "and the buffer it was actually handed")
+
+    def test_check_layout_refuses_a_channel_group_shorter_than_the_block_it_describes(self):
+        channels = [dict(channel_spec("Speed", DTYPE_UINT, 16, [4], unit="1"), bit_offset=0)]
+        mdf._check_layout(channels, 4, CG_SIZE)
+        with self.assertRaises(MDFRefusal) as caught:
+            mdf._check_layout(channels, 4, CG_SIZE - 1)
+        self.assertEqual(caught.exception.reason, "BLOCK_TRUNCATED", str(caught.exception))
+        self.assertIn(str(CG_SIZE - 1), str(caught.exception))
+        self.assertIn(str(CG_SIZE), str(caught.exception))
+
+    def test_the_reader_route_still_refuses_the_length_disagreement_it_can_reach(self):
+        """``read_file``'s exact-length law is the live half; it is untouched by wave C.
+
+        The needle is the phrase only that guard writes. Wave B's pin of the same refusal matched
+        ``channel group``/``40``/``72``, which the dominated layout-check guard also emitted, so turning
+        the live guard off left its test green; this one names the exact-law wording so the site the
+        reader actually runs is falsifiable on its own.
+        """
+        blob = self.path.read_bytes()
+        self.path.write_bytes(blob[:self.map["cg"]] + struct.pack("<H", 40)
+                              + blob[self.map["cg"] + 2:])
+        with self.assertRaises(MDFRefusal) as caught:
+            read_file(self.path)
+        self.assertEqual(caught.exception.reason, "BLOCK_TRUNCATED", str(caught.exception))
+        self.assertIn("the channel group declares length 40, ZARC writes 72", str(caught.exception))
 
 
 class NoArtifactTests(unittest.TestCase):
