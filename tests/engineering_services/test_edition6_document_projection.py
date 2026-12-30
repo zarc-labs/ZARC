@@ -27,9 +27,9 @@ from engineering.integration.oaif import edition6_interop_ledger as ledger
 from engineering.integration.oaif.edition6_document_projection import (
     ASYNCAPI_ACTIONS, ASYNCAPI_TARGET, ASYNCAPI_VERSION, EXTENSION_PREFIX, INTEGER_BOUNDS,
     OPENAPI_TARGET, OPENAPI_VERSION, QUALITY_TOKEN, SCOPE_TOKEN, ProjectionRefusal, admission_state,
-    asyncapi_document, canonical_type, channel_key, decode_document, encode_json, extension_members,
-    extract_tuple, is_pointer_resolvable, json_schema_for, openapi_document, pointer_node,
-    project_document, provenance_block, resolve_tuple, round_trip, source_revision,
+    asyncapi_document, canonical_type, channel_key, decode_document, document_binding, encode_json,
+    extension_members, extract_tuple, is_pointer_resolvable, json_schema_for, openapi_document,
+    pointer_node, project_document, provenance_block, resolve_tuple, round_trip, source_revision,
     tuples_from_asyncapi, tuples_from_openapi, validate_asyncapi, validate_openapi, yaml_support,
 )
 
@@ -1015,6 +1015,135 @@ class WaveCOrderingPassTests(unittest.TestCase):
                                dict(base, member="x-y", selector="vehicle_/speed")])
         self.assertEqual("DUPLICATE_SELECTOR", caught.exception.reason)
         self.assertIn("fold to component schema name", str(caught.exception))
+
+
+class WaveDRegisterBindingTests(unittest.TestCase):
+    """Wave D: the document route resolves its tuple through the pinned register, or refuses.
+
+    :func:`document_binding` is the seam :mod:`engineering.integration.oaif.edition6_document_projection`
+    now consults for the `(target, edition, selector)` tuple it is asked to project, and it is what a ledger
+    row citing this family points at. What has to be true for that claim to mean anything, armed for both
+    document kinds: a registered tuple resolves to the register's own row; an unregistered tuple refuses with
+    a reason naming the missing authority; neither answer is vacuous -- the same call that refuses when the
+    row is deleted succeeds while the register holds it, and the root version a document carries is the
+    register's edition rather than a constant this module copied; and the route table itself holds no Edition
+    6 tuple that would let the register read be deleted and the tests stay green.
+    """
+
+    def test_a_registered_tuple_resolves_to_the_register_row(self):
+        rows = ledger.catalogue_rows()
+        for target, emitter, validator, extractor in (
+                (OPENAPI_TARGET, openapi_document, validate_openapi, tuples_from_openapi),
+                (ASYNCAPI_TARGET, asyncapi_document, validate_asyncapi, tuples_from_asyncapi)):
+            with self.subTest(target=target):
+                key = corpus_tuple(target)
+                binding = document_binding(*key)
+                self.assertEqual(binding["key"], key)
+                self.assertEqual(binding["row"], rows[key])
+                self.assertEqual(binding["version"], rows[key]["edition"])
+                self.assertEqual(binding["authority_source"], ledger.CATALOGUE)
+                self.assertIs(binding["emitter"], emitter)
+                self.assertIs(binding["validator"], validator)
+                self.assertIs(binding["extractor"], extractor)
+
+    def test_the_public_entrypoint_travels_the_binding_it_claims(self):
+        rows = ledger.catalogue_rows()
+        for target, member in ((OPENAPI_TARGET, "openapi"), (ASYNCAPI_TARGET, "asyncapi")):
+            with self.subTest(target=target):
+                key = corpus_tuple(target)
+                document = project_document(*key)
+                self.assertEqual(document[member], rows[key]["edition"])
+                self.assertEqual(document_binding(*key)["version"], document[member])
+
+    def test_an_unregistered_tuple_refuses_naming_the_missing_register_row(self):
+        for target in (OPENAPI_TARGET, ASYNCAPI_TARGET):
+            key = corpus_tuple(target)
+            absent = (key[0], key[1], key[2] + "/absent")
+            with self.subTest(target=target):
+                self.assertNotIn(absent, ledger.catalogue_rows())
+                for route in (document_binding, project_document):
+                    with self.assertRaises(ProjectionRefusal) as caught:
+                        route(*absent)
+                    self.assertEqual("REGISTER_TUPLE_ABSENT", caught.exception.reason)
+                    self.assertIn(str(absent), str(caught.exception))
+                    self.assertIn(key[2], str(caught.exception),
+                                  "the refusal must name the selector the target does declare")
+                    self.assertIn("only the OAIF maintainers can add",
+                                  caught.exception.missing_authority)
+
+    def test_the_refusal_is_not_vacuous_the_same_route_projects_while_the_row_is_there(self):
+        for target in (OPENAPI_TARGET, ASYNCAPI_TARGET):
+            key = corpus_tuple(target)
+            with self.subTest(target=target):
+                self.assertEqual(document_binding(*key)["key"], key)
+                rows = {row_key: dict(row) for row_key, row in ledger.catalogue_rows().items()}
+                del rows[key]
+                with mock.patch.object(ledger, "catalogue_rows", return_value=rows):
+                    with self.assertRaises(ProjectionRefusal) as caught:
+                        project_document(*key)
+                    self.assertEqual("REGISTER_TUPLE_ABSENT", caught.exception.reason)
+                    self.assertIn("no mapping row", str(caught.exception))
+                # Back on the unpatched register the identical call resolves again: the refusal tracked
+                # membership, not the shape of the argument.
+                self.assertEqual(document_binding(*key)["version"],
+                                 ledger.catalogue_rows()[key]["edition"])
+
+    def test_a_registered_target_without_a_document_emitter_refuses_as_an_unsupported_format(self):
+        rows = ledger.catalogue_rows()
+        foreign = next(key for key in sorted(rows) if key[0] not in schema_module.SUPPORTED_FORMAT_TARGETS)
+        self.assertIn(foreign[0], ledger.schema_target_vocabulary())
+        with self.assertRaises(ProjectionRefusal) as caught:
+            document_binding(*foreign)
+        self.assertEqual("TARGET_FORMAT_UNSUPPORTED", caught.exception.reason)
+        self.assertIn(foreign[0], str(caught.exception))
+        for target in schema_module.SUPPORTED_FORMAT_TARGETS:
+            self.assertIn(target, str(caught.exception),
+                          "the refusal must name the targets this module can actually spell")
+
+    def test_the_emitted_root_version_comes_from_the_register_not_from_the_constant(self):
+        # Replacement, not supplementation. `OPENAPI_VERSION`/`ASYNCAPI_VERSION` remain the versions the
+        # structural validators accept back, but the root member `project_document` writes now travels from
+        # the register row's own `edition`. So a corpus whose edition contradicts the format law has to fail
+        # the document's self-check rather than quietly emit the constant it used to default to.
+        for target, member in ((OPENAPI_TARGET, "openapi"), (ASYNCAPI_TARGET, "asyncapi")):
+            key = corpus_tuple(target)
+            with self.subTest(target=target):
+                self.assertEqual(project_document(*key)[member], ledger.catalogue_rows()[key]["edition"])
+                rows = {row_key: dict(row) for row_key, row in ledger.catalogue_rows().items()}
+                rows[key]["edition"] = "9.9.9"
+                with mock.patch.object(ledger, "catalogue_rows", return_value=rows):
+                    with self.assertRaises(ProjectionRefusal) as caught:
+                        project_document(*key)
+                    self.assertEqual("DOCUMENT_INVALID", caught.exception.reason)
+                    self.assertIn("root version", str(caught.exception))
+
+    def test_the_schema_half_is_the_same_resolver_and_is_dereferenced_in_its_own_module(self):
+        # A citation is graded per file: `resolve_tuple` reads the register inside
+        # `edition6_document_schema.py` too, but nothing made that route test-earned until this call went
+        # through the schema module rather than through the projection's re-export.
+        self.assertIs(resolve_tuple, schema_module.resolve_tuple)
+        for target in (OPENAPI_TARGET, ASYNCAPI_TARGET):
+            key = corpus_tuple(target)
+            with self.subTest(target=target):
+                tuple_row = schema_module.resolve_tuple(*key)
+                self.assertEqual(tuple_row["schema"], "zarc.oaif6-document-tuple/1")
+                self.assertEqual((tuple_row["target"], tuple_row["edition"], tuple_row["selector"]), key)
+                self.assertEqual(tuple_row["authority_source"], ledger.CATALOGUE)
+                self.assertEqual(tuple_row["quality"], QUALITY_TOKEN)
+
+    def test_the_projection_module_keeps_no_copied_edition6_selector(self):
+        """The route table binds targets to functions; the tuples stay in the register and nowhere else.
+
+        Deleting the register read in favour of a hand-copied tuple would pass every behavioural test above,
+        so the shape is pinned directly: no Edition 6 selector for a document target may reappear as a
+        literal in the projection module's own text.
+        """
+        source = pathlib.Path(projection.__file__).read_text(encoding="utf-8")
+        for key in ledger.catalogue_rows():
+            if key[0] in schema_module.SUPPORTED_FORMAT_TARGETS:
+                with self.subTest(tuple=key):
+                    self.assertNotIn(f'"{key[2]}"', source)
+                    self.assertNotIn(f"'{key[2]}'", source)
 
 
 if __name__ == "__main__":
