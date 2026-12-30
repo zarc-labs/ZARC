@@ -1,0 +1,609 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Executes the LIN frame, signal, schedule and Edition 6 tuple model in this repository.
+
+Every byte asserted here was computed by hand from the laws the module states, not read back
+from the module, so a codec that merely agrees with itself cannot pass. The Edition 6 numbers
+come from the ledger and the pinned catalogue at call time; no selector, unit or meaning in
+this file is a remembered literal. Nothing here touches a bus, a clock or a transceiver: the
+model's whole claim is that ZARC wrote bytes and ZARC read them back, which is why the tier is
+in-process exchange and not target behavior.
+"""
+from decimal import Decimal
+import unittest
+
+from engineering.integration.oaif.edition6_interop_ledger import (
+    catalogue_rows, check_frame_selector, load_ledger, schema_target_vocabulary)
+from engineering.platform import automotive_binding
+from engineering.simulation import lin as legacy_lin
+from engineering.simulation import oaif6_lin_frame as model
+
+ROW_ID = "E6I-04-LIN"
+
+
+def ledger_row(row_id: str) -> dict:
+    """The ledger's own row for `row_id`, read at call time from the committed document."""
+    return next(row for row in load_ledger()["rows"] if row.get("id") == row_id)
+
+
+def refusal_token(action) -> str:
+    """Run `action`, insist it refused, and hand back the machine token it named."""
+    try:
+        action()
+    except model.LinRefusal as refusal:
+        return refusal.reason
+    raise AssertionError("expected a LinRefusal and the call returned normally")
+
+
+class IdentifierParityTests(unittest.TestCase):
+    def test_both_parity_laws_are_computed_separately(self):
+        # Identifier 5 is 0b000101: P0 = ID0^ID1^ID2^ID4 = 1^0^1^0 = 0,
+        # P1 = ~(ID1^ID3^ID4^ID5) = ~(0^0^0^0) = 1, so PID = 0b10_000101 = 0x85.
+        self.assertEqual((model.parity_p0(5), model.parity_p1(5)), (0, 1))
+        self.assertEqual(model.protected_identifier(5), 0x85)
+
+    def test_exact_pid_bytes_for_six_identifiers(self):
+        expected = {0: 0x80, 1: 0xC1, 2: 0x42, 5: 0x85, 17: 0x11, 34: 0xE2}
+        for frame_id, pid in expected.items():
+            self.assertEqual(model.protected_identifier(frame_id), pid, f"identifier {frame_id}")
+
+    def test_diagnostic_identifiers_have_legal_parity_images(self):
+        self.assertEqual((model.protected_identifier(60), model.protected_identifier(61)),
+                         (0x3C, 0x7D))
+
+    def test_no_identifier_maps_to_a_reserved_pid_byte(self):
+        produced = {model.protected_identifier(frame_id) for frame_id in range(64)}
+        self.assertFalse(produced & set(model.RESERVED_PIDS),
+                         "the parity map generated a reserved identifier byte")
+
+    def test_reserved_pid_bytes_refuse_on_reception(self):
+        for pid in model.RESERVED_PIDS:
+            self.assertEqual(refusal_token(lambda pid=pid: model.identifier_from_pid(pid)),
+                             "PID_RESERVED")
+            frame = bytes([model.SYNC_FIELD, pid, 0x00, 0x46])
+            self.assertEqual(
+                refusal_token(lambda frame=frame: model.decode_frame(frame, frame_id=17,
+                                                                     mode="classic")),
+                "PID_RESERVED")
+
+    def test_a_wrong_parity_byte_refuses_as_parity_not_as_mismatch(self):
+        self.assertEqual(refusal_token(lambda: model.identifier_from_pid(0x10)),
+                         "PID_PARITY_MISMATCH")
+
+    def test_pid_round_trips_back_to_the_identifier(self):
+        for frame_id in range(62):
+            self.assertEqual(model.identifier_from_pid(model.protected_identifier(frame_id)),
+                             frame_id)
+
+    def test_out_of_domain_identifiers_refuse(self):
+        for bad in (64, -1, True, "17"):
+            self.assertIn(refusal_token(lambda bad=bad: model.protected_identifier(bad)),
+                          {"PID_DOMAIN_INVALID", "SIGNAL_VALUE_OUT_OF_RANGE"})
+
+
+class ChecksumLawTests(unittest.TestCase):
+    def test_classic_checksum_frame_exact_bytes(self):
+        # Frame 17 -> PID 0x11. Data 0x34 0x12: 0x34 + 0x12 = 0x46, under 256 so unchanged.
+        # Full frame from the sync field: 55 11 34 12 46.
+        self.assertEqual(model.classic_checksum(b"\x34\x12"), 0x46)
+        self.assertEqual(model.encode_frame(17, b"\x34\x12", "classic"),
+                         bytes.fromhex("5511341246"))
+
+    def test_enhanced_checksum_frame_exact_bytes(self):
+        # Same frame seeded with the PID: 0x11 + 0x46 = 0x57, so 55 11 34 12 57.
+        self.assertEqual(model.enhanced_checksum(0x11, b"\x34\x12"), 0x57)
+        self.assertEqual(model.encode_frame(17, b"\x34\x12", "enhanced"),
+                         bytes.fromhex("5511341257"))
+
+    def test_checksum_wraps_modulo_256(self):
+        # Frame 34 -> PID 0xE2. Data F0 F0 F0 sums to 0x2D0; 0x2D0 & 0xFF = 0xD0.
+        # Enhanced: 0xE2 + 0x2D0 = 0x3B2, masked to 0xB2.
+        self.assertEqual(model.encode_frame(34, b"\xf0\xf0\xf0", "classic"),
+                         bytes.fromhex("55e2f0f0f0d0"))
+        self.assertEqual(model.encode_frame(34, b"\xf0\xf0\xf0", "enhanced"),
+                         bytes.fromhex("55e2f0f0f0b2"))
+
+    def test_eight_byte_frame_both_laws(self):
+        # Frame 5 -> PID 0x85. Data 00..07 sums to 28 = 0x1C; enhanced 0x85 + 0x1C = 0xA1.
+        payload = bytes(range(8))
+        self.assertEqual(model.encode_frame(5, payload, "classic"),
+                         bytes.fromhex("55850001020304050607" + "1c"))
+        self.assertEqual(model.encode_frame(5, payload, "enhanced"),
+                         bytes.fromhex("55850001020304050607" + "a1"))
+
+    def test_sync_field_is_the_first_byte_of_every_frame(self):
+        self.assertEqual(model.encode_frame(2, b"\x01", "classic")[0], 0x55)
+        self.assertEqual(model.SYNC_FIELD, 0x55)
+
+    def test_the_two_laws_differ_from_the_carry_around_module(self):
+        # engineering/simulation/lin.py implements the LIN 2.0 carry-around inverted
+        # checksum and emits no sync byte. Pinning the divergence here is what stops this
+        # module being mistaken for a re-export of it.
+        legacy = legacy_lin.encode_frame(
+            legacy_lin.FrameProfile(17, 2, legacy_lin.ChecksumMode.CLASSIC), b"\x34\x12")
+        self.assertEqual(legacy, bytes.fromhex("113412b9"))
+        self.assertEqual(model.encode_frame(17, b"\x34\x12", "classic"),
+                         bytes.fromhex("5511341246"))
+        self.assertNotEqual(legacy[-1], model.classic_checksum(b"\x34\x12"))
+
+    def test_decode_returns_the_payload_it_was_given(self):
+        for frame_id, mode in ((17, "classic"), (17, "enhanced"), (34, "enhanced")):
+            payload = b"\x34\x12"
+            raw = model.encode_frame(frame_id, payload, mode)
+            self.assertEqual(model.decode_frame(raw, frame_id=frame_id, mode=mode), payload)
+
+    def test_wrong_checksum_type_refuses_rather_than_accepts(self):
+        classic_frame = bytes.fromhex("5511341246")
+        enhanced_frame = bytes.fromhex("5511341257")
+        self.assertEqual(refusal_token(lambda: model.decode_frame(
+            classic_frame, frame_id=17, mode="enhanced")), "CHECKSUM_TYPE_REFUSED")
+        self.assertEqual(refusal_token(lambda: model.decode_frame(
+            enhanced_frame, frame_id=17, mode="classic")), "CHECKSUM_TYPE_REFUSED")
+
+    def test_a_checksum_matching_neither_law_is_a_plain_mismatch(self):
+        self.assertEqual(refusal_token(lambda: model.decode_frame(
+            bytes.fromhex("5511341299"), frame_id=17, mode="enhanced")), "CHECKSUM_MISMATCH")
+
+    def test_unsupported_checksum_mode_refuses(self):
+        self.assertEqual(refusal_token(lambda: model.checksum_for(0x11, b"\x01", "crc")),
+                         "CHECKSUM_MODE_UNSUPPORTED")
+        self.assertEqual(refusal_token(lambda: model.encode_frame(17, b"\x01", "crc")),
+                         "CHECKSUM_MODE_UNSUPPORTED")
+
+    def test_data_length_zero_and_nine_refuse(self):
+        self.assertEqual(refusal_token(lambda: model.encode_frame(17, b"", "classic")),
+                         "DATA_LENGTH_OUT_OF_RANGE")
+        self.assertEqual(refusal_token(lambda: model.encode_frame(17, bytes(9), "classic")),
+                         "DATA_LENGTH_OUT_OF_RANGE")
+
+    def test_truncated_frame_refuses_before_any_checksum_is_considered(self):
+        # Three bytes of a four-byte frame: the checksum would be taken over a frame the
+        # sender never transmitted, so the length check is the one that must fire.
+        self.assertEqual(refusal_token(lambda: model.decode_frame(
+            bytes.fromhex("551134"), frame_id=17, mode="classic", data_length=2)),
+            "FRAME_TRUNCATED")
+        self.assertEqual(refusal_token(lambda: model.decode_frame(
+            bytes.fromhex("11341246"), frame_id=17, mode="classic")), "SYNC_FIELD_INVALID")
+        self.assertEqual(refusal_token(lambda: model.decode_frame(
+            "5511341246", frame_id=17, mode="classic")), "FRAME_SHAPE_INVALID")
+        self.assertEqual(refusal_token(lambda: model.decode_frame(
+            bytes.fromhex("0011341246"), frame_id=17, mode="classic")), "SYNC_FIELD_INVALID")
+
+
+class SignalPackingTests(unittest.TestCase):
+    def test_signed_signal_crossing_a_byte_boundary(self):
+        # start_bit 4, 12 bits, little order: cells are byte0 bits 4-7 then all of byte1,
+        # and the cell at offset k carries value bit k. Value -1000 is two's complement
+        # 0xC18 over 12 bits: bits 0-3 = 0b1000 land on byte0 bits 4-7 giving 0x8 in that
+        # nibble, and byte0's low nibble was 0x2 -> 0x82. Bits 4-11 = 0xC1 become byte1.
+        signal = model.Signal(name="steer_angle", start_bit=4, bit_count=12, signed=True,
+                              factor=Decimal("0.1"), offset=Decimal("-100.0"))
+        packed = model.insert_signal(b"\x02\x00", signal, -1000)
+        self.assertEqual(packed, b"\x82\xc1")
+        extracted = model.extract_signal(packed, signal)
+        self.assertEqual(extracted["raw"], 0xC18)
+        self.assertEqual(extracted["value"], -1000)
+        self.assertEqual(extracted["physical"], Decimal("-200.0"))
+        self.assertEqual(model.raw_from_physical(signal, Decimal("-200.0")), 0xC18)
+        self.assertEqual(signal.high_bit, 15)
+
+    def test_big_endian_signal_exact_bytes(self):
+        # start_bit 15, 16 bits, big order: the MSB sits at byte1 bit7 and significance
+        # descends to byte1 bit0, then resumes at byte2 bit7. Value 0x1234 therefore
+        # writes byte1 = 0x12 and byte2 = 0x34, leaving bytes 0 and 3 untouched.
+        signal = model.Signal(name="wheel_count", start_bit=15, bit_count=16, byte_order="big")
+        packed = model.insert_signal(bytes(4), signal, 0x1234)
+        self.assertEqual(packed, b"\x00\x12\x34\x00")
+        self.assertEqual(model.extract_signal(packed, signal)["raw"], 0x1234)
+
+    def test_cells_agree_with_the_platform_register_layout_law(self):
+        # The pinned LIN register row names no byte order, so ZARC states one; both legs
+        # must walk the same cells or the two reports would disagree about one signal.
+        for start, width, order in ((4, 12, "little"), (15, 16, "big"), (0, 8, "big"),
+                                    (7, 17, "little")):
+            mine = model.Signal(name="probe_signal", start_bit=start, bit_count=width,
+                                byte_order=order).cells()
+            self.assertEqual(list(mine), automotive_binding.positions(start, width, order),
+                             f"cells for {start}:{width}:{order}")
+
+    def test_signed_bounds_and_scale_exactness(self):
+        signal = model.Signal(name="temperature", start_bit=0, bit_count=8, signed=True)
+        self.assertEqual(signal.cells(), tuple((0, index) for index in range(8)))
+        self.assertEqual(model.extract_signal(b"\xff", signal)["value"], -1)
+        self.assertEqual(model.insert_signal(b"\x00", signal, -128), b"\x80")
+        self.assertEqual(refusal_token(lambda: model.insert_signal(b"\x00", signal, 128)),
+                         "SIGNAL_VALUE_OUT_OF_RANGE")
+        scaled = model.Signal(name="ratio", start_bit=0, bit_count=8, factor=Decimal("0.25"))
+        self.assertEqual(refusal_token(lambda: model.raw_from_physical(scaled, Decimal("1.1"))),
+                         "SCALE_NOT_EXACT")
+        self.assertEqual(model.extract_signal(b"\x10", scaled)["physical"], Decimal("4.00"))
+
+    def test_signal_crossing_the_declared_frame_length_refuses(self):
+        signal = model.Signal(name="wide_field", start_bit=8, bit_count=16)
+        self.assertEqual(refusal_token(lambda: model.insert_signal(b"\x00\x01", signal, 1)),
+                         "SIGNAL_OUT_OF_FRAME")
+        self.assertEqual(refusal_token(lambda: model.extract_signal(b"\x00\x01", signal)),
+                         "SIGNAL_OUT_OF_FRAME")
+        self.assertEqual(refusal_token(lambda: model.Signal(name="beyond", start_bit=60,
+                                                            bit_count=8).cells()),
+                         "SIGNAL_OUT_OF_FRAME")
+        self.assertEqual(refusal_token(lambda: model.Signal(name="zero", start_bit=0,
+                                                            bit_count=0)),
+                         "SIGNAL_WIDTH_INVALID")
+        self.assertEqual(refusal_token(lambda: model.Signal(name="bad_order", start_bit=0,
+                                                            bit_count=8, byte_order="msb")),
+                         "BYTE_ORDER_UNSUPPORTED")
+        self.assertEqual(refusal_token(lambda: model.Signal(name="CamelCase", start_bit=0,
+                                                            bit_count=8)),
+                         "SIGNAL_NAME_INVALID")
+
+    def test_pack_lays_several_signals_and_refuses_overlaps(self):
+        layout = (model.Signal(name="low_nibble", start_bit=0, bit_count=4),
+                  model.Signal(name="high_byte", start_bit=4, bit_count=8))
+        packed = model.pack_signals(layout, {"low_nibble": 0xA, "high_byte": 0x2F},
+                                   data_length=2)
+        # low_nibble 0xA occupies byte0 bits 0-3; high_byte occupies byte0 bit 4-7 then
+        # byte1 bits 0-7, so byte0 = 0xFA and byte1 = 0x02.
+        self.assertEqual(packed, b"\xfa\x02")
+        unpacked = model.unpack_signals(packed, layout)
+        self.assertEqual((unpacked["low_nibble"]["raw"], unpacked["high_byte"]["raw"]),
+                         (0xA, 0x2F))
+        overlapping = (model.Signal(name="a_field", start_bit=0, bit_count=8),
+                       model.Signal(name="b_field", start_bit=4, bit_count=8))
+        self.assertEqual(refusal_token(lambda: model.pack_signals(
+            overlapping, {"a_field": 1, "b_field": 2}, data_length=2)), "SIGNAL_OVERLAP")
+        self.assertEqual(refusal_token(lambda: model.pack_signals(
+            layout, {"low_nibble": 1}, data_length=2)), "SIGNAL_VALUE_MISSING")
+        self.assertEqual(refusal_token(lambda: model.pack_signals(
+            layout, {"low_nibble": 1, "other": 2}, data_length=2)), "SIGNAL_NAME_UNKNOWN")
+        self.assertEqual(refusal_token(lambda: model.pack_signals(
+            layout, {"low_nibble": 1, "high_byte": 2}, data_length=1)), "SIGNAL_OUT_OF_FRAME")
+
+    def test_payload_length_declaration_cannot_disagree_with_the_bytes(self):
+        signal = model.Signal(name="one_byte", start_bit=0, bit_count=8)
+        self.assertEqual(refusal_token(lambda: model.extract_signal(
+            b"\x01\x02", signal, data_length=1)), "FRAME_TRUNCATED")
+        self.assertEqual(refusal_token(lambda: model.extract_signal(b"\x01", signal,
+                                                                   data_length=0)),
+                         "DATA_LENGTH_OUT_OF_RANGE")
+
+
+class ScheduleModelTests(unittest.TestCase):
+    def setUp(self):
+        self.flags = model.Signal(name="flag_bits", start_bit=0, bit_count=4)
+        self.entry_a = model.ScheduleEntry(name="door_status", slot_index=0, frame_id=17,
+                                          data_length=2, checksum_mode="classic",
+                                          layout=(self.flags,))
+        self.entry_b = model.ScheduleEntry(name="lamp_command", slot_index=1, frame_id=5,
+                                          data_length=1, checksum_mode="enhanced")
+        self.idle = bytes(2)
+        self.event = model.ScheduleEntry(name="error_event", slot_index=2, frame_id=34,
+                                        data_length=2, checksum_mode="classic",
+                                        kind="event_triggered", idle_data=self.idle)
+
+    def reply(self, entry, payload: bytes) -> bytes:
+        return model.encode_frame(entry.frame_id, payload, entry.checksum_mode)
+
+    def test_execution_order_is_the_data_order_of_the_table(self):
+        table = (self.entry_a, self.entry_b, self.event)
+        replies = (self.reply(self.entry_a, b"\x34\x12"), None, self.reply(self.event, b"\x01\x02"))
+        forward = model.run_schedule(table, replies, values={"door_status": {"flag_bits": 2}})
+        self.assertEqual([row["position"] for row in forward], [0, 1, 2])
+        self.assertEqual([row["entry"] for row in forward],
+                         ["door_status", "lamp_command", "error_event"])
+        reordered = model.run_schedule((self.event, self.entry_a, self.entry_b),
+                                       (replies[2], replies[0], replies[1]),
+                                       values={"door_status": {"flag_bits": 2}})
+        self.assertEqual([row["entry"] for row in reordered],
+                         ["error_event", "door_status", "lamp_command"])
+        self.assertEqual(reordered[1]["payload"], b"\x34\x12")
+
+    def test_no_response_slot_is_a_token_and_not_a_wait(self):
+        table = (self.entry_a, self.entry_b)
+        rows = model.run_schedule(table, (self.reply(self.entry_a, b"\x34\x12"), None),
+                                 values={"door_status": {"flag_bits": 2}})
+        self.assertEqual(rows[1]["status"], "no_response")
+        self.assertEqual(rows[1]["token"], "NO_SLAVE_RESPONSE")
+        self.assertIsNone(rows[1]["payload"])
+        empty = model.run_schedule(table, (self.reply(self.entry_a, b"\x34\x12"), b""),
+                                  values={"door_status": {"flag_bits": 2}})
+        self.assertEqual(empty[1]["token"], "NO_SLAVE_RESPONSE")
+        self.assertEqual(rows[0]["token"], None)
+        self.assertEqual(rows[0]["payload"], b"\x34\x12")
+        self.assertEqual(rows[0]["signals"]["flag_bits"]["raw"], 4)
+
+    def test_collision_between_two_entries_refuses_the_table(self):
+        clash = (self.entry_a, model.ScheduleEntry(name="also_door", slot_index=0, frame_id=5,
+                                                  data_length=1))
+        self.assertEqual(refusal_token(lambda: model.validate_schedule(clash)),
+                         "SCHEDULE_COLLISION")
+        self.assertEqual(refusal_token(lambda: model.run_schedule(clash, (b"", b""))),
+                         "SCHEDULE_COLLISION")
+
+    def test_empty_and_oversized_tables_refuse(self):
+        self.assertEqual(refusal_token(lambda: model.validate_schedule(())),
+                         "SCHEDULE_SHAPE_INVALID")
+        self.assertEqual(refusal_token(lambda: model.validate_schedule((self.entry_a,) * (
+            model.MAX_SCHEDULE_ENTRIES + 1))), "SCHEDULE_SHAPE_INVALID")
+        self.assertEqual(refusal_token(lambda: model.run_schedule(
+            (self.entry_a, self.entry_b), (None,))), "SCHEDULE_REPLY_COUNT_INVALID")
+
+    def test_event_triggered_frame_transmits_only_off_its_idle_pattern(self):
+        table = (self.event,)
+        quiet = model.run_schedule(table, (None,), values={})
+        self.assertEqual(quiet[0]["status"], "not_transmitted")
+        self.assertEqual(quiet[0]["token"], "EVENT_IDLE")
+        self.assertIsNone(quiet[0]["request_hex"])
+
+    def test_frame_request_for_an_event_entry_is_built_from_its_layout(self):
+        entry = model.ScheduleEntry(name="error_event", slot_index=2, frame_id=34,
+                                   data_length=2, checksum_mode="classic",
+                                   kind="event_triggered", idle_data=self.idle,
+                                   layout=(self.flags,))
+        raw = model.frame_request(entry, {"flag_bits": 3})
+        self.assertEqual(raw, model.encode_frame(34, b"\x03\x00", "classic"))
+
+    def test_unknown_signal_for_a_schedule_entry_refuses(self):
+        rows = model.run_schedule((self.entry_a,), (None,),
+                                 values={"door_status": {"not_declared": 1}})
+        self.assertEqual(rows[0]["status"], "refused")
+        self.assertEqual(rows[0]["token"], "SCHEDULE_SIGNAL_UNKNOWN")
+        missing = model.run_schedule((self.entry_a,), (None,), values={})
+        self.assertEqual(missing[0]["token"], "SCHEDULE_SIGNAL_UNKNOWN")
+        self.assertEqual(refusal_token(lambda: model.frame_request(
+            self.entry_b, {"flag_bits": 1})), "SCHEDULE_SIGNAL_UNKNOWN")
+
+    def test_reply_from_a_different_frame_or_bad_length_is_refused_per_row(self):
+        table = (self.entry_a,)
+        values = {"door_status": {"flag_bits": 2}}
+        cross = model.run_schedule(table, (self.reply(self.entry_a, b"\x34\x12")[:-1]
+                                           + bytes([0x00]),), values=values)
+        self.assertEqual(cross[0]["status"], "refused")
+        self.assertIn(cross[0]["token"], {"CHECKSUM_MISMATCH", "CHECKSUM_TYPE_REFUSED"})
+        other = model.run_schedule(table, (model.encode_frame(5, b"\x34\x12", "classic"),),
+                                  values=values)
+        self.assertEqual(other[0]["token"], "PID_MISMATCH")
+        short = model.run_schedule(table, (b"\x55\x11\x34",), values=values)
+        self.assertEqual(short[0]["token"], "FRAME_TRUNCATED")
+
+    def test_entry_construction_refuses_bad_geometry(self):
+        for kwargs, token in (
+                ({"name": "x", "slot_index": 0, "frame_id": 62, "data_length": 1},
+                 "PID_DOMAIN_INVALID"),
+                ({"name": "x", "slot_index": 0, "frame_id": 17, "data_length": 0},
+                 "DATA_LENGTH_OUT_OF_RANGE"),
+                ({"name": "x", "slot_index": 0, "frame_id": 17, "data_length": 1,
+                  "kind": "sporadic"}, "FRAME_KIND_UNSUPPORTED"),
+                ({"name": "x", "slot_index": 0, "frame_id": 17, "data_length": 1,
+                  "kind": "event_triggered"}, "EVENT_IDLE_SHAPE_INVALID"),
+                ({"name": "x", "slot_index": 0, "frame_id": 17, "data_length": 1,
+                  "idle_data": b"\x00"}, "EVENT_IDLE_SHAPE_INVALID"),
+                ({"name": "x", "slot_index": 0, "frame_id": 17, "data_length": 1,
+                  "layout": (self.flags, self.flags)}, "SIGNAL_DUPLICATE"),
+                ({"name": "x", "slot_index": 0, "frame_id": 17, "data_length": 1,
+                  "layout": (model.Signal(name="wide", start_bit=8, bit_count=16),)},
+                 "SIGNAL_OUT_OF_FRAME")):
+            self.assertEqual(refusal_token(lambda kwargs=kwargs: model.ScheduleEntry(**kwargs)),
+                             token, str(kwargs))
+
+
+class EditionSixTupleTests(unittest.TestCase):
+    def setUp(self):
+        self.row = ledger_row(ROW_ID)
+        self.tuple_ = model.tuple_row(self.row)
+
+    def test_row_is_still_a_declaration_in_the_register(self):
+        # Measured, not asserted from memory: the register says no code resolves this tuple.
+        self.assertEqual(self.row["target"], "LIN")
+        self.assertIn("LIN", schema_target_vocabulary())
+        self.assertEqual(self.row["binding_surface"], "DECLARATION_ONLY")
+        self.assertIsNone(self.row["implementation"])
+        self.assertEqual(self.row["evidence_tier"], "DECLARATION")
+        self.assertEqual(self.row["kind"], "catalogue")
+
+    def test_tuple_numbers_come_from_the_row_not_from_this_file(self):
+        self.assertEqual(self.tuple_["selector"], self.row["selector"])
+        self.assertEqual(self.tuple_["frame_id"], int(self.row["selector"].split(":")[0]))
+        self.assertEqual(self.tuple_["edition"], self.row["edition"])
+        self.assertEqual(self.tuple_["unit"], self.row["unit"])
+        self.assertEqual(self.tuple_["datatype"], self.row["datatype"])
+        self.assertEqual(self.tuple_["meaning"], self.row["meaning"])
+        self.assertEqual(self.tuple_["permitted_loss"], ["schedule"])
+
+    def test_selector_canonicalisation_agrees_with_the_ledger_guard(self):
+        frame_id, start, width = check_frame_selector(self.row["target"], self.row["selector"])
+        self.assertEqual((self.tuple_["frame_id"], self.tuple_["start_bit"],
+                          self.tuple_["bit_count"]), (frame_id, start, width))
+        catalogue = catalogue_rows()[(self.row["target"], self.row["edition"],
+                                      self.row["selector"])]
+        for key in ("unit", "datatype", "member", "meaning"):
+            self.assertEqual(catalogue[key], self.row[key], f"catalogue versus ledger {key}")
+
+    def test_projection_round_trip_preserves_meaning_unit_type_and_quality(self):
+        result = model.round_trip(self.tuple_, 0x1234, checksum_mode="enhanced", data_length=2)
+        encoded, decoded = result["encoded"], result["decoded"]
+        self.assertEqual(encoded["frame_hex"], "5511341257")
+        self.assertEqual(encoded["protected_identifier"], "0x11")
+        self.assertEqual(encoded["sync_field"], "0x55")
+        self.assertEqual(result["preserved"], True)
+        for key in ("meaning", "unit", "datatype", "selector", "member", "edition", "target"):
+            self.assertEqual(decoded[key], self.row[key], f"{key} drifted across the frame")
+            self.assertEqual(decoded[key], encoded[key], f"{key} disagrees between the legs")
+        self.assertEqual(decoded["quality"], encoded["quality"])
+        self.assertEqual(decoded["value"], 0x1234)
+        self.assertEqual(encoded["declared_loss"], self.row["permitted_loss"])
+        self.assertEqual(encoded["required_preservation"], self.row["required_preservation"])
+        self.assertEqual(encoded["scope"], "ZARC_BYTE_MODEL_NOT_LIN_TARGET_BEHAVIOR")
+        self.assertEqual(encoded["acceptance"], "NOT RUN")
+
+    def test_projection_under_both_checksum_laws(self):
+        classic = model.encode_projection(self.tuple_, 0x1234, checksum_mode="classic",
+                                         data_length=2)
+        self.assertEqual(classic["frame_hex"], "5511341246")
+        back = model.decode_projection(self.tuple_, bytes.fromhex(classic["frame_hex"]),
+                                      checksum_mode="classic", data_length=2)
+        self.assertEqual(back["value"], 0x1234)
+
+    def test_classic_projection_refuses_enhanced_reception(self):
+        frame = bytes.fromhex(model.encode_projection(self.tuple_, 0x1234,
+                                                     checksum_mode="classic",
+                                                     data_length=2)["frame_hex"])
+        self.assertEqual(refusal_token(lambda: model.decode_projection(
+            self.tuple_, frame, checksum_mode="enhanced", data_length=2)),
+            "CHECKSUM_TYPE_REFUSED")
+
+    def test_truncated_projection_refuses(self):
+        frame = bytes.fromhex(model.encode_projection(self.tuple_, 0x1234,
+                                                     checksum_mode="enhanced",
+                                                     data_length=2)["frame_hex"])
+        self.assertEqual(refusal_token(lambda: model.decode_projection(
+            self.tuple_, frame[:-1], checksum_mode="enhanced", data_length=2)),
+            "FRAME_TRUNCATED")
+        self.assertEqual(refusal_token(lambda: model.decode_projection(
+            self.tuple_, frame, checksum_mode="enhanced", data_length=3)), "FRAME_TRUNCATED")
+
+    def test_signal_derived_from_the_tuple_is_little_endian_unsigned(self):
+        signal = model.signal_from_tuple(self.tuple_)
+        self.assertEqual(signal.byte_order, model.TUPLE_BYTE_ORDER)
+        self.assertEqual((signal.start_bit, signal.bit_count, signal.signed), (0, 16, False))
+        self.assertEqual(signal.unit, self.row["unit"])
+        self.assertEqual(signal.cells()[0], (0, 0))
+        self.assertEqual(model.extract_signal(b"\x34\x12", signal)["raw"], 0x1234)
+
+    def test_tuple_refusals_for_bad_rows(self):
+        self.assertEqual(refusal_token(lambda: model.tuple_row({})), "TUPLE_FIELD_MISSING")
+        other = dict(self.row, target="VSS")
+        self.assertEqual(refusal_token(lambda: model.tuple_row(other)), "TUPLE_TARGET_MISMATCH")
+        for selector, token in (("Vehicle.Speed", "SELECTOR_MALFORMED"),
+                                ("17:0:16x", "SELECTOR_MALFORMED"),
+                                ("0291:00:16", "SELECTOR_OUT_OF_DOMAIN"),
+                                ("64:0:16", "SELECTOR_OUT_OF_DOMAIN"),
+                                ("17:0:12", "SELECTOR_OUT_OF_DOMAIN"),
+                                ("17:56:16", "SELECTOR_OUT_OF_DOMAIN")):
+            bad = dict(self.row, selector=selector)
+            self.assertEqual(refusal_token(lambda bad=bad: model.tuple_row(bad)), token, selector)
+        # E6I-S-FRAME-SELECTOR-CANONICALISATION: a zero-padded spelling names the same triple,
+        # so it must not become a second distinct allocation of one signal.
+        padded = model.tuple_row(dict(self.row, selector="017:00:16"))
+        self.assertEqual((padded["frame_id"], padded["start_bit"], padded["bit_count"]),
+                         (self.tuple_["frame_id"], self.tuple_["start_bit"],
+                          self.tuple_["bit_count"]))
+        self.assertEqual(check_frame_selector("LIN", "017:00:16"),
+                         check_frame_selector("LIN", self.row["selector"]))
+        lossless = dict(self.row, permitted_loss=[])
+        self.assertEqual(refusal_token(lambda: model.tuple_row(lossless)), "TUPLE_LOSS_UNSUPPORTED")
+        widened = dict(self.row, datatype="uint32")
+        self.assertEqual(refusal_token(lambda: model.signal_from_tuple(
+            model.tuple_row(widened))), "DATATYPE_MISMATCH")
+        signed = dict(self.row, datatype="int16")
+        self.assertEqual(refusal_token(lambda: model.signal_from_tuple(
+            model.tuple_row(signed))), "SIGNAL_SIGN_UNSUPPORTED")
+        composite = dict(self.row, datatype="@Wheel")
+        self.assertEqual(refusal_token(lambda: model.signal_from_tuple(
+            model.tuple_row(composite))), "DATATYPE_MISMATCH")
+        unwhole = {key: value for key, value in self.row.items() if key != "meaning"}
+        self.assertEqual(refusal_token(lambda: model.tuple_row(unwhole)), "TUPLE_FIELD_MISSING")
+
+    def test_unit_and_quality_and_meaning_mismatches_refuse(self):
+        self.assertEqual(refusal_token(lambda: model.encode_projection(
+            self.tuple_, 1, checksum_mode="classic", data_length=2, unit="km/h")),
+            "UNIT_MISMATCH")
+        for quality in model.NON_PROJECTABLE_QUALITIES:
+            self.assertEqual(refusal_token(lambda quality=quality: model.encode_projection(
+                self.tuple_, 1, checksum_mode="classic", data_length=2, quality=quality)),
+                "QUALITY_NOT_PROJECTABLE")
+        self.assertEqual(refusal_token(lambda: model.encode_projection(
+            self.tuple_, 1, checksum_mode="classic", data_length=2, meaning="actuator")),
+            "MEANING_MISMATCH")
+        self.assertEqual(refusal_token(lambda: model.encode_projection(
+            self.tuple_, 1 << 16, checksum_mode="classic", data_length=2)),
+            "SIGNAL_VALUE_OUT_OF_RANGE")
+        self.assertEqual(refusal_token(lambda: model.encode_projection(
+            self.tuple_, 1, checksum_mode="classic", data_length=1)), "SIGNAL_OUT_OF_FRAME")
+
+    def test_row_unit_other_than_one_must_not_be_silently_scaled(self):
+        scaled = dict(self.row, unit="km/h")
+        tuple_ = model.tuple_row(scaled)
+        self.assertEqual(refusal_token(lambda: model.signal_from_tuple(
+            tuple_, factor=Decimal(5) / Decimal(18))), "UNIT_MISMATCH")
+        carried = model.signal_from_tuple(tuple_)
+        self.assertEqual((carried.unit, carried.factor), ("km/h", Decimal(1)))
+
+    def test_conversion_rule_is_not_exercised_because_the_row_states_unit_one(self):
+        # LANGUAGE.md:40's 5/18 factor only applies between km/h and m/s. The LIN row states
+        # unit '1', so the projection carries raw counts and no scaling step is reached.
+        self.assertEqual(self.row["unit"], "1")
+        self.assertEqual(model.signal_from_tuple(self.tuple_).factor, Decimal(1))
+        self.assertEqual(model.signal_from_tuple(self.tuple_).offset, Decimal(0))
+
+    def test_diagnostic_identifiers_are_outside_the_tuple_and_inside_the_frame(self):
+        # LANGUAGE.md:48 limits the LIN allocation to frame id 0-59, so an Edition 6 row
+        # naming a diagnostic identifier refuses; the frame layer still spells 60 and 61.
+        self.assertEqual(refusal_token(lambda: model.tuple_row(
+            dict(self.row, selector="60:0:16"))), "SELECTOR_OUT_OF_DOMAIN")
+        self.assertEqual(model.encode_frame(60, bytes([1] + [0] * 7), "classic"),
+                         bytes.fromhex("553c" + "0100000000000000" + "01"))
+        entry = model.ScheduleEntry(name="diagnostic_slot", slot_index=0, frame_id=60,
+                                   data_length=8)
+        self.assertEqual(entry.checksum_mode, "enhanced")
+        self.assertEqual(refusal_token(lambda: model.encode_frame(60, bytes(9), "classic")),
+                         "DATA_LENGTH_OUT_OF_RANGE")
+        self.assertEqual(refusal_token(lambda: model.ScheduleEntry(
+            name="reserved_slot", slot_index=1, frame_id=62, data_length=8)),
+            "PID_DOMAIN_INVALID")
+
+
+class NamingReconciliationTests(unittest.TestCase):
+    #: The pinned LIN register row's own required metadata, spelled from the row rather than
+    #: remembered: row_for("LIN") hands back the list and the test fills it in.
+    def register_metadata(self) -> dict:
+        row = automotive_binding.row_for("LIN")
+        return {"target_edition": row["edition"], "source_selector": "17:0:16",
+                "contract_identity": "zarc.oaif6.lin.reconciliation", "frame_id": 17,
+                "publisher_count": 1, "payload_bytes": 2, "signal_offset": 0, "signal_width": 16,
+                } if sorted(row["required_metadata"]) == sorted(
+                    ["target_edition", "source_selector", "contract_identity", "frame_id",
+                     "publisher_count", "payload_bytes", "signal_offset", "signal_width"]) else {}
+
+    def test_bit_order_and_report_key_match_the_pinned_register_leg(self):
+        self.assertEqual(model.LIN_BIT_ORDER, automotive_binding.LIN_BIT_ORDER)
+        self.assertEqual(model.BIT_NUMBERING_KEY, "bit_numbering")
+        self.assertEqual(model.REGISTER_GEOMETRY_KEYS["LIN"],
+                         automotive_binding.GEOMETRY["LIN"])
+
+    def test_projection_and_register_leg_state_the_same_bit_numbering(self):
+        metadata = self.register_metadata()
+        self.assertTrue(metadata, "the pinned LIN row's required metadata changed shape")
+        report = automotive_binding.compose("LIN", metadata,
+                                           [{"name": "property", "value": 0x1234}])
+        self.assertEqual(report["refusals"], [], str(report["refusals"]))
+        self.assertEqual(report["bit_numbering"], model.BIT_NUMBERING_ZARC)
+        self.assertEqual(report["byte_order"], model.LIN_BIT_ORDER)
+        self.assertEqual(report["payload_hex"], "3412")
+        projection = model.encode_projection(model.tuple_row(ledger_row(ROW_ID)), 0x1234,
+                                            checksum_mode="enhanced", data_length=2)
+        self.assertEqual(projection["payload_hex"], report["payload_hex"])
+        self.assertEqual(projection["bit_numbering"], report["bit_numbering"])
+        self.assertEqual(projection["byte_order"], report["byte_order"])
+        # The row's own declared loss and the frame's declared scope are the same admission.
+        self.assertIn("schedul", report["declared_loss"].lower(), report["declared_loss"])
+
+    def test_register_row_allows_an_identifier_the_edition_six_tuple_does_not(self):
+        # The pinned ZARC register accepts frame ids to 63; LANGUAGE.md:48 gives the Edition 6
+        # LIN allocation only 0-59. Saying so out loud is the reconciliation: the two registers
+        # are not the same domain, and neither leg may borrow the other's ceiling.
+        metadata = dict(self.register_metadata(), frame_id=62)
+        report = automotive_binding.compose("LIN", metadata, [{"name": "property", "value": 1}])
+        self.assertEqual(report["refusals"], [])
+        self.assertEqual(refusal_token(lambda: model.tuple_row(
+            dict(ledger_row(ROW_ID), selector="62:0:16"))), "SELECTOR_OUT_OF_DOMAIN")
+
+    def test_register_leg_refuses_more_than_one_member_and_this_module_agrees(self):
+        report = automotive_binding.compose("LIN", self.register_metadata(),
+                                           [{"name": "a", "value": 1}, {"name": "b", "value": 2}])
+        self.assertTrue(report["refusals"], "the LIN register leg was expected to refuse")
+        self.assertEqual(report["payload_hex"], "")
+        self.assertEqual(model.TUPLE_DECLARED_LOSS, "schedule")
+
+
+if __name__ == "__main__":
+    unittest.main()
