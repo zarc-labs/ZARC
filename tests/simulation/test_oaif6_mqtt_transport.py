@@ -20,10 +20,10 @@ from engineering.integration.oaif.edition6_interop_ledger import (
     InteropRefusal, catalogue_rows, conversion_factor, load_ledger,
 )
 from engineering.simulation.oaif6_mqtt_transport import (
-    MqttTransportRefusal, PAYLOAD_LAW, PROTOCOL_LEVEL, PROTOCOL_VERSION, TOPIC_NAMESPACE,
-    PacketStream, decode_event_payload, decode_frame, decode_length, encode_event_payload,
-    encode_frame, encode_length, event_filter, event_publish_packet, read_event_publish,
-    require_mapping_row, selector_to_topic, topic_matches, topic_to_selector,
+    MqttTransportRefusal, MAX_STRING_BYTES, PAYLOAD_LAW, PROTOCOL_LEVEL, PROTOCOL_VERSION,
+    TOPIC_NAMESPACE, PacketStream, decode_event_payload, decode_frame, decode_length, decode_text,
+    encode_event_payload, encode_frame, encode_length, event_filter, event_publish_packet,
+    read_event_publish, require_mapping_row, selector_to_topic, topic_matches, topic_to_selector,
     validate_topic_filter, validate_topic_name,
 )
 
@@ -415,6 +415,225 @@ class OAIF6MQTTRefusalTests(unittest.TestCase):
         self.assertEqual(encoded[1], 29)
         self.assertEqual(decode_frame(encoded),
                          {**packet, "protocol_name": "MQTT", "protocol_level": 4})
+
+
+class OAIF6MQTTConnectFlagTests(unittest.TestCase):
+    """The CONNECT field-combination guards: flags, interval and the three will shape axes.
+
+    Each method drives one refusal through :func:`encode_frame`, i.e. through the same public
+    entry point a caller uses, so the guard is pinned as reachable law and not as a helper that
+    only fires when a test calls it directly.
+    """
+
+    def connect(self, **fields):
+        """A minimal legal CONNECT plus the field under test."""
+        return {"type": "CONNECT", "client_id": "zarc-e6", "keep_alive": KEEPALIVE, **fields}
+
+    def test_clean_session_flag_type_refuses(self):
+        with self.assertRaises(MqttTransportRefusal) as caught:
+            encode_frame(self.connect(clean_session=1))
+        self.assertEqual(caught.exception.reason, "CLEAN_SESSION_TYPE_INVALID")
+        self.assertIn("CONNECT clean_session is int", str(caught.exception))
+        with self.assertRaises(MqttTransportRefusal) as caught:
+            encode_frame(self.connect(clean_session=None))
+        self.assertEqual(caught.exception.reason, "CLEAN_SESSION_TYPE_INVALID")
+        self.assertIn("NoneType", str(caught.exception))
+
+    def test_keep_alive_two_byte_bound_refuses(self):
+        with self.assertRaises(MqttTransportRefusal) as caught:
+            encode_frame(self.connect(keep_alive=MAX_STRING_BYTES + 1))
+        self.assertEqual(caught.exception.reason, "KEEPALIVE_OUT_OF_RANGE")
+        self.assertIn("CONNECT keep_alive 65536", str(caught.exception))
+        # Zero is in range for the field itself; only a will makes it contradictory, which the
+        # separate KEEPALIVE_ZERO_WITH_WILL law reports.
+        self.assertEqual(decode_frame(encode_frame(self.connect(keep_alive=0)))["keep_alive"], 0)
+
+    def test_keep_alive_bound_refuses_bool_and_str(self):
+        # ``True`` is an int in range under a naive comparison, so the guard's bool exclusion is
+        # the only thing that keeps a flag-shaped value off the keep-alive field.
+        for keep_alive in (True, False, "30", 30.0, -1):
+            with self.subTest(keep_alive=keep_alive):
+                with self.assertRaises(MqttTransportRefusal) as caught:
+                    encode_frame(self.connect(keep_alive=keep_alive))
+                self.assertEqual(caught.exception.reason, "KEEPALIVE_OUT_OF_RANGE")
+                self.assertIn("keep_alive", str(caught.exception))
+
+    def test_will_shape_refuses_a_sequence_and_a_stray_key(self):
+        with self.assertRaises(MqttTransportRefusal) as caught:
+            encode_frame(self.connect(clean_session=True,
+                                      will=("vehicle/speed", b"\x00", 0, False)))
+        self.assertEqual(caught.exception.reason, "WILL_SHAPE_INVALID")
+        self.assertIn("CONNECT will is tuple", str(caught.exception))
+        with self.assertRaises(MqttTransportRefusal) as caught:
+            encode_frame(self.connect(clean_session=True,
+                                      will={"topic": "vehicle/speed", "qos": 0, "retian": False}))
+        self.assertEqual(caught.exception.reason, "WILL_SHAPE_INVALID")
+        self.assertIn("retian", str(caught.exception))
+
+    def test_will_retain_flag_type_refuses(self):
+        with self.assertRaises(MqttTransportRefusal) as caught:
+            encode_frame(self.connect(clean_session=True, will={"topic": "vehicle/speed",
+                                      "payload": b"\x00", "qos": 0, "retain": 1}))
+        self.assertEqual(caught.exception.reason, "WILL_RETAIN_TYPE_INVALID")
+        self.assertIn("CONNECT will retain is int", str(caught.exception))
+
+    def test_will_payload_type_refuses_str_and_memory_backed_buffer(self):
+        with self.assertRaises(MqttTransportRefusal) as caught:
+            encode_frame(self.connect(clean_session=True, will={"topic": "vehicle/speed",
+                                      "payload": "\x00\x00", "qos": 0, "retain": False}))
+        self.assertEqual(caught.exception.reason, "WILL_PAYLOAD_TYPE_INVALID")
+        self.assertIn("CONNECT will payload is str", str(caught.exception))
+        with self.assertRaises(MqttTransportRefusal) as caught:
+            encode_frame(self.connect(clean_session=True, will={"topic": "vehicle/speed",
+                                      "payload": bytearray(b"\x00"), "qos": 0, "retain": False}))
+        self.assertEqual(caught.exception.reason, "WILL_PAYLOAD_TYPE_INVALID")
+        self.assertIn("bytearray", str(caught.exception))
+
+    def test_session_present_flag_type_refuses(self):
+        with self.assertRaises(MqttTransportRefusal) as caught:
+            encode_frame({"type": "CONNACK", "session_present": 1, "return_code": 0})
+        self.assertEqual(caught.exception.reason, "SESSION_PRESENT_TYPE_INVALID")
+        self.assertIn("CONNACK session_present is int", str(caught.exception))
+
+
+class OAIF6MQTTQosGuardTests(unittest.TestCase):
+    """QoS type and the reserved value 3, on the encoding axis and on the wire nibble."""
+
+    def test_qos_type_guard_refuses_str_and_bool(self):
+        with self.assertRaises(MqttTransportRefusal) as caught:
+            encode_frame({"type": "PUBLISH", "topic": "vehicle/speed", "payload": b"\x00",
+                          "qos": "1"})
+        self.assertEqual(caught.exception.reason, "QOS_TYPE_INVALID")
+        self.assertIn("PUBLISH qos is str", str(caught.exception))
+        # The other caller of the same law is a SUBSCRIBE, where the value arrives as a dict
+        # field rather than as a header bit.
+        with self.assertRaises(MqttTransportRefusal) as caught:
+            encode_frame({"type": "SUBSCRIBE", "packet_id": PACKET_ID,
+                          "subscriptions": [{"filter": "vehicle/speed", "qos": True}]})
+        self.assertEqual(caught.exception.reason, "QOS_TYPE_INVALID")
+        self.assertIn("qos is bool", str(caught.exception))
+
+    def test_qos_reserved_value_refuses_on_the_encode_side(self):
+        with self.assertRaises(MqttTransportRefusal) as caught:
+            encode_frame({"type": "PUBLISH", "topic": "vehicle/speed", "payload": b"\x00",
+                          "qos": 3, "packet_id": PACKET_ID})
+        self.assertEqual(caught.exception.reason, "QOS_RESERVED")
+        self.assertIn("PUBLISH requests QoS 3", str(caught.exception))
+
+    def test_qos_reserved_bits_refuse_on_the_decode_side(self):
+        # 0x0e is DUP 1 | QoS bits 3 | RETAIN 0: section 2.2.2 reserves the value, so the reader
+        # must name the reserved QoS rather than reporting a QoS 2 handshake or a stray DUP.
+        with self.assertRaises(MqttTransportRefusal) as caught:
+            decode_frame(crafted(3, 0x0e, TOPIC_FIELD + b"\x00\x2a"))
+        self.assertEqual(caught.exception.reason, "QOS_RESERVED")
+        self.assertIn("reserved QoS 3", str(caught.exception))
+        with self.assertRaises(MqttTransportRefusal) as caught:
+            decode_frame(crafted(3, 0x06, TOPIC_FIELD + b"\x00\x2a"))
+        self.assertEqual(caught.exception.reason, "QOS_RESERVED")
+        self.assertIn("PUBLISH", str(caught.exception))
+
+    def test_publish_flag_type_refuses_int_flag_bits(self):
+        with self.assertRaises(MqttTransportRefusal) as caught:
+            encode_frame({"type": "PUBLISH", "topic": "vehicle/speed", "payload": b"\x00",
+                          "qos": 0, "retain": 0})
+        self.assertEqual(caught.exception.reason, "PUBLISH_FLAG_TYPE_INVALID")
+        self.assertIn("PUBLISH retain is int and dup is bool", str(caught.exception))
+        with self.assertRaises(MqttTransportRefusal) as caught:
+            encode_frame({"type": "PUBLISH", "topic": "vehicle/speed", "payload": b"\x00",
+                          "qos": 1, "packet_id": PACKET_ID, "dup": 1})
+        self.assertEqual(caught.exception.reason, "PUBLISH_FLAG_TYPE_INVALID")
+        self.assertIn("dup is int", str(caught.exception))
+
+
+class OAIF6MQTTStringAndTopicGuardTests(unittest.TestCase):
+    """The section 1.2.4 string bound, the decode cursor bound and the matcher's operand types."""
+
+    def test_overlong_string_refuses_before_the_frame_is_written(self):
+        with self.assertRaises(MqttTransportRefusal) as caught:
+            encode_frame({"type": "CONNECT", "client_id": "z" * (MAX_STRING_BYTES + 1),
+                          "keep_alive": KEEPALIVE})
+        self.assertEqual(caught.exception.reason, "STRING_TOO_LONG")
+        self.assertIn("CONNECT client_id encodes to 65536 bytes", str(caught.exception))
+        with self.assertRaises(MqttTransportRefusal) as caught:
+            encode_frame({"type": "PUBLISH", "topic": "z" * (MAX_STRING_BYTES + 1),
+                          "payload": b"\x00"})
+        self.assertEqual(caught.exception.reason, "STRING_TOO_LONG")
+        self.assertIn("topic name encodes to 65536 bytes", str(caught.exception))
+        # The bound is exact: 65535 bytes is the largest legal string, and it round-trips.
+        edge = "z" * MAX_STRING_BYTES
+        self.assertEqual(decode_frame(encode_frame({"type": "PUBLISH", "topic": edge,
+                                                    "payload": b"\x01"}))["topic"], edge)
+
+    def test_string_cursor_guard_bounds_the_decode_offset(self):
+        # The two length bytes of section 1.2.4 must be inside the body the caller handed over:
+        # a cursor past the end is a caller error, reported separately from truncation.
+        with self.assertRaises(MqttTransportRefusal) as caught:
+            decode_text(b"\x00\x01z", 9, "PUBLISH topic")
+        self.assertEqual(caught.exception.reason, "STRING_OFFSET_INVALID")
+        self.assertIn("PUBLISH topic offset 9 against 3 bytes", str(caught.exception))
+        with self.assertRaises(MqttTransportRefusal) as caught:
+            decode_text(b"\x00\x01z", -1, "PUBLISH topic")
+        self.assertEqual(caught.exception.reason, "STRING_OFFSET_INVALID")
+        self.assertIn("offset -1", str(caught.exception))
+        # The bound is inclusive at the end, where the field simply is not there: truncation.
+        with self.assertRaises(MqttTransportRefusal) as caught:
+            decode_text(b"\x00\x01z", 3, "PUBLISH topic")
+        self.assertEqual(caught.exception.reason, "PACKET_TRUNCATED")
+
+    def test_remaining_length_type_guard_refuses_non_int(self):
+        for value in ("12", 1.0, True, None, [12]):
+            with self.subTest(value=value):
+                with self.assertRaises(MqttTransportRefusal) as caught:
+                    encode_length(value)
+                self.assertEqual(caught.exception.reason, "LENGTH_TYPE_INVALID")
+                self.assertIn("remaining length is", str(caught.exception))
+
+    def test_topic_matcher_refuses_non_str_operands(self):
+        with self.assertRaises(MqttTransportRefusal) as caught:
+            topic_matches(b"vehicle/+", "vehicle/speed")
+        self.assertEqual(caught.exception.reason, "TOPIC_TYPE_INVALID")
+        self.assertIn("pattern is bytes and name is str", str(caught.exception))
+        with self.assertRaises(MqttTransportRefusal) as caught:
+            topic_matches("vehicle/+", None)
+        self.assertEqual(caught.exception.reason, "TOPIC_TYPE_INVALID")
+        self.assertIn("pattern is str and name is NoneType", str(caught.exception))
+
+
+class OAIF6MQTTStreamedQosTest(unittest.TestCase):
+    """The reserved-QoS header nibble still refuses when the packet arrives in pieces."""
+
+    def test_reserved_qos_publish_refuses_after_a_split_delivery(self):
+        # 0x06 is QoS bits 3 with DUP and RETAIN clear. The frame is cut at the varint boundary,
+        # so the reader must carry the half-header, complete it, and then refuse on the flags --
+        # not silently park the bytes as pending forever.
+        frame = crafted(3, 0x06, TOPIC_FIELD + b"\x00\x2a\x04\xd2")
+        self.assertEqual(len(frame), 21)
+        sender, receiver = socket.socketpair(socket.AF_INET, socket.SOCK_STREAM)
+        stream = PacketStream()
+        try:
+            sender.settimeout(5)
+            receiver.settimeout(5)
+            for piece in (frame[:1], frame[1:3], frame[3:]):
+                sender.sendall(piece)
+                received = b""
+                while len(received) < len(piece):
+                    chunk = receiver.recv(4096)
+                    self.assertTrue(chunk, "the socket pair closed before the piece arrived")
+                    received += chunk
+                try:
+                    packets = stream.feed(received)
+                except MqttTransportRefusal as error:
+                    self.assertEqual(error.reason, "QOS_RESERVED")
+                    self.assertIn("reserved QoS 3", str(error))
+                    self.assertEqual(stream.poisoned, "QOS_RESERVED")
+                    # Nothing is consumed on a refusal, so the held bytes are the whole packet.
+                    self.assertEqual(stream.pending(), len(frame))
+                    break
+            else:
+                self.fail("a reserved-QoS PUBLISH crossed the streaming reader")
+        finally:
+            sender.close()
+            receiver.close()
 
 
 class OAIF6MQTTMappingTests(unittest.TestCase):
