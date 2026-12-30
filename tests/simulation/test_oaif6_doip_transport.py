@@ -512,5 +512,178 @@ class TestEdition6Keying(unittest.TestCase):
                          row["selector"])
 
 
+def connection_with(**overrides):
+    """A DoipConnection on the pinned synthetic fixture identity, with one argument replaced.
+
+    The override is what the constructor's own guard is supposed to refuse, so every other
+    argument stays legal; ``clock`` defaults to a monotonic box the test can move.
+    """
+    kwargs = {"entity_address": ENTITY_ADDRESS, "vin": SYNTHETIC_VIN, "gt": SYNTHETIC_GT,
+              "allowed_targets": {ECU_TARGET}, "transport": "tcp",
+              "alive_check_seconds": 50.0, "ack_timeout_seconds": 2.0}
+    kwargs.update(overrides)
+    if "clock" not in kwargs:
+        box = [0.0]
+        kwargs["clock"] = lambda: box[0]
+    return DoipConnection(**kwargs)
+
+
+# --- refusal closure: one test per untested guard site ---------------------------------
+# Each method below drives the smallest input that reaches one named guard in the codec,
+# asserts the machine token, and asserts the refusal text names the offending operand so a
+# swapped-token or re-ordered-argument regression cannot pass. All values stay synthetic.
+
+class TestFieldRangeLaws(unittest.TestCase):
+    """Field-level guards that fire before any header, stream or socket is involved."""
+
+    def test_uint16_address_overflow_names_the_offending_field(self):
+        refusal = refusal_reason(
+            lambda: message_activation_request(0x00, 65536, b"\x11\x22\x33\x44"))
+        self.assertEqual(refusal.reason, "ADDRESS_RANGE")
+        self.assertIn("tester_address", str(refusal))
+        self.assertIn("65536", str(refusal))
+
+    def test_entity_address_overflow_is_refused_by_the_connection_constructor(self):
+        refusal = refusal_reason(lambda: connection_with(entity_address=0x10000))
+        self.assertEqual(refusal.reason, "ADDRESS_RANGE")
+        self.assertIn("entity_address", str(refusal))
+        self.assertIn("0..65535", str(refusal))
+
+    def test_oem_data_of_the_wrong_extent_is_refused(self):
+        refusal = refusal_reason(
+            lambda: message_activation_request(0x00, TESTER_ADDRESS, b"\x11\x22\x33"))
+        self.assertEqual(refusal.reason, "FIELD_SIZE")
+        self.assertIn("oem_data", str(refusal))
+        self.assertIn("expected exactly 4 bytes", str(refusal))
+
+    def test_empty_opaque_user_data_is_refused(self):
+        refusal = refusal_reason(
+            lambda: message_diagnostic(TESTER_ADDRESS, ECU_TARGET, b"", False))
+        self.assertEqual(refusal.reason, "USER_DATA_RANGE")
+        self.assertIn("user_data", str(refusal))
+        self.assertIn("1..4096", str(refusal))
+
+    def test_user_data_one_byte_past_the_codec_bound_is_refused(self):
+        refusal = refusal_reason(lambda: message_diagnostic(
+            TESTER_ADDRESS, ECU_TARGET, b"\x3e" * 4097, False))
+        self.assertEqual(refusal.reason, "USER_DATA_RANGE")
+        self.assertIn("4097", str(refusal))
+        self.assertIn("1..4096", str(refusal))
+
+    def test_encoder_refuses_a_declared_length_above_the_codec_bound(self):
+        refusal = refusal_reason(lambda: build_header(0x0005, 65536))
+        self.assertEqual(refusal.reason, "PAYLOAD_TOO_LARGE")
+        self.assertIn("65536", str(refusal))
+        self.assertIn("65535", str(refusal))
+
+    def test_decoder_refuses_a_wire_length_above_the_codec_bound(self):
+        refusal = refusal_reason(lambda: parse_header(b"\x02\xfd\x00\x05\x00\x01\x00\x00"))
+        self.assertEqual(refusal.reason, "PAYLOAD_TOO_LARGE")
+        self.assertIn("declared payload length 65536", str(refusal))
+        self.assertIn("65535", str(refusal))
+
+
+class TestStreamReaderLaws(unittest.TestCase):
+    """Guards on the streaming decoder and on the socket pump driver."""
+
+    def test_feeding_nothing_is_refused(self):
+        refusal = refusal_reason(lambda: DoipStreamReader().feed(b""))
+        self.assertEqual(refusal.reason, "FEED_EMPTY")
+        self.assertIn("non-empty bytes", str(refusal))
+
+    def test_buffer_past_the_declared_bound_is_refused(self):
+        refusal = refusal_reason(lambda: DoipStreamReader(max_buffer=3).feed(
+            message_identification_request()))
+        self.assertEqual(refusal.reason, "BUFFER_OVERFLOW")
+        self.assertIn("buffered 8 bytes", str(refusal))
+        self.assertIn("bound 3", str(refusal))
+
+    def test_pump_refuses_a_non_positive_message_count(self):
+        entity_side, tester_side = socket.socketpair()
+        with entity_side, tester_side:
+            entity_side.settimeout(5)
+            refusal = refusal_reason(lambda: pump_socket(
+                entity_side, DoipStreamReader(), expect=0, chunk_size=3))
+            self.assertEqual(refusal.reason, "PUMP_COUNT")
+            self.assertIn("expect 0", str(refusal))
+
+    def test_pump_refuses_an_out_of_range_chunk_size(self):
+        entity_side, tester_side = socket.socketpair()
+        with entity_side, tester_side:
+            entity_side.settimeout(5)
+            refusal = refusal_reason(lambda: pump_socket(
+                entity_side, DoipStreamReader(), expect=1, chunk_size=0))
+            self.assertEqual(refusal.reason, "PUMP_CHUNK")
+            self.assertIn("chunk_size 0", str(refusal))
+            self.assertIn("1..65536", str(refusal))
+
+
+class TestConnectionGuardLaws(unittest.TestCase):
+    """Constructor and per-message policy guards on the route state machine."""
+
+    def test_empty_route_table_is_refused(self):
+        refusal = refusal_reason(lambda: connection_with(allowed_targets=set()))
+        self.assertEqual(refusal.reason, "TARGET_TABLE")
+        self.assertIn("allowed_targets", str(refusal))
+        self.assertIn("non-empty", str(refusal))
+
+    def test_third_transport_kind_is_refused(self):
+        refusal = refusal_reason(lambda: connection_with(transport="serial"))
+        self.assertEqual(refusal.reason, "TRANSPORT_KIND")
+        self.assertIn("'serial'", str(refusal))
+        self.assertIn("'tcp' or 'udp'", str(refusal))
+
+    def test_non_positive_alive_check_window_is_refused(self):
+        refusal = refusal_reason(lambda: connection_with(alive_check_seconds=0))
+        self.assertEqual(refusal.reason, "TIMER_RANGE")
+        self.assertIn("alive_check_seconds", str(refusal))
+        self.assertIn("positive number", str(refusal))
+
+    def test_handle_refuses_an_undecoded_buffer(self):
+        refusal = refusal_reason(lambda: connection_with().handle(
+            message_identification_request(), now=100.0))
+        self.assertEqual(refusal.reason, "MESSAGE_SHAPE")
+        self.assertIn("bytes", str(refusal))
+        self.assertIn("decoded message dict", str(refusal))
+
+    def test_clock_returning_a_non_number_is_refused(self):
+        connection = connection_with(clock=lambda: "100.0")
+        refusal = refusal_reason(connection.now)
+        self.assertEqual(refusal.reason, "CLOCK_TYPE")
+        self.assertIn("clock returned '100.0'", str(refusal))
+
+
+class TestKeyingGuardLaws(unittest.TestCase):
+    """The Edition 6 keying helpers: the pinned row is read, never hardcoded."""
+
+    def doip_row(self):
+        rows = [row for row in load_ledger()["rows"] if row.get("id") == "E6I-09-DOIP"]
+        self.assertEqual(len(rows), 1)
+        return rows[0]
+
+    def test_keyed_encode_refuses_a_value_outside_uint16(self):
+        row = self.doip_row()
+        refusal = refusal_reason(lambda: encode_keyed_diagnostic(
+            row, 70000, OPAQUE_USER_DATA, TESTER_ADDRESS, ECU_TARGET))
+        self.assertEqual(refusal.reason, "KEY_VALUE")
+        self.assertIn("70000", str(refusal))
+        self.assertIn(row["datatype"], str(refusal))
+
+    def test_keyed_decode_refuses_framed_data_shorter_than_the_selector(self):
+        row = self.doip_row()
+        short = decode_message(message_diagnostic(TESTER_ADDRESS, ECU_TARGET, b"\x05", False))
+        refusal = refusal_reason(lambda: decode_keyed_diagnostic(row, short))
+        self.assertEqual(refusal.reason, "KEY_VALUE")
+        self.assertIn("uint16 selector", str(refusal))
+
+    def test_keyed_decode_refuses_a_message_that_is_not_a_diagnostic(self):
+        row = self.doip_row()
+        alive = decode_message(message_alive_check_request(TESTER_ADDRESS))
+        refusal = refusal_reason(lambda: decode_keyed_diagnostic(row, alive))
+        self.assertEqual(refusal.reason, "KEY_PAYLOAD_TYPE")
+        self.assertIn("alive_check_request", str(refusal))
+        self.assertIn("diagnostic message", str(refusal))
+
+
 if __name__ == "__main__":
     unittest.main()
