@@ -127,6 +127,16 @@ jobs:
         `verify-renode.yml`, `verify-vehicle-demonstrator.yml` and
         `verify-vhl-target-boot.yml` already use `cancel-in-progress: false`, so this
         holds the one remaining workflow to the repository's own convention.
+
+        Corrected 2026-12-29: that convention alone was not enough, because
+        `cancel-in-progress: false` protects only a run that has already started. A
+        concurrency group keeps at most one *queued* run, so each new push to `main`
+        discarded the previous queued run. Seven runs on 2026-12-29 ended `cancelled`
+        with zero jobs dispatched, each cancellation landing 1-2s after the next run's
+        creation, while the single run that had already dispatched jobs survived. With
+        queue latency around 40 minutes against a burst merging every 7-15 minutes, a
+        ref-scoped group left `main` with no completed verdict. The group is therefore
+        revision-scoped, as `verify-renode-peripherals.yml` already is.
         """
         offenders = sorted(path.name for path in WORKFLOWS.glob("*.yml")
                            if re.search(r"^\s*cancel-in-progress:\s*true\s*$",
@@ -136,10 +146,18 @@ jobs:
                          "with no completed verification and no recorded reason")
         entry = (WORKFLOWS / "main-verification.yml").read_text(encoding="utf-8")
         self.assertIn("  cancel-in-progress: false", entry)
-        group = re.search(r"^concurrency:\n(  .*\n.*)", entry, re.M)
-        self.assertIsNotNone(group, "the consolidated workflow lost its concurrency block")
-        self.assertIn("github.ref", group.group(1),
-                      "runs must still serialise per ref; only the cancellation is removed")
+        block = re.search(r"^concurrency:\n((?:[ \t].*\n)+)", entry, re.M)
+        self.assertIsNotNone(block, "the consolidated workflow lost its concurrency block")
+        group = re.search(r"^[ \t]+group:[ \t]*(.+?)[ \t]*$", block.group(1), re.M)
+        self.assertIsNotNone(group, "the concurrency block declares no group")
+        self.assertIn("github.sha", group.group(1),
+                      "a ref-scoped group discards the queued run on the next push, so a "
+                      "revision can reach main with no verdict; the group must be per revision")
+        self.assertNotIn("github.ref", group.group(1),
+                         "the group is scoped by both ref and revision, which keeps the "
+                         "supersession behaviour the 2026-12-29 measurement exposed")
+        # The 2026-12-18 fix must not be quietly reverted while the group is being changed.
+        self.assertFalse(re.search(r"^[ \t]+cancel-in-progress:[ \t]*true", block.group(1), re.M))
 
 
 if __name__ == "__main__":
