@@ -12,7 +12,9 @@ from __future__ import annotations
 from decimal import Decimal
 import struct
 import unittest
+from unittest.mock import patch
 
+from engineering.integration.oaif.edition6_interop_ledger import InteropRefusal
 from engineering.simulation import oaif6_opcua_service as svc
 from engineering.simulation.oaif6_opcua_binary import (
     OpcuaRefusal, Cursor, decode_node_id, encode_node_id, minimal_node_id_encoding, node_id,
@@ -463,6 +465,38 @@ class EditionSixRowBinding(unittest.TestCase):
         self.assertFalse(ceiling["implementation_present"])
         self.assertEqual(ceiling["status"], "REFUSED")
         self.assertEqual(ceiling["reason"], "INTEROP_UNSUPPORTED")
+        self.assertEqual(ceiling["decided_on_row"], "E6I-11-OPC-UA")
+
+    def test_the_evidence_row_does_not_regrade_the_binding_it_evidences(self):
+        """The tuple is admitted; the row this codec is keyed to is not. Both are reported.
+
+        Added 2026-12-30 after wave A recorded ``E6I-S-OPC-UA-FWD`` for the same tuple: an
+        implementation that asked the ledger one question about a tuple with two rows got the
+        evidence row's answer and printed ADMITTED. That is the over-claim shape this pins shut.
+        """
+        ceiling = svc.ledger_ceiling()
+        self.assertEqual(ceiling["tuple_status"], "ADMITTED")
+        self.assertEqual(ceiling["tuple_row_id"], "E6I-S-OPC-UA-FWD")
+        self.assertEqual(ceiling["tuple_evidence_tier"], "SYNTHETIC_EXCHANGE")
+        self.assertEqual(ceiling["status"], "REFUSED",
+                         "the bound row's ceiling must not follow the evidence row upward")
+        self.assertNotEqual(ceiling["row_id"], ceiling["tuple_row_id"])
+        self.assertTrue(ceiling["missing_authority"])
+        self.assertIn("transport", ceiling["missing_authority"])
+        self.assertTrue(ceiling["row_scope_limitation"],
+                        "the register's own words for why the row stays declared and unperformed")
+
+    def test_ceiling_reports_a_refused_tuple_without_inventing_an_admission(self):
+        """The tuple-level fields stay honest when the ledger admits nothing for the tuple."""
+        with patch.object(svc, "require_admitted",
+                          side_effect=InteropRefusal("FORWARD_REFUSED", "no forward rule",
+                                                    "an Edition 6 forward projection rule")):
+            ceiling = svc.ledger_ceiling()
+        self.assertEqual(ceiling["tuple_status"], "REFUSED")
+        self.assertEqual(ceiling["tuple_reason"], "FORWARD_REFUSED")
+        self.assertIsNone(ceiling["tuple_row_id"])
+        self.assertIsNone(ceiling["tuple_evidence_tier"])
+        self.assertEqual(ceiling["status"], "REFUSED")
 
 
 class NodeIdDecodingBridge(unittest.TestCase):

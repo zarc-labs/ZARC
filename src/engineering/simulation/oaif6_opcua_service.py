@@ -30,7 +30,7 @@ import struct
 
 from engineering.integration.oaif.edition6_interop_ledger import (
     InteropRefusal, catalogue_rows, conversion_factor, implementation_present, load_ledger,
-    require_admitted, resolve_named_type, schema_target_vocabulary,
+    require_admitted, resolve_named_type, schema_target_vocabulary, tier_rank,
 )
 
 from .oaif6_opcua_binary import (
@@ -785,22 +785,52 @@ def project_row_read_exchange(value, quality: str = "valid", *, request_handle: 
 
 
 def ledger_ceiling(row: dict | None = None) -> dict:
-    """What the ledger still refuses for this row, quoted instead of paraphrased away.
+    """What the ledger refuses for the row this module binds, and what it admits for the tuple.
 
-    The committed register grades the row ``DECLARATION`` / ``ABSENT``, so ``require_admitted`` refuses it.
-    That refusal is the honest state of this evidence: the codec in these two files is real, and the
-    register -- which a lane may not edit -- has not been re-graded to say so.
+    Two answers rather than one, because the tuple has not had one owner since 2026-12-30. The
+    register carries ``E6I-11-OPC-UA`` -- graded ``DECLARATION`` / ``ABSENT``, the row this codec is
+    keyed to -- and, added by the interoperability wave, ``E6I-S-OPC-UA-FWD`` at
+    ``SYNTHETIC_EXCHANGE`` for the same ``(target, edition, selector)``.
+
+    CORRECTION 2026-12-30 (interoperability wave A): this function was written when the tuple had a
+    single row, so it asked ``require_admitted`` -- which answers with the *strongest* row for the
+    tuple -- and reported that as the ceiling. With the evidence row present that call returned
+    ``ADMITTED``, which reads as though the catalogue had re-graded this binding. It has not. The
+    row-scoped verdict is now derived from the bound row through the ledger's own tier comparator,
+    and the tuple-level answer is reported beside it, named as the tuple, so a reader can never
+    mistake the encoder in these files for an admitted OPC UA stack: LANGUAGE.md:46 confines the
+    credit to the projection, and README.md:19 keeps serialization and transport as separate
+    evidence. No OPC UA endpoint is contacted; ``acceptance`` stays NOT RUN.
     """
     row = row or ledger_row()
+    ceiling = {"row_id": row["id"], "implementation_present": implementation_present(row),
+               "row_evidence_tier": row["evidence_tier"],
+               "row_binding_surface": row["binding_surface"]}
+    if tier_rank(row["evidence_tier"]) < tier_rank("METADATA_PROJECTION"):
+        ceiling.update({
+            "status": "REFUSED", "reason": "INTEROP_UNSUPPORTED",
+            "missing_authority": (f"a ZARC projector for {row['target']} plus the separate "
+                                  f"serialization and transport evidence; external owner: "
+                                  f"{row['external_owner']}"),
+            "row_scope_limitation": row.get("scope_limitation"),
+            "decided_on_row": row["id"], "decided_on_tier": row["evidence_tier"]})
+    else:
+        ceiling.update({"status": "ADMITTED", "reason": None, "missing_authority": None,
+                        "decided_on_row": row["id"], "decided_on_tier": row["evidence_tier"]})
     try:
         admitted = require_admitted(row["target"], row["edition"], row["selector"], "out")
-        outcome = {"status": "ADMITTED", "evidence_tier": admitted["evidence_tier"]}
+        ceiling["tuple_status"] = "ADMITTED"
+        ceiling["tuple_row_id"] = admitted["id"]
+        ceiling["tuple_evidence_tier"] = admitted["evidence_tier"]
     except InteropRefusal as error:
-        outcome = {"status": "REFUSED", "reason": error.reason,
-                   "missing_authority": error.missing_authority}
-    return {"row_id": row["id"], "implementation_present": implementation_present(row),
-            "row_evidence_tier": row["evidence_tier"], "row_binding_surface": row["binding_surface"],
-            **outcome, "scope": "LEDGER_CEILING_AS_COMMITTED"}
+        ceiling["tuple_status"] = "REFUSED"
+        ceiling["tuple_reason"] = error.reason
+        ceiling["tuple_row_id"] = None
+        ceiling["tuple_evidence_tier"] = None
+    return dict(ceiling, scope="LEDGER_CEILING_AS_COMMITTED",
+               note=("status is the bound row's own ceiling; tuple_status is what the ledger admits "
+                     "for the tuple through any row. They differ whenever an evidence row is keyed to "
+                     "a declared tuple, and neither is a normative admission."))
 
 
 __all__ = ["ROW_ID", "SUPPORTED_ROW_TYPES", "ZARC_NAMESPACE_INDEX", "ZARC_NAMESPACE_URI",

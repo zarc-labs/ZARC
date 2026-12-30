@@ -643,15 +643,31 @@ def edition6_tuple(target: str = "ASAM MDF") -> dict[str, Any]:
     # The unit convention and the row identity live on the governance half of the ledger; the corpus
     # row only spells the tuple. Reading both keeps the placeholder honestly labelled.
     governance: dict[str, Any] = {}
+    source = "LEDGER_UNREADABLE"
     try:
         record = load_ledger()
     except InteropRefusal:
         record = {"rows": []}
-    matches = [r for r in record.get("rows", [])
-               if (r.get("target"), r.get("edition"), r.get("selector"))
-               == (row["target"], edition, row["selector"])]
-    if len(matches) == 1:
+    else:
+        # CORRECTION 2026-12-30 (interoperability wave A): this match was keyed on the tuple alone,
+        # which stopped being unique the day the wave recorded E6I-S-ASAM-MDF-FWD -- an evidence row
+        # for the same ("ASAM MDF", "4.20", "Speed"). Two rows matched, the "exactly one" guard fell
+        # through, and row_id, evidence_tier, binding_surface, unit_convention and external_owner
+        # silently came back empty: a tuple was projected while naming no authority. Selecting the
+        # kind == "catalogue" row is what the tuple needs, because the convention and the identity
+        # are properties of the declaration; the evidence row's tier is reported by the ledger gate.
+        matches = [r for r in record.get("rows", [])
+                   if (r.get("target"), r.get("edition"), r.get("selector"))
+                   == (row["target"], edition, row["selector"])
+                   and r.get("kind") == "catalogue"]
+        require(len(matches) == 1, "TUPLE_AUTHORITY_AMBIGUOUS",
+                f"the ledger carries {len(matches)} catalogue rows for "
+                f"{(row['target'], edition, row['selector'])}; exactly one is required, and this "
+                "module refuses to project a tuple whose identity it cannot name",
+                "exactly one kind == \"catalogue\" row for that tuple in "
+                "docs/governance/oaif6-interop-capability-ledger-2026-12-28.json")
         governance = matches[0]
+        source = "LEDGER"
     return {"target": row["target"], "edition": edition, "selector": row["selector"],
             "member": row.get("member"), "datatype": datatype, "unit": unit,
             "meaning": row.get("meaning", governance.get("meaning")),
@@ -661,6 +677,7 @@ def edition6_tuple(target: str = "ASAM MDF") -> dict[str, Any]:
             "binding_surface": governance.get("binding_surface", ""),
             "unit_convention": governance.get("unit_convention", row.get("unit_convention", "")),
             "external_owner": governance.get("external_owner", ""),
+            "governance_source": source,
             "unit_is_placeholder": str(unit) in ("1", "", "none", None)}
 
 

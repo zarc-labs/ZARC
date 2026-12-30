@@ -20,7 +20,9 @@ import struct
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
+from engineering.integration.oaif import edition6_interop_ledger as ledger
 from engineering.simulation.oaif6_mdf_records import (
     CC_SIZE, CG_SIZE, CN_SIZE, DG_SIZE, HEADER_SIZE, ID_SIZE, MAX_BYTES, SUPPORTED_VERSIONS,
     bind_edition6_channel, edition6_tuple, plan_document, read_file, serialize_document,
@@ -331,6 +333,74 @@ class EditionSixBindingTests(unittest.TestCase):
         with self.assertRaises(MDFRefusal) as caught:
             edition6_tuple("No Such Target")
         self.assertEqual(caught.exception.reason, "TUPLE_UNRESOLVED")
+
+    def test_governance_half_names_the_catalogue_row_of_a_shared_tuple(self):
+        """The tuple now has two ledger rows, so the returned identity is a measured fact.
+
+        ``E6I-S-ASAM-MDF-FWD`` was recorded against the same ("ASAM MDF", "4.20", "Speed") tuple on
+        2026-12-30, which is what made the old tuple-only match return nothing. The declaration
+        supplies the identity and the unit convention; the evidence row's tier is not this tuple's
+        authority and must not leak in as ``row_id``.
+        """
+        rows = [r for r in ledger.load_ledger()["rows"] if r.get("target") == "ASAM MDF"]
+        self.assertEqual(len(rows), 2, "the test assumes the two-row tuple it was written against")
+        self.assertEqual({r["kind"] for r in rows}, {"catalogue", "scoped_subset"})
+        row = edition6_tuple("ASAM MDF")
+        self.assertEqual(row["governance_source"], "LEDGER")
+        self.assertEqual(row["row_id"], "E6I-16-ASAM-MDF")
+        self.assertEqual(row["evidence_tier"], "DECLARATION")
+        self.assertEqual(row["binding_surface"], "FIXTURE_ONLY")
+        self.assertTrue(row["external_owner"])
+        self.assertNotIn("E6I-S-ASAM-MDF-FWD", row["row_id"])
+
+    def test_two_catalogue_rows_refuse_instead_of_blanking_the_provenance(self):
+        """A projection with no nameable authority is a refusal, not a silent empty field."""
+        doubled = ledger.load_ledger()
+        original = next(r for r in doubled["rows"] if r["id"] == "E6I-16-ASAM-MDF")
+        clone = dict(original, id="E6I-16-ASAM-MDF-DUPLICATE")
+        doubled["rows"].append(clone)
+        with patch.object(ledger, "load_ledger", return_value=doubled):
+            with self.assertRaises(MDFRefusal) as caught:
+                edition6_tuple("ASAM MDF")
+        self.assertEqual(caught.exception.reason, "TUPLE_AUTHORITY_AMBIGUOUS")
+        self.assertIn("2", str(caught.exception))
+
+    def test_no_catalogue_row_refuses_rather_than_inventing_one(self):
+        stripped = ledger.load_ledger()
+        stripped["rows"] = [r for r in stripped["rows"]
+                           if not (r.get("target") == "ASAM MDF" and r.get("kind") == "catalogue")]
+        with patch.object(ledger, "load_ledger", return_value=stripped):
+            with self.assertRaises(MDFRefusal) as caught:
+                edition6_tuple("ASAM MDF")
+        self.assertEqual(caught.exception.reason, "TUPLE_AUTHORITY_AMBIGUOUS")
+
+    def test_an_unreadable_ledger_is_labelled_not_mistaken_for_a_declaration(self):
+        """Graceful degradation stays visible: the tuple still writes, and says where it came from."""
+        with patch.object(ledger, "load_ledger",
+                          side_effect=ledger.InteropRefusal("LEDGER_UNREADABLE", "digest pinned")):
+            row = edition6_tuple("ASAM MDF")
+        self.assertEqual(row["governance_source"], "LEDGER_UNREADABLE")
+        self.assertEqual(row["row_id"], "")
+        self.assertEqual(row["unit"], "1")
+        self.assertTrue(row["unit_is_placeholder"])
+
+    def test_a_name_filling_the_field_is_refused_because_the_reader_needs_a_terminator(self):
+        """The writer's bound and the reader's requirement are one law, measured from both sides."""
+        self.assertEqual(mdfdata.NAME_LIMIT, 32)
+        fits = "S" * (mdfdata.NAME_LIMIT - 1)
+        spec = channel_spec(fits, DTYPE_UINT, 16, [1, 2])
+        path = self.dir / "boundary.mf4"
+        write_file(path, [spec])
+        read = read_file(path)
+        self.assertEqual(read["channels"][0]["name"], fits)
+        # The stored span is the name plus at least one NUL, which is what the reader insists on.
+        blob = path.read_bytes()
+        self.assertIn(fits.encode("ascii") + b"\x00", blob)
+        self.assertNotIn(b"S" * mdfdata.NAME_LIMIT, blob)
+        full = "S" * mdfdata.NAME_LIMIT
+        with self.assertRaises(MDFRefusal) as caught:
+            write_file(self.dir / "over.mf4", [channel_spec(full, DTYPE_UINT, 16, [1, 2])])
+        self.assertEqual(caught.exception.reason, "NAME_INVALID")
 
 
 class RefusalTests(unittest.TestCase):
