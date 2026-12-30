@@ -2,12 +2,12 @@
   "declared": {
     "EXPECTED_FAILURE": 2,
     "SKIP_CALL": 80,
-    "SKIP_CONDITION": 125,
+    "SKIP_CONDITION": 126,
     "SKIP_DECORATOR": 1
   },
-  "declared_total": 208,
-  "files_with_skips": 118,
-  "measured_at": "0de2062445a1c2d322fd66c5ea6f009c9e49bb43",
+  "declared_total": 209,
+  "files_with_skips": 119,
+  "measured_at": "22b29e3bdcad3cfdfc7321bbe5075cde66fc61d6",
   "measurement": {
     "AVAILABLE": 3,
     "CC": 14,
@@ -22,7 +22,7 @@
     "shutil.which('openssl')": 3,
     "sys.platform == 'win32'": 15
   },
-  "measurement_revision": "0de2062445a1c2d322fd66c5ea6f009c9e49bb43",
+  "measurement_revision": "22b29e3bdcad3cfdfc7321bbe5075cde66fc61d6",
   "policy": "Ceilings on the declared skip surface of tests/, measured from the source by engineering.tooling.quality.skip_budget. A ceiling may fall and may not rise; adding a skip means recording why it is unavoidable here, never editing this file to match a new skip. Dominant conditions are tool availability and host platform rather than product state, which is why the population is bounded rather than accepted.",
   "recorded_additions": {
     "SKIP_CALL_70": {
@@ -129,6 +129,14 @@
       "provenance": "DELEGATED_AGENT_FULLPASS_2026-12-29; the sites themselves arrive from DEEPREVIEW_NATIVE_GREEN_2026-12-30 commits 3c94fbb71 and adb92222b and from 5e30a79b1",
       "reason": "Every one of the five guards refuses on an absent host capability rather than on a product state, and each was read before being admitted. The two md_d1 sites compile and run C suites through shutil.which('cc'); an interpreter with no compiler cannot execute them and the alternative to the guard is a false failure. The two EXCHANGE_CAPABLE sites drive a real virtual CAN exchange, which needs the socketcan constants and an interface the running kernel will create. The diagnostic_events site tests a refusal that only exists when the history endpoint is a symlink, and the reason string says so: 'POSIX symlink required'. Measured on this host before admission: python -m unittest tests.test_md_d1_runtime_hardening.OrphanModuleRegressionPairTests runs 4 tests, OK, skipped=0, so those two guards do not fire here and the tests execute; python -m unittest tests.simulation.test_oaif6_can_binding_virtual.LiveVcanExchangeTests runs 2 tests, OK (skipped=2), with the reason naming the probes that came back false. The second pair is exactly the fixture that this tree's workflow changes provision on Linux runners (vcan-zarc at mtu 72 is now brought up in native-review.yml, verify-studio-integration.yml and verify-vehicle-demonstrator.yml), so this entry books declared skips that the next consolidated run should convert into executions rather than leave as coverage.",
       "recorded": "2026-12-30"
+    },
+    "SKIP_CONDITION_126": {
+      "condition": "sys.platform.startswith(\"linux\")",
+      "file": "tests/test_dependency_shared_provisioning.py:366 (the decorator; the method it guards is test_wrapper_bounds_a_stalled_mirror_and_passes_definitive_answers_through)",
+      "measured": "Declared census over tests/ at 0de2062445a1c2d322fd66c5ea6f009c9e49bb43 is {\"EXPECTED_FAILURE\": 2, \"SKIP_CALL\": 80, \"SKIP_CONDITION\": 125, \"SKIP_DECORATOR\": 1} total 208 over 118 files; at 22b29e3bdcad3cfdfc7321bbe5075cde66fc61d6 it is {\"EXPECTED_FAILURE\": 2, \"SKIP_CALL\": 80, \"SKIP_CONDITION\": 126, \"SKIP_DECORATOR\": 1} total 209 over 119 files. Diffing the per-file census between those two revisions returns exactly two changed entries, both arriving from PR #1887: tests/test_automation_surface_pins.py None -> {'SKIP_CONDITION': 3} and tests/test_dependency_shared_provisioning.py None -> {'SKIP_CONDITION': 1}. Nothing else in tests/ moved. Three of those four sites are retired in this branch by 22b29e3bd, so this row admits the fourth.",
+      "provenance": "DELEGATED_AGENT_FULLPASS_2026-12-29; the site arrives from f25e73054 'fix(ci): bound the apt transport so a stalled mirror cannot cost a verdict', merged by PR #1887, which moved the census without moving the ceiling.",
+      "reason": "The guard protects a test that executes the wrapper rather than reading it. Its driver is one bash script that creates four stubs with mktemp, bounds each attempt with coreutils timeout, and invokes the stalled-transport stub through the shell's exec bit, so the assertions are unreachable on a host that has no POSIX bash. That is host capability, not product state, which is the class the policy bounds. Probed by deletion rather than assumed: with the decorator removed, python -m unittest tests.test_dependency_shared_provisioning.DependencySharedAptTransportTests.test_wrapper_bounds_a_stalled_mirror_and_passes_definitive_answers_through FAILs in 7.049s on this Windows host with 'wsl: An error occurred mounting the distribution disk' and 'execvpe(/bin/bash) failed: No such file or directory' - Python resolves bare `bash` to the WSL relay, whose distribution is unrunnable here, so the test cannot be made unconditional without trading a green ceiling for a red suite. The repository already treats bash-driven suites this way: tests/test_dependency_source_identity.py:8 guards on shutil.which('bash') and shutil.which('git') and os.name != 'nt'. A capability probe instead of the platform probe would be a more exact reason and still one declared site, so it does not change this admission.",
+      "recorded": "2026-12-30"
     }
   },
   "recorded_retirements": {
@@ -155,6 +163,14 @@
       "policy_note": "The policy forbids editing a ceiling to absorb a new skip; this is the opposite movement and it is still recorded rather than silently edited, because a ceiling that falls without explanation is indistinguishable from a ceiling that was lowered to make a gate pass. The provenance revisions moved with the ceilings so tests/test_skip_budget.py::test_the_revision_the_budget_names_reproduces_its_ceilings re-derives 81 from the archive of the revision named here.",
       "provenance": "DELEGATED_AGENT_REL6_2026-12-29",
       "reason": "The site did not disappear, it was promoted. bc488479 'Decide skip vs failure by whether the tool exists, not by exit code' replaced `self.skipTest(\"required cryptography version unavailable\")` with `self.fail(...)` naming the installed version, the admitted version and the two places that pin it, because an installed cryptography the campaign refuses is an environment the campaign cannot run in, not an absent toolchain -- the skip had been reporting six checkpoint-corruption checks as not applicable. The remaining class decorator at line 139 stays existence-based on `importlib.util.find_spec('cryptography')` and now names that probe. 6e697284 kept the admitted version literal in the same module where the pin gate reads it. The count falls because the suite became stricter; nothing that was asserted is now skipped, and the retirement does not make any surviving omission cheaper to defend."
+    },
+    "SKIP_CONDITION_126_RETIREMENT_2026-12-30": {
+      "condition": "shutil.which(\"git\")",
+      "file": "tests/test_automation_surface_pins.py:275, :291 and :369, removed by 22b29e3bdcad3cfdfc7321bbe5075cde66fc61d6 'test(ci): stop asserting that git might be absent'",
+      "measured": "Per-file census diff: tests/test_automation_surface_pins.py {'SKIP_CONDITION': 3} -> None at 22b29e3bdcad3cfdfc7321bbe5075cde66fc61d6, and files_with_skips 120 -> 119 while SKIP_CONDITION moves 129 -> 126. The module is unchanged in count: `grep -c 'def test_'` is 25 at the parent and at this revision, and python -m unittest tests.test_automation_surface_pins reports Ran 25 tests OK.",
+      "provenance": "DELEGATED_AGENT_FULLPASS_2026-12-29",
+      "reason": "The retirement is a strengthening, and it is not a reclassification. The same file calls git twelve times through self.git() with no guard, and tests/test_acceptance_no_claim_ratchet.py, tests/test_allocation_review_gate.py, tests/test_assessment_pin_verification.py and tests/test_checkout_anchor_ledger.py shell out to git unguarded, so the module already presumes git for every fixture it builds and guarded only the three assertions that prove the register refuses poisoned bytes. On a host without git those three negative controls skipped green; they now fail loudly, which is the direction the budget wants. No assertion was relaxed, no test was deleted, and no `noqa` or `xfail` was added. top_conditions does not show the removal because it is a twelve-entry view and shutil.which('git') at three sites never entered it - the view is byte-identical here, which is truncation and not evidence.",
+      "recorded": "2026-12-30"
     }
   },
   "runtime": {},

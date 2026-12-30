@@ -409,6 +409,28 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   neighbour is `desktop-browser`, whose measured maximum is 0.7 minutes.
 ### Fixed
 
+- **Two ratchets that PR #1887 and #1888 crossed without moving, dated 2026-12-30.** `main 44be878e1c82`
+  and `pre-main a83e6a4430f6` were red in the full suite on four assertions that no pre-merge subset
+  runs: `src/engineering/tooling/verification/aggregate_verification.py` measured 1,280 lines against the
+  1,270 in `tests/test_module_size_ledger.py`, and the declared skip census measured SKIP_CONDITION 129
+  against the 125 in `src/engineering/tooling/quality/skip-budget.json`. Both were reproduced in an
+  isolated detached worktree at `a83e6a4430f6` with no interoperability branch present, so the breach is
+  the base's and not a lane's. Neither was repaired by moving a bound to fit new content. The module
+  returned to exactly its recorded length by condensing the lines that `88e26ca5b` added (+11/-1 on this
+  file: nine comment lines and one reflowed regex line) -- the reason a carrier script counts is still in
+  the file, and the census and the six-workflow walk live in that commit's body -- so
+  `tests.test_aggregate_verification` reports Ran 52 tests OK with the ceiling untouched. Of the four new
+  skip sites, three were deleted rather than budgeted: `tests/test_automation_surface_pins.py` guarded its
+  three negative controls on `shutil.which("git")` while calling git twelve unguarded times in the same
+  file, and four other modules shell out to git unguarded outright, so on a host without git the register
+  gate's own refusal proofs skipped green; deleting the decorators can only make refusals run. The fourth
+  is admitted with a record, because the test that executes `.github/scripts/apt-run.sh` through a bash
+  driver needs mktemp, coreutils `timeout` and a POSIX exec bit, and deleting its guard was probed rather
+  than assumed: the test FAILs in 7.049s on a Windows host whose bare `bash` resolves to an unmountable
+  WSL relay. The ceiling therefore moves 125 -> 126 with a `SKIP_CONDITION_126` addition row beside a
+  matching retirement row, and `python -m engineering.tooling.quality.skip_budget` reports no findings. No
+  assertion was relaxed, no test was skipped or deleted, and no `noqa` or `xfail` was introduced.
+
 - **Two projections that named one ledger row where the ledger now holds two, dated 2026-12-30.**
   Interoperability wave A added a tiered row beside the catalogue row for six Edition 6 tuples, and two
   modules that had been reading "the row for this tuple" through `assess(...)`/`require_admitted(...)`
