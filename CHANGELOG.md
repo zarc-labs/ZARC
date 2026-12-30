@@ -615,6 +615,34 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   reported when it concludes. `tests/test_release_version_consistency` and
   `test_version_authority_reconciliation`, the two suites that read this file, are 54 tests OK here. Nothing in
   this entry records a reviewer, an approval, or acceptance of the IPC design or of the Windows build claim.
+- **Dated 2026-12-30: the entry above did not repair the Windows leg, and the missing half is a second
+  switch.** Its claim was that `/std:c11` now reaches `cl.exe` "so the delivered portable body actually
+  compiles on the `windows-2025` packaging leg". Measured against the leg itself, it does not:
+  `verify-distribution-packaging / Relocated portable SDK release candidate (windows-2025)`, job
+  `162909598183` of Consolidated main verification `52643124811` at head `6193a9aef472`, MSVC 14.52.37025,
+  still fails at `vcruntime_c11_stdatomic.h(12,1): error C1189: #error: "C atomic support is not enabled"`
+  `[zarc_native.vcxproj]` on `src/runtime/core/src/ipc.c`. The CMP0128 reasoning above stands and
+  `81bf41bc2` did add the line; the diagnosis simply stopped at the first flag the header asked for. The
+  refusal is two independent gates read from the toolset copy of that header on the review host
+  (`VC/Tools/MSVC/14.51.36231/include/vcruntime_c11_stdatomic.h`): line 12 `#error "C atomic support is not
+  enabled"` under `#ifdef __STDC_NO_ATOMICS__`, then line 16 `#error "C atomics require C11 or later"` under
+  `#if __STDC_VERSION__ < 201112L`. `/std:c11` answers the second only, and the atomics gate is evaluated
+  first, which is why the message is identical on both sides of the earlier fix — measured as a pair rather
+  than inferred: run `52562739980` (head `a5f105dea0`, where
+  `git show a5f105dea0:src/runtime/core/CMakeLists.txt | grep -c C_COMPILER_ID:MSVC` returns `0`) and run
+  `52643124811` (head `6193a9aef472`, same command returns `1`) both die at line 12. The repair is the
+  companion switch, added as a second `target_compile_options(zarc_native PUBLIC
+  $<$<C_COMPILER_ID:MSVC>:/experimental:c11atomics>)` carrying the same compiler-id generator expression, so it
+  exports through `ZarcNativeTargets` to the SDK and package consumers, which all link `Zarc::native`
+  (`src/runtime/core/sdk/consumer/CMakeLists.txt:8,82`, `src/runtime/core/tests/package-consumer/CMakeLists.txt:14`).
+  Nothing was relaxed: no flag was removed, no leg was skipped, and the source was not touched — the ubuntu
+  sibling of the failing job was completed/success, which is what locates the defect in the MSVC command
+  line rather than in `ipc.c`. **Verification boundary:** unchanged from the entry this corrects. The leg
+  runs only from `main-verification.yml:49`, no pull-request check can show it, and no local build was
+  attempted, so the verdict for this change is the next consolidated run on `main`, reported when it
+  concludes and not before. This entry corrects a published outcome claim; it records no reviewer and no
+  approval, and the earlier entry's "Verification boundary" sentence — that its outcome was never observed —
+  remains true of that entry.
 
 ## [6.0.0] - 2026-12-29
 
