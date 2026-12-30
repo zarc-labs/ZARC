@@ -113,6 +113,21 @@ SIGNAL_NAME = re.compile(r"[a-z][a-z0-9_]{0,63}")
 UNIT_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_./%-]{0,31}")
 DATATYPE_FORM = re.compile(r"(u?int)([0-9]{1,2})")
 
+#: The shape a catalogue row's ``edition`` field has to be: a short alphanumeric revision spelling.
+#: Every other string-shaped law in this module is a ``fullmatch`` over a bounded token -- the signal
+#: name, the unit, the selector -- and each of them refuses a blank, so the edition guard reading
+#: merely "a non-empty str" was the outlier that admitted ``"   "`` as a LIN revision.
+EDITION_FORM = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,15}")
+
+#: Exactly the keys :func:`tuple_row` returns, and so exactly the keys its consumers may dereference.
+#: :func:`signal_from_tuple` reads seven of them (``row_id``, ``member``, ``datatype``, ``unit``,
+#: ``frame_id``, ``start_bit``, ``bit_count``); when its shape guard asked only for two, a minimal
+#: hand-built mapping passed the guard and died with a bare ``KeyError`` inside the refusal text it was
+#: in the middle of building, which is outside the :class:`LinRefusal` contract.
+TUPLE_ROW_FIELDS = ("row_id", "target", "edition", "selector", "member", "datatype", "unit",
+                    "meaning", "direction", "frame_id", "start_bit", "bit_count", "permitted_loss",
+                    "required_preservation")
+
 
 class LinRefusal(ValueError):
     """A LIN model refusal that names its token, the field, the value and the expectation.
@@ -603,8 +618,15 @@ def validate_schedule(table: tuple[ScheduleEntry, ...]) -> tuple[ScheduleEntry, 
     return table
 
 
+#: Sentinel for :func:`run_schedule`'s optional ``values`` map. The default has to be distinguishable
+#: from an operand, because ``None`` is one of the operands the ``SIGNAL_VALUE_MAP_INVALID`` guard is
+#: supposed to name: normalising it before the guard, as this function used to, made the branch unable
+#: to fire for the one value it was written for and silently read "no map" as "empty map".
+_SCHEDULE_VALUES_UNSET = object()
+
+
 def run_schedule(table: tuple[ScheduleEntry, ...], replies: tuple, *,
-                 values: dict | None = None) -> tuple[dict, ...]:
+                 values: object = _SCHEDULE_VALUES_UNSET) -> tuple[dict, ...]:
     """Execute one pass of a schedule table and return a result row per entry.
 
     ``replies`` is aligned to the table's order: an entry of ``None`` or ``b""`` means the
@@ -615,13 +637,17 @@ def run_schedule(table: tuple[ScheduleEntry, ...], replies: tuple, *,
     ``values`` maps a schedule entry name to the ``{signal name: value}`` the publisher
     wants to send this pass. An event-triggered entry whose computed payload equals its
     idle pattern is not transmitted at all; that is the ``EVENT_IDLE`` row status.
+
+    Leaving ``values`` out is not the same call as passing one: an omitted map means "no publisher
+    values this pass" and runs on, while an explicit ``None`` is a refusal naming it, exactly as
+    :func:`pack_signals` refuses ``None`` for the same parameter one layer down.
     """
     entries = validate_schedule(table)
     require(type(replies) is tuple and len(replies) == len(entries), "SCHEDULE_REPLY_COUNT_INVALID",
             f"{len(replies) if type(replies) is tuple else type(replies).__name__} replies for "
             f"{len(entries)} schedule entries", "one reply slot per table row",
             f"a tuple of length {len(entries)}")
-    if values is None:
+    if values is _SCHEDULE_VALUES_UNSET:
         values = {}
     require(type(values) is dict, "SIGNAL_VALUE_MAP_INVALID", f"run_schedule values of "
             f"{type(values).__name__}", "not a dict", "an entry-name-to-values mapping")
@@ -704,9 +730,18 @@ def tuple_row(row: dict, *, where: str = "ledger row") -> dict:
             f"all of {list(TUPLE_FIELDS)}")
     require(row["target"] == "LIN", "TUPLE_TARGET_MISMATCH",
             f"{where} target {row['target']!r}", "a row for another family", "the LIN row")
-    require(type(row["edition"]) is str and row["edition"], "TUPLE_EDITION_INVALID",
-            f"{where} edition {repr(row['edition'])[:32]}", "an empty edition, so the frame "
-            "would not say which LIN revision it claims", "a non-empty str")
+    require(type(row["edition"]) is str, "TUPLE_EDITION_INVALID",
+            f"{where} edition {repr(row['edition'])[:32]}",
+            f"states {type(row['edition']).__name__}, not the string spelling of a LIN revision, so "
+            "the frame would not say which revision it claims",
+            "a str naming the LIN revision, as the row's edition field does")
+    require(bool(row["edition"]) and EDITION_FORM.fullmatch(row["edition"]) is not None,
+            "TUPLE_EDITION_INVALID", f"{where} edition {row['edition']!r}",
+            "is empty, so the frame would not say which LIN revision it claims"
+            if not row["edition"] else
+            ("is whitespace only, which states no LIN revision either" if not row["edition"].strip()
+             else "is not a LIN revision token, so a reader cannot tell which revision the row "
+                  "claims it wrote its bytes for"), "a short alphanumeric revision spelling")
     match = SELECTOR_FORM.fullmatch(row["selector"]) if type(row["selector"]) is str else None
     require(match is not None, "SELECTOR_MALFORMED",
             f"{where} selector {repr(row.get('selector'))[:40]} is not three decimal parts",
@@ -743,10 +778,20 @@ def signal_from_tuple(tuple_: dict, *, factor: Decimal = Decimal(1),
     big-order intent on a tuple-derived signal is a refusal here rather than a
     silently ignored field. Scaling is admitted only at unit ``1``, which keeps the
     raw counts the row states.
+
+    The shape law is the exact key set of a :func:`tuple_row` result, not a sample of it: this
+    function dereferences seven of those keys, and a guard that tests two of them lets a hand-built
+    mapping through to a ``KeyError`` raised while the refusal text is being assembled.
     """
-    require(type(tuple_) is dict and "selector" in tuple_ and "datatype" in tuple_,
-            "TUPLE_SHAPE_INVALID", "signal_from_tuple tuple_ of "
-            f"{type(tuple_).__name__}", "not a tuple_row() result", "call tuple_row() first")
+    keys = set(tuple_) if type(tuple_) is dict else set()
+    lacking = [key for key in TUPLE_ROW_FIELDS if key not in keys]
+    extra = sorted(key for key in keys if key not in set(TUPLE_ROW_FIELDS))
+    require(type(tuple_) is dict and not lacking and not extra, "TUPLE_SHAPE_INVALID",
+            f"signal_from_tuple tuple_ of {type(tuple_).__name__}",
+            "not a tuple_row() result"
+            + (f", lacking {lacking}" if lacking else "")
+            + (f", carrying the unknown key(s) {extra}" if extra else ""),
+            "call tuple_row() first")
     declared = tuple_["datatype"]
     require(type(declared) is str, "DATATYPE_MISMATCH",
             f"row {tuple_['row_id']} datatype {repr(declared)[:32]}", "not a scalar type name",
@@ -787,13 +832,14 @@ def _tuple_signal_name(tuple_: dict) -> str:
 
 __all__ = ["ALLOCATED_FRAME_IDS", "BIT_NUMBERING_DECLARED", "BIT_NUMBERING_KEY",
            "BIT_NUMBERING_ZARC", "BYTE_ORDERS",
-           "CHECKSUM_LAW", "CHECKSUM_MODES", "DATATYPE_FORM", "DIAGNOSTIC_FRAME_IDS",
+           "CHECKSUM_LAW", "CHECKSUM_MODES", "DATATYPE_FORM", "DIAGNOSTIC_FRAME_IDS", "EDITION_FORM",
            "FRAME_KINDS", "LIN_BIT_ORDER", "MAX_DATA_BYTES", "MAX_FRAME_ID", "MAX_PACK_SIGNALS",
            "MAX_SCHEDULE_ENTRIES", "MAX_SIGNAL_BITS", "MIN_DATA_BYTES", "NON_PROJECTABLE_QUALITIES",
            "PROJECTABLE_QUALITIES", "REGISTER_GEOMETRY_KEYS", "RESERVED_FUTURE_FRAME_IDS",
            "RESERVED_PIDS", "SELECTOR_FORM",
            "SIGNAL_NAME", "SYNC_FIELD", "TUPLE_BYTE_ORDER", "TUPLE_DECLARED_LOSS", "TUPLE_FIELDS",
-           "TUPLE_FRAME_ID_LIMIT", "TUPLE_SIGNAL_WIDTHS", "UNIT_TOKEN", "LinRefusal",
+           "TUPLE_FRAME_ID_LIMIT", "TUPLE_ROW_FIELDS", "TUPLE_SIGNAL_WIDTHS", "UNIT_TOKEN",
+           "LinRefusal",
            "ScheduleEntry", "Signal", "bounded_int", "checksum_for", "classic_checksum",
            "decode_frame", "encode_frame",
            "enhanced_checksum",
