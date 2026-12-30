@@ -53,7 +53,7 @@ this host with CMake 4.4.4 on the default Visual Studio multi-config generator (
 19.51.36260.0), the generator class on which an explicit build type is ignored outright.
 The configuration the admitted evidence runs in is therefore the invoking generator's own
 default, and CI does not pick one: `native-review.yml:42,66,76,84` configures this suite
-with `-DCMAKE_BUILD_TYPE=Debug` while `smoke-test.yml:73` uses
+with `-DCMAKE_BUILD_TYPE=Debug` while `smoke-test.yml:96` uses
 `-DCMAKE_BUILD_TYPE=Release`.
 
 What the evidence does prove is the assertion posture, and it is the same in every
