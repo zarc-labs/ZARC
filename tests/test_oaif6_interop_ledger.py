@@ -1029,12 +1029,12 @@ def test_nothing():
 
     @staticmethod
     def _copy(mutate) -> dict:
-        record = json.loads(json.dumps(EDITION6_LEDGER_FOR_CONTROLS()))
+        record = json.loads(json.dumps(edition6_ledger_for_controls()))
         mutate(record)
         return record
 
 
-def EDITION6_LEDGER_FOR_CONTROLS() -> dict:
+def edition6_ledger_for_controls() -> dict:
     """Fresh ledger bytes for a mutation, so no control can leak an edit into another."""
     return json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
 
