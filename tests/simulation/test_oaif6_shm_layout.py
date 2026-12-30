@@ -57,6 +57,12 @@ def fresh_stream(element_count=4):
 
 
 class RegisterKeyTests(unittest.TestCase):
+    def setUp(self):
+        # The deletion control below swaps the authority and restores what it captured, so the state it
+        # captures has to be the real register regardless of which suite ran earlier in this process.
+        binding_seam.bind_ledger_authority(ledger_module)
+        self.addCleanup(binding_seam.bind_ledger_authority, ledger_module)
+
     def test_the_registered_tuple_resolves_a_layout_through_the_seam(self):
         binding = stream_layout_for_tuple(*SHM_TUPLE, element_count=4)
         self.assertEqual(binding["tuple"], list(SHM_TUPLE))

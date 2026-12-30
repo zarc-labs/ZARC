@@ -93,6 +93,14 @@ def shim_authority(*, drop_row_id=False, drop_tuple=False, authority_over=None, 
 
 
 class AuthorityBindingTests(unittest.TestCase):
+    def setUp(self):
+        # Establish the state these three cases are about instead of inheriting it. The module-level bind at
+        # import time is overwritten by any earlier suite in the same process, which made this class pass
+        # alone and fail in the merged wave E battery; binding here turns `previous` below into a statement
+        # about the seam's own return contract rather than about run order.
+        seam.bind_ledger_authority(ledger_module)
+        self.addCleanup(seam.bind_ledger_authority, ledger_module)
+
     def test_the_bound_authority_is_the_real_ledger_module(self):
         state = seam.authority_state()
         self.assertEqual(state["authority"], ledger_module.__name__)

@@ -84,11 +84,18 @@ def register_without_can_row():
 
 
 class SeamAuthorityTests(unittest.TestCase):
-    """Shared fixture: bind the real Edition 6 ledger, then hand the seam back empty."""
+    """Shared fixture: bind the real Edition 6 ledger, then hand the seam back bound to it.
+
+    Teardown restores the authority rather than dropping it. Leaving ``_LEDGER`` empty here made the
+    *seam-wide default state* depend on which test file happened to run last, so every later file's
+    "the bound authority is the register" assertion measured teardown order instead of the codec: measured
+    on the merged wave E tree, this class's cleanup was what broke ``test_oaif6_dds_topic``
+    (1 failure + 3 errors in ``Ran 390 tests``) while each file passed in isolation.
+    """
 
     def setUp(self):
         seam.bind_ledger_authority(ledger_module)
-        self.addCleanup(seam.unbind_ledger_authority)
+        self.addCleanup(seam.bind_ledger_authority, ledger_module)
 
 
 class AuthorityBindingTests(SeamAuthorityTests):
