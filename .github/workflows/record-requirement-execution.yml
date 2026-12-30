@@ -29,8 +29,8 @@ jobs:
       - name: Provision host fixture tools
         run: |
           set -euxo pipefail
-          sudo apt-get update
-          sudo apt-get install -y clang lld poppler-utils
+          bash .github/scripts/apt-run.sh update
+          bash .github/scripts/apt-run.sh install -y clang lld poppler-utils
           mkdir -p build
           dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' clang lld poppler-utils > build/execution-host-tools.tsv
           command -v cc clang ld.lld pdftotext
