@@ -13,10 +13,10 @@ import unittest
 
 from engineering.simulation.oaif6_amqp_frames import (
     DEFAULT_FRAME_MAX, FRAME_BODY, FRAME_END, FRAME_HEADER, FRAME_HEARTBEAT, FRAME_METHOD,
-    FRAME_OVERHEAD, PROTOCOL_HEADER, AmqpRefusal, FrameReader, chunk_body, decode_content_header,
-    decode_field_table, decode_field_value, decode_frame, decode_method, encode_content_header,
-    encode_field_table, encode_field_value, encode_frame, encode_message, encode_method,
-    negotiate_protocol_header, protocol_header, publish_sequence, version_spelling,
+    FRAME_OVERHEAD, PROTOCOL_HEADER, TABLE_KEY_LIMIT, AmqpRefusal, FrameReader, chunk_body,
+    decode_content_header, decode_field_table, decode_field_value, decode_frame, decode_method,
+    encode_content_header, encode_field_table, encode_field_value, encode_frame, encode_message,
+    encode_method, negotiate_protocol_header, protocol_header, publish_sequence, version_spelling,
 )
 from engineering.simulation.oaif6_amqp_session import (
     Link, NOT_RUN, Router, Session, bind_edition6_row, edition6_body, edition6_exchange, edition6_record,
@@ -260,6 +260,47 @@ class StreamingReaderTests(unittest.TestCase):
         self.assertEqual(reader.frames_read, 0)
 
 
+class ReaderDomainTests(unittest.TestCase):
+    """The construction-time and read-end laws of the streaming frame reader."""
+
+    def test_reader_channel_ceiling_outside_the_negotiable_domain_refuses(self):
+        # frames:376 CHANNEL_MAX_OUT_OF_DOMAIN, reached from the one public caller of
+        # _check_bounds. A channel_max of 0 is 0-9-1's "unlimited" spelling, which ZARC does
+        # not implement, and 65536 does not fit the u16 the negotiation carries.
+        for channel_max in (0, 65536):
+            with self.subTest(channel_max=channel_max):
+                with self.assertRaises(AmqpRefusal) as caught:
+                    FrameReader(lambda size: b"", channel_max=channel_max)
+                self.assertEqual(caught.exception.reason, "CHANNEL_MAX_OUT_OF_DOMAIN")
+                self.assertIn("channel_max", str(caught.exception))
+        self.assertEqual(FrameReader(lambda size: b"", channel_max=65535).channel_max, 65535)
+        with self.assertRaises(AmqpRefusal) as caught:
+            Link(channel_max=0)
+        self.assertEqual(caught.exception.reason, "CHANNEL_MAX_OUT_OF_DOMAIN")
+        with self.assertRaises(AmqpRefusal) as caught:
+            Session(channel_max=0)
+        self.assertEqual(caught.exception.reason, "CHANNEL_MAX_OUT_OF_DOMAIN")
+
+    def test_reader_read_chunk_outside_the_domain_refuses(self):
+        # frames:467 CHUNK_OUT_OF_DOMAIN: the fill size bounds how much a single socket read
+        # is asked for, so a zero or an over-large chunk is a construction-time refusal.
+        for chunk in (0, (1 << 20) + 1):
+            with self.subTest(chunk=chunk):
+                with self.assertRaises(AmqpRefusal) as caught:
+                    FrameReader(lambda size: b"", chunk=chunk)
+                self.assertEqual(caught.exception.reason, "CHUNK_OUT_OF_DOMAIN")
+                self.assertIn("read chunk", str(caught.exception))
+        self.assertEqual(FrameReader(lambda size: b"", chunk=1 << 20).chunk, 1 << 20)
+
+    def test_a_receive_end_handing_back_text_refuses_as_a_transport_type(self):
+        # frames:480 TRANSPORT_TYPE: the reader's contract is bytes from the socket, and a
+        # callable that returns str must not be quietly decoded as if it were a frame.
+        with self.assertRaises(AmqpRefusal) as caught:
+            FrameReader(lambda size: "not bytes").read_frame()
+        self.assertEqual(caught.exception.reason, "TRANSPORT_TYPE")
+        self.assertIn("expected bytes", str(caught.exception))
+
+
 class FieldTableTests(unittest.TestCase):
     def test_sixteen_tags_have_hand_computed_bytes(self):
         cases = (("V", None, b"V"), ("t", True, b"t\x01"), ("t", False, b"t\x00"),
@@ -382,6 +423,37 @@ class FieldTableTests(unittest.TestCase):
         self.assertEqual(caught.exception.reason, "TABLE_KEY_DUPLICATE")
 
 
+    def test_a_string_value_with_no_utf_8_encoding_refuses_on_the_way_out(self):
+        # frames:74 ARG_NOT_UTF8 through encode_field_value: a lone surrogate is a perfectly
+        # good Python str that has no UTF-8 octet sequence, so the encoder says so instead of
+        # emitting a length octet for bytes it never produced.
+        with self.assertRaises(AmqpRefusal) as caught:
+            encode_field_value("S", "\ud800", "annotation")
+        self.assertEqual(caught.exception.reason, "ARG_NOT_UTF8")
+        self.assertIn("long-string", str(caught.exception))
+        self.assertIn("annotation", str(caught.exception))
+
+    def test_a_short_string_tag_refuses_past_the_one_octet_length_it_carries(self):
+        # frames:222 SHORT_STRING_TOO_LONG: tag 's' states its length in one octet, so 255 is
+        # the ceiling, and 255 itself still encodes -- the law is the bound, not the operand.
+        with self.assertRaises(AmqpRefusal) as caught:
+            encode_field_value("s", "x" * (TABLE_KEY_LIMIT + 1), "annotation")
+        self.assertEqual(caught.exception.reason, "SHORT_STRING_TOO_LONG")
+        self.assertIn(str(TABLE_KEY_LIMIT), str(caught.exception))
+        self.assertIn("256 octets", str(caught.exception))
+        self.assertEqual(len(encode_field_value("s", "x" * TABLE_KEY_LIMIT, "annotation")),
+                         2 + TABLE_KEY_LIMIT)
+
+    def test_a_string_field_that_is_not_valid_utf_8_on_the_wire_refuses(self):
+        # frames:305 FIELD_NOT_UTF8: the mirror of the encoding law. A declared long string of
+        # 0xFF 0xFE is not text, and ZARC does not hand back a replacement-character guess.
+        with self.assertRaises(AmqpRefusal) as caught:
+            decode_field_value(b"S\x00\x00\x00\x02\xff\xfe", 0, "annotation")
+        self.assertEqual(caught.exception.reason, "FIELD_NOT_UTF8")
+        self.assertIn("long-string", str(caught.exception))
+        self.assertIn("annotation", str(caught.exception))
+
+
 class MethodCodecTests(unittest.TestCase):
     def test_connection_methods_round_trip(self):
         cases = (("connection.start", {"version-major": 0, "version-minor": 9,
@@ -487,6 +559,26 @@ class MethodCodecTests(unittest.TestCase):
         with self.assertRaises(AmqpRefusal) as caught:
             decode_method(b"\x00\x01")
         self.assertEqual(caught.exception.reason, "FRAME_TOO_SMALL")
+
+
+    def test_a_method_string_argument_with_no_utf_8_encoding_refuses(self):
+        # frames:74 on the method path: connection.open/virtual-host is encoded by _utf8, and
+        # the refusal names the argument, not just the offending character.
+        with self.assertRaises(AmqpRefusal) as caught:
+            encode_method("connection.open", {"virtual-host": "\ud800", "reserved-1": "",
+                                              "reserved-2": False}, channel=0)
+        self.assertEqual(caught.exception.reason, "ARG_NOT_UTF8")
+        self.assertIn("virtual-host", str(caught.exception))
+
+    def test_a_method_short_string_argument_refuses_past_255_octets(self):
+        # frames:611 SHORT_STRING_TOO_LONG: the method-side short string carries the same
+        # single length octet, so an over-long virtual host is unencodable, not merely ugly.
+        with self.assertRaises(AmqpRefusal) as caught:
+            encode_method("connection.open", {"virtual-host": "v" * 256, "reserved-1": "",
+                                              "reserved-2": False}, channel=0)
+        self.assertEqual(caught.exception.reason, "SHORT_STRING_TOO_LONG")
+        self.assertIn("virtual-host", str(caught.exception))
+        self.assertIn("256 octets", str(caught.exception))
 
 
 class ContentFrameTests(unittest.TestCase):
@@ -603,6 +695,24 @@ class RoutingTests(unittest.TestCase):
         with self.assertRaises(AmqpRefusal) as caught:
             topic_matches("a", 7)
         self.assertEqual(caught.exception.reason, "ARG_TYPE")
+
+    def test_an_empty_word_in_a_routing_key_refuses_naming_the_key(self):
+        # session:59 TOPIC_EMPTY_WORD: 'a..b' is three words with a hole in it, which is not
+        # the same law as a bad binding pattern, so the refusal names which side it came from.
+        with self.assertRaises(AmqpRefusal) as caught:
+            topic_matches("a.#.b", "a..b")
+        self.assertEqual(caught.exception.reason, "TOPIC_EMPTY_WORD")
+        self.assertIn("routing key", str(caught.exception))
+        self.assertIn("a..b", str(caught.exception))
+
+    def test_a_wildcard_fused_into_a_word_refuses_naming_the_pattern(self):
+        # session:69 TOPIC_PATTERN_INVALID: '*' and '#' must stand alone, and the refusal must
+        # quote the pattern so a swapped-token regression cannot pass as a shape complaint.
+        with self.assertRaises(AmqpRefusal) as caught:
+            topic_matches("a*b", "a.b")
+        self.assertEqual(caught.exception.reason, "TOPIC_PATTERN_INVALID")
+        self.assertIn("binding pattern", str(caught.exception))
+        self.assertIn("'a*b'", str(caught.exception))
 
     def test_direct_and_topic_exchange_binding(self):
         router = Router()
@@ -966,6 +1076,39 @@ class SessionStateTests(unittest.TestCase):
                                                             "locale": "en_US"}))
         self.assertEqual(caught.exception.reason, "UNEXPECTED_FRAME")
 
+
+class LinkNegotiationTests(unittest.TestCase):
+    """The client half of the leg: what a Link refuses before it touches its socketpair."""
+
+    def test_expect_refuses_a_frame_count_outside_the_link_budget(self):
+        # session:579 COUNT_OUT_OF_DOMAIN: expect() reads frames off the socket, so a count of
+        # zero would hang and a huge count would read past any answer. Both edges refuse before
+        # a single octet is requested, which is why the link needs no handoff here.
+        with Link() as link:
+            for count in (0, 1025):
+                with self.subTest(count=count):
+                    with self.assertRaises(AmqpRefusal) as caught:
+                        link.expect(count)
+                    self.assertEqual(caught.exception.reason, "COUNT_OUT_OF_DOMAIN")
+                    self.assertIn("expect count", str(caught.exception))
+            self.assertEqual(link.session.state, "header")
+
+    def test_a_refused_tune_ok_leaves_the_negotiated_ceiling_untouched(self):
+        # session:268-276: a connection.tune-ok that ZARC refuses must not move frame_max or
+        # channel_max, and the refusal is typed rather than a bare ValueError from the codec.
+        session = Session()
+        session.negotiate_header(PROTOCOL_HEADER)
+        session.handle(decode_frame(encode_method(
+            "connection.start-ok", {"client-properties": {}, "mechanism": "PLAIN", "response": "x",
+                                    "locale": "en_US"}, channel=0))[0])
+        self.assertEqual(session.state, "tune")
+        with self.assertRaises(AmqpRefusal) as caught:
+            session.handle(decode_frame(encode_method(
+                "connection.tune-ok", {"channel-max": 2047, "frame-max": 1, "heartbeat": 0},
+                channel=0))[0])
+        self.assertEqual(caught.exception.reason, "FRAME_MAX_OUT_OF_DOMAIN")
+        self.assertEqual((session.frame_max, session.channel_max, session.state),
+                         (DEFAULT_FRAME_MAX, 2047, "tune"))
 
 class Edition6RowTests(unittest.TestCase):
     def test_the_target_tuple_comes_from_the_pinned_catalogue(self):
