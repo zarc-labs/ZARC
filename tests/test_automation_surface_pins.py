@@ -21,7 +21,6 @@ import hashlib
 import io
 import json
 from pathlib import Path
-import shutil
 import subprocess
 import tempfile
 import unittest
@@ -272,7 +271,6 @@ class ByteDivergenceTests(unittest.TestCase):
         self.git(root, "add", relative.as_posix())
         return root, relative.as_posix()
 
-    @unittest.skipUnless(shutil.which("git"), "git is required to compare a tree with HEAD")
     def test_a_staged_crlf_working_copy_is_invisible_to_git_status_but_not_to_this_guard(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, relative = self.crlf_repo(tmp)
@@ -288,7 +286,6 @@ class ByteDivergenceTests(unittest.TestCase):
             # The committed blob is LF, so a digest of the working copy cannot equal it.
             self.assertNotIn(b"\r", self.git(root, "show", "HEAD:" + relative))
 
-    @unittest.skipUnless(shutil.which("git"), "git is required to compare a tree with HEAD")
     def test_a_self_consistent_register_over_poisoned_bytes_is_still_refused(self):
         # The exact shape of the published defect: the register agrees with the working
         # copy it came from, so every digest matches, and it is still wrong, because the
@@ -366,7 +363,6 @@ class ByteDivergenceTests(unittest.TestCase):
             self.assertEqual(len(findings), 1, findings)
             self.assertIn("WORKTREE_BYTE_DIVERGENCE", findings[0])
 
-    @unittest.skipUnless(shutil.which("git"), "git is required to compare a tree with HEAD")
     def test_a_path_with_no_committed_blob_is_refused_not_hashed(self):
         # A reached workflow that exists only in the working copy has no committed
         # identity to pin. Reading `None` as bytes would hash the absence and publish a
