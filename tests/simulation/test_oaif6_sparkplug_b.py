@@ -14,11 +14,11 @@ from engineering.integration.oaif.edition6_interop_ledger import (
 )
 from engineering.simulation.oaif6_protobuf_wire import WireRefusal
 from engineering.simulation.oaif6_sparkplug_b import (
-    BDSEQ_METRIC, DATATYPE_CODES, DEVICE_MESSAGE_TYPES, METRIC_SCHEMA, MESSAGE_TYPES,
+    BDSEQ_METRIC, DATATYPE_CODES, DEVICE_MESSAGE_TYPES, MAX_METRICS, METRIC_SCHEMA, MESSAGE_TYPES,
     NODE_MESSAGE_TYPES,
     PAYLOAD_SCHEMA, SparkplugSession, decode_metric, decode_payload, decode_topic,
     edition6_sparkplug_exchange, encode_metric, encode_payload, encode_topic, ledger_row,
-    metric_value_encode, parse_topic, sparkplug_metric_for,
+    metric_value_encode, nested_metric_decode, parse_topic, sparkplug_metric_for,
 )
 
 GROUP, NODE, DEVICE = "Factory1", "plc1", "pump1"
@@ -48,6 +48,23 @@ class OAIF6SparkplugBTests(unittest.TestCase):
                 self.assertEqual(error.token, token, str(error))
             else:
                 self.fail(f"{getattr(call, '__name__', call)} accepted input that must refuse {token}")
+
+    def assert_refusal_names(self, token, operands, call, *arguments, **keyword):
+        """Refuse with this token and name the operand in the detail, so a swapped token cannot pass.
+
+        Returning the refusal lets a method pin the expectation text where the bound is the substance
+        of the law.
+        """
+        with self.subTest(token=token):
+            try:
+                call(*arguments, **keyword)
+            except WireRefusal as error:
+                self.assertEqual(error.token, token, str(error))
+                for operand in operands:
+                    self.assertIn(operand, error.detail,
+                                  f"{token} detail {error.detail!r} does not name {operand!r}")
+                return error
+            self.fail(f"{getattr(call, '__name__', call)} accepted input that must refuse {token}")
 
     def test_topic_grammar_is_a_plain_string_codec(self):
         self.assertEqual(encode_topic(GROUP, "NBIRTH", NODE), f"spBv1.0/{GROUP}/NBIRTH/{NODE}")
@@ -359,6 +376,140 @@ class OAIF6SparkplugBTests(unittest.TestCase):
                                                                              "unit": "1"}, 1)
         self.assert_refusal("LEDGER_ROW_FIELDS", sparkplug_metric_for, {"selector": "s"}, 1)
         self.assert_refusal("LEDGER_ROW_UNRESOLVED", ledger_row, "E6I-00-NOPE")
+
+    def test_metric_field_range_guard_refuses_a_negative_alias(self):
+        # alias is field 2 on the wire and uint64 in the table, so a negative Python int has no
+        # two's-complement reading the decoder could agree on: it refuses at the metric boundary.
+        error = self.assert_refusal_names("METRIC_FIELD_RANGE", ["alias", "-1"], payload_of,
+                                         [{"name": "m", "alias": -1, "datatype": "UInt16", "value": 1}])
+        self.assertEqual(error.expectation, "an int in 0..2**64-1")
+
+    def test_metric_field_range_guard_refuses_a_timestamp_past_sixty_four_bits(self):
+        # The same guard, the other operand: a millisecond clock cannot reach 2**64, but the law is
+        # pinned by the value the detail quotes.
+        self.assert_refusal_names("METRIC_FIELD_RANGE", ["timestamp", str(2 ** 64)], payload_of,
+                                 [{"name": "m", "timestamp": 2 ** 64, "datatype": "UInt16", "value": 1}])
+
+    def test_metric_type_guard_refuses_a_metric_that_is_not_a_mapping(self):
+        # The payload encoder hands each list entry to the metric body, so an int in the metric list is
+        # a shape error the grammar names rather than a TypeError leaking out of ``set()``.
+        self.assert_refusal_names("METRIC_TYPE", ["metric is int"], payload_of, [42])
+
+    def test_decode_metric_guard_refuses_neither_bytes_nor_a_decode_result(self):
+        # decode_metric takes wire bytes or a nested decode result and nothing else; a str is the
+        # mistake a caller makes after a hex dump, and it must not reach the field loop.
+        self.assert_refusal_names("METRIC_TYPE", ["decode_metric got str"], decode_metric, "2200")
+
+    def test_nested_metric_decode_guard_refuses_an_undecoded_nested_value(self):
+        # A nested DataSet/PropertyValue arrives as a DecodedMessage from the wire codec. A plain dict
+        # would be read for its keys and silently yield an empty data set.
+        self.assert_refusal_names("METRIC_TYPE", ["nested value is dict"], nested_metric_decode,
+                                  "DataSet", {"columns": []})
+
+    def test_metric_oneof_guard_refuses_a_carrier_the_declared_datatype_does_not_own(self):
+        # Hand-written, not encoded: 0a 01 6d name="m"; 20 0c datatype=12 String; 48 07 int_value=7.
+        # String owns string_value, which is field 14 -> tag (14 << 3) | 2 = 0x72, so an int_value
+        # carrier contradicts the declared datatype instead of being guessed at.
+        error = self.assert_refusal_names("METRIC_ONEOF_DATATYPE", ["'String'", "'int_value'"],
+                                         decode_metric, b"\x0a\x01m\x20\x0c\x48\x07")
+        self.assertEqual(error.expectation, "the carrier the datatype declares")
+        # The same metric spelled in the carrier its datatype does own decodes, which is what pins the
+        # refusal to the datatype/slot pair and not to the value.
+        self.assertEqual(decode_metric(b"\x0a\x01m\x20\x0c\x72\x01x")["value"], "x")
+
+    def test_property_datatype_guard_refuses_a_datatype_with_no_carrier(self):
+        # Template is a wire code this grammar names but a carrier it does not offer, so a property may
+        # not claim it.
+        self.assert_refusal_names("PROPERTY_DATATYPE_UNSUPPORTED", ["'Template'"], payload_of,
+                                 [{"name": "p", "datatype": "PropertyValue",
+                                   "value": {"key": "k", "datatype": "Template", "value": 1}}])
+
+    def test_property_datatype_guard_refuses_a_nested_carrier(self):
+        # DataSet has a slot, but not a scalar one: PropertyValue's own table stops at the six scalar
+        # carriers plus string, so the detail names the slot the datatype would have used.
+        self.assert_refusal_names("PROPERTY_DATATYPE_UNSUPPORTED", ["'DataSet'", "dataset_value"],
+                                  payload_of, [{"name": "p", "datatype": "PropertyValue",
+                                                "value": {"key": "k", "datatype": "DataSet",
+                                                          "value": {}}}])
+
+    def test_dataset_keys_guard_refuses_an_incomplete_record(self):
+        # columns and types without rows is a header, not a data set: the detail reports the keys that
+        # are present so the missing one is legible.
+        self.assert_refusal_names("DATASET_KEYS", ["['columns', 'types']"], payload_of,
+                                 [{"name": "d", "datatype": "DataSet",
+                                   "value": {"columns": ["a"], "types": ["UInt8"]}}])
+
+    def test_dataset_keys_guard_refuses_a_value_that_is_not_a_mapping(self):
+        # The columnar spelling (three parallel lists) is the other shape a caller reaches for; it is
+        # refused on the type limb of the same guard, naming the type instead of the keys.
+        self.assert_refusal_names("DATASET_KEYS", ["data set keys list"], payload_of,
+                                 [{"name": "d", "datatype": "DataSet",
+                                   "value": [["a"], ["UInt8"], []]}])
+
+    def test_dataset_row_guard_refuses_a_column_with_no_dataset_value_carrier(self):
+        # DataSetValue declares scalar slots only, so a column whose datatype is itself a nested carrier
+        # cannot be written into a row; the guard is what stops a row smuggling in a nested data set.
+        self.assert_refusal_names("DATASET_ROW_UNSUPPORTED", ["'c'", "'DataSet'"], payload_of,
+                                 [{"name": "d", "datatype": "DataSet",
+                                   "value": {"columns": ["c"], "types": ["DataSet"],
+                                             "rows": [{"c": {}}]}}])
+
+    def test_payload_metrics_guard_refuses_a_non_sequence(self):
+        # A bare string is iterable, so the length limb of the guard would otherwise measure it as
+        # three metrics of one character each: the type is checked, not inferred.
+        error = self.assert_refusal_names("PAYLOAD_METRICS", ["metrics is str"], encode_payload,
+                                         {"metrics": "abc", "seq": 0})
+        self.assertEqual(error.expectation, f"a sequence of at most {MAX_METRICS} metrics")
+
+    def test_payload_metrics_guard_refuses_more_metrics_than_the_bound_admits(self):
+        crowded = [{"name": str(index)} for index in range(MAX_METRICS + 1)]
+        # The bound is refused before any metric is validated, so the count in the detail is the input's
+        # own length rather than a partial encode.
+        self.assert_refusal_names("PAYLOAD_METRICS", [f"list with {MAX_METRICS + 1} entries"],
+                                  encode_payload, {"metrics": crowded, "seq": 0})
+
+    def test_bdseq_guard_refuses_a_birth_datum_wider_than_one_octet(self):
+        # bdSeq travels in the payload's own metric list; UInt16 lets 300 through the metric law, so the
+        # session rule that bdSeq is one octet is what stops it.
+        session = SparkplugSession()
+        error = self.assert_refusal_names("BDSEQ_RANGE", ["bdSeq value 300"], session.note_publish,
+                                         encode_topic(GROUP, "NBIRTH", NODE),
+                                         payload_of([{"name": BDSEQ_METRIC, "datatype": "UInt16",
+                                                     "value": 300}]))
+        self.assertEqual(error.expectation, "an 8-bit birth datum 0..255")
+        # The refusal is a refusal: an NBIRTH that never landed leaves no session behind.
+        self.assertFalse(session.born)
+        self.assertEqual(session.accepted, [])
+
+    def test_bdseq_guard_refuses_a_non_integer_birth_datum(self):
+        # A String bdSeq is the same law on its type limb, and the detail quotes the value verbatim.
+        session = SparkplugSession()
+        self.assert_refusal_names("BDSEQ_RANGE", ["bdSeq value '7'"], session.note_publish,
+                                 encode_topic(GROUP, "NBIRTH", NODE),
+                                 payload_of([{"name": BDSEQ_METRIC, "datatype": "String",
+                                             "value": "7"}]))
+
+    def test_device_death_guard_refuses_more_than_the_birth_datum(self):
+        session = SparkplugSession()
+        session.note_publish(encode_topic(GROUP, "NBIRTH", NODE),
+                            payload_of([{"name": BDSEQ_METRIC, "datatype": "Int64", "value": 7}], seq=0))
+        session.note_publish(encode_topic(GROUP, "DBIRTH", NODE, DEVICE),
+                            payload_of([{"name": DEVICE_SPEED, "alias": 1, "datatype": "UInt16",
+                                        "value": 100}], seq=1))
+        # The bdSeq law is graded ahead of the count, so the reaching input is a correct death datum plus
+        # one extra metric: the death says goodbye, and at most the datum that identifies the birth.
+        self.assert_refusal_names("DDEATH_METRICS", ["carrying 2 metrics"], session.note_publish,
+                                 encode_topic(GROUP, "DDEATH", NODE, DEVICE),
+                                 payload_of([{"name": BDSEQ_METRIC, "datatype": "Int64", "value": 7},
+                                             {"name": "part/e", "datatype": "UInt16", "value": 1}],
+                                            seq=2))
+        # A refused publish leaves the session untouched: the device birth is still open, its alias still
+        # resolves, and no seq slot was consumed.
+        self.assertIn((GROUP, NODE, DEVICE), session.devices)
+        self.assertEqual(session.resolve(encode_topic(GROUP, "DDATA", NODE, DEVICE), {"alias": 1}),
+                        DEVICE_SPEED)
+        self.assertEqual(session.last_seq, 1)
+        self.assertEqual(session.next_seq, 2)
 
 
 if __name__ == "__main__":
