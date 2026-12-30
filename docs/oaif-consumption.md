@@ -144,6 +144,16 @@ narrow payload route in `authority.edition6_payload_document` — reachable only
 list names, and they hold no canonical digest either. The route set is derived from the pinned
 bytes, not typed in: `authority.edition6_case_examples` reads `edition6/cases.json`.
 
+## Reading the vendored mirror
+
+`docs/upstream/oaif-6.0.0/` mirrors upstream prose at the pinned commit and nothing else from that
+release, so twenty inline links inside it name an edition-6 payload that this repository carries in the
+executed corpus instead. Those bytes are present; they are in the other home. Twenty inline links, their
+targets and the two dispositions are enumerated per line in the
+[vendored link navigation record](governance/oaif6-vendored-link-navigation-2026-12-30.md), which
+`tests/test_oaif6_vendor_navigation.py` re-derives from the tree on every run, so the table cannot drift
+away from the mirror it describes.
+
 ## Input policy
 
 The read dialect is bounded JSON: 1 MiB per source document (`source_bytes` 1,048,576), 48 nesting
