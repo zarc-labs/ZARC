@@ -384,6 +384,58 @@ class ByteDivergenceTests(unittest.TestCase):
             self.assertIn("WORKTREE_BYTE_DIVERGENCE", findings[0])
             self.assertIn("no committed blob at HEAD", findings[0])
 
+    BARE_CALLS = ("subprocess.run(", "subprocess.check_output(", "subprocess.check_call(",
+                  "subprocess.call(")
+
+    @classmethod
+    def unbounded_processes(cls, source):
+        """Every bare process start in `source`, ignoring the line that only names one.
+
+        The same keyword test `tests/test_tooling_layout.py::BoundedProcessTests` applies to
+        `src/engineering` with an AST walk; this is its textual twin over one file, kept local so
+        a reviewer can run it without the whole ledger.
+        """
+        return [marker for line in source.splitlines() if not line.lstrip().startswith("#")
+                for marker in cls.BARE_CALLS if marker in line]
+
+    def test_an_unanswered_git_probe_is_a_refusal_neither_verdict(self):
+        # `PRD-333` requires every external process a gate starts to be bounded, and the bound
+        # only helps if the timeout is read as "unknown". Mapping it to `[]` would report a
+        # clean tree; mapping it to a missing blob would invent a divergence. Measured before
+        # this test: both sites called bare `subprocess.run`, so a hung `git` held the step open
+        # until the job wall cancelled it and the leg lost its verdict entirely.
+        stalled = subprocess.TimeoutExpired(cmd=["git", "rev-parse"], timeout=120)
+        with tempfile.TemporaryDirectory() as tmp:
+            self.git(Path(tmp), "init", "-q")
+            with patch.object(tool, "run_bounded", side_effect=stalled):
+                with self.assertRaises(tool.SurfacePinRefusal) as caught:
+                    tool.byte_divergences(tmp, [".github/workflows/verify.yml"])
+                self.assertIn("unmeasured, not absent", str(caught.exception))
+                with self.assertRaises(tool.SurfacePinRefusal) as blob:
+                    tool.committed_blob(tmp, ".github/workflows/verify.yml")
+                self.assertIn("unknown, not clean", str(blob.exception))
+
+    def test_the_module_starts_no_process_without_a_bound(self):
+        """The bound is pinned structurally, because a re-added bare call is the regression."""
+        source = (ROOT / "src" / "engineering" / "tooling" / "verification"
+                  / "automation_surface_pins.py").read_text(encoding="utf-8")
+        self.assertEqual(self.unbounded_processes(source), [],
+                         "an unguarded process start returned: "
+                         + "; ".join(self.unbounded_processes(source)))
+        self.assertEqual(source.count("run_bounded(["), 2,
+                         "both git probes must go through the shared bounded helper")
+
+    def test_the_detector_fires_on_the_pre_fix_form(self):
+        # Without this the empty list above could be an inert string match. Both samples are the
+        # shapes this module carried before the bound landed, quoted from the merged tree.
+        for sample in ('        proc = subprocess.run(["git", "cat-file", "blob", "HEAD:x"],\n'
+                       '                              cwd=str(root), capture_output=True)',
+                       '        git = lambda *a: subprocess.check_output(["git", *a], cwd=root)'):
+            self.assertEqual(len(self.unbounded_processes(sample)), 1, sample)
+        self.assertEqual(self.unbounded_processes("        # bare subprocess.run() is refused\n"
+                                                 "        run_bounded([\"git\", \"status\"])"), [],
+                         "a comment naming the form must not count as a call site")
+
     def test_the_writer_refuses_a_byte_divergent_tree(self):
         with patch.object(tool, "clean_checkout", return_value=True), patch.object(
                 tool, "byte_divergences",
