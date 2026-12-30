@@ -3565,5 +3565,287 @@
     "method": "Eleven lanes, each branched from 148d06254 and merged with --no-ff onto the wave-B tip so lane commits stay inspectable. Every number here was re-derived from the tree by zonal-lab/interop-2026-12-30/wave-c-record.py: methods_before from `git show 148d06254:<path>`, methods_after from the committed blob at HEAD, both with the repository's own predicate re.findall(r'def (test_[a-z0-9_]+)', blob). The lane table is reconciled against `git diff --name-only origin/pre-main..HEAD` and a mismatch aborts the write, so a file a lane touched cannot be omitted from the record. Two collisions were repaired rather than budgeted: PR #1894's SocketPairPortabilityTests refused the lane's explicit AF_INET pair at tests/simulation/test_oaif6_mqtt_transport.py:645 (now the family-less form every sibling fixture already uses), and one implementation.line citation moved 929 -> 936 when the lane inserted lines above the symbol it names. No row's tier, status, decision value, selector or ceiling moved in wave C, and no generated artifact was widened.",
     "not_claimed": "A wave record is a census of what the code does, not a verdict on whether it conforms. Nothing here claims acceptance, certification, qualification or interoperability success; acceptance stays NOT RUN. `methods_after` counts test methods, not assertions, and a count is satisfied by a test that exists and dereferences a symbol, not by a lane report.",
     "provenance": "DELEGATED_AGENT_WAVE_C, executed by the Qoder agent for the ZARC owner; review status NOT_RECORDED"
+  },
+  "implementation_wave_d_2026-12-30": {
+    "recorded": "2026-12-30",
+    "campaign": "zonal-lab/interop-2026-12-30",
+    "branch": "interop/oaif6-wave-d-integration-2026-12-30",
+    "base": "5df100ad05f2b4c0b06442d94ca41ca8cf5244b9",
+    "head": "407370873e720bea0a9bce93bdcb0b78c2be7c21",
+    "head_tree": "7cd0384893047b7dc857bb6182687619a692f9ec",
+    "count_basis_dated_2026-12-30": "methods_before re-derived from the blob at the wave C head the six lanes branched from, methods_after from the blob at this record's `head` -- both with the gate's own re.findall(r'def (test_[a-z0-9_]+)', blob). Neither number is read from the working tree: `head` is the commit that carries the six lane merges and the nine rows they earned, and this record is committed after it, so the record can never be counted inside its own subject.",
+    "lanes": {
+      "uds": {
+        "commit": "698c05eac",
+        "merge": "65b1db0cb",
+        "src_files": [
+          "src/engineering/simulation/oaif6_uds_service.py",
+          "src/engineering/simulation/oaif6_uds_transport.py"
+        ],
+        "test_files": [
+          "tests/simulation/test_oaif6_uds_service.py",
+          "tests/simulation/test_oaif6_uds_transport.py"
+        ]
+      },
+      "protobuf-sparkplug": {
+        "commit": "7a6847f82",
+        "merge": "cba5cc2cb",
+        "src_files": [
+          "src/engineering/simulation/oaif6_protobuf_wire.py",
+          "src/engineering/simulation/oaif6_sparkplug_b.py"
+        ],
+        "test_files": [
+          "tests/simulation/test_oaif6_protobuf_wire.py",
+          "tests/simulation/test_oaif6_sparkplug_b.py"
+        ]
+      },
+      "document": {
+        "commit": "4eca725e7",
+        "merge": "3eb384c19",
+        "src_files": [
+          "src/engineering/integration/oaif/edition6_document_projection.py"
+        ],
+        "test_files": [
+          "tests/engineering_services/test_edition6_document_projection.py"
+        ]
+      },
+      "doip": {
+        "commit": "d2ba6ce76",
+        "merge": "553965aac",
+        "src_files": [
+          "src/engineering/simulation/oaif6_doip_binding.py",
+          "src/engineering/simulation/oaif6_doip_transport.py"
+        ],
+        "test_files": [
+          "tests/simulation/test_oaif6_doip_transport.py"
+        ]
+      },
+      "lin": {
+        "commit": "0d6189478",
+        "merge": "97002bfe3",
+        "src_files": [
+          "src/engineering/simulation/oaif6_lin_projection.py"
+        ],
+        "test_files": [
+          "tests/simulation/test_oaif6_lin_frame.py"
+        ]
+      },
+      "amqp-fmi": {
+        "commit": "8c8dfe95a",
+        "merge": "6ecc9ae30",
+        "src_files": [
+          "src/engineering/simulation/oaif6_amqp_session.py",
+          "src/engineering/simulation/oaif6_binding_seam.py",
+          "src/engineering/simulation/oaif6_fmi_description.py"
+        ],
+        "test_files": [
+          "tests/simulation/test_oaif6_amqp_frames.py",
+          "tests/simulation/test_oaif6_binding_seam.py"
+        ]
+      }
+    },
+    "test_files": {
+      "tests/engineering_services/test_edition6_document_projection.py": {
+        "methods_before": 96,
+        "methods_after": 104,
+        "new_in_wave_d": false
+      },
+      "tests/simulation/test_oaif6_amqp_frames.py": {
+        "methods_before": 89,
+        "methods_after": 89,
+        "new_in_wave_d": false
+      },
+      "tests/simulation/test_oaif6_binding_seam.py": {
+        "methods_before": null,
+        "methods_after": 19,
+        "new_in_wave_d": true
+      },
+      "tests/simulation/test_oaif6_doip_transport.py": {
+        "methods_before": 83,
+        "methods_after": 95,
+        "new_in_wave_d": false
+      },
+      "tests/simulation/test_oaif6_lin_frame.py": {
+        "methods_before": 99,
+        "methods_after": 114,
+        "new_in_wave_d": false
+      },
+      "tests/simulation/test_oaif6_protobuf_wire.py": {
+        "methods_before": 43,
+        "methods_after": 47,
+        "new_in_wave_d": false
+      },
+      "tests/simulation/test_oaif6_sparkplug_b.py": {
+        "methods_before": 34,
+        "methods_after": 38,
+        "new_in_wave_d": false
+      },
+      "tests/simulation/test_oaif6_uds_service.py": {
+        "methods_before": 132,
+        "methods_after": 133,
+        "new_in_wave_d": false
+      },
+      "tests/simulation/test_oaif6_uds_transport.py": {
+        "methods_before": 42,
+        "methods_after": 48,
+        "new_in_wave_d": false
+      }
+    },
+    "src_files": {
+      "src/engineering/integration/oaif/edition6_document_projection.py": {
+        "lines": 774
+      },
+      "src/engineering/simulation/oaif6_amqp_session.py": {
+        "lines": 892
+      },
+      "src/engineering/simulation/oaif6_binding_seam.py": {
+        "lines": 397
+      },
+      "src/engineering/simulation/oaif6_doip_binding.py": {
+        "lines": 230
+      },
+      "src/engineering/simulation/oaif6_doip_transport.py": {
+        "lines": 811
+      },
+      "src/engineering/simulation/oaif6_fmi_description.py": {
+        "lines": 999
+      },
+      "src/engineering/simulation/oaif6_lin_projection.py": {
+        "lines": 379
+      },
+      "src/engineering/simulation/oaif6_protobuf_wire.py": {
+        "lines": 803
+      },
+      "src/engineering/simulation/oaif6_sparkplug_b.py": {
+        "lines": 816
+      },
+      "src/engineering/simulation/oaif6_uds_service.py": {
+        "lines": 858
+      },
+      "src/engineering/simulation/oaif6_uds_transport.py": {
+        "lines": 478
+      }
+    },
+    "row_citations": [
+      {
+        "row": "E6I-S-UDS-FWD",
+        "lane": "uds",
+        "tier": "METADATA_PROJECTION",
+        "path": "src/engineering/simulation/oaif6_uds_transport.py",
+        "symbol": "edition6_did_binding"
+      },
+      {
+        "row": "E6I-S-PROTOBUF-FWD",
+        "lane": "protobuf-sparkplug",
+        "tier": "SYNTHETIC_EXCHANGE",
+        "path": "src/engineering/simulation/oaif6_protobuf_wire.py",
+        "symbol": "edition6_protobuf_exchange"
+      },
+      {
+        "row": "E6I-S-SPARKPLUG-B",
+        "lane": "protobuf-sparkplug",
+        "tier": "METADATA_PROJECTION",
+        "path": "src/engineering/simulation/oaif6_sparkplug_b.py",
+        "symbol": "edition6_sparkplug_exchange"
+      },
+      {
+        "row": "E6I-S-OPENAPI-FWD",
+        "lane": "document",
+        "tier": "METADATA_PROJECTION",
+        "path": "src/engineering/integration/oaif/edition6_document_projection.py",
+        "symbol": "project_document"
+      },
+      {
+        "row": "E6I-S-ASYNCAPI-FWD",
+        "lane": "document",
+        "tier": "METADATA_PROJECTION",
+        "path": "src/engineering/integration/oaif/edition6_document_projection.py",
+        "symbol": "round_trip"
+      },
+      {
+        "row": "E6I-S-DOIP-FWD",
+        "lane": "doip",
+        "tier": "SYNTHETIC_EXCHANGE",
+        "path": "src/engineering/simulation/oaif6_doip_binding.py",
+        "symbol": "encode_keyed_diagnostic"
+      },
+      {
+        "row": "E6I-S-LIN-FWD",
+        "lane": "lin",
+        "tier": "METADATA_PROJECTION",
+        "path": "src/engineering/simulation/oaif6_lin_projection.py",
+        "symbol": "registered_round_trip"
+      },
+      {
+        "row": "E6I-S-AMQP-FWD",
+        "lane": "amqp-fmi",
+        "tier": "METADATA_PROJECTION",
+        "path": "src/engineering/simulation/oaif6_amqp_session.py",
+        "symbol": "edition6_exchange_for_tuple"
+      },
+      {
+        "row": "E6I-S-FMI-FWD",
+        "lane": "amqp-fmi",
+        "tier": "METADATA_PROJECTION",
+        "path": "src/engineering/simulation/oaif6_fmi_description.py",
+        "symbol": "edition6_projection_for_tuple"
+      }
+    ],
+    "uncited_modules": [
+      "src/engineering/simulation/oaif6_binding_seam.py",
+      "src/engineering/simulation/oaif6_doip_transport.py",
+      "src/engineering/simulation/oaif6_uds_service.py"
+    ],
+    "totals": {
+      "lanes": 6,
+      "files_touched": 20,
+      "src_modules": 11,
+      "test_files": 9,
+      "methods_before": 618,
+      "methods_after": 687,
+      "methods_added": 69
+    },
+    "ledger_rows_added": [
+      "E6I-S-AMQP-FWD",
+      "E6I-S-ASYNCAPI-FWD",
+      "E6I-S-DOIP-FWD",
+      "E6I-S-FMI-FWD",
+      "E6I-S-LIN-FWD",
+      "E6I-S-OPENAPI-FWD",
+      "E6I-S-PROTOBUF-FWD",
+      "E6I-S-SPARKPLUG-B",
+      "E6I-S-UDS-FWD"
+    ],
+    "summary_delta": {
+      "rows_total": [
+        56,
+        65
+      ],
+      "scoped_subset_rows": [
+        16,
+        25
+      ],
+      "METADATA_PROJECTION": [
+        9,
+        16
+      ],
+      "SYNTHETIC_EXCHANGE": [
+        9,
+        11
+      ],
+      "REAL_IMPLEMENTATION": [
+        21,
+        30
+      ]
+    },
+    "method": "Six lanes, each branched from the wave C head 5df100ad0 and merged --no-ff onto the integration branch so the lane commits stay inspectable; the wave C instrument's own chain law was generalised to WAVE_KEYS first, so this record is checked by the same code that checks waves B and C instead of by a copy. Every token above was re-derived by zonal-lab/interop-2026-12-30/wave-d-record.py from the named revisions. Nine rows were then added centrally, by the orchestrator, from the lane findings files: each row's machine-readable fields (member, datatype, unit, meaning, loss, mandatory, tier, binding surface, citation line and symbol) were read back from the pinned Edition 6 register and the AST rather than typed, and the ledger is not JSON-round-trip reproducible as a document, so the insert is an anchored text patch at the E6I-S-OPC-UA-FWD row with array bounds proven by string-aware bracket walking (zonal-lab/interop-2026-12-30/blockwalk.py). The summary block is regenerated, not hand-counted, and only after roundtrip_variants proved that byte range reproduces under the chosen serialization. Two lanes published their disclaimers as NOT_RUN with an underscore while the fail-closed census reads the space form, so the AMQP and FMI scope_limitation prose and E6I-S-LIN-FWD were re-worded to carry the canonical tokens inside the row; the predicate in test_projection_rows_declare_unmet_obligations_in_fail_closed_tokens was not touched, only its id census re-measured from 11 to 20, and that re-measurement is why this record's head precedes the record itself.",
+    "not_claimed": [
+      "No row claims target observation: every wave D row carries observed_on or an equivalent NOT_ESTABLISHED disclaimer, and no native protocol support is conferred anywhere.",
+      "No \u00a730 baseline state, approval.json, contract/edition6 register, requirement text or release tag was touched by this wave.",
+      "No conformance run against a peer implementation was dispatched; the tiers earned are metadata and synthetic-exchange grades measured against a register read, not wire evidence.",
+      "Three VIRTUAL_WIRE_EVIDENCE rows are unchanged by this wave; the wave earned no wire tier.",
+      "The row insertions, the fail-closed census re-pin and the WAVE_KEYS generalisation land in commits after this record's `head`, so `head` is the lane tip and not the final tree."
+    ],
+    "provenance": "DELEGATED_AGENT_WAVE_D, executed by the Qoder agent for the ZARC owner; review status NOT_RECORDED"
   }
 }
