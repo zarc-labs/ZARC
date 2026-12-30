@@ -803,5 +803,179 @@ class ServiceNativeFrameInterop(unittest.TestCase):
         self.assertEqual(caught.exception.reason, "STYLE_MISMATCH")
 
 
+class AuthorityStandIn:
+    """A bound ledger authority whose answers are wrong on purpose.
+
+    Only the named capability is replaced; everything else is delegated to the real
+    :mod:`engineering.integration.oaif.edition6_interop_ledger`, so a refusal below proves the
+    codec's own surfacing path rather than a hand-written exception.
+    """
+
+    def __init__(self, **behaviours):
+        self._behaviours = behaviours
+        self.InteropRefusal = ledger_module.InteropRefusal
+
+    def __getattr__(self, name):
+        behaviour = self._behaviours.get(name)
+        if behaviour is not None:
+            return behaviour
+        return getattr(ledger_module, name)
+
+
+def ecm_forged(sample, options=None, length=None):
+    """The pinned plain APPENDABLE sample with its 8-octet ECM header rewritten by hand."""
+    head = bytearray(sample)
+    if options is not None:
+        head[4:8] = options.to_bytes(4, "little")
+    if length is not None:
+        head[8:12] = length.to_bytes(4, "little")
+    return bytes(head)
+
+
+class ResidualRefusalCoverage(unittest.TestCase):
+    """Refusal classes the pinned vectors above did not reach: guards, ECM header, authority errors.
+
+    Each case asserts the codec's own token, so the refusal surface is executable rather than prose.
+    Two emitted classes are deliberately absent here: ``MEMBER_COUNT_OVERFLOW`` and
+    ``LENGTH_OVERFLOW`` guard the 28-bit DHeader fields and need a parameter region above 268
+    million octets, which :data:`engineering.simulation.oaif6_xcdr_codec.MAX_INPUT` makes
+    unreachable through any call this test can make. They are recorded as defensive-only branches,
+    not skipped.
+    """
+
+    def test_encapsulation_options_argument_guard(self):
+        for options in (-1, 0x10000, "0", True):
+            with self.subTest(options=options), self.assertRaises(cdr.XcdrRefusal) as caught:
+                cdr.encap_header(0x0006, options)
+            self.assertEqual(caught.exception.reason, "ENCAP_OPTIONS_INVALID")
+
+    def test_encode_argument_shape_guards(self):
+        schema = mixed_parameterized("MUTABLE")
+        for values in (None, [("speed", 1)], "speed", MIXED_VALUES["speed"]):
+            with self.subTest(values=values), self.assertRaises(cdr.XcdrRefusal) as caught:
+                cdr.encode_parameterized(schema, values, "little")
+            self.assertEqual(caught.exception.reason, "VALUE_SHAPE_INVALID")
+        with self.assertRaises(cdr.XcdrRefusal) as caught:
+            cdr.encode_plain(mixed_plain(), ["flags"], "little")
+        self.assertEqual(caught.exception.reason, "VALUE_SHAPE_INVALID")
+        with self.assertRaises(cdr.XcdrRefusal) as caught:
+            cdr.encode_parameterized(schema, MIXED_VALUES, "little", ek="yes")
+        self.assertEqual(caught.exception.reason, "EK_FLAG_INVALID")
+
+    def test_string_member_encode_guard(self):
+        with self.assertRaises(cdr.XcdrRefusal) as caught:
+            cdr.encode_scalar("string", "hi\x00there", "little")
+        self.assertEqual(caught.exception.reason, "STRING_HAS_NUL")
+        self.assertEqual(cdr.encode_scalar("string", "hi", "little"),
+                         bytes.fromhex("03000000") + b"hi\x00")
+
+    def test_decoder_refuses_bad_count_and_bad_utf8(self):
+        schema = cdr.make_type("S", (("s", "string"),), extensibility="FINAL", style="plain")
+        # Encapsulation, then the octet4 count `03 00 00 00`, then two non-UTF-8 octets plus the NUL.
+        with self.assertRaises(cdr.XcdrRefusal) as caught:
+            cdr.decode(bytes.fromhex("00000006" + "03000000" + "fffe00"), schema)
+        self.assertEqual(caught.exception.reason, "STRING_NOT_UTF8")
+        for count in (0, 0xFFFFFFFF, 0x20000):
+            forged = bytes.fromhex("00000006") + count.to_bytes(4, "little") + bytes(8)
+            with self.subTest(count=count), self.assertRaises(cdr.XcdrRefusal) as caught:
+                cdr.decode(forged, schema)
+            self.assertEqual(caught.exception.reason, "LENGTH_INVALID")
+
+    def test_plain_appendable_ecm_header_refusals(self):
+        schema = mixed_plain("APPENDABLE")
+        real = cdr.encode_plain(schema, MIXED_VALUES, "little")
+        self.assertEqual(len(real), 28)
+        self.assertEqual(real[4:8], (0x80000004).to_bytes(4, "little"))
+        self.assertEqual(real[8:12], (16).to_bytes(4, "little"))
+        cases = (
+            (real[:8], "ECM_HEADER_TRUNCATED"),
+            (ecm_forged(real, options=0x00000004), "ECM_HEADER_INVALID"),
+            (ecm_forged(real, options=0x40000004), "MUST_UNDERSTAND_UNSUPPORTED"),
+            (ecm_forged(real, length=0x0FFFFFFF), "LENGTH_OVERSIZE"),
+            (ecm_forged(real, length=20), "TRAILING_TRUNCATED"),
+            (ecm_forged(real, length=12), "TRAILING_DATA"),
+            (ecm_forged(real, options=0x80000003), "MEMBER_COUNT_SHORT"),
+            (ecm_forged(real, options=0x80000005), "ADDITIVE_TAIL_UNPARSEABLE"))
+        for raw, reason in cases:
+            with self.subTest(reason=reason, size=len(raw)), self.assertRaises(cdr.XcdrRefusal) as caught:
+                cdr.decode(raw, schema)
+            self.assertEqual(caught.exception.reason, reason)
+        # A mid-member cut whose declared region length is kept honest: the header passes and the
+        # member read is what refuses, which is the case a self-consistent encoder would hide.
+        sliced = ecm_forged(real[:4 + 8 + 3], options=0x80000004, length=3)
+        with self.assertRaises(cdr.XcdrRefusal) as caught:
+            cdr.decode(sliced, schema)
+        self.assertEqual(caught.exception.reason, "MEMBER_TRUNCATED")
+        # A cut that leaves the declared region longer than the buffer is a region-level refusal.
+        with self.assertRaises(cdr.XcdrRefusal) as caught:
+            cdr.decode(real[:4 + 8 + 3], schema)
+        self.assertEqual(caught.exception.reason, "TRAILING_TRUNCATED")
+
+    def test_ledger_read_refusals_are_surfaced(self):
+        def refuse_load():
+            raise ledger_module.InteropRefusal("LEDGER_ABSENT", "the ledger file is not readable")
+
+        self._rebind(load_ledger=refuse_load)
+        with self.assertRaises(cdr.XcdrRefusal) as caught:
+            cdr.ledger_row()
+        self.assertEqual(caught.exception.reason, "LEDGER_UNAVAILABLE")
+        self.assertEqual(caught.exception.ledger_reason, "LEDGER_ABSENT")
+        self._rebind(load_ledger=lambda: {"rows": []})
+        with self.assertRaises(cdr.XcdrRefusal) as caught:
+            cdr.ledger_row()
+        self.assertEqual(caught.exception.reason, "LEDGER_ROW_UNRESOLVED")
+
+    def test_corpus_refusals_are_surfaced(self):
+        row = cdr.ledger_row()
+
+        def refuse_rows():
+            raise ledger_module.InteropRefusal("CORPUS_ABSENT", "the pinned corpus is not readable")
+
+        def refuse_mandatory(authority, where):
+            raise ledger_module.InteropRefusal("MANDATORY_DROPPED", "meaning is not preserved")
+
+        self._rebind(catalogue_rows=lambda: {})
+        with self.assertRaises(cdr.XcdrRefusal) as caught:
+            cdr.authority_row(row)
+        self.assertEqual(caught.exception.reason, "MAPPING_ROW_ABSENT")
+        self._rebind(catalogue_rows=refuse_rows)
+        with self.assertRaises(cdr.XcdrRefusal) as caught:
+            cdr.authority_row(row)
+        self.assertEqual(caught.exception.reason, "CORPUS_UNREADABLE")
+        self._rebind(assert_no_mandatory_loss=refuse_mandatory)
+        with self.assertRaises(cdr.XcdrRefusal) as caught:
+            cdr.authority_row(row)
+        self.assertEqual(caught.exception.reason, "MANDATORY_LOSS")
+
+    def test_projection_guards_against_a_disagreeing_authority(self):
+        key = ("DDS-XTypes", "1.3", "Speed")
+        disagree = dict(ledger_module.catalogue_rows()[key], unit="km/h")
+        self._rebind(catalogue_rows=lambda: {key: disagree})
+        with self.assertRaises(cdr.XcdrRefusal) as caught:
+            cdr.speed_type()
+        self.assertEqual(caught.exception.reason, "ROW_DISAGREES_WITH_CORPUS")
+        self._rebind(resolve_named_type=lambda scope, name, *, where=None: {"primitive": "float64"})
+        with self.assertRaises(cdr.XcdrRefusal) as caught:
+            cdr.speed_type()
+        self.assertEqual(caught.exception.reason, "TYPE_NOT_PRESERVED")
+        self._rebind(resolve_named_type=lambda scope, name, *, where=None: {"primitive": None})
+        with self.assertRaises(cdr.XcdrRefusal) as caught:
+            cdr.resolved_primitive("uint16")
+        self.assertEqual(caught.exception.reason, "TYPE_NAMED_UNSUPPORTED")
+        self.assertEqual(caught.exception.ledger_reason, "TYPE_NAMED")
+        self._rebind(conversion_factor=lambda from_unit, to_unit: 1.0)
+        with self.assertRaises(cdr.XcdrRefusal) as caught:
+            cdr.unit_factor("1", "1")
+        self.assertEqual(caught.exception.reason, "UNIT_CONVERSION_INVALID")
+        with self.assertRaises(cdr.XcdrRefusal) as caught:
+            cdr.reconcile_speed({"schema": "something-else"})
+        self.assertEqual(caught.exception.reason, "PROJECTION_SHAPE_INVALID")
+
+    def _rebind(self, **behaviours):
+        saved = cdr.unbind_ledger_authority()
+        self.addCleanup(cdr.bind_ledger_authority, saved)
+        cdr.bind_ledger_authority(AuthorityStandIn(**behaviours))
+
+
 if __name__ == "__main__":
     unittest.main()
