@@ -64,6 +64,26 @@ The repository is committed inside the image, so the lab's "clean tracked
 tree" precondition is satisfied by the image itself rather than by the host
 working directory — when the context really carries a repository.
 
+**This image is a checkout distribution, not the installed wheel.** The recipe
+copies the tree and sets `PYTHONPATH` to `<repo>/src:<repo>`
+(`docker/dockerfile:226`), and every `python -m engineering ...` call the
+entrypoint makes resolves against that tree. Nothing here builds or installs
+this project: measured at this revision, `grep -n "pip install" docker/dockerfile`
+returns one hit and it is inside a comment at `docker/dockerfile:102`, and
+`grep -niE "zarc-engineering|wheel|pyproject" docker/dockerfile` names no install
+step at all. That is the point of the image: the repository documents the wheel
+does not ship are all present, so the full command surface is reachable here
+even though it is not reachable from `pip install zarc-engineering`. Do not read
+a green container run as evidence about the installed distribution, and do not
+read the installed-distribution limits as limits of this image. The boundary is
+in [Installation and supported surface](installation.md).
+
+`serve` binds `0.0.0.0` *inside* the container — required, because Docker's
+port proxy reaches the container's `eth0` rather than its loopback — and
+`docker/compose.yaml` publishes it as `127.0.0.1:8080:8080`, so the report is
+reachable from this host only. A bare `docker run -p 8080:8080` publishes on
+every host interface instead; use `-p 127.0.0.1:8080:8080`.
+
 ## Source revision and worktrees
 
 A linked git worktree is not such a context: `git worktree add` leaves a ~50-byte `.git`
@@ -182,11 +202,71 @@ the completion step in the report says so in its own words.
 ## Requirements
 
 - Docker with BuildKit (any recent Docker Desktop or Engine).
-- `linux/amd64`; the image downloads x86-64 toolchains by design.
+- `linux/amd64`; the image downloads x86-64 toolchains by design. That statement
+  is now enforced rather than assumed: `docker/build-lab-image.sh` passes
+  `--platform linux/amd64` and `docker/compose.yaml` declares
+  `platform: linux/amd64`, so an arm64 Docker host builds the amd64 image under
+  emulation instead of resolving the pinned base digest for its own
+  architecture and failing later in the Renode or Zephyr-SDK layer. Emulated
+  x86-64 has **not** been run from this repository: the only host this lane has
+  executed anything on is Windows 11 10.0.26300 AMD64 with no Docker daemon, so
+  building on Apple Silicon or ARM Linux is *declared* and unverified, not
+  supported. A plain `docker build -f docker/dockerfile .` from outside the
+  wrapper — which is what CI runs on its amd64 runner — carries no platform flag
+  and relies on the host architecture being amd64.
 - About 20 GB of disk for the image (18.3 GB) and one complete campaign.
 - 8 GB of RAM is enough; the campaigns run one emulator set at a time.
 - Network access during `docker build` only (toolchain download). A built
   image runs offline.
+
+## Configuration locations
+
+There is no configuration file. Everything the container reads is either baked
+in or set through these variables, measured over `docker/dockerfile` and
+`docker/entrypoint.sh`:
+
+| Variable | Default | Where read | Set by |
+| --- | --- | --- | --- |
+| `LAB_REPO` | `/lab/repo` | `docker/entrypoint.sh` top block, `PYTHONPATH` in the recipe | image build |
+| `LAB_OUT` | `/lab/out` | `docker/entrypoint.sh` top block | image build; bind `lab-out` volume |
+| `LAB_PUBLISH` | `/lab/published` | `docker/entrypoint.sh` top block | Compose bind to `build/local-lab` |
+| `LAB_RUN` | `${LAB_OUT}/run` | `docker/entrypoint.sh` top block | override to relocate one run |
+| `LAB_PORTAL_PORT` | `8080` | the `serve` command | override with `-e` |
+| `ZEPHYR_WORKSPACE` | `/opt/zephyr-workspace` | `docker/entrypoint.sh` top block | image build |
+| `ZEPHYR_SDK_INSTALL_DIR` | `/opt/zephyr-sdk` | `docker/entrypoint.sh` top block, SDK layer | image build |
+| `RENODE_HOME` | `/opt/renode` | `docker/entrypoint.sh` top block, `PATH` | image build |
+| `ZEPHYR_VERSION` / `ZEPHYR_COMMIT` | `v4.2.0` / `413b789de…` | `docker/dockerfile` `ARG` | `--build-arg` |
+| `RENODE_VERSION` / `RENODE_SHA256` | `1.17.1` / pinned digest | `docker/dockerfile` `ARG` | `--build-arg` |
+| `SOURCE_REV` / `SOURCE_DATE_EPOCH` | resolved by the wrapper | `docker/dockerfile` `ARG` | `docker/build-lab-image.sh` |
+
+Host-side state lives in exactly two places: the Compose-managed `lab-out`
+volume, and `build/local-lab` in the checkout (the `lab-published` bind). Nothing
+is written to the user's home directory and no host path outside
+`build/local-lab` is modified.
+
+## Removing the image and its state
+
+The image is self-contained, so removal is complete — there is no installer
+record, no service, and no host-side config file left behind:
+
+```bash
+docker compose -f docker/compose.yaml down            # stop the running lab
+docker compose -f docker/compose.yaml down -v         # also drop the lab-out volume
+docker rmi zarc-lab:local                             # the image itself
+rm -rf build/local-lab                                # retained reports and logs
+docker builder prune -f                               # the cached toolchain layers
+```
+
+`down -v` and `rm -rf build/local-lab` destroy the retained run evidence, which
+is the only record a campaign happened; archive `build/local-lab` first if the
+run matters. A `--worktree-context DIR` build leaves a throwaway worktree only
+if it was interrupted — the wrapper removes it on exit, and
+`git worktree list` is the way to check. CI does the equivalent release
+(`docker rmi -f "$IMAGE"`, `docker builder prune -af`) in its
+`container-image` job.
+
+`pip install`-based distribution is unrelated to this image and has its own
+removal path: see [Installation and supported surface](installation.md).
 
 ## Rebuilding after a source change
 

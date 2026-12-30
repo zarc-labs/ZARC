@@ -69,6 +69,7 @@ case "$source_rev" in
 esac
 
 command=(docker build --progress plain
+         --platform linux/amd64
          -f "$root/docker/dockerfile"
          --build-arg "SOURCE_REV=$source_rev"
          --build-arg "SOURCE_DATE_EPOCH=$source_date_epoch"

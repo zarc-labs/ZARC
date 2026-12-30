@@ -15,9 +15,21 @@ services:
       context: ..
       dockerfile: docker/dockerfile
     image: zarc-lab:local
+    # docker/README.md names linux/amd64 as the only supported image
+    # architecture (the Renode release is the linux-portable build and the
+    # Zephyr SDK layer installs arm-zephyr-eabi host tools). Declaring it here
+    # is what makes that statement hold on an arm64 Docker host instead of
+    # silently resolving the base manifest for the host architecture.
+    platform: linux/amd64
     init: true
     ports:
-      - "8080:8080"
+      # Loopback-published: the report is served by
+      # docker/entrypoint.sh `serve` and README.md points the reader at
+      # http://localhost:8080/. A bare "8080:8080" additionally answers on
+      # every host interface. The container-side bind stays 0.0.0.0 because
+      # Docker's proxy reaches the container's eth0, so an in-container
+      # loopback bind would break publishing altogether.
+      - "127.0.0.1:8080:8080"
     volumes:
       # Retained run evidence (logs, summaries, dashboards, worktrees).
       - lab-out:/lab/out
