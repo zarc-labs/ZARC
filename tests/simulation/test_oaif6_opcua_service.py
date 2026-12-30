@@ -136,6 +136,50 @@ class ChunkFraming(unittest.TestCase):
                 svc.decode_chunks(probe, maximum_chunk=64)
             self.assertEqual(caught.exception.reason, reason)
 
+    def test_body_not_bytes_refuses(self):
+        """``split_message`` takes bytes or nothing: a str body is a type error it refuses, not one it raises."""
+        for bad in ("MSG", bytearray(b"MSG"), None, 66):
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.split_message(bad, 64)
+            self.assertEqual(caught.exception.reason, "BODY_NOT_BYTES")
+            self.assertIn(type(bad).__name__, str(caught.exception))
+        self.assertEqual(len(svc.split_message(b"MSG", 64)), 1)
+
+    def test_message_too_large_refuses(self):
+        """One message body is bounded by ``MAX_MESSAGE_BYTES``; the bound is what refuses, not a slack rule."""
+        over = svc.MAX_MESSAGE_BYTES + 1
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.split_message(b"z" * over, svc.MAX_MESSAGE_BYTES)
+        self.assertEqual(caught.exception.reason, "MESSAGE_TOO_LARGE")
+        self.assertIn(str(over), str(caught.exception))
+        self.assertIn(str(svc.MAX_MESSAGE_BYTES), str(caught.exception))
+        self.assertEqual(len(svc.split_message(b"z" * svc.MAX_MESSAGE_BYTES, 1 << 20)), 1)
+
+    def test_header_field_out_of_range_refuses(self):
+        """Each UInt32 header field refuses by name when it is not a UInt32."""
+        for label, kwargs in (
+                ("channel_id", {"channel_id": 2**32}), ("token_id", {"token_id": -1}),
+                ("request_id", {"request_id": "1"}), ("message_size", {"message_size": True})):
+            fields = {"tag": "MSG", "chunk_type": "C", "channel_id": 1, "token_id": 2,
+                      "request_id": 3, "message_size": 34}
+            fields.update(kwargs)
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.chunk_header(**fields)
+            self.assertEqual(caught.exception.reason, "HEADER_FIELD_OUT_OF_RANGE", label)
+            self.assertIn(label, str(caught.exception))
+            self.assertIn("UInt32", str(caught.exception))
+
+    def test_chunk_tag_not_terminated_refuses(self):
+        """Byte 3 of a chunk header is a NUL terminator; a tag that runs into the next field is corruption."""
+        raw = bytearray(svc.chunk_header("MSG", "C", 1, 2, 3, 34))
+        self.assertEqual(raw[3], 0x00)
+        raw[3] = 0x58
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc.parse_chunk_header(bytes(raw))
+        self.assertEqual(caught.exception.reason, "CHUNK_TAG_NOT_TERMINATED")
+        self.assertIn("MSGX", str(caught.exception))
+        self.assertIn("NUL", str(caught.exception))
+
     def test_error_and_close_tags_are_single_chunk(self):
         framed = svc.encode_chunks(b"e" * 200, tag="ERR", maximum_chunk=64)
         with self.assertRaises(OpcuaRefusal) as caught:
@@ -296,6 +340,57 @@ class ServiceStructures(unittest.TestCase):
                 svc.encode_struct(name, b"not a record")
             self.assertEqual(caught.exception.reason, "STRUCT_INPUT_SHAPE")
             self.assertIn(name, str(caught.exception))
+
+    def test_decode_struct_refuses_a_non_bytes_input(self):
+        """A structure decoder gets bytes or refuses: a ``str`` never reaches the cursor."""
+        for bad in ("", "not bytes", bytearray(b"\x00" * 24), None):
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.decode_struct("request_header", bad)
+            self.assertEqual(caught.exception.reason, "INPUT_NOT_BYTES")
+            self.assertIn("request_header", str(caught.exception))
+            self.assertIn(type(bad).__name__, str(caught.exception))
+
+    def test_encode_data_value_refuses_a_non_dict(self):
+        """A ``DataValue`` is a record; a list or str has no field mask to derive and refuses by shape."""
+        for bad in ([("status", 0)], "status", 5, None):
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.encode_data_value(bad)
+            self.assertEqual(caught.exception.reason, "DATA_VALUE_SHAPE")
+            self.assertIn("DataValue", str(caught.exception))
+            self.assertIn(type(bad).__name__, str(caught.exception))
+        self.assertEqual(svc.encode_data_value({"status": 0}), b"\x02\x00\x00\x00\x00")
+
+    def test_undeclared_field_kind_refuses(self):
+        """The kind resolver names the kind it cannot serve and the table it searched.
+
+        Stated as a limit: every kind in ``STRUCT_SPECS`` is declared, so a public encode or decode cannot
+        hand this guard a bogus name -- the law is the backstop for a declaration table that drifts, and it
+        is pinned here at the resolver the encoders and decoders both go through.
+        """
+        for kind in ("not_a_kind", "", "uint6", "Uint16"):
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc._kind_codecs(kind)
+            self.assertEqual(caught.exception.reason, "FIELD_KIND_UNKNOWN", kind)
+            self.assertIn(kind if kind else "''", str(caught.exception))
+            self.assertIn("struct:", str(caught.exception))
+        # an array defers its inner kind, so the same guard fires when the element encoder is built
+        with self.assertRaises(OpcuaRefusal) as caught:
+            svc._kind_codecs("array:not_a_kind")[0]([1])
+        self.assertEqual(caught.exception.reason, "FIELD_KIND_UNKNOWN")
+        self.assertIn("not_a_kind", str(caught.exception))
+        self.assertEqual(svc._kind_codecs("uint16")[0](5), b"\x05\x00")
+        self.assertEqual(svc._kind_codecs("array:uint16")[0]([1, 2]),
+                         struct.pack("<i", 2) + b"\x01\x00\x02\x00")
+
+    def test_read_request_attribute_id_domain_refuses(self):
+        """An attribute id outside the 1..32 table this subset names refuses before any node is read."""
+        for bad in (0, 33, 1 << 20, "13", None):
+            with self.assertRaises(OpcuaRefusal) as caught:
+                svc.read_request(request_handle=1, node_ids=[], attribute_id=bad)
+            self.assertEqual(caught.exception.reason, "ATTRIBUTE_ID_UNSUPPORTED", repr(bad))
+            self.assertIn("1..32", str(caught.exception))
+        request = svc.read_request(request_handle=1, node_ids=[], attribute_id=32)
+        self.assertEqual(request["request_header"]["request_handle"], 1)
 
     def test_response_header_and_string_table(self):
         raw = svc.encode_struct("response_header", {
