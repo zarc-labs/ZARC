@@ -31,6 +31,21 @@ prose it stranded, now followed through at every site that restates a pin.
   row or vocabulary entry was demoted, edited away or skipped to satisfy the gate, and no CI verdict is
   claimed: the leg that could raise a wire tier was dispatched, not concluded.
 
+  **Dated 2026-12-30: the sentence above that `verify-priority-batch.yml` is "the only leg that
+  provisions the `vcan-zarc` link" described this repository at the time it was written, and it is
+  superseded.** Three other legs call the same suites and were red at `6193a9aef472` precisely because
+  they never created the link: `native-review / Full Python discovery` (job 162909597055, `FAILED
+  (failures=8, errors=5, skipped=53)`), `studio-integration / regression` (job 162909599105, whose
+  `simulation.log` in artifact 18197255725 carries the same four tracebacks) and `verify-studio-journeys
+  / native / host`, which is the `host` job of `verify-vehicle-demonstrator.yml` reused at
+  `verify-studio-journeys.yml:93` (job 162909602359, `Ran 1106 tests in 31.056s` / `FAILED (errors=4,
+  skipped=62)`). Each of those three jobs now provisions and tears down `vcan-zarc` at mtu 72 the way
+  the batch leg does, so the wire-tier rows are exercised by four legs rather than one. The selector
+  rule itself is untouched: `ZARC_REQUIRE_ISOTP` stays set only in the batch leg, so the two modules the
+  sentence above describes still earn `VIRTUAL_WIRE_EVIDENCE` only there, and nothing was widened,
+  skipped or re-tiered to make the other three legs green. No CI verdict is claimed for this change
+  either; the next consolidated run is the instrument.
+
  ZARC's documentation, ownership
   registry and CI references still described the retired OAIF `0.1.0` candidate tree; these
   records make them describe OAIF **2.0.0 as a non-authorized review candidate** without
