@@ -11,6 +11,7 @@ in-process exchange and not target behavior.
 from decimal import Decimal
 import unittest
 
+from engineering.integration.oaif import edition6_interop_ledger as ledger_module
 from engineering.integration.oaif.edition6_interop_ledger import (
     catalogue_rows, check_frame_selector, load_ledger, schema_target_vocabulary)
 from engineering.platform import automotive_binding
@@ -19,9 +20,16 @@ from engineering.simulation import oaif6_lin_frame as model
 from engineering.simulation import oaif6_lin_projection as projection_model
 from engineering.simulation.oaif6_lin_frame import run_schedule, tuple_row
 from engineering.simulation.oaif6_lin_projection import (
-    decode_projection, encode_projection, round_trip)
+    decode_projection, encode_projection, register_tuple_row, registered_round_trip,
+    registered_tuple, round_trip)
 
 ROW_ID = "E6I-04-LIN"
+
+#: The projection layer reaches the Edition 6 register through an adopted authority rather than an
+#: import, because ``docs/architecture/package-layering.json`` pins the ``simulation->integration``
+#: edge at the eight statements the tree measures. This is the moment the real register is handed over;
+#: :class:`EditionSixRegisterSeamTests` unbinds it to prove the refusal that follows is a real branch.
+projection_model.bind_mapping_register(ledger_module)
 
 
 def ledger_row(row_id: str) -> dict:
@@ -1267,6 +1275,233 @@ class GuardBoundPinsTests(unittest.TestCase):
         self.assertEqual(model.UNIT_TOKEN.pattern, r"[A-Za-z0-9][A-Za-z0-9_./%-]{0,31}")
         self.assertEqual(model.SELECTOR_FORM.pattern, r"([0-9]{1,4}):([0-9]{1,3}):([0-9]{1,2})")
         self.assertEqual(model.DATATYPE_FORM.pattern, r"(u?int)([0-9]{1,2})")
+
+
+class _ProbeRegister:
+    """A stand-in Edition 6 register whose two lookups answer from tables this file controls.
+
+    :func:`~.oaif6_lin_projection.bind_mapping_register` capability-checks what it adopts, so the probe
+    is a legitimate witness and not a bypass: it exposes the same names the ledger module does and
+    nothing else. Its purpose is the anti-vacuity half of every assertion below. If the seam read a
+    private table -- which is the state the interoperability ledger scores as ``DECLARATION`` -- then an
+    empty probe would still resolve the LIN tuple, and a probe restating the tuple with different
+    geometry would still produce 16 bits.
+    """
+
+    InteropRefusal = ledger_module.InteropRefusal
+
+    def __init__(self, rows=None, record=None) -> None:
+        self.rows = dict(ledger_module.catalogue_rows() if rows is None else rows)
+        self.record = ledger_module.load_ledger() if record is None else record
+
+    def catalogue_rows(self) -> dict:
+        return self.rows
+
+    def load_ledger(self) -> dict:
+        return self.record
+
+
+class EditionSixRegisterSeamTests(unittest.TestCase):
+    """The projection layer resolves its tuple in the pinned register or refuses before any byte.
+
+    Three claims, each with the arm that would go red if the claim were decoration. The register is
+    consulted: an unregistered triple refuses with ``LIN_TUPLE_UNREGISTERED`` while the registered one
+    resolves through the same call, and a probe register that omits the triple refuses a triple the
+    live register carries. The numbers are the register's: a probe that restates the LIN tuple at
+    ``17:0:8``/``uint8`` yields an eight-bit field, which no table in the module could produce. The
+    refusals are distinct from each other: unbound, unregistered, unledgered, disagreeing and foreign
+    family are five named tokens, and a tuple part that cannot even be a key refuses as
+    ``TUPLE_SHAPE_INVALID`` rather than escaping the :class:`LinRefusal` contract with a ``TypeError``.
+
+    Nothing here asserts a tier. Which row the ledger should carry for this path, and at what
+    evidence level, is the orchestrator's call against the whole ledger.
+    """
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.authority = catalogue_rows()
+        cls.key = next(key for key in cls.authority if key[0] == "LIN")
+        cls.row = ledger_row(ROW_ID)
+
+    def setUp(self) -> None:
+        saved = projection_model.bind_mapping_register(ledger_module)
+        self.addCleanup(projection_model.bind_mapping_register, saved)
+
+    def near_miss_key(self) -> tuple:
+        """The registered triple with its bit width moved off the register, derived not remembered."""
+        target, edition, selector = self.key
+        frame, start, width = (int(part) for part in selector.split(":"))
+        return (target, edition, f"{frame}:{start}:{width - 8}")
+
+    def test_the_register_hands_back_the_row_it_declares_for_the_triple(self):
+        authority = register_tuple_row(*self.key)
+        self.assertEqual(authority, self.authority[self.key])
+        tuple_ = registered_tuple(*self.key)
+        self.assertEqual(tuple_["row_id"], self.row["id"])
+        self.assertEqual((tuple_["frame_id"], tuple_["start_bit"], tuple_["bit_count"]),
+                         check_frame_selector(self.key[0], self.key[2]))
+        self.assertEqual(tuple_["selector"], self.key[2])
+        self.assertEqual(tuple_["edition"], self.key[1])
+        for field in ("member", "datatype", "unit", "meaning"):
+            self.assertEqual(tuple_[field], authority[field], field)
+        self.assertEqual(tuple_["permitted_loss"], list(authority["loss"]))
+        self.assertEqual(tuple_["required_preservation"], list(authority["mandatory"]))
+
+    def test_the_registered_exchange_writes_the_bytes_the_legs_alone_write(self):
+        """The seam resolves a tuple; the encode and decode legs are unchanged by it."""
+        frame, _, width = check_frame_selector(self.key[0], self.key[2])
+        via_register = registered_round_trip(*self.key, 0x1234)
+        via_row = round_trip(tuple_row(ledger_row(ROW_ID)), 0x1234, data_length=(width + 7) // 8)
+        self.assertEqual(via_register["encoded"]["frame_hex"], via_row["encoded"]["frame_hex"])
+        self.assertEqual(via_register["encoded"]["frame_hex"], model.encode_frame(
+            frame, model.insert_signal(bytes((width + 7) // 8), model.Signal(
+                name="probe_field", start_bit=0, bit_count=width), 0x1234)).hex())
+        self.assertEqual(via_register["decoded"]["value"], 0x1234)
+        self.assertEqual(via_register["preserved"], True)
+
+    def test_the_register_provenance_is_carried_in_the_artifact(self):
+        result = registered_round_trip(*self.key, 1)
+        self.assertEqual(result["register"]["tuple"], list(self.key))
+        self.assertEqual(result["register"]["row_id"], self.row["id"])
+        self.assertEqual(result["register"]["lookup"],
+                         "engineering.integration.oaif.edition6_interop_ledger.catalogue_rows")
+
+    def test_a_triple_the_register_does_not_carry_refuses_naming_every_part(self):
+        for key in (self.near_miss_key(), (self.key[0], self.key[1] + "-x", self.key[2]),
+                    ("Modbus", "1.0", "1")):
+            with self.subTest(key=key):
+                self.assertNotIn(key, self.authority, "the control needs a triple absent from the register")
+                refusal = refusal_of(lambda key=key: registered_tuple(*key))
+                self.assertEqual(refusal.reason, "LIN_TUPLE_UNREGISTERED")
+                for part in key:
+                    self.assertIn(repr(part), refusal.where, str(refusal))
+                self.assertIn("declares no row for it", str(refusal))
+                self.assertIn("Edition 6 register carries", str(refusal))
+
+    def test_the_absence_refusal_is_not_vacuous_the_registered_triple_resolves(self):
+        """Both arms in one case: a seam that refused everything would pass the assertion above."""
+        self.assertEqual(registered_tuple(*self.key)["selector"], self.key[2])
+        self.assertEqual(registered_round_trip(*self.key, 7)["decoded"]["value"], 7)
+        self.assertEqual(refusal_token(lambda: registered_round_trip(*self.near_miss_key(), 7)),
+                         "LIN_TUPLE_UNREGISTERED")
+
+    def test_an_unregistered_triple_leaves_no_frame_to_read(self):
+        key = self.near_miss_key()
+        try:
+            registered_round_trip(*key, 7)
+        except model.LinRefusal as refusal:
+            self.assertEqual(refusal.reason, "LIN_TUPLE_UNREGISTERED")
+        else:
+            self.fail(f"the register declares no row for {key} and the seam projected one anyway")
+        self.assertEqual(encode_projection(tuple_row(self.row), 7, checksum_mode="enhanced",
+                                          data_length=2)["frame_id"],
+                         check_frame_selector(self.key[0], self.key[2])[0],
+                         "the refusal above must not have come from the frame layer refusing to build")
+
+    def test_a_probe_register_that_drops_the_tuple_moves_the_refusal(self):
+        """The load-bearing case: the numbers come from the register, not from this package."""
+        projection_model.bind_mapping_register(_ProbeRegister(rows={}))
+        self.assertEqual(refusal_token(lambda: registered_tuple(*self.key)), "LIN_TUPLE_UNREGISTERED")
+        self.assertEqual(refusal_token(lambda: registered_round_trip(*self.key, 1)),
+                         "LIN_TUPLE_UNREGISTERED")
+        projection_model.bind_mapping_register(ledger_module)
+        self.assertEqual(registered_tuple(*self.key)["selector"], self.key[2])
+
+    def test_the_frame_geometry_follows_a_register_that_states_a_different_tuple(self):
+        """A probe restating the tuple at eight bits yields eight bits, which a local table cannot."""
+        key = (self.key[0], self.key[1], f"{self.key[2].split(':')[0]}:0:8")
+        rows = {key: dict(self.authority[self.key], selector=key[2], datatype="uint8")}
+        record = {"rows": [dict(row, selector=key[2], datatype="uint8")
+                           if row.get("id") == self.row["id"] else row
+                           for row in load_ledger()["rows"]]}
+        projection_model.bind_mapping_register(_ProbeRegister(rows=rows, record=record))
+        tuple_ = registered_tuple(*key)
+        self.assertEqual((tuple_["selector"], tuple_["bit_count"], tuple_["datatype"]),
+                         (key[2], 8, "uint8"))
+        result = registered_round_trip(*key, 0x5A)
+        self.assertEqual(result["encoded"]["data_length"], 1)
+        self.assertEqual(result["decoded"]["value"], 0x5A)
+        self.assertEqual(result["encoded"]["payload_hex"], "5a")
+        self.assertEqual(refusal_token(lambda: registered_tuple(*self.key)), "LIN_TUPLE_UNREGISTERED")
+
+    def test_a_register_row_that_disagrees_with_the_ledger_refuses_naming_the_field(self):
+        """Neither half is preferred: the corpus and the ledger have to state the same tuple."""
+        for field, corpus_field, poison in (("unit", "unit", "m/s"),
+                                           ("meaning", "meaning", "wheel-speed"),
+                                           ("permitted_loss", "loss", ["nothing"]),
+                                           ("required_preservation", "mandatory", ["identity"])):
+            rows = {self.key: dict(self.authority[self.key], **{corpus_field: poison})}
+            projection_model.bind_mapping_register(_ProbeRegister(rows=rows))
+            with self.subTest(field=field):
+                refusal = refusal_of(lambda: registered_tuple(*self.key))
+                self.assertEqual(refusal.reason, "REGISTER_LEDGER_DISAGREEMENT", field)
+                self.assertIn(f"field {field!r}", refusal.where)
+                self.assertIn(self.row["id"], str(refusal))
+            projection_model.bind_mapping_register(ledger_module)
+        self.assertEqual(registered_tuple(*self.key)["row_id"], self.row["id"])
+
+    def test_a_triple_the_register_carries_and_the_ledger_does_not_refuse_as_unledgered(self):
+        record = {"rows": [row for row in load_ledger()["rows"] if row.get("id") != self.row["id"]]}
+        projection_model.bind_mapping_register(_ProbeRegister(record=record))
+        refusal = refusal_of(lambda: registered_tuple(*self.key))
+        self.assertEqual(refusal.reason, "LIN_TUPLE_NOT_LEDGERED")
+        self.assertIn("catalogue rows for a triple the Edition 6 register does carry", str(refusal))
+        projection_model.bind_mapping_register(ledger_module)
+        self.assertEqual(registered_tuple(*self.key)["row_id"], self.row["id"])
+
+    def test_an_unbound_register_refuses_before_any_tuple_is_resolved(self):
+        saved = projection_model.unbind_mapping_register()
+        self.addCleanup(projection_model.bind_mapping_register, saved)
+        self.assertIsNone(projection_model._REGISTER)
+        for action in (lambda: registered_tuple(*self.key),
+                       lambda: registered_round_trip(*self.key, 1),
+                       lambda: register_tuple_row(*self.key)):
+            with self.subTest(action=action):
+                refusal = refusal_of(action)
+                self.assertEqual(refusal.reason, "MAPPING_REGISTER_UNBOUND")
+                self.assertIn("bind_mapping_register", str(refusal))
+                self.assertIn("private tuple table", str(refusal))
+
+    def test_a_module_that_cannot_answer_the_register_refuses_to_be_bound(self):
+        class StandIn:
+            def catalogue_rows(self):
+                return {}
+
+        self.assertEqual(refusal_token(lambda: projection_model.bind_mapping_register(StandIn())),
+                         "REGISTER_CAPABILITY_ABSENT")
+        self.assertIs(projection_model.mapping_register(), ledger_module,
+                      "a refused bind must not have replaced the bound register")
+
+    def test_a_registered_tuple_of_another_family_refuses_as_mismatch_not_as_absence(self):
+        """Two different facts, two different tokens: absent from the register is not wrong family."""
+        other = next((key for key in self.authority if key[0] != "LIN"), None)
+        self.assertIsNotNone(other, "the register lost every non-LIN tuple, so this case proves nothing")
+        self.assertIn(other, catalogue_rows(), "the probe triple is not in the register after all")
+        refusal = refusal_of(lambda: registered_tuple(*other))
+        self.assertEqual(refusal.reason, "TUPLE_TARGET_MISMATCH")
+        self.assertIn("this layer projects LIN", str(refusal))
+        self.assertEqual(refusal_token(lambda: registered_tuple("Nope", "0", "1")),
+                         "LIN_TUPLE_UNREGISTERED")
+
+    def test_a_tuple_part_that_is_not_a_string_refuses_as_shape_not_as_type_error(self):
+        for key in (("LIN", 1, "17:0:16"), (["LIN"], "2.2A", "17:0:16"), ("LIN", "  ", "17:0:16")):
+            with self.subTest(key=key):
+                refusal = refusal_of(lambda key=key: registered_tuple(*key))
+                self.assertEqual(refusal.reason, "TUPLE_SHAPE_INVALID", repr(key))
+        self.assertEqual(registered_tuple(*self.key)["row_id"], self.row["id"])
+
+    def test_the_seam_is_the_projection_layer_and_the_frame_layer_stays_out_of_it(self):
+        for name in ("bind_mapping_register", "register_tuple_row", "registered_tuple",
+                     "registered_round_trip", "mapping_register", "unbind_mapping_register",
+                     "register_ledger_row"):
+            self.assertIn(name, projection_model.__all__, f"{name} missing from the projection __all__")
+            self.assertFalse(hasattr(model, name),
+                             f"oaif6_lin_frame grew a register seam of its own: {name}")
+        self.assertIs(registered_tuple, projection_model.registered_tuple)
+        self.assertIs(registered_round_trip, projection_model.registered_round_trip)
+        self.assertEqual(projection_model.REGISTER_CAPABILITIES,
+                         ("catalogue_rows", "load_ledger", "InteropRefusal"))
+        self.assertEqual(projection_model.REGISTER_FAMILY, "LIN")
 
 
 if __name__ == "__main__":
