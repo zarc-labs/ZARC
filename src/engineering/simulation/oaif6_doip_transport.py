@@ -89,6 +89,31 @@ NEGATIVE_ACK_REASONS = {0x01: "memory_unavailable", 0x02: "target_unreachable",
 ERROR_CODES = {0x00: "invalid_header", 0x01: "inconsistent_length", 0x02: "unknown_payload_type",
                0x05: "routing_denied", 0x06: "unsupported_activation_type"}
 
+#: payload type -> fields ``DoipConnection.handle`` dereferences on that branch. This is the
+#: shape ``MESSAGE_SHAPE`` asserts: a dict that reaches a branch without the branch's fields is
+#: refused by the guard and named, instead of escaping it and dying with a bare ``KeyError``
+#: inside the branch. Types with an empty tuple are the ones ``handle`` answers without reading
+#: a payload field at all (the identification family) or hands to the dispatch refusal (0x0006).
+HANDLE_REQUIRED_FIELDS = {
+    TYPE_ANNOUNCEMENT_REQUEST: (),
+    TYPE_IDENTIFICATION_REQUEST: (),
+    TYPE_VEHICLE_ANNOUNCEMENT: ("vin", "gt", "logical_address"),
+    TYPE_DIAGNOSTIC_MESSAGE: ("source_address", "target_address", "ack_required", "user_data"),
+    TYPE_DIAGNOSTIC_MESSAGE_ACK: ("source_address", "target_address"),
+    TYPE_ACTIVATION_REQUEST: ("tester_address", "activation_type"),
+    TYPE_ACTIVATION_RESPONSE: (),
+    TYPE_ALIVE_CHECK_REQUEST: ("address",),
+    TYPE_ALIVE_CHECK_RESPONSE: ("address",),
+    TYPE_ERROR: ("error_code_name", "initiating_address"),
+    TYPE_DIAGNOSTIC_POSITIVE_ACK: ("source_address", "target_address"),
+    TYPE_DIAGNOSTIC_NEGATIVE_ACK: ("source_address", "target_address"),
+}
+
+#: The association kinds ``DoipConnection`` accepts, in the order the refusal lists them. The
+#: table is this module's own vocabulary: routing activation and diagnostics are legal on the
+#: stream association only, announcements also travel on the datagram one.
+TRANSPORT_KINDS = ("tcp", "udp")
+
 #: Scope tokens carried on every produced record so no consumer misreads the evidence.
 SCOPE_SYNTHETIC = "WAVE_BRIEF_TYPE_TABLE_NOT_ISO_NORMATIVE"
 SCOPE_OPAQUE = "USER_DATA_OPAQUE_NO_UDS_PARSING"
@@ -108,10 +133,23 @@ def require(condition, reason, detail):
         raise DoipRefusal(reason, detail)
 
 
-def _word(value, label):
+def _check_uint16(value, label, site):
+    """The single ``ADDRESS_RANGE`` law: an int in 0..65535, with the call site in the text.
+
+    Both former copies of this check (``_word``, which packs the word into a payload, and
+    ``_word_value``, which keeps it as an int for the state machine) are one law with one
+    refusal text; ``site`` is what keeps the two distinguishable, so a merge that routes a
+    caller to the wrong side of the codec still reads differently from the other one.
+    """
     require(type(value) is int and 0 <= value <= 0xFFFF, "ADDRESS_RANGE",
-            f"{label} is {value!r}: invalid uint16 address; expected an int in 0..65535")
-    return struct.pack(">H", value)
+            f"{label} is {value!r}: invalid uint16 address; expected an int in 0..65535 "
+            f"as the {site}")
+    return value
+
+
+def _word(value, label):
+    """uint16 law plus the big-endian packing the wire wants."""
+    return struct.pack(">H", _check_uint16(value, label, "payload word"))
 
 
 def _byte(value, label, table=None):
@@ -154,7 +192,9 @@ def build_header(payload_type, payload_length, *, version=PROTOCOL_VERSION):
             f"payload type 0x{payload_type:04X}: unknown; expected one of "
             f"{sorted(TYPE_SHAPES)}")
     require(type(payload_length) is int and 0 <= payload_length <= MAX_PAYLOAD, "PAYLOAD_TOO_LARGE",
-            f"payload length {payload_length!r}: out of the uint32 bound 0..{MAX_PAYLOAD} this codec accepts")
+            f"payload length {payload_length!r}: exceeds the codec bound 0..{MAX_PAYLOAD} that "
+            f"this module sets for itself; the header length field is a uint32, so "
+            f"{payload_length} is representable on the wire but refused by this codec")
     return HEADER.pack(version, version ^ VERSION_MASK, payload_type, payload_length)
 
 
@@ -413,7 +453,18 @@ def decode_message(raw, *, expected_version=PROTOCOL_VERSION):
 
 
 class DoipStreamReader:
-    """Streaming decoder: tolerates split headers and multiple messages per buffer."""
+    """Streaming decoder: tolerates split headers and multiple messages per buffer.
+
+    Refusal behaviour, because a transport decoder on a chatty bus must keep usable after
+    meeting a frame it will not accept:
+
+    * ``feed`` checks the bound *before* committing, so a ``BUFFER_OVERFLOW`` refusal leaves
+      the reader exactly as it was and a later legal feed still works.
+    * ``pop`` refuses a bad *header* without consuming it, so the refusal stays locatable and
+      the caller still owns the bytes. That is what ``resync()`` is for: it hands those
+      refused header bytes back and lets the frames behind them through. A refused
+      *payload* has already been consumed by ``pop`` and needs no recovery.
+    """
 
     def __init__(self, *, expected_version=PROTOCOL_VERSION, max_buffer=MAX_BUFFER):
         self._buffer = bytearray()
@@ -423,15 +474,42 @@ class DoipStreamReader:
     def feed(self, data):
         require(type(data) is bytes and data != b"", "FEED_EMPTY",
                 "stream feed expects non-empty bytes")
+        projected = len(self._buffer) + len(data)
+        require(projected <= self._max_buffer, "BUFFER_OVERFLOW",
+                f"buffered {projected} bytes exceeds bound {self._max_buffer}: this feed of "
+                f"{len(data)} bytes was refused before it was committed, so the reader still "
+                f"holds {len(self._buffer)} bytes")
         self._buffer.extend(data)
-        require(len(self._buffer) <= self._max_buffer, "BUFFER_OVERFLOW",
-                f"buffered {len(self._buffer)} bytes exceeds bound {self._max_buffer}")
 
     def pending_bytes(self):
         return len(self._buffer)
 
+    def resync(self):
+        """Recover from a header refusal: drop the refused header and hand it back.
+
+        Returns ``{"reason": <machine token>, "detail": <the refusal text>, "discarded":
+        <the 8 bytes>}`` after consuming exactly ``HEADER_SIZE`` bytes, so the caller keeps
+        the rejected bytes for a log or a NACK and every later frame in the buffer is still
+        delivered. Returns ``None`` and consumes nothing when fewer than ``HEADER_SIZE``
+        bytes are buffered or the buffered head is a legal header: recovery can never eat a
+        good frame, and one refused header is dropped per call.
+        """
+        if len(self._buffer) < HEADER_SIZE:
+            return None
+        head = bytes(self._buffer[:HEADER_SIZE])
+        try:
+            parse_header(head, expected_version=self._expected_version)
+        except DoipRefusal as refusal:
+            del self._buffer[:HEADER_SIZE]
+            return {"reason": refusal.reason, "detail": str(refusal), "discarded": head}
+        return None
+
     def pop(self):
-        """Return the next complete decoded message, or None if more bytes are needed."""
+        """Return the next complete decoded message, or None if more bytes are needed.
+
+        Raises the typed header refusal of the buffered head and keeps it buffered; call
+        :meth:`resync` to move past a head the codec will not accept.
+        """
         if len(self._buffer) < HEADER_SIZE:
             return None
         header = parse_header(bytes(self._buffer[:HEADER_SIZE]),
@@ -499,8 +577,9 @@ class DoipConnection:
                 "TARGET_TABLE", f"allowed_targets is {allowed_targets!r}: expected a non-empty "
                 "set of uint16 addresses")
         self.allowed_targets = frozenset(allowed_targets)
-        require(transport in ("tcp", "udp"), "TRANSPORT_KIND",
-                f"transport {transport!r}: expected 'tcp' or 'udp'")
+        require(transport in TRANSPORT_KINDS, "TRANSPORT_KIND",
+                f"transport {transport!r}: expected "
+                + " or ".join(repr(kind) for kind in TRANSPORT_KINDS))
         self.transport = transport
         for name, value in (("alive_check_seconds", alive_check_seconds),
                             ("ack_timeout_seconds", ack_timeout_seconds)):
@@ -543,15 +622,29 @@ class DoipConnection:
     def handle(self, message, now=None):
         """Advance the state machine on one decoded message dict; return a record.
 
-        A record always carries ``kind``, the triggering ``payload_type`` and the
-        timeout data snapshot. Policy violations raise :class:`DoipRefusal` with the
-        named token rather than mutating state.
+        ``MESSAGE_SHAPE`` is the whole entry law: the argument must be a dict, carry an int
+        ``payload_type`` this codec knows, and carry every field this payload type's branch
+        dereferences (``HANDLE_REQUIRED_FIELDS``). A dict that fails any part of it is refused
+        here with the offending field named, so no branch below can die with a bare
+        ``KeyError``. A record always carries ``kind``, the triggering ``payload_type`` and the
+        timeout data snapshot. Policy violations raise :class:`DoipRefusal` with the named
+        token rather than mutating state.
         """
         now = self.now() if now is None else now
-        require(type(message) is dict and type(message.get("payload_type")) is int,
-                "MESSAGE_SHAPE", f"handle received {type(message).__name__}: expected a decoded message dict")
-        payload_type = message["payload_type"]
-        name = TYPE_SHAPES[payload_type][0]
+        require(type(message) is dict, "MESSAGE_SHAPE",
+                f"handle received {type(message).__name__}: expected a decoded message dict")
+        payload_type = message.get("payload_type")
+        require(type(payload_type) is int, "MESSAGE_SHAPE",
+                f"handle received a dict whose 'payload_type' is {type(payload_type).__name__}: "
+                "expected a decoded message dict with an int payload type")
+        shape = TYPE_SHAPES.get(payload_type)
+        name = "unknown" if shape is None else shape[0]
+        missing = [field for field in HANDLE_REQUIRED_FIELDS.get(payload_type, ())
+                   if field not in message]
+        require(not missing, "MESSAGE_SHAPE",
+                f"{name} message 0x{payload_type:04X} carries no "
+                f"{', '.join(missing)}: expected a decoded message dict with "
+                f"{', '.join(HANDLE_REQUIRED_FIELDS.get(payload_type, ()))} for this payload type")
         if payload_type in (TYPE_ANNOUNCEMENT_REQUEST, TYPE_IDENTIFICATION_REQUEST):
             reply = message_vehicle_announcement(self.vin, self.gt, self.entity_address)
             record = {"kind": "announcement_response", "trigger": name, "now": now,
@@ -597,8 +690,12 @@ class DoipConnection:
             record = {"kind": "error_observed", "trigger": name, "now": now,
                       "error_code_name": message["error_code_name"],
                       "initiating_address": message["initiating_address"]}
-        else:  # pragma: no cover - decode_message admits only TYPE_SHAPES keys
-            self._refuse("UNKNOWN_PAYLOAD_TYPE", f"0x{payload_type:04X}", now)
+        else:  # live: a caller-supplied type outside TYPE_SHAPES, and 0x0006, have no branch
+            self._refuse("UNKNOWN_PAYLOAD_TYPE",
+                         f"handle received payload type 0x{payload_type:04X}"
+                         + ("" if shape is None else f" ({name})")
+                         + f": this state machine has no branch for it; expected one of "
+                           f"{sorted(set(TYPE_SHAPES) - {TYPE_ACTIVATION_RESPONSE})}", now)
         self.log.append({"kind": record["kind"], "payload_type": payload_type, "now": now})
         record["status"] = self.status(now)
         return record
@@ -703,9 +800,8 @@ class DoipConnection:
 
 
 def _word_value(value, label):
-    require(type(value) is int and 0 <= value <= 0xFFFF, "ADDRESS_RANGE",
-            f"{label} is {value!r}: invalid uint16 address; expected an int in 0..65535")
-    return value
+    """uint16 law, returning the int: the same :func:`_check_uint16` as the packing side."""
+    return _check_uint16(value, label, "constructor argument")
 
 
 def edition6_key(row):

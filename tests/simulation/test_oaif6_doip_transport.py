@@ -9,10 +9,12 @@ VINs, GTs, addresses and OEM bytes in this file are synthetic test values named 
 """
 from __future__ import annotations
 
+import inspect
 import socket
 import unittest
 
 from engineering.integration.oaif.edition6_interop_ledger import load_ledger
+from engineering.simulation import oaif6_doip_transport as doip
 from engineering.simulation.oaif6_doip_transport import (
     DoipConnection,
     DoipRefusal,
@@ -683,6 +685,313 @@ class TestKeyingGuardLaws(unittest.TestCase):
         self.assertEqual(refusal.reason, "KEY_PAYLOAD_TYPE")
         self.assertIn("alive_check_request", str(refusal))
         self.assertIn("diagnostic message", str(refusal))
+
+
+# --- wave-C lane doip: repairs to the law itself -------------------------------------------
+# findings/wave-b-doip.md:133-171 reported six defects in the guards rather than in the tokens.
+# Every method below was run against the unfixed `src/` first; the measured failure line is in
+# findings/wave-c-doip.md. No wave-B machine token was renamed or repurposed, none of the 15
+# wave-B pinned tokens lost its method, and the four `...Laws` classes above still pass as written.
+
+#: One refused head per header-level token: (token, 8 wire bytes). `parse_header` is the single
+#: law these trip, and `DoipStreamReader.pop` reads it through the same route.
+REFUSED_HEADS = (
+    ("PAYLOAD_TOO_LARGE", bytes.fromhex("02fd000500010000")),
+    ("VERSION_MISMATCH", bytes.fromhex("03fc000100000000")),
+    ("HEADER_INVERSE_MISMATCH", bytes.fromhex("02fe000100000000")),
+    ("UNKNOWN_PAYLOAD_TYPE", bytes.fromhex("02fd123400000000")),
+)
+
+
+class TestHandleShapeLawIsDeep(unittest.TestCase):
+    """Defect 1: MESSAGE_SHAPE must own the per-branch fields; the branch body must not `KeyError`.
+
+    The old guard asserted only `type(message) is dict` plus an int `payload_type`, so a dict with
+    a legal payload type but the branch's fields missing escaped the guard and died with an untyped
+    `KeyError` from the field dereference. The repair moves that law into the guard and names the
+    missing field, so the refusal is typed and locatable.
+    """
+
+    def activated(self):
+        connection = make_connection()
+        activate(connection, now=100.0)
+        return connection
+
+    def test_alive_check_request_without_address_is_a_typed_refusal(self):
+        refusal = refusal_reason(
+            lambda: self.activated().handle({"payload_type": 0x0007}, now=200.0))
+        self.assertEqual(refusal.reason, "MESSAGE_SHAPE")
+        self.assertIn("address", str(refusal))
+        self.assertIn("alive_check_request", str(refusal))
+        self.assertIn("0x0007", str(refusal))
+
+    def test_error_message_without_context_names_both_missing_fields(self):
+        refusal = refusal_reason(
+            lambda: self.activated().handle({"payload_type": 0x0009}, now=200.0))
+        self.assertEqual(refusal.reason, "MESSAGE_SHAPE")
+        self.assertIn("error_code_name", str(refusal))
+        self.assertIn("initiating_address", str(refusal))
+
+    def test_diagnostic_message_without_user_data_names_the_field(self):
+        partial = decode_message(
+            message_diagnostic(TESTER_ADDRESS, ECU_TARGET, OPAQUE_USER_DATA, False))
+        del partial["user_data"]
+        refusal = refusal_reason(lambda: self.activated().handle(partial, now=200.0))
+        self.assertEqual(refusal.reason, "MESSAGE_SHAPE")
+        self.assertIn("user_data", str(refusal))
+        self.assertIn("0x0003", str(refusal))
+
+    def test_announcement_without_gt_names_the_field(self):
+        partial = decode_message(
+            message_vehicle_announcement(SYNTHETIC_VIN, SYNTHETIC_GT, ENTITY_ADDRESS))
+        del partial["gt"]
+        refusal = refusal_reason(lambda: self.activated().handle(partial, now=200.0))
+        self.assertEqual(refusal.reason, "MESSAGE_SHAPE")
+        self.assertIn("gt", str(refusal))
+        self.assertIn("vehicle_announcement", str(refusal))
+
+    def test_activation_request_without_tester_address_names_the_field(self):
+        partial = decode_message(
+            message_activation_request(0x00, TESTER_ADDRESS, b"\x11\x22\x33\x44"))
+        del partial["tester_address"]
+        refusal = refusal_reason(lambda: self.activated().handle(partial, now=200.0))
+        self.assertEqual(refusal.reason, "MESSAGE_SHAPE")
+        self.assertIn("tester_address", str(refusal))
+
+    def test_ack_leg_without_source_address_names_the_field(self):
+        partial = decode_message(message_diagnostic_ack(TESTER_ADDRESS, ENTITY_ADDRESS, 0x00))
+        del partial["source_address"]
+        refusal = refusal_reason(lambda: self.activated().handle(partial, now=200.0))
+        self.assertEqual(refusal.reason, "MESSAGE_SHAPE")
+        self.assertIn("source_address", str(refusal))
+
+    def test_the_guard_still_refuses_a_dict_without_an_int_payload_type(self):
+        for message in ({}, {"payload_type": "0x0007"}, {"payload_type": None}):
+            with self.subTest(message=message):
+                refusal = refusal_reason(
+                    lambda message=message: self.activated().handle(message, now=200.0))
+                self.assertEqual(refusal.reason, "MESSAGE_SHAPE")
+                self.assertIn("decoded message dict", str(refusal))
+
+    def test_an_unknown_payload_type_is_a_typed_refusal_not_a_keyerror(self):
+        connection = self.activated()
+        refusal = refusal_reason(lambda: connection.handle({"payload_type": 0x1234}, now=200.0))
+        self.assertEqual(refusal.reason, "UNKNOWN_PAYLOAD_TYPE")
+        self.assertIn("0x1234", str(refusal))
+        self.assertEqual(connection.log[-1]["reason"], "UNKNOWN_PAYLOAD_TYPE")
+
+    def test_an_unhandled_known_type_still_reaches_the_dispatch_refusal(self):
+        connection = self.activated()
+        decoded = decode_message(
+            message_activation_response(ENTITY_ADDRESS, TESTER_ADDRESS, 0x00, 0x10))
+        self.assertEqual(decoded["payload_type"], 0x0006)
+        refusal = refusal_reason(lambda: connection.handle(decoded, now=200.0))
+        self.assertEqual(refusal.reason, "UNKNOWN_PAYLOAD_TYPE")
+        self.assertIn("0x0006", str(refusal))
+
+    def test_the_field_law_covers_every_payload_type_the_codec_owns(self):
+        self.assertEqual(sorted(doip.HANDLE_REQUIRED_FIELDS), sorted(TYPE_SHAPES))
+
+    def test_a_decoded_message_of_every_type_still_passes_the_shape_guard(self):
+        """The guard got deeper, not narrower: nothing `decode_message` emits may be refused by it."""
+        samples = {
+            0x0000: message_announcement_request(),
+            0x0001: message_identification_request(),
+            0x0002: message_vehicle_announcement(SYNTHETIC_VIN, SYNTHETIC_GT, ENTITY_ADDRESS),
+            0x0003: message_diagnostic(TESTER_ADDRESS, ECU_TARGET, OPAQUE_USER_DATA, True),
+            0x0004: message_diagnostic_ack(TESTER_ADDRESS, ENTITY_ADDRESS),
+            0x0005: message_activation_request(0x00, TESTER_ADDRESS, b"\xab\xcd\xef\x01"),
+            0x0006: message_activation_response(ENTITY_ADDRESS, TESTER_ADDRESS, 0x00, 0x10),
+            0x0007: message_alive_check_request(TESTER_ADDRESS),
+            0x0008: message_alive_check_response(ENTITY_ADDRESS),
+            0x0009: message_error(0x00),
+            0x4001: message_diagnostic_positive_ack(TESTER_ADDRESS, ENTITY_ADDRESS),
+            0x4004: message_diagnostic_negative_ack(TESTER_ADDRESS, ENTITY_ADDRESS, 0x01),
+        }
+        self.assertEqual(sorted(samples), sorted(TYPE_SHAPES))
+        for payload_type, raw in sorted(samples.items()):
+            connection = self.activated()
+            with self.subTest(payload_type=hex(payload_type)):
+                try:
+                    record = connection.handle(decode_message(raw), now=200.0)
+                except DoipRefusal as refusal:   # a policy refusal is fine here ...
+                    self.assertNotEqual(refusal.reason, "MESSAGE_SHAPE",
+                                        "the shape guard now refuses what decode_message produces: "
+                                        + str(refusal))
+                    continue
+                self.assertIn("kind", record)   # ... and the branch still produced a record
+
+
+class TestStreamReaderResyncLaw(unittest.TestCase):
+    """Defect 2: one refused header must not wedge the stream for the reader's whole life.
+
+    `pop` refuses a bad header without consuming it, which is what makes the refusal locatable,
+    but with no recovery route the same refusal repeats on every later `pop`/`pop_all` and the
+    valid frames behind it are never delivered. The repair is the documented `resync()` route:
+    typed refusal preserved, refused bytes handed back, buffered frames kept.
+    """
+
+    def test_a_refused_header_is_recoverable_and_the_next_frame_still_arrives(self):
+        reader = DoipStreamReader()
+        reader.feed(bytes.fromhex("02fd000500010000") + message_identification_request())
+        self.assertEqual(reader.pending_bytes(), 16)
+        refusal = refusal_reason(reader.pop)
+        self.assertEqual(refusal.reason, "PAYLOAD_TOO_LARGE")
+        self.assertIn("declared payload length 65536", str(refusal))
+        dropped = reader.resync()
+        self.assertEqual(dropped["reason"], "PAYLOAD_TOO_LARGE")
+        self.assertEqual(dropped["discarded"], bytes.fromhex("02fd000500010000"))
+        self.assertEqual(reader.pending_bytes(), 8)
+        message = reader.pop()
+        self.assertEqual(message["payload_type"], 0x0001)
+        self.assertEqual(reader.pending_bytes(), 0)
+
+    def test_every_header_refusal_has_the_same_recovery_route(self):
+        for token, head in REFUSED_HEADS:
+            with self.subTest(token=token):
+                reader = DoipStreamReader()
+                reader.feed(head + message_identification_request())
+                refusal = refusal_reason(reader.pop)
+                self.assertEqual(refusal.reason, token)
+                dropped = reader.resync()
+                self.assertEqual(dropped["reason"], token)
+                self.assertEqual(dropped["discarded"], head)
+                self.assertEqual([m["payload_type"] for m in reader.pop_all()], [0x0001])
+
+    def test_successive_refused_headers_clear_one_per_resync(self):
+        reader = DoipStreamReader()
+        first, second = REFUSED_HEADS[0][1], REFUSED_HEADS[2][1]
+        reader.feed(first + second + message_identification_request())
+        self.assertEqual(refusal_reason(reader.pop).reason, REFUSED_HEADS[0][0])
+        self.assertEqual(refusal_reason(reader.pop).reason, REFUSED_HEADS[0][0])  # nothing consumed yet
+        self.assertEqual(reader.resync()["reason"], REFUSED_HEADS[0][0])
+        self.assertEqual(refusal_reason(reader.pop).reason, REFUSED_HEADS[2][0])
+        self.assertEqual(reader.resync()["reason"], REFUSED_HEADS[2][0])
+        self.assertEqual([m["payload_type"] for m in reader.pop_all()], [0x0001])
+        self.assertEqual(reader.pending_bytes(), 0)
+
+    def test_resync_never_consumes_a_legal_frame(self):
+        reader = DoipStreamReader()
+        self.assertIsNone(reader.resync())                      # empty
+        reader.feed(b"\x02\xfd\x00")                            # short of a header
+        self.assertIsNone(reader.resync())
+        self.assertEqual(reader.pending_bytes(), 3)
+        reader.feed(b"\x01\x00\x00\x00\x00")
+        self.assertIsNone(reader.resync())                      # legal header: nothing to recover
+        self.assertEqual(reader.pending_bytes(), 8)
+        self.assertEqual(reader.pop()["payload_type"], 0x0001)
+
+    def test_a_payload_level_refusal_does_not_need_resync(self):
+        """A refused *payload* is already consumed by `pop`; only header refusals can wedge."""
+        reader = DoipStreamReader()
+        malformed = (b"\x02\xfd\x00\x02\x00\x00\x00\x16" + b"lowercasevin12345"
+                     + b"\x00\x01\x02" + b"\x00\x28")
+        reader.feed(malformed + message_identification_request())
+        refusal = refusal_reason(reader.pop)
+        self.assertEqual(refusal.reason, "VIN_SHAPE")
+        self.assertEqual(reader.pending_bytes(), 8)
+        self.assertEqual(reader.pop()["payload_type"], 0x0001)
+
+
+class TestFeedBoundLaw(unittest.TestCase):
+    """Defect 3: the buffer bound is a precondition, not a post-commit complaint."""
+
+    def test_a_refused_feed_leaves_the_reader_exactly_as_it_was(self):
+        reader = DoipStreamReader(max_buffer=12)
+        reader.feed(message_identification_request())
+        self.assertEqual(reader.pending_bytes(), 8)
+        refusal = refusal_reason(lambda: reader.feed(message_identification_request()))
+        self.assertEqual(refusal.reason, "BUFFER_OVERFLOW")
+        self.assertIn("buffered 16 bytes", str(refusal))
+        self.assertIn("bound 12", str(refusal))
+        self.assertEqual(reader.pending_bytes(), 8)
+        self.assertLessEqual(reader.pending_bytes(), 12)
+        self.assertEqual(reader.pop()["payload_type"], 0x0001)
+        reader.feed(message_identification_request())           # the reader stays usable
+        self.assertEqual(reader.pending_bytes(), 8)
+
+    def test_a_refused_empty_feed_also_changed_nothing(self):
+        reader = DoipStreamReader(max_buffer=3)
+        refusal = refusal_reason(lambda: reader.feed(b""))
+        self.assertEqual(refusal.reason, "FEED_EMPTY")
+        self.assertEqual(reader.pending_bytes(), 0)
+
+
+class TestBoundWordingLaw(unittest.TestCase):
+    """Defect 4: `MAX_PAYLOAD` is this codec's own bound; the header length field is a real uint32."""
+
+    def test_encoder_refusal_does_not_misname_the_wire_field_bound(self):
+        refusal = refusal_reason(lambda: build_header(0x0005, 65536))
+        self.assertEqual(refusal.reason, "PAYLOAD_TOO_LARGE")
+        text = str(refusal)
+        self.assertIn("65536", text)
+        self.assertIn("65535", text)
+        self.assertNotIn("uint32 bound", text)
+        self.assertIn("codec bound", text)
+
+    def test_the_wire_can_carry_the_refused_value(self):
+        """The claim the old wording implied — 65536 is unwireable — is measurably false."""
+        packed = doip.HEADER.pack(PROTOCOL_VERSION, PROTOCOL_VERSION ^ doip.VERSION_MASK,
+                                  0x0005, 65536)
+        self.assertEqual(doip.HEADER.unpack(packed)[3], 65536)
+
+    def test_encoder_and_decoder_name_the_same_bound_the_same_way(self):
+        encoder = str(refusal_reason(lambda: build_header(0x0005, doip.MAX_PAYLOAD + 1)))
+        decoder = str(refusal_reason(
+            lambda: parse_header(bytes.fromhex("02fd000500010000"))))
+        for text in (encoder, decoder):
+            self.assertIn("codec bound", text)
+            self.assertIn("65535", text)
+
+
+class TestSingleAddressRangeLaw(unittest.TestCase):
+    """Defect 5: one `ADDRESS_RANGE` law, two call sites that stay tellingly different."""
+
+    MAX_ADDRESS = 0x10000
+
+    def encoder_site(self):
+        return refusal_reason(
+            lambda: message_activation_request(0x00, self.MAX_ADDRESS, b"\x11\x22\x33\x44"))
+
+    def constructor_site(self):
+        return refusal_reason(lambda: connection_with(entity_address=self.MAX_ADDRESS))
+
+    def test_both_sites_still_refuse_the_pinned_token(self):
+        self.assertEqual(self.encoder_site().reason, "ADDRESS_RANGE")
+        self.assertEqual(self.constructor_site().reason, "ADDRESS_RANGE")
+
+    def test_the_two_sites_are_distinguishable_so_a_swap_is_caught(self):
+        encoder = str(self.encoder_site())
+        constructor = str(self.constructor_site())
+        self.assertIn("tester_address", encoder)
+        self.assertIn("entity_address", constructor)
+        self.assertIn("payload word", encoder)
+        self.assertNotIn("payload word", constructor)
+        self.assertIn("constructor argument", constructor)
+        self.assertNotIn("constructor argument", encoder)
+
+    def test_the_address_range_refusal_text_is_written_once_in_the_module(self):
+        source = inspect.getsource(doip)
+        sites = [line.strip() for line in source.splitlines() if '"ADDRESS_RANGE"' in line]
+        self.assertEqual(len(sites), 1,
+                         "the ADDRESS_RANGE law is duplicated again: " + " | ".join(sites))
+
+
+class TestTransportKindTable(unittest.TestCase):
+    """Defect 6: the accepted spellings get a named table — and only that; the refused set is unchanged."""
+
+    def test_the_module_names_the_accepted_transport_kinds(self):
+        self.assertEqual(tuple(doip.TRANSPORT_KINDS), ("tcp", "udp"))
+
+    def test_the_guard_still_admits_exactly_the_two_lower_case_kinds(self):
+        for transport in ("tcp", "udp"):
+            self.assertEqual(connection_with(transport=transport).transport, transport)
+        for transport in ("TCP", "Udp", "serial", "udp ", "can", "", None, 0, ["tcp"]):
+            with self.subTest(transport=transport):
+                refusal = refusal_reason(
+                    lambda transport=transport: connection_with(transport=transport))
+                self.assertEqual(refusal.reason, "TRANSPORT_KIND")
+                self.assertIn("'tcp' or 'udp'", str(refusal))
 
 
 if __name__ == "__main__":
