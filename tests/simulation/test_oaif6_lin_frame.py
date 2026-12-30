@@ -16,8 +16,10 @@ from engineering.integration.oaif.edition6_interop_ledger import (
 from engineering.platform import automotive_binding
 from engineering.simulation import lin as legacy_lin
 from engineering.simulation import oaif6_lin_frame as model
-from engineering.simulation.oaif6_lin_frame import (
-    decode_projection, encode_projection, round_trip, run_schedule, tuple_row)
+from engineering.simulation import oaif6_lin_projection as projection_model
+from engineering.simulation.oaif6_lin_frame import run_schedule, tuple_row
+from engineering.simulation.oaif6_lin_projection import (
+    decode_projection, encode_projection, round_trip)
 
 ROW_ID = "E6I-04-LIN"
 
@@ -498,7 +500,7 @@ class EditionSixTupleTests(unittest.TestCase):
             self.assertEqual(catalogue[key], self.row[key], f"catalogue versus ledger {key}")
 
     def test_projection_round_trip_preserves_meaning_unit_type_and_quality(self):
-        result = model.round_trip(self.tuple_, 0x1234, checksum_mode="enhanced", data_length=2)
+        result = projection_model.round_trip(self.tuple_, 0x1234, checksum_mode="enhanced", data_length=2)
         encoded, decoded = result["encoded"], result["decoded"]
         self.assertEqual(encoded["frame_hex"], "5511341257")
         self.assertEqual(encoded["protected_identifier"], "0x11")
@@ -515,29 +517,29 @@ class EditionSixTupleTests(unittest.TestCase):
         self.assertEqual(encoded["acceptance"], "NOT RUN")
 
     def test_projection_under_both_checksum_laws(self):
-        classic = model.encode_projection(self.tuple_, 0x1234, checksum_mode="classic",
+        classic = projection_model.encode_projection(self.tuple_, 0x1234, checksum_mode="classic",
                                          data_length=2)
         self.assertEqual(classic["frame_hex"], "5511341246")
-        back = model.decode_projection(self.tuple_, bytes.fromhex(classic["frame_hex"]),
+        back = projection_model.decode_projection(self.tuple_, bytes.fromhex(classic["frame_hex"]),
                                       checksum_mode="classic", data_length=2)
         self.assertEqual(back["value"], 0x1234)
 
     def test_classic_projection_refuses_enhanced_reception(self):
-        frame = bytes.fromhex(model.encode_projection(self.tuple_, 0x1234,
+        frame = bytes.fromhex(projection_model.encode_projection(self.tuple_, 0x1234,
                                                      checksum_mode="classic",
                                                      data_length=2)["frame_hex"])
-        self.assertEqual(refusal_token(lambda: model.decode_projection(
+        self.assertEqual(refusal_token(lambda: projection_model.decode_projection(
             self.tuple_, frame, checksum_mode="enhanced", data_length=2)),
             "CHECKSUM_TYPE_REFUSED")
 
     def test_truncated_projection_refuses(self):
-        frame = bytes.fromhex(model.encode_projection(self.tuple_, 0x1234,
+        frame = bytes.fromhex(projection_model.encode_projection(self.tuple_, 0x1234,
                                                      checksum_mode="enhanced",
                                                      data_length=2)["frame_hex"])
-        self.assertEqual(refusal_token(lambda: model.decode_projection(
+        self.assertEqual(refusal_token(lambda: projection_model.decode_projection(
             self.tuple_, frame[:-1], checksum_mode="enhanced", data_length=2)),
             "FRAME_TRUNCATED")
-        self.assertEqual(refusal_token(lambda: model.decode_projection(
+        self.assertEqual(refusal_token(lambda: projection_model.decode_projection(
             self.tuple_, frame, checksum_mode="enhanced", data_length=3)), "FRAME_TRUNCATED")
 
     def test_signal_derived_from_the_tuple_is_little_endian_unsigned(self):
@@ -583,20 +585,20 @@ class EditionSixTupleTests(unittest.TestCase):
         self.assertEqual(refusal_token(lambda: model.tuple_row(unwhole)), "TUPLE_FIELD_MISSING")
 
     def test_unit_and_quality_and_meaning_mismatches_refuse(self):
-        self.assertEqual(refusal_token(lambda: model.encode_projection(
+        self.assertEqual(refusal_token(lambda: projection_model.encode_projection(
             self.tuple_, 1, checksum_mode="classic", data_length=2, unit="km/h")),
             "UNIT_MISMATCH")
         for quality in model.NON_PROJECTABLE_QUALITIES:
-            self.assertEqual(refusal_token(lambda quality=quality: model.encode_projection(
+            self.assertEqual(refusal_token(lambda quality=quality: projection_model.encode_projection(
                 self.tuple_, 1, checksum_mode="classic", data_length=2, quality=quality)),
                 "QUALITY_NOT_PROJECTABLE")
-        self.assertEqual(refusal_token(lambda: model.encode_projection(
+        self.assertEqual(refusal_token(lambda: projection_model.encode_projection(
             self.tuple_, 1, checksum_mode="classic", data_length=2, meaning="actuator")),
             "MEANING_MISMATCH")
-        self.assertEqual(refusal_token(lambda: model.encode_projection(
+        self.assertEqual(refusal_token(lambda: projection_model.encode_projection(
             self.tuple_, 1 << 16, checksum_mode="classic", data_length=2)),
             "SIGNAL_VALUE_OUT_OF_RANGE")
-        self.assertEqual(refusal_token(lambda: model.encode_projection(
+        self.assertEqual(refusal_token(lambda: projection_model.encode_projection(
             self.tuple_, 1, checksum_mode="classic", data_length=1)), "SIGNAL_OUT_OF_FRAME")
 
     def test_row_unit_other_than_one_must_not_be_silently_scaled(self):
@@ -607,12 +609,25 @@ class EditionSixTupleTests(unittest.TestCase):
         carried = model.signal_from_tuple(tuple_)
         self.assertEqual((carried.unit, carried.factor), ("km/h", Decimal(1)))
 
-    def test_the_cited_symbols_are_the_ones_this_module_exports(self):
-        # The ledger cites round_trip for this row, so the names are imported directly and
-        # called by name here rather than only reached through the module alias.
-        self.assertIs(round_trip, model.round_trip)
-        self.assertIs(encode_projection, model.encode_projection)
-        self.assertIs(decode_projection, model.decode_projection)
+    def test_the_cited_symbols_are_the_ones_the_two_layers_export(self):
+        """Each half of the LIN model exports its own names, and only its own.
+
+        The projection layer was split out of the frame module on 2026-12-30 under the module-size
+        law, so this case now pins the seam as well as the objects: the three projection names are the
+        ones `oaif6_lin_projection` exports, `tuple_row` and `run_schedule` stay on
+        `oaif6_lin_frame`, and the frame module neither defines nor re-exports the moved names. A
+        reader who reaches for `oaif6_lin_frame.round_trip` gets an AttributeError instead of a
+        silently duplicated entry point, which is what keeps one import path per law.
+        """
+        for name in ("round_trip", "encode_projection", "decode_projection"):
+            self.assertIs(getattr(projection_model, name),
+                          {"round_trip": round_trip, "encode_projection": encode_projection,
+                           "decode_projection": decode_projection}[name],
+                          f"{name} is not exported by engineering.simulation.oaif6_lin_projection")
+            self.assertIn(name, projection_model.__all__, f"{name} missing from the projection __all__")
+            self.assertFalse(hasattr(model, name),
+                             f"oaif6_lin_frame still exposes {name}; the seam is one module per layer")
+            self.assertNotIn(name, model.__all__, f"oaif6_lin_frame.__all__ still names {name}")
         self.assertIs(tuple_row, model.tuple_row)
         self.assertIs(run_schedule, model.run_schedule)
         crossing = tuple_row(self.row)
@@ -679,7 +694,7 @@ class NamingReconciliationTests(unittest.TestCase):
         self.assertEqual(report["bit_numbering"], model.BIT_NUMBERING_ZARC)
         self.assertEqual(report["byte_order"], model.LIN_BIT_ORDER)
         self.assertEqual(report["payload_hex"], "3412")
-        projection = model.encode_projection(model.tuple_row(ledger_row(ROW_ID)), 0x1234,
+        projection = projection_model.encode_projection(model.tuple_row(ledger_row(ROW_ID)), 0x1234,
                                             checksum_mode="enhanced", data_length=2)
         self.assertEqual(projection["payload_hex"], report["payload_hex"])
         self.assertEqual(projection["bit_numbering"], report["bit_numbering"])
