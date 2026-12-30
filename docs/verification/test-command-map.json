@@ -510,6 +510,11 @@
       "specialized": 1,
       "suites": 1
     },
+    "tests/test_docs_citation_integrity.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_duplicate_key_rejector_ledger.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -3886,6 +3891,9 @@
       ".github/scripts/full-python-campaign.sh (unittest-discover)",
       ".github/workflows/verify-distribution-packaging.yml (module)"
     ],
+    "tests/test_docs_citation_integrity.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_duplicate_key_rejector_ledger.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -4480,11 +4488,11 @@
   "totals": {
     "ci_source_files": 139,
     "discovery_rules": 56,
-    "suites": 713,
-    "suites_only_in_aggregate_campaign": 295,
-    "suites_under_tests": 663,
+    "suites": 714,
+    "suites_only_in_aggregate_campaign": 296,
+    "suites_under_tests": 664,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 315
+    "suites_with_one_executor": 316
   },
   "uncovered_unexempt": []
 }
