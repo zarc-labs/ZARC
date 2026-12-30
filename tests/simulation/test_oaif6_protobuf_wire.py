@@ -10,20 +10,25 @@ reader), which is the ceiling ``SHARED.md`` puts on an in-process encode.
 import struct
 import unittest
 from decimal import Decimal
+from unittest import mock
 
+import engineering.simulation.oaif6_protobuf_wire as wire_module
 from engineering.integration.oaif.edition6_interop_ledger import (
     InteropRefusal, conversion_factor, require_admitted,
 )
 from engineering.simulation.oaif6_protobuf_wire import (
-    MAX_FIELD_NUMBER, WIRE_LENGTH_DELIMITED, WIRE_VARINT, DecodedMessage, Field, MessageSchema,
-    UnknownField, WireRefusal, _decode_element, decode_fixed_scalar, decode_message, decode_tag,
-    decode_varint, decode_zigzag, edition6_protobuf_exchange, encode_message, encode_tag,
-    encode_varint, encode_zigzag, ledger_protobuf_row, protobuf_schema_for, reencode_message,
+    FIXED_SPECS, MAX_FIELD_NUMBER, MAX_SCHEMA_DEPTH, WIRE_LENGTH_DELIMITED, WIRE_VARINT,
+    DecodedMessage, Field, MessageSchema, UnknownField, WireRefusal, _decode_element,
+    decode_fixed_scalar, decode_message, decode_tag, decode_varint, decode_zigzag,
+    edition6_protobuf_exchange, encode_message, encode_tag, encode_varint, encode_zigzag,
+    ledger_protobuf_row, packed_span, protobuf_schema_for, reencode_message, schema_depth,
     schema_from_table, encode_dropping_unknown, validate_field_number,
 )
 
 UINT32 = schema_from_table("u", [("v", 1, "uint32")])
 STRING = schema_from_table("s", [("v", 2, "string")])
+FLOAT = schema_from_table("f", [("v", 1, "float")])
+TWO = schema_from_table("two", [("a", 1, "uint32"), ("b", 2, "uint32")])
 #: The row shape ``protobuf_schema_for`` accepts, written here so a selector-only guard test proves
 #: which field it is the selector law that fires and not the key or datatype law ahead of it.
 PRO_ROW = {"target": "Protobuf", "edition": "Edition 6", "selector": "123", "member": "field",
@@ -499,9 +504,12 @@ class OAIF6ProtobufWireTests(unittest.TestCase):
         inner = schema_from_table("Loop", [("a", 1, "uint32")])
         error = self.assert_refusal_names("SCHEMA_SELF_REFERENCE", ["'kid'", "Loop"], schema_from_table,
                                           "Loop", [("kid", 1, "message", {"message": inner})])
-        self.assertEqual(error.expectation, "a finite nesting depth")
-        # A differently-named nested schema is admitted, so the law is a name check and not a depth
-        # count: it bounds the transcription, which is what these Python tables are.
+        # Retargeted in wave C: the expectation used to read "a finite nesting depth", which is not what
+        # this predicate decides. The depth law is measured now, under its own token
+        # SCHEMA_NESTING_DEPTH, and this one says only what it checks.
+        self.assertEqual(error.expectation, "a nested schema that is not the schema being built")
+        # A differently-named nested schema is admitted, so this limb stays a name check; the bound on
+        # how many such levels a table may stack is the depth guard's job, not this one's.
         leaf = schema_from_table("Leaf", [("a", 1, "uint32")])
         self.assertEqual(schema_from_table("Loop", [("kid", 1, "message", {"message": leaf})])
                          .fields[0].schema.name, "Leaf")
@@ -530,6 +538,120 @@ class OAIF6ProtobufWireTests(unittest.TestCase):
         self.assertEqual(protobuf_schema_for(PRO_ROW).fields[0].number, 123)
         self.assertEqual(protobuf_schema_for(dict(PRO_ROW, selector=str(MAX_FIELD_NUMBER)))
                          .fields[0].number, MAX_FIELD_NUMBER)
+
+    # ------------------------------------------------------- wave C: element spans are two derivations
+
+    def test_bounded_decode_refuses_a_varint_reaching_past_the_callers_bound(self):
+        # ``08 96 01`` is field 1 with the varint 150, which occupies offsets 1..3. A bound of 2 is the
+        # caller's own claim about where the field must end, so the extent no longer comes from
+        # packed_span/decode_varint: the re-decode inside the element helper is a second oracle and the
+        # two disagree here, which is the case the guard at oaif6_protobuf_wire.py:604 exists to name.
+        raw = b"\x08\x96\x01"
+        self.assertEqual(decode_message(UINT32, raw, bound=3).values["v"], 150)
+        error = self.assert_refusal_names("FIELD_LENGTH_MISMATCH", ["'v'", "ends at 3", "runs to 2"],
+                                          decode_message, UINT32, raw, bound=2)
+        self.assertEqual(error.expectation, "exactly one varint per varint-wire field")
+
+    def test_bounded_decode_refuses_a_fixed_element_the_callers_bound_cuts(self):
+        # ``0d`` is field 1 on wire type 5 (fixed32), then four octets. With bound 4 the caller's frame
+        # hands the helper three octets for a width that declares four, so FIXED_WIDTH is reached from
+        # the codec and not only by calling decode_fixed_scalar directly.
+        raw = b"\x0d\x00\x00\xc0\x42"
+        self.assertEqual(decode_message(FLOAT, raw, bound=5).values["v"], 96.0)
+        error = self.assert_refusal_names("FIXED_WIDTH", ["float", "3 octets"], decode_message,
+                                          FLOAT, raw, bound=4)
+        self.assertEqual(error.expectation, "exactly 4 octets")
+
+    def test_bounded_decode_refuses_a_length_delimited_field_crossing_the_bound(self):
+        # ``12 02 61 62`` is field 2 (string) declaring two octets. A bound of 3 says the caller only
+        # trusts one payload octet, and a short body cannot be decoded as if it were the whole value:
+        # for a string, bytes or nested message the framing itself is what disagrees.
+        raw = b"\x12\x02ab"
+        self.assertEqual(decode_message(STRING, raw, bound=4).values["v"], "ab")
+        self.assert_refusal_names("FIELD_CROSSES_BOUND", ["'v'", "runs to 4", "bound 3"],
+                                  decode_message, STRING, raw, bound=3)
+
+    def test_bounded_decode_keeps_the_fields_inside_the_bound_and_reports_where_it_stopped(self):
+        # The forward-compat limb of the same law: ``08 64`` is field 1 with 100, ``10 2d`` is field 2
+        # with 45. A bound of 2 stops after the first whole field, so the caller learns the consumed
+        # extent instead of being handed a half-read message.
+        raw = b"\x08\x64\x10\x2d"
+        stopped = decode_message(TWO, raw, bound=2)
+        self.assertEqual(dict(stopped.values), {"a": 100})
+        self.assertEqual(stopped.consumed, 2)
+        whole = decode_message(TWO, raw, bound=4)
+        self.assertEqual(dict(whole.values), {"a": 100, "b": 45})
+        self.assertEqual(whole.consumed, 4)
+        # An unbounded decode still reads the entire buffer, which is the behaviour wave B pinned.
+        self.assertEqual(dict(decode_message(TWO, raw).values), {"a": 100, "b": 45})
+
+    def test_bounded_decode_refuses_a_bound_that_is_not_a_buffer_offset(self):
+        # A bound past the buffer is a caller that miscounted its own frame; refusing is the only answer
+        # that does not silently decode less than it asked for.
+        raw = b"\x08\x64"
+        for bound in (-1, 3, "2"):
+            with self.subTest(bound=bound):
+                self.assert_refusal_names("INPUT_TYPE", ["bound", repr(bound)], decode_message,
+                                          UINT32, raw, bound=bound)
+
+    def test_packed_span_agrees_with_decode_varint_and_the_fixed_table_widths(self):
+        # The disagreement wave B reported as silent: decode_message takes the element extent from
+        # packed_span, and the element helper takes it from decode_varint / FIXED_SPECS. This pins the
+        # identity over every spelling so an edit to either side turns this red instead of changing the
+        # codec's framing quietly.
+        for value in (0, 1, 127, 128, 300, 16383, 16384, 2097151, 268435456, 300000000, (1 << 64) - 1):
+            buffer = b"\x00" + encode_varint(value)
+            self.assertEqual(packed_span(buffer, 1, WIRE_VARINT), decode_varint(buffer, 1)[1] - 1,
+                             f"packed_span and decode_varint disagree on the varint {value}")
+        for kind, (wire, _, size) in sorted(FIXED_SPECS.items()):
+            buffer = b"\x00" * (size + 1)
+            self.assertEqual(packed_span(buffer, 1, wire), size, f"packed_span disagrees with {kind}")
+            self.assertEqual(len(struct.pack(FIXED_SPECS[kind][1], 0)), size,
+                             f"the format string for {kind} is not the width the table claims")
+
+    def test_codec_refuses_rather_than_losing_bytes_when_packed_span_is_edited(self):
+        # The same risk driven from the other side: the extent an unknown field is retained with comes
+        # from packed_span alone, with nothing to disagree with, so a packed_span edited to over-report a
+        # varint width used to hand back a decode result whose ``consumed`` ran past the buffer at all.
+        raw = b"\x48\x01"  # field 9, wire type 0, the varint 1: a field UINT32 does not declare.
+        parsed = decode_message(UINT32, raw)
+        self.assertEqual([item.raw for item in parsed.unknown], [b"\x01"])
+        self.assertEqual(parsed.consumed, 2)
+        self.assertEqual(reencode_message(UINT32, parsed), raw)
+        with mock.patch.object(wire_module, "packed_span", lambda buffer, cursor, wire, bound=None: 6):
+            error = self.assert_refusal_names("FIELD_LENGTH_MISMATCH", ["field 9", "ends at 2",
+                                                                       "runs to 7"],
+                                              decode_message, UINT32, raw)
+            self.assertEqual(error.expectation, "exactly one varint per varint-wire field")
+            # A declared field of the same shape is caught by the element helper it already routed to.
+            self.assert_refusal_names("FIELD_LENGTH_MISMATCH", ["'v'", "ends at 3", "runs to 7"],
+                                      decode_message, UINT32, b"\x08\x96\x01")
+
+    def test_schema_depth_guard_bounds_a_chain_of_differently_named_schemas(self):
+        # The law SCHEMA_SELF_REFERENCE's text promised: the name check alone admits an arbitrarily deep
+        # chain of differently named schemas, because a chain is only refused when a name repeats.
+        chain = schema_from_table("level 0", [("leaf", 1, "uint32")])
+        for level in range(1, MAX_SCHEMA_DEPTH + 1):
+            chain = schema_from_table(f"level {level}",
+                                      [("kid", 1, "message", {"message": chain})])
+        self.assertEqual(schema_depth(chain), MAX_SCHEMA_DEPTH)
+        error = self.assert_refusal_names("SCHEMA_NESTING_DEPTH",
+                                          [f"depth {MAX_SCHEMA_DEPTH + 1}", f"{MAX_SCHEMA_DEPTH} levels"],
+                                          schema_from_table, "level too deep",
+                                          [("kid", 1, "message", {"message": chain})])
+        self.assertEqual(error.expectation, f"a nesting depth of at most {MAX_SCHEMA_DEPTH}")
+
+    def test_schema_depth_guard_refuses_a_cycle_built_past_the_frozen_guard(self):
+        # A caller who writes the dataclass fields directly bypasses both the construction order and the
+        # name check, so the depth walk has to terminate on its own: it refuses with a measured depth
+        # rather than recursing until the interpreter does.
+        inner = schema_from_table("inner", [("leaf", 1, "uint32")])
+        outer = schema_from_table("outer", [("kid", 1, "message", {"message": inner})])
+        object.__setattr__(inner, "fields", (Field("kid", 1, "message", schema=outer),))
+        self.assert_refusal_names("SCHEMA_NESTING_DEPTH", ["does not terminate"], schema_from_table,
+                                  "entry", [("kid", 1, "message", {"message": inner})])
+        # The bounded walk is also what makes the leaf case cheap: a whole table still measures.
+        self.assertEqual(schema_depth(schema_from_table("leaf", [("a", 1, "uint32")])), 0)
 
 
 if __name__ == "__main__":

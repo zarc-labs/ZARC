@@ -8,13 +8,16 @@ the tier stops at SYNTHETIC_EXCHANGE and why ``transport`` stays NOT RUN.
 """
 import sys
 import unittest
+from unittest import mock
 
+import engineering.simulation.oaif6_sparkplug_b as sparkplug_module
 from engineering.integration.oaif.edition6_interop_ledger import (
     InteropRefusal, require_admitted,
 )
 from engineering.simulation.oaif6_protobuf_wire import WireRefusal
 from engineering.simulation.oaif6_sparkplug_b import (
-    BDSEQ_METRIC, DATATYPE_CODES, DEVICE_MESSAGE_TYPES, MAX_METRICS, METRIC_SCHEMA, MESSAGE_TYPES,
+    BDSEQ_METRIC, DATATYPE_CODES, DATATYPE_SLOTS, DEVICE_MESSAGE_TYPES, LEDGER_DATATYPES, MAX_METRICS,
+    METRIC_SCHEMA, MESSAGE_TYPES,
     NODE_MESSAGE_TYPES,
     PAYLOAD_SCHEMA, SparkplugSession, decode_metric, decode_payload, decode_topic,
     edition6_sparkplug_exchange, encode_metric, encode_payload, encode_topic, ledger_row,
@@ -510,6 +513,116 @@ class OAIF6SparkplugBTests(unittest.TestCase):
                         DEVICE_SPEED)
         self.assertEqual(session.last_seq, 1)
         self.assertEqual(session.next_seq, 2)
+
+    # ---------------------------------------------------- wave C: one token per carrier-table law
+
+    def test_carrier_drift_split_keeps_the_oneof_token_on_the_live_decode_law(self):
+        # The control wave B pinned and the reason the split had to be an addition: :361 is the one site an
+        # input can reach, so METRIC_ONEOF_DATATYPE stays there and says "this metric contradicts itself".
+        # Hand-written bytes, not encoded: 0a 01 6d name="m"; 20 0c datatype=12 String; 48 07 int_value=7.
+        error = self.assert_refusal_names("METRIC_ONEOF_DATATYPE", ["'String'", "'int_value'",
+                                                                   "cannot own the observed slot"],
+                                         decode_metric, b"\x0a\x01m\x20\x0c\x48\x07")
+        self.assertEqual(error.expectation, "the carrier the datatype declares")
+        # A well-formed metric touches neither law.
+        decoded = decode_metric(encode_metric({"name": "f", "datatype": "Float", "value": 1.0}))
+        self.assertEqual((decoded["datatype"], decoded["value"]), ("Float", 1.0))
+
+    def test_carrier_table_drift_guard_refuses_a_slot_the_metric_table_does_not_declare(self):
+        # The encode-side :322 read ``datatype in SLOT_DATATYPES[slot]``, but SLOT_DATATYPES is the inverse
+        # grouping of DATATYPE_SLOTS built at import, so no edit of the tables can make that false: it is a
+        # tautology, not a law. The drift that matters is between the two tables a person edits apart --
+        # DATATYPE_SLOTS and the Metric field table -- so the guard now reads against the schema and fires.
+        mislaid = dict(DATATYPE_SLOTS, Float=("float_value", "double", None, None))
+        with mock.patch.object(sparkplug_module, "DATATYPE_SLOTS", mislaid):
+            error = self.assert_refusal_names("CARRIER_TABLE_DRIFT", ["'Float'", "'float_value'", "double"],
+                                            encode_metric, {"name": "f", "datatype": "Float",
+                                                            "value": 1.0})
+            self.assertIn("float", error.detail)
+        absent = dict(DATATYPE_SLOTS, String=("decimal_value", "string", None, None))
+        with mock.patch.object(sparkplug_module, "DATATYPE_SLOTS", absent):
+            self.assert_refusal_names("CARRIER_TABLE_DRIFT", ["'String'", "'decimal_value'"],
+                                     encode_metric, {"name": "s", "datatype": "String", "value": "x"})
+        # The unmutated tables are the control for both limbs: every datatype names a slot that the Metric
+        # field table declares with the kind the table promises.
+        declared = {item.name: item.kind for item in METRIC_SCHEMA.fields}
+        self.assertTrue(all(slot in declared and declared[slot] == kind
+                            for slot, kind in ((v[0], v[1]) for v in DATATYPE_SLOTS.values())))
+
+    def test_carrier_table_drift_guard_refuses_a_row_mapping_that_names_another_slot(self):
+        # :685 compared LEDGER_DATATYPES against DATATYPE_SLOTS under the same token the decode
+        # contradiction uses, so a test that pinned the token did not say which law fired. Same condition,
+        # its own name now: "uint64 travels in long_value" against a mapping that says int_value.
+        row = {"selector": "s", "datatype": "uint64", "unit": "1"}
+        wrong = dict(LEDGER_DATATYPES, uint64=("UInt64", "int_value"))
+        with mock.patch.object(sparkplug_module, "LEDGER_DATATYPES", wrong):
+            error = self.assert_refusal_names("CARRIER_TABLE_DRIFT", ["'UInt64'", "'int_value'"],
+                                            sparkplug_metric_for, row, 7)
+            self.assertIn("long_value", error.detail)
+        # The untyped half of the same site: ``DATATYPE_SLOTS[datatype]`` indexed a name the carrier table
+        # does not have, so a mapping that typo'd a datatype escaped KeyError instead of refusing.
+        absent = dict(LEDGER_DATATYPES, uint8=("Byte", "int_value"))
+        with mock.patch.object(sparkplug_module, "LEDGER_DATATYPES", absent):
+            self.assert_refusal_names("CARRIER_TABLE_DRIFT", ["'Byte'"], sparkplug_metric_for,
+                                     dict(row, datatype="uint8"), 7)
+        self.assertEqual(sparkplug_metric_for(row, 7)["datatype"], "UInt64")
+
+    def test_dataset_column_refuses_a_datatype_this_grammar_does_not_name(self):
+        # Verifying the order wave B recorded for :277 turned up the escape in front of it: a DataSet
+        # column type is looked up in DATATYPE_CODES before any guard, so an unknown name left the module as
+        # ``KeyError: 'Bogus'``. It now refuses on the token that law already has.
+        def column(datatype):
+            return payload_of([{"name": "d", "datatype": "DataSet",
+                               "value": {"columns": ["c"], "types": [datatype], "rows": [{"c": 1}]}}])
+
+        error = self.assert_refusal_names("METRIC_DATATYPE_UNKNOWN", ["'Bogus'"], column, "Bogus")
+        self.assertIn("one of", error.expectation)
+        # The reachable set of DATASET_ROW_UNSUPPORTED is unchanged: the names the grammar knows and this
+        # profile gives no row carrier to, refused by metric_value_encode for the rest.
+        for name in ("Unknown", "Template"):
+            with self.subTest(datatype=name):
+                self.assert_refusal_names("METRIC_DATATYPE_UNSUPPORTED", [f"'{name}'"], column, name)
+        for name in ("DataSet", "PropertyValue"):
+            with self.subTest(datatype=name):
+                error = self.assert_refusal_names("DATASET_ROW_UNSUPPORTED", [f"'{name}'",
+                                                                            "no DataSetValue carrier"],
+                                                 column, name)
+                self.assertIn("Image", error.expectation)
+        # Image is admissible in a row and was missing from the expectation text: it travels in bytes_value,
+        # which DataSetValue declares, exactly as ByteArray does.
+        encoded = payload_of([{"name": "d", "datatype": "DataSet",
+                              "value": {"columns": ["c"], "types": ["Image"],
+                                        "rows": [{"c": b"\x01\x02"}]}}])
+        self.assertEqual(decode_payload(encoded)["metrics"][0]["value"]["rows"][0]["c"], b"\x01\x02")
+
+    def test_device_death_laws_leave_no_violating_death_unrefused(self):
+        # Wave B recorded that _note_device_death grades the birth datum (:598-608) ahead of the metric
+        # count (:553). Confirmed as a reporting preference, not a hidden law: whichever limb a death
+        # violates, a token comes back and no state moves, so the count law is never skipped silently --
+        # it is simply not the first thing said.
+        session = SparkplugSession()
+        session.note_publish(encode_topic(GROUP, "NBIRTH", NODE),
+                            payload_of([{"name": BDSEQ_METRIC, "datatype": "Int64", "value": 7}], seq=0))
+        session.note_publish(encode_topic(GROUP, "DBIRTH", NODE, DEVICE),
+                            payload_of([{"name": DEVICE_SPEED, "alias": 1, "datatype": "UInt16",
+                                        "value": 100}], seq=1))
+        datum = {"name": BDSEQ_METRIC, "datatype": "Int64", "value": 7}
+        extra = {"name": "spare", "datatype": "UInt16", "value": 3}
+        topic = encode_topic(GROUP, "DDEATH", NODE, DEVICE)
+        cases = (([datum, extra], "DDEATH_METRICS", "carrying 2 metrics"),
+                 ([dict(datum, value=8), extra], "DEATH_BDSEQ_MISMATCH", "against the announced 7"),
+                 ([extra], "DEATH_BDSEQ_MISSING", "0 bdSeq metrics"))
+        for metrics, token, operand in cases:
+            with self.subTest(token=token):
+                self.assert_refusal_names(token, [operand], session.note_publish, topic,
+                                         payload_of(metrics, seq=2))
+        self.assertIn((GROUP, NODE, DEVICE), session.devices)
+        self.assertEqual((session.last_seq, session.next_seq), (1, 2))
+        # A death whose datum is right and whose metric count is not the second one accepted: the order is
+        # not what keeps the session clean, since both limbs run before anything is written.
+        accepted = session.note_publish(topic, payload_of([datum], seq=2))
+        self.assertEqual(accepted["state"], "DDEATH_ACCEPTED")
+        self.assertNotIn((GROUP, NODE, DEVICE), session.devices)
 
 
 if __name__ == "__main__":
