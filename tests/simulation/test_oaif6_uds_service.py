@@ -856,8 +856,21 @@ class UdsTimingLawRefusalPinTests(RefusalPinMixin, unittest.TestCase):
 
 class UdsStackOverflowTests(RefusalPinMixin, unittest.TestCase):
     def test_stack_refuses_an_answer_above_the_transport_bound(self):
+        """Retargeted in wave C; the behaviour wave B pinned as a fact has changed.
+
+        Wave B pinned the frame-level escape: queue_pending accepted a 65535-byte final,
+        the release route built a 65536-byte answer, and DiagnosticStack._respond refused
+        it with RESPONSE_TOO_LONG -- after the service layer had already decided the
+        answer was legal. The repaired budget law refuses that configuration at queue
+        time with P2_PAYLOAD_TOO_LONG, which is the stronger law: the caller is told
+        before an unsendable answer exists. _respond's transport-bound guard is kept and
+        is still dereferenced, by a caller that overwrites the queued final directly.
+        """
         endpoint = make_endpoint()
-        endpoint.queue_pending(0x22, 1, final=bytes(MAX_MESSAGE))
+        self.pin(lambda: endpoint.queue_pending(0x22, 1, final=bytes(MAX_MESSAGE)),
+                 "P2_PAYLOAD_TOO_LONG", f"{MAX_MESSAGE + 1} bytes", nrc=0x14)
+        endpoint.queue_pending(0x22, 1, final=b"\x01\x02")
+        endpoint.pending["final"] = bytes(MAX_MESSAGE)      # past the queue-time law
         stack = DiagnosticStack(endpoint, request_id=REQUEST_ID, response_id=RESPONSE_ID)
         self.pin(lambda: stack.submit_frames([single_frame(b"\x22\x04\xd2")], tick=2),
                  "RESPONSE_TOO_LONG", f"{MAX_MESSAGE + 1} bytes", "above the transport bound")
@@ -996,10 +1009,11 @@ class UdsEdition6RefusalPinTests(RefusalPinMixin, unittest.TestCase):
                  "tuple", "not a dict")
 
     def test_projection_refuses_a_binding_that_is_not_a_dict(self):
-        # This site's detail names the producer instead of the operand, so the
-        # assertion pins that phrase; the missing operand is recorded as a finding.
+        # Retargeted in wave C: the detail used to name the producer only ("pass the dict
+        # edition6_did_binding made"), which wave B recorded as the asymmetry finding. The
+        # site now names its operand the way edition6_did_binding does.
         self.pin(lambda: edition6_read_projection([EDITION6_DID], 1), "EDITION6_ROW_TYPE",
-                 "pass the dict edition6_did_binding made")
+                 "list", "not the dict edition6_did_binding made")
 
     def test_binding_refuses_a_selector_that_is_not_decimal_text(self):
         self.pin(lambda: edition6_did_binding(pin_row(selector="0x1234")),
@@ -1063,6 +1077,118 @@ class UdsEdition6RefusalPinTests(RefusalPinMixin, unittest.TestCase):
         self.assertEqual(binding["required_preservation"], ("unit",))
         self.pin(lambda: edition6_read_result(binding, b"\x01\x02"), "EDITION6_MANDATORY_LOSS",
                  "makes 'unit' mandatory", "carries no value")
+
+
+class UdsWaveCClosureTests(RefusalPinMixin, unittest.TestCase):
+    """Wave C: the guards wave B reported as escaping, dead or asymmetric are made real.
+
+    Each method quotes the escape measured at the unfixed wave-B tip `148d06254` in its
+    docstring, so the repair is a recorded change of fact rather than a silent edit. No
+    bound is widened and no wave-B check is relaxed here; the two wave-B methods that
+    pinned the old budget law and the old asymmetric detail are retargeted in place.
+    """
+
+    # -- defect 1: oaif6_uds_service.py:666-669, the positive-branch shape guard -------
+    def test_interpreting_an_empty_positive_frame_refuses_with_its_operand(self):
+        # Before: the detail interpolated answer.payload[0] eagerly, so this input -- the
+        # exact case the guard was written to report -- escaped as
+        # "IndexError: index out of range" instead of a typed RESPONSE_SHAPE.
+        empty = Answer("positive", b"", sid=0x22, session="extended", addressing="physical")
+        self.pin(lambda: interpret_answer(empty), "RESPONSE_SHAPE",
+                 "0 bytes", "no response identifier")
+
+    def test_interpreting_a_mismatched_positive_identity_still_names_both_operands(self):
+        # Splitting the guard above must not cost the identity law anything: both the
+        # observed identifier and the expected one stay in the message.
+        warped = Answer("positive", b"\x63\x04\xd2", sid=0x22, session="extended",
+                        addressing="physical")
+        self.pin(lambda: interpret_answer(warped), "RESPONSE_SHAPE", "0x63", "0x22 + 0x40")
+
+    # -- defect 2: :350-352 against :820, the negotiated response budget ---------------
+    def test_the_negotiated_budget_bounds_the_frame_not_only_the_body(self):
+        # Before: a body of exactly max_response_bytes was legal, so the frame that left
+        # the endpoint was one byte larger than the budget the caller negotiated.
+        endpoint = UdsEndpoint(records=(Record(0xF107, b"\xaa\xbb"),), max_response_bytes=4)
+        answer = exchange_request(endpoint, b"\x22\xf1\x07")     # body = DID + value = 4
+        self.assertEqual((answer.kind, answer.nrc), ("negative", 0x14))
+        self.assertIn("5 bytes", endpoint.log[-1]["detail"])
+
+    def test_an_endpoint_at_the_transport_ceiling_never_emits_an_over_bound_frame(self):
+        # Before: the read body came back 65535 bytes long, the answer 65536, and the
+        # stack refused with "RESPONSE_TOO_LONG: the answer is 65536 bytes, above the
+        # transport bound" -- an answer the service layer had already called legal.
+        endpoint = UdsEndpoint(records=(Record(0xF106, bytes(MAX_MESSAGE - 2)),),
+                               max_response_bytes=MAX_MESSAGE)
+        answer = exchange_request(endpoint, b"\x22\xf1\x06")
+        self.assertEqual((answer.kind, answer.nrc), ("negative", 0x14))
+        self.assertLessEqual(len(answer.payload), MAX_MESSAGE)
+        self.assertIn(f"{MAX_MESSAGE + 1} bytes", endpoint.log[-1]["detail"])
+
+    def test_the_largest_admissible_frame_still_leaves_the_transport_bound(self):
+        # The repair keeps the ceiling usable: one byte less body is legal and the frame
+        # is exactly the transport bound, so the stack segments it without refusing.
+        endpoint = UdsEndpoint(records=(Record(0xF106, bytes(MAX_MESSAGE - 3)),),
+                               max_response_bytes=MAX_MESSAGE)
+        stack = DiagnosticStack(endpoint, request_id=REQUEST_ID, response_id=RESPONSE_ID)
+        frames = stack.submit_frames([single_frame(b"\x22\xf1\x06")], tick=1)
+        self.assertEqual(len(stack.answer.payload), MAX_MESSAGE)
+        self.assertTrue(frames)
+
+    def test_queue_pending_refuses_a_final_the_transport_could_not_carry(self):
+        # Before: queue_pending type-checked the final body and nothing more, so the
+        # release route handed DiagnosticStack a frame above MAX_MESSAGE and the refusal
+        # surfaced as RESPONSE_TOO_LONG deep inside _respond, after the answer existed.
+        endpoint = make_endpoint()
+        self.pin(lambda: endpoint.queue_pending(0x22, 1, final=bytes(MAX_MESSAGE)),
+                 "P2_PAYLOAD_TOO_LONG", f"{MAX_MESSAGE + 1} bytes", "budget of 4095 bytes",
+                 f"{MAX_MESSAGE}-byte transport bound", nrc=0x14)
+        self.assertIsNone(endpoint.pending)
+
+    # -- defect 3: :607-608, the never-false DTC guard on the wire ---------------------
+    def test_snapshot_request_with_a_truncated_dtc_field_is_refused_not_crashed(self):
+        # Before: three bytes are always <= 0xFFFFFF so _validate_dtc could not fire, and
+        # the request walked on to raw[5] and raised "IndexError: index out of range".
+        endpoint = make_endpoint()
+        exchange_request(endpoint, b"\x10\x03")             # extended knows 0x19 0x04
+        self.pin(lambda: exchange_request(endpoint, b"\x19\x04\x00"), "DTC_DOMAIN",
+                 "1 of the 3 bytes", "diagnostic trouble code")
+
+    def test_a_full_snapshot_field_still_answers_from_the_recorded_code(self):
+        # The width guard must not eat the legal wire request: same sub-function, same
+        # session, six bytes, and the golden frame wave B already pinned.
+        endpoint = make_endpoint()
+        exchange_request(endpoint, b"\x10\x03")
+        answer = exchange_request(endpoint, b"\x19\x04\x00\xb1\x00\x01")
+        self.assertEqual(answer.kind, "positive")
+        self.assertEqual(answer.payload.hex(), "5904" + "09" + "00b10001" + "0101")
+
+    # -- defect 4: :733, the projection-side EDITION6_ROW_TYPE detail ------------------
+    def test_both_edition6_row_type_sites_name_their_operand(self):
+        # Before: the projection site said only "pass the dict edition6_did_binding made",
+        # so a wrong-typed binding was indistinguishable from the shape complaint at :706.
+        binding_error = self.pin(lambda: edition6_did_binding(("UDS", 6, "1234")),
+                                 "EDITION6_ROW_TYPE", "tuple", "not a dict")
+        projection_error = self.pin(lambda: edition6_read_projection([EDITION6_DID], 1),
+                                    "EDITION6_ROW_TYPE", "list", "not the dict")
+        self.assertNotEqual(str(binding_error), str(projection_error))
+
+    # -- defect 5: :585, the write path re-assigning a stored value --------------------
+    def test_the_write_path_reapplies_the_record_bounds_law(self):
+        # Before: record.value was assigned without the law Record.__init__ enforces, so
+        # the store could hold a 0-byte record. handle's 0x2E length law (4..65535) keeps
+        # that unreachable from the wire, so this pin drives the store method itself.
+        record = Record(0xF101, b"\x11", writable=True)
+        endpoint = UdsEndpoint(records=(record,))
+        self.pin(lambda: endpoint._write(b"\x2e\xf1\x01", "physical"), "RECORD_BOUNDS",
+                 "0xf101", "0 bytes", f"expected 1..{MAX_MESSAGE}")
+        self.assertEqual(record.value, b"\x11")
+
+    def test_a_wire_write_still_leaves_the_record_inside_its_own_bounds(self):
+        endpoint = make_endpoint()
+        exchange_request(endpoint, b"\x10\x03")
+        answer = exchange_request(endpoint, b"\x2e\xf1\x01" + b"\xaa" * 4)
+        self.assertEqual(answer.payload.hex(), "6ef101")
+        self.assertEqual(endpoint.store[0xF101].value, b"\xaa" * 4)
 
 
 if __name__ == "__main__":
