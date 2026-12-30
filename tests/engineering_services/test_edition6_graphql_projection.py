@@ -14,6 +14,15 @@ line carrying a permitted loss, so the emitted format is fixed rather than self-
 Scope of the claim: this is in-process schema text. No GraphQL engine, server, validator or client parsed
 any document here, so nothing in this file evidences query execution, schema validation, or
 interoperability with a GraphQL toolchain.
+
+Module layout after the size split: :mod:`engineering.integration.oaif.edition6_graphql_schema` is the SDL
+text grammar -- the name law, the literal and description codecs, ``tokenize``, ``parse_sdl`` and
+``GraphqlRefusal`` -- and :mod:`engineering.integration.oaif.edition6_graphql_projection` is the Edition 6
+layer -- ``tuple_for_row``, ``project_bundle``, ``emit_sdl``, ``extract_rows`` and the two-channel
+cross-checks. The grammar names are imported from the module that defines them; the projection module
+re-exports them, and ``test_the_projection_surface_still_names_every_moved_symbol`` pins that both paths
+resolve to the same objects, so a caller catching ``projection.GraphqlRefusal`` still catches the refusal
+the parser raises.
 """
 from __future__ import annotations
 
@@ -24,10 +33,14 @@ import unittest
 from decimal import Decimal
 
 from engineering.integration.oaif import edition6_graphql_projection as projection
+from engineering.integration.oaif import edition6_graphql_schema as schema
 from engineering.integration.oaif.edition6_graphql_projection import (
-    GraphqlRefusal, assert_unit_identity, check_graphql_name, claim_field, decode_description,
-    decode_string, emit_sdl, encode_string, extract_rows, is_graphql_name, parse_loss_reason, parse_sdl,
-    project_bundle, project_pinned, scalar_for, split_pipes, tokenize, tuple_for_row,
+    assert_unit_identity, emit_sdl, extract_rows, parse_loss_reason, project_bundle, project_pinned,
+    scalar_for, tuple_for_row,
+)
+from engineering.integration.oaif.edition6_graphql_schema import (
+    GraphqlRefusal, MAX_INPUT, check_graphql_name, claim_field, decode_description, decode_string,
+    encode_description, encode_string, is_graphql_name, parse_sdl, split_pipes, tokenize,
 )
 from engineering.integration.oaif.edition6_interop_ledger import (
     READ_ONLY_TARGETS, catalogue_rows, conversion_factor, load_ledger,
@@ -286,7 +299,9 @@ class Edition6GraphqlProjectionTest(unittest.TestCase):
         for bad in (None, b"bytes", 17, ["type Query"], ""):
             self.refuse("SDL_INVALID", lambda value=bad: parse_sdl(value))
         self.refuse("SDL_EMPTY", lambda: parse_sdl("   \n# only a comment\n"))
-        self.refuse("SDL_TOO_LARGE", lambda: parse_sdl("x" * (projection.MAX_INPUT + 1)))
+        self.refuse("SDL_TOO_LARGE", lambda: parse_sdl("x" * (MAX_INPUT + 1)))
+        self.assertEqual(MAX_INPUT, schema.MAX_INPUT)
+        self.assertEqual(MAX_INPUT, projection.MAX_INPUT, "the re-export is the same bound, not a copy")
 
     def test_reader_refuses_constructs_the_writer_never_emits(self):
         for body, token in (("interface Node {\n  id: ID\n}\n", "SDL_CONSTRUCT_UNSUPPORTED"),
@@ -620,7 +635,9 @@ class Edition6GraphqlProjectionTest(unittest.TestCase):
 
     def test_description_carrier_round_trips_and_refuses_a_broken_body(self):
         pairs = {"b": "1|2", "a": 'x"y', "edition": str(corpus_row()["edition"])}
-        text = projection.encode_description("probe", pairs)
+        text = encode_description("probe", pairs)
+        self.assertEqual(text, projection.encode_description("probe", pairs),
+                         "the description carrier is re-exported, not reimplemented")
         self.assertEqual("OAIF6 probe", text.split(" | ")[0])
         self.assertEqual(["a", "b", "edition"], [part.split("=")[0] for part in text.split(" | ")[1:]],
                          "columns must be sorted so the emitted bytes are fixed")
@@ -649,18 +666,54 @@ class Edition6GraphqlProjectionTest(unittest.TestCase):
             self.refuse("SDL_INVALID", lambda value=bad: tokenize(value))
 
     def test_module_boundary_holds_and_prose_makes_no_server_claim(self):
-        source = inspect.getsource(projection)
-        self.assertNotIn("edition6_document_projection", source, "the parallel lane is off-limits")
-        lowered = source.lower()
-        for claim in ("validated against a reference", "server compatible", "compatible with any graphql",
-                      "interoperable with", "reference implementation"):
-            self.assertNotIn(claim, lowered, f"forbidden claim in prose: {claim}")
-        self.assertIn("has ever executed these documents", source)
-        self.assertIn("NOT RUN", source)
-        engineering_imports = re.findall(r"^from\s+(engineering[\w.]*)", source, re.M)
-        self.assertEqual(["engineering.integration.oaif.edition6_interop_ledger"], engineering_imports)
-        self.assertTrue(source.startswith("# SPDX-License-Identifier: Apache-2.0"))
-        self.assertLess(len(source.splitlines()), 1000, "the module must stay under the size ceiling")
+        """Both halves of the split: own header, own honest prose, no out-of-package import, own size."""
+        for name, module in (("projection", projection), ("schema", schema)):
+            with self.subTest(half=name):
+                source = inspect.getsource(module)
+                self.assertTrue(source.startswith("# SPDX-License-Identifier: Apache-2.0"))
+                self.assertNotIn("edition6_document_projection", source, "the parallel lane is off-limits")
+                lowered = source.lower()
+                for claim in ("validated against a reference", "server compatible",
+                              "compatible with any graphql", "interoperable with", "reference implementation"):
+                    self.assertNotIn(claim, lowered, f"forbidden claim in prose: {claim}")
+                self.assertIn("has ever executed these documents", source)
+                self.assertIn("NOT RUN", source)
+                engineering_imports = re.findall(r"^from\s+(engineering[\w.]*)", source, re.M)
+                self.assertTrue(all(item.startswith("engineering.integration.oaif.")
+                                    for item in engineering_imports),
+                                f"{name} reaches outside the oaif package: {engineering_imports}")
+                lines = len(source.splitlines())
+                self.assertLess(lines, 1000, "the module must stay under the size ceiling")
+                self.assertLessEqual(lines, 880,
+                                     f"{name} sits in the 900-1000 band the size ledger reviews; split it")
+        self.assertEqual(["engineering.integration.oaif.edition6_graphql_schema",
+                          "engineering.integration.oaif.edition6_interop_ledger"],
+                         sorted(re.findall(r"^from\s+(engineering[\w.]*)",
+                                           inspect.getsource(projection), re.M)),
+                         "the projection half imports the grammar half and the ledger, and nothing else")
+        self.assertEqual([], re.findall(r"^from\s+(engineering[\w.]*)", inspect.getsource(schema), re.M),
+                         "the grammar half is the leaf: no ZARC import at all, so no layering edge moves")
+
+    def test_the_projection_surface_still_names_every_moved_symbol(self):
+        """The split moved the grammar; it did not move the import path callers use.
+
+        Every public name of :mod:`edition6_graphql_schema` is bound on
+        :mod:`edition6_graphql_projection` and is the *same object*, so code written against the projection
+        before the split keeps working -- including ``except projection.GraphqlRefusal`` around a refusal the
+        parser raises from the grammar half.
+        """
+        for symbol in schema.__all__:
+            self.assertTrue(hasattr(projection, symbol), f"projection lost {symbol!r} in the split")
+            self.assertIs(getattr(schema, symbol), getattr(projection, symbol),
+                          f"{symbol} is a copy on the re-export path, not the moved object")
+            self.assertIn(symbol, projection.__all__, f"{symbol} moved without being re-exported")
+        self.assertIs(GraphqlRefusal, projection.GraphqlRefusal)
+        with self.assertRaises(projection.GraphqlRefusal) as caught:
+            tokenize(b"bytes")
+        self.assertEqual("SDL_INVALID", caught.exception.reason)
+        self.assertIs(projection.GraphqlRefusal, type(caught.exception))
+        # The ledger-cited reader path runs across the seam: grammar half parses, projection half cross-checks.
+        self.assertEqual(read_back(pinned_sdl()), extract_rows(projection.parse_sdl(pinned_sdl())))
 
 
 if __name__ == "__main__":
