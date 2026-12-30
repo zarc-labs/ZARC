@@ -150,8 +150,8 @@ jobs:
           python-version: '3.12'
       - name: Provision host fixture tools
         run: |
-          sudo apt-get update
-          sudo apt-get install -y clang lld poppler-utils
+          bash .github/scripts/apt-run.sh update
+          bash .github/scripts/apt-run.sh install -y clang lld poppler-utils
           mkdir -p build
           dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' clang lld poppler-utils > build/candidate-host-tools.tsv
           clang --version
@@ -296,7 +296,7 @@ jobs:
           source "$RUNNER_TEMP/full-python-venv/bin/activate"
           printf '%s\n' "$RUNNER_TEMP/full-python-venv/bin" >> "$GITHUB_PATH"
           bash .github/scripts/install-native-host-tools.sh synchronized
-          sudo apt-get install -y --no-install-recommends poppler-utils libssl-dev openssh-client
+          bash .github/scripts/apt-run.sh install -y --no-install-recommends poppler-utils libssl-dev openssh-client
           cp "$RUNNER_TEMP/native-host-packages.tsv" build/full-python-prerequisites/
           dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' | sort > build/full-python-prerequisites/host-packages.tsv
           bash -n .github/scripts/provision-full-python-campaign.sh

@@ -276,8 +276,18 @@ PREMERGE_GATES = (
 # this is deferred to the consolidated post-merge run: a provisioned system package, a
 # dependency install, a second language toolchain, a container, an emulator or simulator,
 # or a runner that is not an Ubuntu host.
+#
+# The shared provisioning scripts are named here as well as the raw package commands,
+# because this screen reads workflow *text*: routing `sudo apt-get install` through
+# `.github/scripts/apt-run.sh` (PR #1887) removed the literal token from
+# `terminology-check.yml` and `verify.yml` and silently un-heavyed both gates, which
+# admits a package-installing gate to the fast path - the exact opposite of what the
+# screen is for. Measured 2026-12-30 in run 52697365436, step 20. A carrier script counts
+# whether or not the gate also happens to look heavy for another reason today, so the
+# classification survives the next refactor instead of depending on one spelling.
 HEAVY_GATE_EVIDENCE = re.compile(
-    r"apt-get|apt install|pip install|requirements\.txt|setup-node|setup-java|setup-dotnet"
+    r"apt-get|apt-run\.sh|install-native-host-tools\.sh"
+    r"|apt install|pip install|requirements\.txt|setup-node|setup-java|setup-dotnet"
     r"|setup-go|erlang|docker|qemu|cmake|ninja|\bmake\b|\bzig\b|self-hosted"
     r"|runs-on:\s*(?:macos|windows|[a-z0-9-]*arm[a-z0-9-]*)|actions/cache"
     r"|[Rr]enode|SIL Kit|silkit|sil-kit|Zephyr|west build|sdk|EmuSec|virtual-lab",
