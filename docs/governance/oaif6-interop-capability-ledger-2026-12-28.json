@@ -2926,6 +2926,9 @@
     "campaign": "Edition 6 interoperability implementation wave C",
     "branch": "interop/oaif6-wave-c-integration-2026-12-30",
     "base": "148d06254",
+    "head": "5df100ad05f2b4c0b06442d94ca41ca8cf5244b9",
+    "head_tree": "71624f61177ab39aa79a9c33d139481ab12147c4",
+    "count_basis_dated_2026-12-30": "The instrument re-derives methods_after from `head` (the commit this record describes, whose tree is still the tree on `main`), exactly as `method` above already says it was written; the working tree is checked only for the monotonic half of the law, that no method wave C published has since been removed. Before this amendment the instrument compared the record against the working tree with exact equality, which coupled a historical census to every later wave's additions and made any honest test addition read as a defect.",
     "lanes": {
       "amqp-fmi": {
         "src_files": [

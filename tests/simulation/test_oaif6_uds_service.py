@@ -14,8 +14,8 @@ from engineering.simulation.communication_socketcan import CLASSIC
 from engineering.simulation.oaif6_uds_service import (
     EMITTABLE, NRC_TABLE, SERVICE_TABLE, Answer, DiagnosticStack, P2Pair, Record, UdsEndpoint,
     UdsRefusal, build_request, decode_request, edition6_did_binding, edition6_read_projection,
-    edition6_read_result, edition6_write_leg, exchange_request, interpret_answer,
-    nrc_label, negative_response, parse_session_timing, positive_response,
+    edition6_read_result, edition6_row_binding, edition6_write_leg, exchange_request,
+    interpret_answer, nrc_label, negative_response, parse_session_timing, positive_response,
 )
 from engineering.simulation.oaif6_uds_transport import (
     FC_OVERFLOW, FC_WAIT, MAX_MESSAGE, IsoTpReceiver, IsoTpSender, parse_flow_control,
@@ -609,8 +609,10 @@ class UdsEdition6RowTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        from engineering.integration.oaif import edition6_interop_ledger
         from engineering.integration.oaif.edition6_interop_ledger import (
             InteropRefusal, catalogue_rows, conversion_factor, load_ledger)
+        cls.ledger = edition6_interop_ledger
         cls.interop = InteropRefusal
         # Bound as a static method: a bare function on a class would gain ``cls``.
         cls.conversion_factor = staticmethod(conversion_factor)
@@ -623,6 +625,11 @@ class UdsEdition6RowTests(unittest.TestCase):
         cls.catalogue_row = catalogue_rows()[(cls.row["target"], cls.row["edition"],
                                               cls.row["selector"])]
 
+    def binding(self):
+        """The public Edition 6 entrypoint, driven by the tuple the register carries."""
+        return edition6_did_binding(self.ledger, self.row["target"], self.row["edition"],
+                                    self.row["selector"])
+
     def test_row_shape_is_what_the_binding_keys_on(self):
         self.assertEqual(self.row["target"], "UDS")
         self.assertEqual(self.row["datatype"], self.catalogue_row["datatype"])
@@ -632,7 +639,7 @@ class UdsEdition6RowTests(unittest.TestCase):
         self.assertEqual(self.row["meaning"], "sample")
 
     def test_selector_is_read_as_decimal_text(self):
-        binding = edition6_did_binding(self.row)
+        binding = self.binding()
         self.assertEqual(binding["selector"], "1234")
         self.assertEqual(binding["did"], int(self.row["selector"]))
         self.assertEqual(binding["did"], 0x04D2)
@@ -642,7 +649,7 @@ class UdsEdition6RowTests(unittest.TestCase):
         self.assertEqual(binding["byte_order"], "big")
 
     def test_datatype_unit_and_meaning_survive_a_read_round_trip(self):
-        binding = edition6_did_binding(self.row)
+        binding = self.binding()
         value = 4660
         record = edition6_read_projection(binding, value)
         endpoint = UdsEndpoint(records=(record,))
@@ -663,7 +670,7 @@ class UdsEdition6RowTests(unittest.TestCase):
         self.assertEqual(binding["required_preservation"], ("meaning",))
 
     def test_placeholder_unit_is_named_rather_than_invented(self):
-        binding = edition6_did_binding(self.row)
+        binding = self.binding()
         self.assertTrue(binding["dimensionless_unit"])
         self.assertEqual(binding["unit"], self.row["unit"])
         result = edition6_read_result(binding, b"\x00\x01")
@@ -676,13 +683,13 @@ class UdsEdition6RowTests(unittest.TestCase):
                                                    " admissible from it.")
 
     def test_write_leg_for_the_row_is_refused(self):
-        refused = edition6_write_leg(edition6_did_binding(self.row))
+        refused = edition6_write_leg(self.binding())
         self.assertTrue(refused["refused"])
         self.assertEqual(refused["reason"], "TARGET_READ_ONLY")
         self.assertIn("read-only", refused["detail"])
 
     def test_write_leg_refuses_the_keyed_identifier_in_the_model_too(self):
-        binding = edition6_did_binding(self.row)
+        binding = self.binding()
         endpoint = UdsEndpoint(records=(edition6_read_projection(binding, 1),))
         exchange_request(endpoint, b"\x10\x03")
         answer = exchange_request(endpoint, build_request(0x2E, body=bytes((0x04, 0xD2)) + b"\x01"))
@@ -695,14 +702,30 @@ class UdsEdition6RowTests(unittest.TestCase):
             row = dict(self.row)
             row[field] = value
             with self.subTest(field=field, value=value), self.assertRaises(UdsRefusal):
-                edition6_did_binding(row)
+                edition6_row_binding(row)
         bare = {"target": "UDS", "edition": self.row["edition"], "selector": "1234"}
         with self.assertRaises(UdsRefusal) as caught:
-            edition6_did_binding(bare)
+            edition6_row_binding(bare)
         self.assertEqual(caught.exception.reason, "EDITION6_ROW_INCOMPLETE")
 
+    def test_a_hand_made_row_is_not_an_input_to_the_public_entrypoint(self):
+        """The transcription route is gone: the register is the only source of a row.
+
+        Before this seam the public entrypoint took a row dict, so a caller could project a
+        tuple by writing the fields itself -- which is exactly what ``pin_row`` above still
+        does, but only against the private keying half. The entrypoint now takes a tuple and
+        refuses a tuple the pinned register does not carry, naming the absence.
+        """
+        with self.assertRaises(TypeError):
+            edition6_did_binding(self.row)
+        with self.assertRaises(UdsRefusal) as caught:
+            edition6_did_binding(self.ledger, self.row["target"], self.row["edition"], "4321")
+        self.assertEqual(caught.exception.reason, "MAPPING_ROW_ABSENT")
+        self.assertEqual(self.binding()["did"], int(self.row["selector"]),
+                         "the control: the register's own tuple still resolves through the same call")
+
     def test_read_only_record_refuses_a_write_through_the_store(self):
-        binding = edition6_did_binding(self.row)
+        binding = self.binding()
         endpoint = UdsEndpoint(records=(edition6_read_projection(binding, 2),))
         exchange_request(endpoint, b"\x10\x03")
         answer = exchange_request(endpoint, b"\x2e\x04\xd2\x03")
@@ -1005,7 +1028,7 @@ def pin_row(**changes):
 
 class UdsEdition6RefusalPinTests(RefusalPinMixin, unittest.TestCase):
     def test_binding_refuses_a_row_that_is_not_a_dict(self):
-        self.pin(lambda: edition6_did_binding(("UDS", 6, "1234")), "EDITION6_ROW_TYPE",
+        self.pin(lambda: edition6_row_binding(("UDS", 6, "1234")), "EDITION6_ROW_TYPE",
                  "tuple", "not a dict")
 
     def test_projection_refuses_a_binding_that_is_not_a_dict(self):
@@ -1016,63 +1039,63 @@ class UdsEdition6RefusalPinTests(RefusalPinMixin, unittest.TestCase):
                  "list", "not the dict edition6_did_binding made")
 
     def test_binding_refuses_a_selector_that_is_not_decimal_text(self):
-        self.pin(lambda: edition6_did_binding(pin_row(selector="0x1234")),
+        self.pin(lambda: edition6_row_binding(pin_row(selector="0x1234")),
                  "EDITION6_SELECTOR_MALFORMED", "'0x1234'", "decimal digit text")
 
     def test_binding_refuses_a_selector_that_is_not_text(self):
-        self.pin(lambda: edition6_did_binding(pin_row(selector=1234)),
+        self.pin(lambda: edition6_row_binding(pin_row(selector=1234)),
                  "EDITION6_SELECTOR_MALFORMED", "1234", "decimal digit text")
 
     def test_binding_refuses_a_selector_above_the_sixteen_bit_domain(self):
         # Five digits is inside the regex, so only the domain guard separates a
         # readable selector from one that cannot name an identifier.
-        self.pin(lambda: edition6_did_binding(pin_row(selector="99999")),
+        self.pin(lambda: edition6_row_binding(pin_row(selector="99999")),
                  "EDITION6_SELECTOR_OUT_OF_DOMAIN", "99999", "16-bit identifier domain")
 
     def test_binding_refuses_a_datatype_the_layout_does_not_describe(self):
-        self.pin(lambda: edition6_did_binding(pin_row(datatype="uint32")),
+        self.pin(lambda: edition6_row_binding(pin_row(datatype="uint32")),
                  "EDITION6_DATATYPE_UNSUPPORTED", "'uint32'", "uint16")
 
     def test_binding_refuses_a_member_kind_a_read_cannot_carry(self):
-        self.pin(lambda: edition6_did_binding(pin_row(member="command")),
+        self.pin(lambda: edition6_row_binding(pin_row(member="command")),
                  "EDITION6_MEMBER_UNSUPPORTED", "'command'", "property kind")
 
     def test_projection_refuses_a_value_that_is_not_an_int(self):
-        binding = edition6_did_binding(pin_row())
+        binding = edition6_row_binding(pin_row())
         self.pin(lambda: edition6_read_projection(binding, "4660"), "EDITION6_VALUE_TYPE",
                  "'4660'", "str")
 
     def test_projection_refuses_a_bool_value(self):
         # ``True`` satisfies ``type(...) is int`` in the loose reading; the guard
         # excludes bools explicitly, and this pins that it does.
-        binding = edition6_did_binding(pin_row())
+        binding = edition6_row_binding(pin_row())
         self.pin(lambda: edition6_read_projection(binding, True), "EDITION6_VALUE_TYPE",
                  "True", "bool")
 
     def test_projection_refuses_a_value_above_the_uint16_domain(self):
-        binding = edition6_did_binding(pin_row())
+        binding = edition6_row_binding(pin_row())
         self.pin(lambda: edition6_read_projection(binding, 0x10000),
                  "EDITION6_VALUE_OUT_OF_DOMAIN", "65536", "unsigned 16-bit domain")
 
     def test_projection_refuses_a_negative_value(self):
-        binding = edition6_did_binding(pin_row())
+        binding = edition6_row_binding(pin_row())
         self.pin(lambda: edition6_read_projection(binding, -1), "EDITION6_VALUE_OUT_OF_DOMAIN",
                  "-1", "unsigned 16-bit domain")
 
     def test_result_refuses_a_record_of_the_wrong_width(self):
-        binding = edition6_did_binding(pin_row())
+        binding = edition6_row_binding(pin_row())
         self.pin(lambda: edition6_read_result(binding, b"\x01"), "EDITION6_RECORD_LENGTH",
                  "1 bytes", "2-byte uint16")
 
     def test_result_refuses_a_record_that_is_not_bytes(self):
-        binding = edition6_did_binding(pin_row())
+        binding = edition6_row_binding(pin_row())
         self.pin(lambda: edition6_read_result(binding, "\x01\x02"), "EDITION6_RECORD_LENGTH",
                  "? bytes", "2-byte uint16")
 
     def test_result_refuses_a_mandatory_field_the_tuple_lost(self):
         row = pin_row(unit=None, required_preservation=["unit"])
         del row["unit"]
-        binding = edition6_did_binding(row)
+        binding = edition6_row_binding(row)
         self.assertIsNone(binding["unit"])
         self.assertEqual(binding["required_preservation"], ("unit",))
         self.pin(lambda: edition6_read_result(binding, b"\x01\x02"), "EDITION6_MANDATORY_LOSS",
@@ -1166,7 +1189,7 @@ class UdsWaveCClosureTests(RefusalPinMixin, unittest.TestCase):
     def test_both_edition6_row_type_sites_name_their_operand(self):
         # Before: the projection site said only "pass the dict edition6_did_binding made",
         # so a wrong-typed binding was indistinguishable from the shape complaint at :706.
-        binding_error = self.pin(lambda: edition6_did_binding(("UDS", 6, "1234")),
+        binding_error = self.pin(lambda: edition6_row_binding(("UDS", 6, "1234")),
                                  "EDITION6_ROW_TYPE", "tuple", "not a dict")
         projection_error = self.pin(lambda: edition6_read_projection([EDITION6_DID], 1),
                                     "EDITION6_ROW_TYPE", "list", "not the dict")
