@@ -40,14 +40,28 @@ SYNC_FIELD = 0x55
 #: 0x7F the master-response-reserved identifier. Neither may carry a user frame.
 RESERVED_PIDS = (0x7E, 0x7F)
 
-#: Identifiers 60 and 61 are the diagnostic frame identifiers; 62 and 63 fall out of the
-#: parity map into the reserved PID pair above.
+#: Identifiers 60 and 61 are the diagnostic frame identifiers.
+#: CORRECTION 2026-12-30 (interoperability wave A review): the sentence that followed claimed "62 and
+#: 63 fall out of the parity map into the reserved PID pair above". Measured against this module's own
+#: map, that is false: ``protected_identifier(62)`` is ``0xFE`` and ``protected_identifier(63)`` is
+#: ``0xBF``, neither of which is ``0x7E`` or ``0x7F``, so the ``PID_RESERVED`` guard below never fires
+#: for them and the codec accepted both as ordinary user frames. The parity map is total over the
+#: 6-bit identifier field; the LIN allocation is not. 62 and 63 are reserved for future standard use,
+#: which is why :data:`ALLOCATED_FRAME_IDS` stops at 61 and why ``src/engineering/simulation/lin.py``
+#: bounds its own ``protected_identifier`` at 61 for the same reason.
 DIAGNOSTIC_FRAME_IDS = (60, 61)
+RESERVED_FUTURE_FRAME_IDS = (62, 63)
 MAX_FRAME_ID = 63
 
 #: LANGUAGE.md:48 as quoted by the ``E6I-04-LIN`` row's ``unit_convention`` limits the
 #: Edition 6 LIN allocation to frame ID 0-59 within 64 bits, little-endian unsigned.
 TUPLE_FRAME_ID_LIMIT = 59
+
+#: Every identifier this model will carry as a frame: the Edition 6 allocation plus the two
+#: diagnostic identifiers the schedule admits. One set, so the frame layer, the schedule layer and
+#: the receive layer cannot each restate the boundary and disagree -- which is exactly how 62 and 63
+#: got through the codec while the schedule refused them.
+ALLOCATED_FRAME_IDS = frozenset(range(TUPLE_FRAME_ID_LIMIT + 1)) | frozenset(DIAGNOSTIC_FRAME_IDS)
 TUPLE_SIGNAL_WIDTHS = (8, 16, 32, 64)
 TUPLE_BYTE_ORDER = "little"
 
@@ -128,6 +142,26 @@ def bounded_int(value, low: int, high: int, reason: str, where: str) -> int:
     return value
 
 
+def require_allocated_frame_id(frame_id, where: str) -> int:
+    """Refuse an identifier outside the frame allocation, in one place for every layer.
+
+    The 6-bit identifier field spells 0..63 and :func:`protected_identifier` is total over it, so a
+    parity-correct PID exists for 62 and 63. That does not make them frames: LIN reserves both for
+    future standard use, LANGUAGE.md:48 gives the Edition 6 allocation only 0-59, and 60 and 61 are
+    the diagnostic pair. The frame, schedule and receive layers each called their own version of this
+    test before it was factored, and the codec's version was missing, so ``encode_frame(62, ...)``
+    returned bytes the schedule would refuse to place in a slot.
+    """
+    bounded_int(frame_id, 0, MAX_FRAME_ID, "PID_DOMAIN_INVALID", f"{where} frame_id")
+    require(frame_id in ALLOCATED_FRAME_IDS, "PID_DOMAIN_INVALID",
+            f"{where} frame_id {frame_id}",
+            "outside the LIN frame allocation: 62 and 63 are reserved for future standard use, and "
+            f"the Edition 6 tuple reaches {TUPLE_FRAME_ID_LIMIT} with {DIAGNOSTIC_FRAME_IDS} "
+            "diagnostic",
+            f"an int in 0..{max(ALLOCATED_FRAME_IDS)}")
+    return frame_id
+
+
 def parity_p0(frame_id: int) -> int:
     """First parity law: P0 = ID0 ^ ID1 ^ ID2 ^ ID4, carried in PID bit 6."""
     bounded_int(frame_id, 0, MAX_FRAME_ID, "PID_DOMAIN_INVALID", "parity_p0 frame_id")
@@ -174,6 +208,9 @@ def identifier_from_pid(pid: int) -> int:
             f"P0={(pid >> 6) & 1} P1={(pid >> 7) & 1} against the computed "
             f"P0={parity_p0(frame_id)} P1={parity_p1(frame_id)}",
             "both parity bits to agree with the identifier they protect")
+    # 0x7E and 0x7F refused above as the reserved pair; 0xFE and 0xBF carry identifiers 62 and 63,
+    # which are parity-correct but unallocated. Two different facts, so two different reasons.
+    require_allocated_frame_id(frame_id, f"identifier_from_pid(0x{pid:02X})")
     return frame_id
 
 
@@ -211,6 +248,7 @@ def encode_frame(frame_id: int, data: bytes, mode: str = "enhanced") -> bytes:
 
     Returns ``55 PID d0 .. dn CK``. Nothing in this function reads a clock or a pin.
     """
+    require_allocated_frame_id(frame_id, "encode_frame")
     pid = protected_identifier(frame_id)
     payload = require_bytes(data, f"encode_frame({frame_id}) data")
     return bytes([SYNC_FIELD, pid]) + payload + bytes([checksum_for(pid, payload, mode)])
@@ -228,6 +266,7 @@ def decode_frame(raw: bytes, *, frame_id: int, mode: str = "enhanced",
             f"got {type(raw).__name__}", "bytes")
     require(mode in CHECKSUM_MODES, "CHECKSUM_MODE_UNSUPPORTED", f"checksum mode {mode!r}",
             "not a checksum law this model implements", f"one of {CHECKSUM_MODES}")
+    require_allocated_frame_id(frame_id, "decode_frame")
     expected_pid = protected_identifier(frame_id)
     require(len(raw) >= 3, "FRAME_TRUNCATED", f"frame of {len(raw)} byte(s)",
             "shorter than sync, PID and checksum", "at least 3 bytes")
@@ -510,11 +549,7 @@ class ScheduleEntry:
                 "outside the snake_case identifier form", "a name matching [a-z][a-z0-9_]")
         bounded_int(self.slot_index, 0, MAX_SCHEDULE_ENTRIES - 1, "SCHEDULE_SLOT_INVALID",
                     f"schedule entry {self.name} slot_index")
-        require(self.frame_id in range(TUPLE_FRAME_ID_LIMIT + 1)
-                or self.frame_id in DIAGNOSTIC_FRAME_IDS, "PID_DOMAIN_INVALID",
-                f"schedule entry {self.name} frame_id {self.frame_id}",
-                "outside the 0-61 identifier map once reserved bytes are excluded",
-                "an int in 0..61")
+        require_allocated_frame_id(self.frame_id, f"schedule entry {self.name}")
         bounded_int(self.data_length, MIN_DATA_BYTES, MAX_DATA_BYTES, "DATA_LENGTH_OUT_OF_RANGE",
                     f"schedule entry {self.name} data_length")
         require(self.checksum_mode in CHECKSUM_MODES, "CHECKSUM_MODE_UNSUPPORTED",
@@ -854,11 +889,13 @@ def round_trip(tuple_: dict, value: int, *, checksum_mode: str = "enhanced",
     return {"encoded": encoded, "decoded": decoded, "preserved": True}
 
 
-__all__ = ["BIT_NUMBERING_DECLARED", "BIT_NUMBERING_KEY", "BIT_NUMBERING_ZARC", "BYTE_ORDERS",
+__all__ = ["ALLOCATED_FRAME_IDS", "BIT_NUMBERING_DECLARED", "BIT_NUMBERING_KEY",
+           "BIT_NUMBERING_ZARC", "BYTE_ORDERS",
            "CHECKSUM_LAW", "CHECKSUM_MODES", "DATATYPE_FORM", "DIAGNOSTIC_FRAME_IDS",
            "FRAME_KINDS", "LIN_BIT_ORDER", "MAX_DATA_BYTES", "MAX_FRAME_ID", "MAX_PACK_SIGNALS",
            "MAX_SCHEDULE_ENTRIES", "MAX_SIGNAL_BITS", "MIN_DATA_BYTES", "NON_PROJECTABLE_QUALITIES",
-           "PROJECTABLE_QUALITIES", "REGISTER_GEOMETRY_KEYS", "RESERVED_PIDS", "SELECTOR_FORM",
+           "PROJECTABLE_QUALITIES", "REGISTER_GEOMETRY_KEYS", "RESERVED_FUTURE_FRAME_IDS",
+           "RESERVED_PIDS", "SELECTOR_FORM",
            "SIGNAL_NAME", "SYNC_FIELD", "TUPLE_BYTE_ORDER", "TUPLE_DECLARED_LOSS", "TUPLE_FIELDS",
            "TUPLE_FRAME_ID_LIMIT", "TUPLE_SIGNAL_WIDTHS", "UNIT_TOKEN", "LinRefusal",
            "ScheduleEntry", "Signal", "bounded_int", "checksum_for", "classic_checksum",
@@ -866,6 +903,7 @@ __all__ = ["BIT_NUMBERING_DECLARED", "BIT_NUMBERING_KEY", "BIT_NUMBERING_ZARC", 
            "enhanced_checksum",
            "extract_signal", "frame_request", "identifier_from_pid", "insert_signal",
            "pack_signals", "parity_p0", "parity_p1", "payload_length", "physical_from_raw",
-           "protected_identifier", "raw_from_physical", "require", "require_bytes",
+           "protected_identifier", "raw_from_physical", "require", "require_allocated_frame_id",
+           "require_bytes",
            "round_trip", "run_schedule", "signal_from_tuple", "tuple_row", "unpack_signals",
            "validate_schedule"]

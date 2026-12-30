@@ -81,6 +81,83 @@ class IdentifierParityTests(unittest.TestCase):
             self.assertIn(refusal_token(lambda bad=bad: model.protected_identifier(bad)),
                           {"PID_DOMAIN_INVALID", "SIGNAL_VALUE_OUT_OF_RANGE"})
 
+    def test_the_parity_map_is_total_so_62_and_63_have_bytes_of_their_own(self):
+        """Pin the fact that falsified the old comment, so it cannot come back as a claim.
+
+        The module used to say "62 and 63 fall out of the parity map into the reserved PID pair".
+        They do not: their parity-correct PIDs are 0xFE and 0xBF, which is why the ``PID_RESERVED``
+        guard let them through and why the allocation needs its own law rather than a nicer comment.
+        """
+        self.assertEqual((model.protected_identifier(62), model.protected_identifier(63)),
+                         (0xFE, 0xBF))
+        for frame_id in model.RESERVED_FUTURE_FRAME_IDS:
+            self.assertNotIn(model.protected_identifier(frame_id), model.RESERVED_PIDS)
+        self.assertEqual(model.RESERVED_FUTURE_FRAME_IDS, (62, 63))
+
+    def test_the_allocation_is_the_identifiers_plus_the_diagnostic_pair(self):
+        self.assertEqual(model.ALLOCATED_FRAME_IDS,
+                         frozenset(range(60)) | frozenset(model.DIAGNOSTIC_FRAME_IDS))
+        self.assertNotIn(62, model.ALLOCATED_FRAME_IDS)
+        self.assertNotIn(63, model.ALLOCATED_FRAME_IDS)
+        self.assertEqual(max(model.ALLOCATED_FRAME_IDS), 61)
+
+    def test_reserved_future_identifiers_refuse_at_every_layer_that_carries_a_frame(self):
+        """One law, four layers, four named refusals -- measured, not inherited from the comment."""
+        for frame_id in (62, 63):
+            pid = model.protected_identifier(frame_id)
+            self.assertEqual(refusal_token(
+                lambda frame_id=frame_id: model.encode_frame(frame_id, b"\x01")),
+                "PID_DOMAIN_INVALID")
+            wire = bytes([model.SYNC_FIELD, pid, 0x01, 0x00])
+            self.assertEqual(refusal_token(
+                lambda frame_id=frame_id, wire=wire: model.decode_frame(
+                    wire, frame_id=frame_id, mode="classic")),
+                "PID_DOMAIN_INVALID")
+            self.assertEqual(refusal_token(
+                lambda pid=pid: model.identifier_from_pid(pid)),
+                "PID_DOMAIN_INVALID")
+            self.assertEqual(refusal_token(
+                lambda frame_id=frame_id: model.ScheduleEntry(
+                    name="future_slot", slot_index=0, frame_id=frame_id, data_length=8)),
+                "PID_DOMAIN_INVALID")
+
+    def test_the_reserved_pair_refuses_as_reserved_before_it_refuses_as_unallocated(self):
+        """0x7E and 0x7F carry ids 62/63 too, but the honest reason is the reserved byte itself."""
+        for pid in model.RESERVED_PIDS:
+            self.assertEqual((pid & 0x3F) in model.RESERVED_FUTURE_FRAME_IDS, True)
+            self.assertEqual(refusal_token(lambda pid=pid: model.identifier_from_pid(pid)),
+                             "PID_RESERVED")
+
+    def test_the_frame_layer_agrees_with_the_pinned_legacy_implementation_over_the_whole_field(self):
+        """``simulation/lin.py`` bounds admitted identifiers at 0..61; this module now says the same.
+
+        Agreement is asserted as same-answer-per-identifier over all 64 values of the identifier
+        field: both accept with identical bytes, or both refuse. Anything else is a divergence
+        between two ZARC LIN models, which is the defect this test was written to catch.
+        """
+        accepted, refused = [], []
+        for frame_id in range(64):
+            try:
+                mine = model.protected_identifier(frame_id)
+                model_allocated = frame_id in model.ALLOCATED_FRAME_IDS
+            except model.LinRefusal:
+                self.fail(f"the parity map refused {frame_id}; it is total over 0..63")
+            try:
+                theirs = legacy_lin.protected_identifier(frame_id)
+                legacy_accepted = True
+            except ValueError:
+                legacy_accepted = False
+            if legacy_accepted:
+                accepted.append(frame_id)
+                self.assertEqual(mine, theirs, f"identifier {frame_id} encodes differently")
+            else:
+                refused.append(frame_id)
+                self.assertFalse(model_allocated,
+                                 f"identifier {frame_id} is outside the legacy domain but inside "
+                                 "ALLOCATED_FRAME_IDS, so the two models disagree on the law")
+        self.assertEqual(accepted, list(range(62)))
+        self.assertEqual(refused, [62, 63])
+
 
 class ChecksumLawTests(unittest.TestCase):
     def test_classic_checksum_frame_exact_bytes(self):
