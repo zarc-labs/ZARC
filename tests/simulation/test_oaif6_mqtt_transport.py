@@ -460,6 +460,23 @@ class OAIF6MQTTConnectFlagTests(unittest.TestCase):
                 self.assertEqual(caught.exception.reason, "KEEPALIVE_OUT_OF_RANGE")
                 self.assertIn("keep_alive", str(caught.exception))
 
+    def test_keep_alive_refusal_names_the_two_byte_field_not_a_string_cap(self):
+        # The guard's ceiling is the two-byte Keep Alive interval, but the module spells that value
+        # with ``MAX_STRING_BYTES``, the section 1.2.4 string cap, so the refusal text landed as an
+        # unexplained 65535. Naming only: the numeric law is pinned unchanged above and below.
+        with self.assertRaises(MqttTransportRefusal) as caught:
+            encode_frame(self.connect(keep_alive=MAX_STRING_BYTES + 1))
+        self.assertEqual(caught.exception.reason, "KEEPALIVE_OUT_OF_RANGE")
+        detail = str(caught.exception)
+        self.assertIn("CONNECT keep_alive 65536: out of range", detail)
+        self.assertIn("two-byte Keep Alive field", detail)
+        self.assertIn("0..65535", detail)
+        self.assertNotIn("string", detail)
+        # The bound is the field width, so it holds whatever the string cap happens to be: the
+        # largest accepted interval encodes and reads back as itself.
+        self.assertEqual(decode_frame(encode_frame(self.connect(keep_alive=MAX_STRING_BYTES)))
+                         ["keep_alive"], MAX_STRING_BYTES)
+
     def test_will_shape_refuses_a_sequence_and_a_stray_key(self):
         with self.assertRaises(MqttTransportRefusal) as caught:
             encode_frame(self.connect(clean_session=True,
@@ -471,6 +488,21 @@ class OAIF6MQTTConnectFlagTests(unittest.TestCase):
                                       will={"topic": "vehicle/speed", "qos": 0, "retian": False}))
         self.assertEqual(caught.exception.reason, "WILL_SHAPE_INVALID")
         self.assertIn("retian", str(caught.exception))
+
+    def test_will_shape_refuses_a_dict_that_omits_the_topic(self):
+        # Wave B measured the leak: ``set(will) <= {"topic", ...}`` is a subset test, so a will dict
+        # with no ``topic`` satisfied the shape guard and the very next statement dereferenced
+        # ``will["topic"]``. A bare KeyError escaped a module whose contract is a typed refusal.
+        for will in ({"qos": 0}, {}, {"payload": b"\x00", "retain": False}):
+            with self.subTest(will=str(will)), self.assertRaises(MqttTransportRefusal) as caught:
+                encode_frame(self.connect(clean_session=True, will=will))
+            self.assertEqual(caught.exception.reason, "WILL_SHAPE_INVALID")
+            self.assertIn("omits ['topic']", str(caught.exception))
+        # ``topic`` is the only mandatory member: payload, qos and retain keep their documented
+        # defaults, so a topic-only will still encodes and reads back as a zero-length will message.
+        encoded = encode_frame(self.connect(clean_session=True, will={"topic": "vehicle/speed"}))
+        self.assertEqual(decode_frame(encoded)["will"], {"topic": "vehicle/speed",
+                                                        "payload": b"", "qos": 0, "retain": False})
 
     def test_will_retain_flag_type_refuses(self):
         with self.assertRaises(MqttTransportRefusal) as caught:
