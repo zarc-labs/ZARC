@@ -22,9 +22,11 @@ is made that a third-party UDS server would agree with a single byte of the
 tables. ``LANGUAGE.md:46`` states that mapping acceptance confers no native
 protocol support; ``LANGUAGE.md:48`` declares UDS a read-only target, which is
 why :func:`edition6_write_leg` refuses the write leg for an Edition 6 row. The
-Edition 6 tuple is never hardcoded here: the caller passes the ledger row it
-read, and :func:`edition6_did_binding` derives the identifier, datatype, unit
-and meaning from it (or refuses naming what the row does not carry).
+Edition 6 tuple is neither hardcoded here nor handed in by the caller:
+:func:`edition6_did_binding` asks the pinned Edition 6 mapping register for the row
+behind a ``(target, edition, selector)`` tuple and refuses ``MAPPING_ROW_ABSENT`` when
+the register carries no such row, then derives the identifier, datatype, unit and
+meaning from that resolved row (or refuses naming what the row does not carry).
 
 Timing law: ``p2_max`` and ``p2_star_max`` travel as *data* in the
 :class:`P2Pair`, and every transport decision compares caller-supplied logical
@@ -33,17 +35,17 @@ quantity, so it cannot flake on a loaded runner.
 """
 from __future__ import annotations
 
-import re
-
 #: ``UdsRefusal`` is re-exported so callers have one import surface for the
-#: service layer and its refusals.
-from .oaif6_uds_transport import (MAX_MESSAGE, IsoTpReceiver,
-                                   IsoTpSender, UdsRefusal, require)
+#: service layer and its refusals. The Edition 6 names are re-exported for the same
+#: reason: this module is the public UDS surface, and the register-backed seam sits one
+#: file away in the same package so the keying exists exactly once.
+from .oaif6_uds_transport import (  # re-exported: one public Edition 6 surface
+    EDITION6_ABSENT_REASON, EDITION6_AUTHORITY_REASON, MAX_MESSAGE, IsoTpReceiver, IsoTpSender,
+    UdsRefusal, edition6_did_binding, edition6_register_row, edition6_row_binding, require)
 
 NEGATIVE_RESPONSE_SID = 0x7F
 POSITIVE_RESPONSE_OFFSET = 0x40
 SUPPRESS_POSITIVE_BIT = 0x80
-DIGITS = re.compile(r"[0-9]{1,5}")
 
 
 #: Every negative-response code this module can actually emit, with the rule that
@@ -733,46 +735,14 @@ def interpret_answer(answer, *, addressing="physical", expected_sid=None, timing
 #: ---------------------------------------------------------------------------
 #: Edition 6 tuple keying
 #: ---------------------------------------------------------------------------
-
-
-def _row_field(row, name, where):
-    value = row.get(name)
-    require(value is not None, "EDITION6_ROW_INCOMPLETE",
-            f"the {where} ledger row carries no {name!r} field, so nothing can be keyed from it")
-    return value
-
-
-def edition6_did_binding(row):
-    """Key one Edition 6 ledger row onto a diagnostic identifier.
-
-    The selector is read as the *decimal* text Edition 6 spells it in, so a row
-    whose selector is ``"1234"`` binds to identifier 1234 (``0x04D2``), not to
-    ``0x1234``. That reading is recorded here rather than assumed silently: a
-    caller who means the hexadecimal spelling must say so in its own row.
-    """
-    require(type(row) is dict, "EDITION6_ROW_TYPE", f"ledger row is {type(row).__name__}, not a dict")
-    selector = _row_field(row, "selector", "Edition 6")
-    require(type(selector) is str and DIGITS.fullmatch(selector), "EDITION6_SELECTOR_MALFORMED",
-            f"selector {selector!r} is not decimal digit text an identifier can be read from")
-    did = int(selector)
-    require(did <= 0xFFFF, "EDITION6_SELECTOR_OUT_OF_DOMAIN",
-            f"selector {selector} names {did}, outside the 16-bit identifier domain")
-    datatype = _row_field(row, "datatype", "Edition 6")
-    require(datatype == "uint16", "EDITION6_DATATYPE_UNSUPPORTED",
-            f"row datatype {datatype!r} is not uint16, so this module's two-byte big-endian"
-            " record layout does not describe it")
-    member = row.get("member")
-    require(member in (None, "property"), "EDITION6_MEMBER_UNSUPPORTED",
-            f"row member kind {member!r} is not the property kind a read can carry")
-    unit = row.get("unit")
-    meaning = row.get("meaning")
-    require(meaning is not None or member is None, "EDITION6_ROW_INCOMPLETE",
-            "a keyed Edition 6 member must state its meaning, which is a mandatory preservation")
-    return {"did": did, "selector": selector, "datatype": datatype, "width_bytes": 2,
-            "unit": unit, "meaning": meaning,
-            "dimensionless_unit": unit == "1",
-            "byte_order": "big",
-            "required_preservation": tuple(row.get("required_preservation") or ())}
+#:
+#: The keying half lives once, in :mod:`.oaif6_uds_transport`, as
+#: :func:`~.oaif6_uds_transport.edition6_row_binding`, and the public entrypoint
+#: :func:`~.oaif6_uds_transport.edition6_did_binding` resolves the tuple through the pinned
+#: Edition 6 register before any identifier is derived. This module deliberately keeps no
+#: second copy of either: a seam that held a local table beside the register would let the
+#: table win. The read-leg functions below consume the binding that register-backed entrypoint
+#: produces.
 
 
 def edition6_read_projection(binding, value):
