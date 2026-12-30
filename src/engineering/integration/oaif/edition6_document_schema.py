@@ -150,6 +150,16 @@ def canonical_type(target: str, datatype: Any, *, where: str = "boundary") -> tu
     contract types and refuses everything else, so no type name can be invented here. The one exception
     is LANGUAGE.md:46's float32-to-float VSS/KUKSA spelling, which is *returned as a spelling* rather than
     silently rewritten, so the document can show both the row's text and what it resolved to.
+
+    Internal invariant, as wave C confirmed from the code: `TYPE_NOT_DECLARED` below the resolver call is
+    false for every datatype while both authority reads see one consistent corpus -- the vocabulary
+    captured here and the one `resolve_named_type` checks are separate reads of the same pinned schema,
+    and the resolver returns a primitive name only from the set it just read. The condition can still
+    differ, which is why the guard stays: it is a cross-read consistency check, and its refusal is pinned
+    by wave B staging exactly that disagreement between the two reads
+    (`test_canonical_type_refuses_a_primitive_absent_from_the_vocabulary_it_read`), paired with the sweep
+    (`test_every_declared_primitive_leaves_the_type_not_declared_guard_unfired`) that goes red if a
+    resolver/schema drift ever makes it a corpus-input guard.
     """
     if not isinstance(datatype, str) or not datatype:
         refuse("DATATYPE_INVALID", f"{where}: mapping datatype is {datatype!r}; the edition declares a "
@@ -363,7 +373,12 @@ def description_mirror(tuple_row: dict[str, Any]) -> str:
 
 
 def schema_name(tuple_row: dict[str, Any]) -> str:
-    """A deterministic component schema name, unique per (selector, member) within a document."""
+    """A deterministic component schema name, unique per (selector, member) within a document.
+
+    The uniqueness is enforced, not assumed: the document builders refuse two tuples whose folded names
+    collide (`DUPLICATE_SELECTOR` in :mod:`edition6_document_projection`), because the fold loses a
+    payload schema silently -- every `$ref` still resolves against whichever row landed last.
+    """
     parts = re.split(r"[^A-Za-z0-9]+", f"{tuple_row['member']}-{tuple_row['selector']}")
     return "Oaif6" + "".join(part[:1].upper() + part[1:] for part in parts if part)
 
