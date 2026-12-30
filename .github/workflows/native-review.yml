@@ -161,10 +161,12 @@ jobs:
         # execution only against a dedicated up CAN-FD vcan. Without this fixture the
         # selector self-skips and the linked-unit recorder honestly reports the
         # requirement as not fully executed, so the interface is provisioned here
-        # instead of tolerating the gap.
+        # instead of tolerating the gap. Nothing in this gate sets the require flag,
+        # so the module load itself is the only place that can notice: masking it with
+        # a swallowed status (removed 2026-12-30) left the bus absent and the job green.
         run: |
           sudo modprobe vcan
-          sudo modprobe can-isotp || true
+          sudo modprobe can-isotp
           sudo ip link add dev vcan-zarc type vcan
           sudo ip link set dev vcan-zarc mtu 72
           sudo ip link set dev vcan-zarc up
