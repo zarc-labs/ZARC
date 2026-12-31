@@ -690,6 +690,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_genesis_reference_scenario.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_genesis_refusal_texts.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -4116,6 +4121,9 @@
     "tests/test_genesis_network_session.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_genesis_reference_scenario.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_genesis_refusal_texts.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -4608,11 +4616,11 @@
   "totals": {
     "ci_source_files": 140,
     "discovery_rules": 56,
-    "suites": 741,
-    "suites_only_in_aggregate_campaign": 299,
-    "suites_under_tests": 691,
+    "suites": 742,
+    "suites_only_in_aggregate_campaign": 300,
+    "suites_under_tests": 692,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 319
+    "suites_with_one_executor": 320
   },
   "uncovered_unexempt": []
 }

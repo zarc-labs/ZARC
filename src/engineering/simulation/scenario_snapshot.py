@@ -360,9 +360,10 @@ def compare_snapshots(before, after):
     check(isinstance(before.get("digests"), dict) and isinstance(after.get("digests"), dict),
             "a parameter snapshot must carry its digest map; a partial object is not comparable")
     differences = {}
-    for name, value in before["digests"].items():
-        other = after["digests"].get(name)
-        if other != value:
+    for name in sorted(set(before["digests"]) | set(after["digests"])):
+        value, other = before["digests"].get(name), after["digests"].get(name)
+        if (name not in before["digests"] or name not in after["digests"]
+                or other != value):
             differences["digests." + name] = {"before": value, "after": other}
     for field in ("clock_step_ms", "provider", "provider_variant", "toolchain_digest",
                   "parameter_digest", "step_count", "requirement_count"):
@@ -482,9 +483,15 @@ def compare_runs(root, before, after):
     left = _observation_map(first["observations"])
     right = _observation_map(second["observations"])
     for key in sorted(set(left) | set(right)):
-        if canonical(left.get(key, "<absent>")) != canonical(right.get(key, "<absent>")):
-            observation_diff[key] = {"before": left.get(key, "<absent>"),
-                                     "after": right.get(key, "<absent>")}
+        before_present, after_present = key in left, key in right
+        if (before_present != after_present
+                or canonical(left[key]) != canonical(right[key])):
+            difference = {"before": left.get(key, "<absent>"),
+                          "after": right.get(key, "<absent>")}
+            if before_present != after_present:
+                # The printable absence marker can also be a real measured string.
+                difference.update(before_present=before_present, after_present=after_present)
+            observation_diff[key] = difference
     for field in ("provider", "provider_variant", "clock_step_ms", "scenario_id"):
         if first.get(field) != second.get(field):
             observation_diff["field:" + field] = {"before": first.get(field),

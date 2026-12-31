@@ -119,7 +119,8 @@ def _inside(path):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--scenario", help="committed scenario id to parameter-snapshot")
+    parser.add_argument("--scenario", "--snapshot", dest="scenario",
+                        help="committed scenario id to parameter-snapshot")
     parser.add_argument("--snapshot-document", action="store_true",
                         help="with --scenario, emit the digest form rather than the whole snapshot")
     parser.add_argument("--compare", nargs=2, type=Path, metavar=("BEFORE", "AFTER"),

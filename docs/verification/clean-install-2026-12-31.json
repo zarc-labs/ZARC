@@ -1,0 +1,190 @@
+{
+  "schema": "zarc.clean-install-record/1",
+  "scope": "INTERNAL ENGINEERING MEASUREMENT ON ONE HOST - NOT INDEPENDENT QUALIFICATION, NOT PRODUCT ACCEPTANCE",
+  "record_date_utc": "2026-12-31",
+  "campaign": "ZARC LABS Genesis 2026-12-30, lane L6-zarc-dist",
+  "repository": {
+    "repo": "zarc-labs/ZARC",
+    "base_revision": "8d338adcf7f5ab280606e9b66bc56d25439cbeff",
+    "base_ref": "origin/pre-main",
+    "branch": "genesis/zarc-dist-2026-12-30"
+  },
+  "host": {
+    "os": "Windows 11 (platform.platform: Windows-11-10.0.26300-SP0)",
+    "windows_version": "Microsoft Windows [Version 10.0.26300.10253]",
+    "uname": "MINGW64_NT-10.0-26300 ... x86_64 Msys (Git Bash)",
+    "cpu_arch": "AMD64 (platform.machine()); uname reports x86_64",
+    "python": "3.14.10",
+    "pip": "26.2.2",
+    "note": "Interpreter 3.14.10 is ABOVE every interpreter CI proves (floor 3.10; locks resolved for CPython 3.12). This record proves the wheel installs on an unproven interpreter; it does not prove 3.14 is supported. No other OS, architecture or interpreter is covered."
+  },
+  "declared_identity": {
+    "distribution": "zarc-engineering",
+    "version": "6.0.0",
+    "requires_python": ">=3.10",
+    "license_expression": "Apache-2.0 AND MIT",
+    "console_script": "zarc = engineering.cli:main",
+    "build_backend": "setuptools==84.2.1"
+  },
+  "published_identity_gap": {
+    "only_github_release": "v1.0.0",
+    "release_wheel": "zarc_engineering-1.0.0-py3-none-any.whl",
+    "tags": [
+      "v1.0.0",
+      "v6.0.0"
+    ],
+    "declared_version_artifact_published": false,
+    "source": "README.md Status and claims (measured 2026-12-29); tag set re-checked on this branch"
+  },
+  "build": {
+    "frontend": "python -m build (PEP 517, build isolation, declared backend resolved from the index)",
+    "wheel": {
+      "path": "dist/zarc_engineering-6.0.0-py3-none-any.whl",
+      "bytes": 2576287,
+      "sha256": "46ecb82f6467f33dca212bf56029a1b3d914eb3509772eda486bc44f6cce6cc0",
+      "entries": 767,
+      "by_extension": {
+        "py": 638,
+        "typed": 2,
+        "json": 96,
+        "(noext)": 9,
+        "md": 6,
+        "yaml": 14,
+        "txt": 2
+      },
+      "top_level_packages": [
+        "engineering",
+        "website"
+      ],
+      "py_typed": [
+        "engineering/py.typed",
+        "website/py.typed"
+      ],
+      "oaif_authority_record": "engineering/integration/oaif/authority.json",
+      "oaif_contract_files": 118,
+      "oaif_edition6_files": 16,
+      "oaif_example_files": 20,
+      "package_directories_holding_modules": 22
+    },
+    "sdist": {
+      "path": "dist/zarc_engineering-6.0.0.tar.gz",
+      "bytes": 3076486,
+      "sha256": "f9fbd632f80a15e6f3752b6ec754791f1ba1de5afd86e586f5c751d92692a8b3",
+      "files": 1042,
+      "excluded_tree_counts": {
+        "src/runtime": 0,
+        "docs": 0,
+        "simulation": 0,
+        "interfaces": 0,
+        "docker": 0,
+        ".github": 0,
+        "website": 0
+      },
+      "src_engineering_files": 743,
+      "src_website_files": 16,
+      "tests_files": 270,
+      "tests_nested_files": 0,
+      "egg_info_files": [
+        "src/zarc_engineering.egg-info/PKG-INFO",
+        "src/zarc_engineering.egg-info/SOURCES.txt",
+        "src/zarc_engineering.egg-info/dependency_links.txt",
+        "src/zarc_engineering.egg-info/entry_points.txt",
+        "src/zarc_engineering.egg-info/requires.txt",
+        "src/zarc_engineering.egg-info/top_level.txt"
+      ]
+    }
+  },
+  "install": {
+    "command": "pip install --no-index dist/zarc_engineering-6.0.0-py3-none-any.whl",
+    "result": "success",
+    "pip_list_after": [
+      "pip==26.2.2",
+      "zarc-engineering==6.0.0"
+    ],
+    "pip_show": {
+      "Name": "zarc-engineering",
+      "Version": "6.0.0",
+      "Requires": "",
+      "License-Expression": "Apache-2.0 AND MIT"
+    },
+    "import_check": "import engineering, website, engineering.cli -> ok",
+    "entry_point_resolution": "importlib.metadata reports console_scripts:zarc=engineering.cli:main"
+  },
+  "console_surface": {
+    "commands_listed_by_installed_zarc_list": 139,
+    "domains": {
+      "architecture": 15,
+      "dependencies": 11,
+      "evidence": 15,
+      "governance": 10,
+      "oaif": 7,
+      "pipeline": 13,
+      "publication": 10,
+      "quality": 6,
+      "requirements": 7,
+      "simulation": 13,
+      "studio": 4,
+      "verification": 28
+    },
+    "exit_codes": {
+      "exit 0": 2,
+      "exit 1": 51,
+      "exit 2": 86
+    },
+    "outcome_classes": {
+      "argument_usage_refusal": 73,
+      "completed_zero": 2,
+      "designed_checkout_refusal": 1,
+      "error_without_refusal": 2,
+      "other_failure": 21,
+      "raw_traceback": 40
+    },
+    "commands_that_ran": [
+      "oaif authority",
+      "oaif contract"
+    ],
+    "commands_with_designed_checkout_refusal": [
+      "requirements verify"
+    ],
+    "non_listed_probe_results": {
+      "zarc --version": "exit 0: zarc-engineering 6.0.0 / source commit: NOT RECORDED / requirements revision: NOT RECORDED",
+      "zarc --help": "exit 0, but every usage line reads 'python -m engineering ...' rather than 'zarc ...'",
+      "zarc doctor": "exit 1 FAIL: UNKNOWN python {declared: null}, remediation asks the user to read requires-python in pyproject.toml - a file no wheel ships",
+      "zarc oaif authority": "exit 0 PASS against the authority.json inside site-packages",
+      "zarc requirements verify": "exit 2, the designed checkout refusal",
+      "zarc architecture verify": "exit 1, uncaught traceback opening ROOT/pyproject.toml",
+      "zarc architecture trace": "exit 1, bare FileNotFoundError against inst/Lib/docs/requirements/requirements.csv",
+      "zarc publication verify-deployed": "exit 0, prints a deployed-portal-freshness JSON with verdict 'unreachable' when no git origin exists"
+    },
+    "conclusion": "2 of 139 listed commands were demonstrated to run from an installed wheel outside any checkout. The supported installed surface is the console dispatcher plus the offline OAIF authority read, not the catalogue zarc list prints."
+  },
+  "uninstall": {
+    "command": "pip uninstall -y zarc-engineering",
+    "result": "success",
+    "residue": {
+      "site_packages_engineering_dir": false,
+      "dist_info_dir": false,
+      "zarc_console_script": false,
+      "importlib_find_spec_engineering": "None"
+    },
+    "conclusion": "Complete removal on this host: the distribution leaves no state outside its own environment, so deleting the environment is also a full removal."
+  },
+  "not_covered": [
+    "any macOS installation (never run on this host)",
+    "any Linux installation run by this lane (CI evidence only)",
+    "any arm64 host for the Python distribution",
+    "the declared 3.10 floor on this host (only CPython 3.14.10 was exercised here)",
+    "installation from a public index - no zarc-engineering release exists on one",
+    "signing, provenance attestation and publication (NOT CONFIGURED in the packaging gate)",
+    "the container route (no Docker daemon on this host; docker/ evidence is static reading only)",
+    "the 137 listed commands that did not complete"
+  ],
+  "reproduce": [
+    "python -m venv <env-a> && <env-a>/bin/python -m pip install build",
+    "<env-a>/bin/python -m build .",
+    "python -m venv <env-b> && <env-b>/bin/python -m pip install --no-index ./dist/zarc_engineering-6.0.0-py3-none-any.whl",
+    "<env-b>/bin/zarc --version && <env-b>/bin/zarc list",
+    "for every 'domain command' printed by zarc list, run '<env-b>/bin/zarc domain command' with the working directory outside any git checkout and record exit status plus first output line",
+    "<env-b>/bin/python -m pip uninstall -y zarc-engineering, then check site-packages and Scripts for residue"
+  ]
+}

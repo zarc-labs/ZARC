@@ -277,6 +277,55 @@ class ParameterSnapshotTests(unittest.TestCase):
             snap.snapshot_document({"schema": "other"})
 
 
+class ComparisonSymmetryTests(unittest.TestCase):
+    """Pure synthetic inputs keep these comparison regressions independent of a provider."""
+
+    def snapshot(self):
+        return {"schema": snap.SNAPSHOT_SCHEMA, "scenario_id": PARENT,
+                "digests": {"scenario": "sha256:" + "a" * 64},
+                "parameter_digest": "sha256:" + "b" * 64,
+                "provider": "functional-lab", "provider_variant": "baseline",
+                "clock_step_ms": 10}
+
+    def record(self, observations):
+        return {"run_id": "RUN-SYNTHETIC", "scenario_id": PARENT,
+                "parameters": self.snapshot(), "observations": observations,
+                "retention": "none", "claim_class": "platform_description",
+                "provider": "functional-lab", "provider_variant": "baseline",
+                "clock_step_ms": 10}
+
+    def test_digest_addition_and_removal_are_both_parameter_changes(self):
+        before, after = self.snapshot(), self.snapshot()
+        value = "sha256:" + "c" * 64
+        after["digests"]["extra_model"] = value
+        added = snap.compare_snapshots(before, after)
+        removed = snap.compare_snapshots(after, before)
+        self.assertFalse(added["comparable"])
+        self.assertFalse(removed["comparable"])
+        self.assertEqual(added["differences"]["digests.extra_model"],
+                         {"before": None, "after": value})
+        self.assertEqual(removed["differences"]["digests.extra_model"],
+                         {"before": value, "after": None})
+        self.assertTrue(snap.compare_snapshots(after, after)["comparable"])
+
+    def test_literal_absence_marker_is_not_a_missing_observation(self):
+        missing = self.record([])
+        present = self.record([{"name": "reading", "value": "<absent>"}])
+        added = snap.compare_runs(ROOT, missing, present)["observation_differences"]["reading"]
+        removed = snap.compare_runs(ROOT, present, missing)["observation_differences"]["reading"]
+        self.assertEqual(added, {"before": "<absent>", "after": "<absent>",
+                                 "before_present": False, "after_present": True})
+        self.assertEqual(removed, {"before": "<absent>", "after": "<absent>",
+                                   "before_present": True, "after_present": False})
+        self.assertEqual(snap.compare_runs(ROOT, present, present)["observation_differences"], {})
+
+    def test_present_observations_keep_the_existing_diff_shape(self):
+        left = self.record([{"name": "reading", "value": 7}])
+        right = self.record([{"name": "reading", "value": 8}])
+        result = snap.compare_runs(ROOT, left, right)["observation_differences"]
+        self.assertEqual(result, {"reading": {"before": 7, "after": 8}})
+
+
 class ToolchainPinTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -565,6 +614,14 @@ class ConsumerReachabilityTests(unittest.TestCase):
         self.assertIn("refused", err)
         code, _, err = self.run_cli(["--compare", "missing-a.json", "missing-b.json"])
         self.assertEqual(code, 2)
+
+    def test_documented_snapshot_alias_preserves_scenario_output(self):
+        for suffix in ([], ["--snapshot-document"]):
+            with self.subTest(suffix=suffix):
+                canonical = self.run_cli(["--scenario", PARENT, *suffix])
+                alias = self.run_cli(["--snapshot", PARENT, *suffix])
+                self.assertEqual(canonical[0], 0)
+                self.assertEqual(alias, canonical)
 
     def test_a_draft_is_validated_without_being_written(self):
         directory = Path(tempfile.mkdtemp(prefix="zarc-genesis2-draft-"))
