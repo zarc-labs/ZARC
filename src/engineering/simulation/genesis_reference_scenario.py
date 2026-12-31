@@ -53,6 +53,7 @@ from .genesis_journey import (
 from .genesis_topology_identity import (
     CONTRACT_BLOB,
     CONTRACT_BYTES,
+    CONTRACT_RELATIVE,
     DECLARED_NODES,
     PHYSICAL_ACTUATION_TARGETS,
     STUDIO_COMMIT,
@@ -480,7 +481,7 @@ def run(source_commit, studio_record):
         "scenario": {"id": SCENARIO_ID, "name": definition["name"],
                      "definition_digest": parameter_digest, "clock": deepcopy(CLOCK)},
         "identity": {
-            "contract_path": "src/engineering/integration/oaif/contract/edition6/genesis-zonal.json",
+            "contract_path": CONTRACT_RELATIVE,
             "contract_bytes_pinned": CONTRACT_BYTES,
             "contract_blob_pinned": CONTRACT_BLOB,
             "contract_identity_check": "load_contract asserted byte count, format oaif/6.0.0 and blob",

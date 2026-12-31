@@ -400,6 +400,15 @@
     },
     {
       "exercised_by": [
+        "tests/test_checkout_anchor_ledger.py",
+        "tests/test_genesis_reference_scenario.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.genesis_reference_scenario",
+      "reason": "Internal engineering.simulation script, not a supported developer command: exercised by tests/test_checkout_anchor_ledger.py, tests/test_genesis_reference_scenario.py."
+    },
+    {
+      "exercised_by": [
         "tests/test_duplicate_key_rejector_ledger.py",
         "tests/test_genesis_command_surface.py",
         "tests/test_genesis_refusal_texts.py",
