@@ -219,6 +219,34 @@ class InstalledSurfaceTests(unittest.TestCase):
         self.assertIn("verify_requirements.py", message)
         self.assertIn("python -m engineering", message)
 
+    def test_installed_checkout_only_module_refuses_without_spawning(self):
+        for command in (["architecture", "verify"], ["architecture", "trace"],
+                        ["publication", "verify-deployed"]):
+            with self.subTest(command=command), patch.object(cli, "_resolve_root",
+                    return_value=("installed", Path.cwd())), capturing_call(0) as calls:
+                with patch.object(sys, "stderr", new_callable=io.StringIO) as err:
+                    self.assertEqual(cli.main(command), 2)
+                self.assertEqual(calls, [])
+                self.assertIn("needs a source checkout", err.getvalue())
+
+    def test_installed_catalogue_distinguishes_measured_and_checkout_only(self):
+        with patch.object(cli, "_resolve_root", return_value=("installed", Path.cwd())):
+            stream = io.StringIO()
+            with redirect_stdout(stream):
+                self.assertEqual(cli.main(["list"]), 0)
+        self.assertIn("authority [installed surface measured]", stream.getvalue())
+        self.assertIn("trace [source checkout required]", stream.getvalue())
+        self.assertIn("audit [installed surface not verified]", stream.getvalue())
+
+    def test_installed_version_never_attributes_unrelated_working_directory(self):
+        with patch.object(cli, "_resolve_root", return_value=("installed", Path.cwd())), \
+                patch.object(cli, "_product_version", return_value="6.0.0"), \
+                patch.object(cli, "_source_commit") as commit:
+            report = cli.version_report()
+        commit.assert_not_called()
+        self.assertEqual(report["source_commit"], cli.NOT_RECORDED)
+        self.assertEqual(report["requirements_revision"], cli.NOT_RECORDED)
+
     def test_installed_surface_reaches_the_campaign_pin_gate_too(self):
         with TemporaryDirectory() as tmp:
             site = self._fake_installed_root(tmp)

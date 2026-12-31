@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from importlib import metadata
 import platform
 import re
 import shutil
@@ -58,23 +59,31 @@ def check_python():
     advertised = "README.md quickstart (Python 3.10+)"
     required = "pyproject.toml requires-python"
     declared = None
-    try:
-        declared = REQUIRES_PYTHON.search((ROOT / "pyproject.toml").read_text(encoding="utf-8")).group(1)
-    except (OSError, AttributeError):
-        pass
+    mode, root = cli._resolve_root()
+    if mode == "checkout":
+        try:
+            declared = REQUIRES_PYTHON.search((root / "pyproject.toml").read_text(encoding="utf-8")).group(1)
+        except (OSError, AttributeError):
+            pass
+    else:
+        required = "zarc-engineering distribution metadata Requires-Python"
+        try:
+            declared = metadata.metadata("zarc-engineering").get("Requires-Python")
+        except metadata.PackageNotFoundError:
+            pass
     found = ".".join(str(part) for part in sys.version_info[:3])
     floor = re.search(r"(\d+)\.(\d+)", declared or "")
     if floor is None:
         return _check("python", advertised, required, UNKNOWN,
                       {"running": found, "declared": declared},
-                      "read requires-python in pyproject.toml and install that interpreter")
+                      f"inspect {required} and install the required interpreter")
     minimum = (int(floor.group(1)), int(floor.group(2)))
     meets = sys.version_info[:2] >= minimum
     return _check("python", advertised, required, SATISFIED if meets else UNSATISFIED,
                   {"running": found, "declared": declared,
                    "implementation": platform.python_implementation()},
                   None if meets else f"install an interpreter satisfying requires-python "
-                  f"{declared!r} from pyproject.toml; the gate surface is proven on that floor")
+                  f"{declared!r} from {required}; the gate surface is proven on that floor")
 
 
 def check_git():

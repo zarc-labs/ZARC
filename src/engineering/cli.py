@@ -29,6 +29,25 @@ BASELINE_RECORD = "docs/architecture/baseline.json"
 COMMIT = re.compile(r"[0-9a-f]{40}")
 NOT_RECORDED = "NOT RECORDED"
 
+# Positive installed-surface measurements in docs/verification/clean-install-2026-12-31.json.
+# Unknown module applicability is not a statement of support, nor a reason to block a
+# potentially useful caller-supplied-input command. Known checkout-only modules fail closed.
+INSTALLED_VERIFIED = frozenset({"authority", "contract"})
+CHECKOUT_ONLY = frozenset({
+    "verify_architecture", "gen_architecture_traceability", "verify_deployed_site",
+})
+
+
+def _installed_status(domain: str, command: str) -> str:
+    name = ALIASES.get((domain, command), command.replace("-", "_"))
+    if (domain, command) == ("requirements", "verify") or name in CHECKOUT_ONLY:
+        return "source checkout required"
+    if name in INSTALLED_VERIFIED:
+        return "installed surface measured"
+    if name == "prerequisite_doctor":
+        return "diagnostic only"
+    return "installed surface not verified"
+
 
 def _is_checkout(root: Path) -> bool:
     """True when ``root`` holds the repository documents the commands read."""
@@ -134,8 +153,8 @@ def version_report() -> dict:
     mode, root = _resolve_root()
     return {
         "product": _product_version(),
-        "requirements_revision": _requirements_revision(root),
-        "source_commit": _source_commit(root),
+        "requirements_revision": _requirements_revision(root) if mode == "checkout" else NOT_RECORDED,
+        "source_commit": _source_commit(root) if mode == "checkout" else NOT_RECORDED,
         "surface": mode,
     }
 
@@ -167,7 +186,8 @@ def _help(domain: str | None = None) -> None:
     if domain:
         print(f"Usage: python -m engineering {domain} COMMAND [ARGS]")
         for name in _commands(domain):
-            print(f"  {name}")
+            suffix = f" [{_installed_status(domain, name)}]" if _resolve_root()[0] == "installed" else ""
+            print(f"  {name}{suffix}")
         return
     print("Usage: python -m engineering DOMAIN COMMAND [ARGS]")
     print("       python -m engineering doctor [--json] [--check]")
@@ -269,4 +289,9 @@ def main(argv: list[str] | None = None) -> int:
     if _help_requested(args) and not _declares_argument_parser(tool.module):
         _command_help(domain, command, tool.module)
         return 0
+    if _resolve_root()[0] == "installed" and name in CHECKOUT_ONLY and not _help_requested(args):
+        print(f"This ZARC command needs a source checkout: {domain} {command} reads "
+              "repository records that the installed wheel does not ship. Run it from "
+              "a full checkout with `python -m engineering`.", file=sys.stderr)
+        return 2
     return _execute(["-m", tool.module], args)

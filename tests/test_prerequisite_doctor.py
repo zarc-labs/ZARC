@@ -120,6 +120,14 @@ class ProbeTests(unittest.TestCase):
         self.assertEqual(result["status"], doctor.UNSATISFIED)
         self.assertIn("requires-python", result["remediation"])
 
+    def test_installed_python_floor_reads_distribution_metadata(self):
+        with patch.object(cli, "_resolve_root", return_value=("installed", ROOT)), \
+                patch.object(doctor.metadata, "metadata", return_value={"Requires-Python": ">=3.10"}):
+            result = doctor.check_python()
+        self.assertEqual(result["status"], doctor.SATISFIED)
+        self.assertEqual(result["value"]["declared"], ">=3.10")
+        self.assertIn("distribution metadata", result["required_by"])
+
     def test_node_probe_reports_the_version_it_found(self):
         with patch.object(doctor.shutil, "which", return_value="/usr/bin/node"), \
                 patch.object(doctor, "output_bounded", return_value="v22.1.0\n"):
