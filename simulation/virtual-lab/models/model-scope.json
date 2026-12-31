@@ -188,6 +188,7 @@
     "integration": "integrated",
     "consumers": [
       "src/engineering/local_exchange/studio_desktop.py",
+      "src/engineering/simulation/genesis_reference_scenario.py",
       "src/engineering/simulation/native_ecu.py",
       "src/engineering/simulation/native_ecu_live.py",
       "src/engineering/simulation/native_ecu_renode.py",
