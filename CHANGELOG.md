@@ -1242,6 +1242,31 @@ the `PRD-059` row retired on 2026-12-29 is re-opened against `6.0.1`, and its 20
 text is preserved verbatim under `deviations_reopened_2026-12-31` rather than deleted. `v6.0.0` and
 `v1.0.0` are not re-pointed by anything in this commit.
 
+**Published, 2026-12-31T04:41Z — the second and third acts of the same ordered chain.** The green
+consolidated verdict at the exact promoted tip arrived as consolidated run
+[52892952883](https://github.com/zarc-labs/ZARC/actions/runs/52892952883) (event `push`, attempt 2:
+96 jobs success, 1 designed skip, 0 failed), after attempt 1's sole red — `native-review / Zephyr
+native simulator runtime fixtures`, an `apt-get` killed twice at `.github/scripts/apt-run.sh`'s
+per-attempt 240 s ceiling by an `azure.archive.ubuntu.com` mirror stall — was attributed as
+runner-local and the run re-dispatched at the same SHA with `rerun --failed`, the ceiling untouched
+because `tests/test_dependency_shared_provisioning.py` pins it. The annotated tag `v6.0.1` (tag
+object `5fba3ac02ccb8c100f9aa852929db90937339123`) then peeled to that commit
+`cff09ef6ea69cde7400375b598a6e9520d37e0fa`, and GitHub Release id `504915331`
+([releases/tag/v6.0.1](https://github.com/zarc-labs/ZARC/releases/tag/v6.0.1),
+`published_at 2026-12-31T04:41:18Z`, `draft=false`, `prerelease=false`) carries eight
+CI-produced assets from that run's artifacts — the two distribution archives
+(`zarc_engineering-6.0.1-py3-none-any.whl`, `zarc_engineering-6.0.1.tar.gz`), the
+`certified-distribution` and `dependency-sbom` artifacts, two portable-SDK artifacts,
+`RELEASE-SHA256SUMS.txt` and `BUILD_SHA` (which names the tagged commit). The distribution's own
+`SHA256SUMS` verified against the assembled bytes (`sha256sum -c`, exit 0, 6/6 OK). The distribution
+remains **unsigned** by the artifact's own `provenance/signature-status.json`
+(`"signed": false, "covered_files": 6`, reason: the job-local signing key is discarded and the
+repository provisions no signing secret) — no acceptance, review, signature or conformance claim is
+made by the release, Section 30 states are untouched, and no earlier tag was moved. With the tag
+published, the `PRD-059-version-tag-gap` exception above is retired into
+`deviations_retired_2026-12-31` in the same record rather than left open against a state that no
+longer exists; the paragraph above is kept verbatim as the record of the state it measured.
+
 **What did not move.** The `6.0.0` on the OAIF interface axis is a different namespace: the vendored
 `docs/upstream/oaif-6.0.0/` corpus, the digest-pinned `src/engineering/integration/oaif/contract/`
 bytes and its `VERSION`, and every `oaif/6.0.0` format string are untouched, as is the `3.0.0`
