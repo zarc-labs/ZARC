@@ -47,6 +47,19 @@ artifact has been built or digested against the new number, so their byte counts
 names are not restated for it here. GitHub Actions takes the build, and a clean-install record at the new
 declaration is owed before any release asset is described as reproducible.
 
+**Dated note, 2026-12-31T04:41Z (release act) — the published-identity paragraph below is superseded in
+one respect.** GitHub Release [v6.0.1](https://github.com/zarc-labs/ZARC/releases/tag/v6.0.1) (id
+`504915331`) now exists at the annotated tag `v6.0.1` → `cff09ef6ea69cde7400375b598a6e9520d37e0fa`
+(the tip this page sits on), carrying CI-built artifacts at the new declaration —
+`zarc_engineering-6.0.1-py3-none-any.whl` (2 583 447 bytes) and
+`zarc_engineering-6.0.1.tar.gz` (3 089 214 bytes), from GitHub Actions run
+[52892952883](https://github.com/zarc-labs/ZARC/actions/runs/52892952883) (`sha256sum -c` exit 0
+against the distribution's own `SHA256SUMS`). The paragraph's remaining statement stands: those
+assets are release-file downloads, not an index, so `pip install zarc-engineering` from an index is
+still not a route a person can take, and the two `Built …` rows above are still the previous
+declaration's local build. The distribution is unsigned per its own
+`provenance/signature-status.json` (`"signed": false`).
+
 **The published identity does not match the declared one.** The only GitHub Release on
 `zarc-labs/ZARC` is `v1.0.0`, whose assets include `zarc_engineering-1.0.0-py3-none-any.whl`, while
 this tree declares `6.0.1` — moved from `6.0.0` on 2026-12-31 — and carries an unsigned `v6.0.0` tag that
