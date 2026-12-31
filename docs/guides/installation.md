@@ -30,7 +30,7 @@ Measured from the built artifact at this revision, not from this page:
 | Field | Value | Where declared |
 | --- | --- | --- |
 | Distribution name | `zarc-engineering` | `pyproject.toml:15` |
-| Version | `6.0.0` | `pyproject.toml:16` |
+| Version | `6.0.1` | `pyproject.toml:16` |
 | Built wheel | `zarc_engineering-6.0.0-py3-none-any.whl`, 2 576 287 bytes, 767 archive entries | `python -m build` on this tree |
 | Built source distribution | `zarc_engineering-6.0.0.tar.gz`, 3 076 486 bytes, 1 042 files | same build |
 | Console entry point | `zarc = engineering.cli:main` | `[project.scripts]` |
@@ -39,9 +39,18 @@ Measured from the built artifact at this revision, not from this page:
 | Licence expression | `Apache-2.0 AND MIT` (PEP 639 form; `License ::` classifiers are refused by the pinned backend) | `pyproject.toml` `license` |
 | Build backend | `setuptools==84.2.1`, agreed with the lock and the gate | `[build-system]` |
 
+**Dated note, 2026-12-31.** The `Version` row above is the authority as this revision declares it. The
+two `Built …` rows are the measurements of the build taken while the authority carried the previous
+declaration, recorded in
+[docs/verification/clean-install-2026-12-31.json](../verification/clean-install-2026-12-31.json); no
+artifact has been built or digested against the new number, so their byte counts, entry counts and file
+names are not restated for it here. GitHub Actions takes the build, and a clean-install record at the new
+declaration is owed before any release asset is described as reproducible.
+
 **The published identity does not match the declared one.** The only GitHub Release on
 `zarc-labs/ZARC` is `v1.0.0`, whose assets include `zarc_engineering-1.0.0-py3-none-any.whl`, while
-this tree declares `6.0.0` and carries an unsigned `v6.0.0` tag that publishes no release and no
+this tree declares `6.0.1` — moved from `6.0.0` on 2026-12-31 — and carries an unsigned `v6.0.0` tag that
+publishes no release and no
 artifact. `pip install zarc-engineering` from an index is therefore not a route a person can take
 today; the commands below install the locally built artifact. See
 [Status and claims](../../README.md#status-and-claims) for the same record and its date.

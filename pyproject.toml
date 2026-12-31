@@ -13,7 +13,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zarc-engineering"
-version = "6.0.0"
+version = "6.0.1"
 # The floor is the interpreter CI actually proves. smoke-test.yml
 # `declared_python_floor` runs the named repository self-check modules and
 # compiles every tracked module on CPython 3.10, and it is admitted by
