@@ -400,6 +400,15 @@
     },
     {
       "exercised_by": [
+        "tests/test_checkout_anchor_ledger.py",
+        "tests/test_genesis_reference_scenario.py"
+      ],
+      "invoked_by": [],
+      "module": "engineering.simulation.genesis_reference_scenario",
+      "reason": "Genesis zonal reference scenario (directive section 10): a deterministic, hardware-free integrated run that wires the pinned OAIF zonal declaration, the virtual-lab ECU fabric and the guided-journey contract into one executable demonstration. Reached through its own scenario driver by tests/test_genesis_reference_scenario.py and by the checkout-anchor ledger in tests/test_checkout_anchor_ledger.py; it is an internal engineering.simulation surface rather than a supported developer command, so it carries no catalog entry."
+    },
+    {
+      "exercised_by": [
         "tests/test_duplicate_key_rejector_ledger.py",
         "tests/test_genesis_command_surface.py",
         "tests/test_genesis_refusal_texts.py",
