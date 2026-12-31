@@ -450,6 +450,11 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_dependency_exact_main_summary.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_dependency_import_usage.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -3969,6 +3974,9 @@
     "tests/test_dependency_cycles.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_dependency_exact_main_summary.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_dependency_import_usage.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -4616,11 +4624,11 @@
   "totals": {
     "ci_source_files": 140,
     "discovery_rules": 56,
-    "suites": 742,
-    "suites_only_in_aggregate_campaign": 300,
-    "suites_under_tests": 692,
+    "suites": 743,
+    "suites_only_in_aggregate_campaign": 301,
+    "suites_under_tests": 693,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 320
+    "suites_with_one_executor": 321
   },
   "uncovered_unexempt": []
 }

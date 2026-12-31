@@ -8,11 +8,11 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 742 |
-| of those, under `tests/` | 692 |
+| `test_*.py` files in the tree | 743 |
+| of those, under `tests/` | 693 |
 | discovery rules declared in CI sources | 56 |
-| suites reached by exactly one command | 320 |
-| suites whose only command is the aggregate Python campaign | 300 |
+| suites reached by exactly one command | 321 |
+| suites whose only command is the aggregate Python campaign | 301 |
 | suites with no CI command | 1 |
 | CI source files parsed | 140 |
 
@@ -117,6 +117,7 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_dependency_campaign_pins.py` | 1 | 0 | 1 |
 | `tests/test_dependency_commonapi_qualification.py` | 1 | 0 | 1 |
 | `tests/test_dependency_cycles.py` | 1 | 0 | 1 |
+| `tests/test_dependency_exact_main_summary.py` | 1 | 0 | 1 |
 | `tests/test_dependency_import_usage.py` | 1 | 0 | 1 |
 | `tests/test_dependency_native_cycles.py` | 1 | 0 | 1 |
 | `tests/test_dependency_native_sbom.py` | 1 | 0 | 1 |
