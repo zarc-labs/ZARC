@@ -83,6 +83,9 @@ TOOLS = {
     "runtime_include_direction": Tool("architecture", "engineering.tooling.architecture.runtime_include_direction", True),
     "architecture_relationships": Tool("architecture", "engineering.tooling.architecture.architecture_relationships", False),
     "verify_architecture_views": Tool("architecture", "engineering.tooling.architecture.verify_architecture_views", False),
+    # The executable form of step 2 of `docs/verification/dependency-exact-main-closure.md`, which
+    # until now was prose. Sibling of `aggregate_verification`, which *produces* the summary this reads.
+    "verify_exact_main_summary": Tool("verification", "engineering.tooling.verification.verify_exact_main_summary", True),
     "aggregate_verification": Tool("verification", "engineering.tooling.verification.aggregate_verification", True),
     "check_oaif_consumer_review": Tool("verification", "engineering.tooling.verification.check_oaif_consumer_review", True),
     "check_oaif_governed_history": Tool("verification", "engineering.tooling.verification.check_oaif_governed_history", True),
