@@ -29,25 +29,6 @@ BASELINE_RECORD = "docs/architecture/baseline.json"
 COMMIT = re.compile(r"[0-9a-f]{40}")
 NOT_RECORDED = "NOT RECORDED"
 
-# Positive installed-surface measurements in docs/verification/clean-install-2026-12-31.json.
-# Unknown module applicability is not a statement of support, nor a reason to block a
-# potentially useful caller-supplied-input command. Known checkout-only modules fail closed.
-INSTALLED_VERIFIED = frozenset({"authority", "contract"})
-CHECKOUT_ONLY = frozenset({
-    "verify_architecture", "gen_architecture_traceability", "verify_deployed_site",
-})
-
-
-def _installed_status(domain: str, command: str) -> str:
-    name = ALIASES.get((domain, command), command.replace("-", "_"))
-    if (domain, command) == ("requirements", "verify") or name in CHECKOUT_ONLY:
-        return "source checkout required"
-    if name in INSTALLED_VERIFIED:
-        return "installed surface measured"
-    if name == "prerequisite_doctor":
-        return "diagnostic only"
-    return "installed surface not verified"
-
 
 def _is_checkout(root: Path) -> bool:
     """True when ``root`` holds the repository documents the commands read."""
@@ -171,6 +152,26 @@ def _version(args: list[str]) -> int:
     print(f"source commit: {report['source_commit']}")
     print(f"requirements revision: {report['requirements_revision']}")
     return 0
+
+
+# Positive installed-surface measurements in docs/verification/clean-install-2026-12-31.json.
+# Unknown module applicability is not a statement of support, nor a reason to block a
+# potentially useful caller-supplied-input command. Known checkout-only modules fail closed.
+INSTALLED_VERIFIED = frozenset({"authority", "contract"})
+CHECKOUT_ONLY = frozenset({
+    "verify_architecture", "gen_architecture_traceability", "verify_deployed_site",
+})
+
+
+def _installed_status(domain: str, command: str) -> str:
+    name = ALIASES.get((domain, command), command.replace("-", "_"))
+    if (domain, command) == ("requirements", "verify") or name in CHECKOUT_ONLY:
+        return "source checkout required"
+    if name in INSTALLED_VERIFIED:
+        return "installed surface measured"
+    if name == "prerequisite_doctor":
+        return "diagnostic only"
+    return "installed surface not verified"
 
 
 def _commands(domain: str) -> list[str]:
