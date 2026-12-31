@@ -41,7 +41,8 @@
     "command": "git ls-remote --tags origin 'refs/tags/v*'",
     "release_tags": [
       "v1.0.0",
-      "v6.0.0"
+      "v6.0.0",
+      "v6.0.1"
     ],
     "unfiltered_ref_count": 45,
     "archive_prefixed_refs": 43,
@@ -113,6 +114,32 @@
       "v6_0_0_still_peels_to": "53480e6b13dac13c82e71ec25f568f5e9b4860e9",
       "read_back": "Listed inside the bump act from the remote, not from the local ref store. The namespace is unchanged by the version bump: `git tag -v v6.0.0` reports no signature and no v6.0.1 tag or Release exists.",
       "what_this_does_not_change": "No asset, size, digest, Release id, signing state, approval or acceptance value in this document was edited by the bump, and the v1.0.0 Release remains the only published Release.",
+      "review_status": "NOT_RECORDED"
+    },
+    "post_tag_remeasured_2026-12-31_v601": {
+      "command": "git ls-remote --tags origin 'refs/tags/v*'",
+      "unfiltered_ref_count": 6,
+      "release_tags": [
+        "v1.0.0",
+        "v6.0.0",
+        "v6.0.1"
+      ],
+      "v6_0_1_tag_object": "5fba3ac02ccb8c100f9aa852929db90937339123",
+      "v6_0_1_peeled_commit": "cff09ef6ea69cde7400375b598a6e9520d37e0fa",
+      "main_tip_at_flip": "cff09ef6ea69cde7400375b598a6e9520d37e0fa",
+      "main_tree_at_flip": "1670de7f99f12b14c0e675378d5388eebbce0530",
+      "tag_is_ancestor_of_main": true,
+      "commits_on_main_after_the_tag": 0,
+      "v6_0_0_untouched": {
+        "tag_object": "d165d12efc136c7d10ab4215bbea48a1639d3cbd",
+        "peeled_commit": "53480e6b13dac13c82e71ec25f568f5e9b4860e9"
+      },
+      "v1_0_0_untouched": {
+        "tag_object": "f71a559f178c2609c7400c80824e4b560c476496",
+        "peeled_commit": "30db685b5337e01063f9bcd12db84e5e2d01eb66"
+      },
+      "read_back": "The tag object and peeled commit above were printed by this listing inside this process after `git push origin refs/tags/v6.0.1`, not read from the local ref store; the local object was not treated as proof of publication. Neither existing ref was moved: v6.0.0 and v1.0.0 still peel to the commits the 2026-12-29 and 2026-12-25 blocks record.",
+      "what_this_does_not_change": "No asset, size, digest, Release id, signing state, approval or acceptance value describing the v1.0.0 cut was edited by this act: `published_release`, `release_sha256sums`, `certified_distribution_manifest` and `reproducibility` continue to describe v1.0.0, whose published assets are immutable, and the deviations bound to them stay open for that cut. The v6.0.1 publication is recorded in its own dated block, `v6_0_1_publication`. `unfiltered_ref_count`, `archive_prefixed_refs` and `other_non_archive_refs` at the top of this namespace stay as the 2026-12-25 readings they are, and `re_measured_2026-12-29` and `post_tag_remeasured_2026-12-29*` stay as the readings they were taken at. Only `release_tags` moves, because tests/test_release_version_consistency.py compares that field against a live read and a tag that exists must be named by the record.",
       "review_status": "NOT_RECORDED"
     }
   },
@@ -274,18 +301,6 @@
       "detail": "The attached certified-distribution.zip still ships the build/-prefixed manifest; the generator and the post-assembly verification job are in-tree at this base. Closing it needs a rebuilt and re-attached artifact (owner release action).",
       "recorded_at": "2026-12-25",
       "recheck_by": "2027-03-25"
-    },
-    {
-      "id": "PRD-059-version-tag-gap",
-      "kind": "declared_version_ahead_of_tag_namespace",
-      "status": "OPEN_OWNER_DECISION",
-      "detail": "Re-measured 2026-12-31: `pyproject.toml` declares 6.0.1 and the release-shaped tag namespace still contains only v1.0.0 and v6.0.0 (`git ls-remote --tags origin 'refs/tags/v*'`), so no tag names the declared version. This is the same class of disagreement PRD-059 carried from 2026-12-25 and that was retired on 2026-12-29 when `v6.0.0` was cut; the 2026-12-31 authority bump re-opens it against a newer declaration while `v6.0.0` stays published and un-moved. The row is recorded, not resolved: the owner act that closes it is a tag naming v6.0.1 at a revision whose consolidated verdict is green, plus the Release bound to it.",
-      "first_recorded_at": "2026-12-25",
-      "previously_retired_at": "2026-12-29",
-      "reopened_at": "2026-12-31",
-      "reopened_by": "DELEGATED_AGENT_GENESIS_PROMOTION_2026-12-31",
-      "recorded_at": "2026-12-31",
-      "recheck_by": "2027-03-31"
     }
   ],
   "deviations_retired_2026-12-29": [],
@@ -305,5 +320,121 @@
       "why_reopened": "The retirement stays true of what it measured -- `v6.0.0` exists at 53480e6b1 and closed the 4.0.0/6.0.0 gap -- but `verify_release_identity.check()` judges a retirement against the live authority, and the authority now reads 6.0.1 with no tag naming it. Kept here verbatim rather than deleted so the 2026-12-29 resolution text survives; the live exception reads in `deviations`, which is the more visible placement, not the less."
     }
   ],
-  "retirement_history_note_2026-12-31": "`deviations_retired_2026-12-29` is empty from this edit. Its only row was PRD-059, which moved back into `deviations` as a live OPEN exception; the retired text is preserved verbatim under `deviations_reopened_2026-12-31`. The two other rows in `deviations` (PRD-177 manifest coverage, PRD-055 shipped-manifest prefix) are untouched and were not re-measured by this act."
+  "retirement_history_note_2026-12-31": "`deviations_retired_2026-12-29` is empty from this edit. Its only row was PRD-059, which moved back into `deviations` as a live OPEN exception; the retired text is preserved verbatim under `deviations_reopened_2026-12-31`. The two other rows in `deviations` (PRD-177 manifest coverage, PRD-055 shipped-manifest prefix) are untouched and were not re-measured by this act.",
+  "deviations_retired_2026-12-31": [
+    {
+      "id": "PRD-059-version-tag-gap",
+      "kind": "declared_version_ahead_of_tag_namespace",
+      "status": "CLOSED_BY_OWNER_TAG",
+      "detail": "Re-measured 2026-12-31: `pyproject.toml` declares 6.0.1 and the release-shaped tag namespace still contains only v1.0.0 and v6.0.0 (`git ls-remote --tags origin 'refs/tags/v*'`), so no tag names the declared version. This is the same class of disagreement PRD-059 carried from 2026-12-25 and that was retired on 2026-12-29 when `v6.0.0` was cut; the 2026-12-31 authority bump re-opens it against a newer declaration while `v6.0.0` stays published and un-moved. The row is recorded, not resolved: the owner act that closes it is a tag naming v6.0.1 at a revision whose consolidated verdict is green, plus the Release bound to it.",
+      "recorded_at": "2026-12-31",
+      "recheck_by": "2027-03-31",
+      "retired_at": "2026-12-31",
+      "retired_by": "DELEGATED_AGENT_GENESIS_RELEASE_PREP_2026-12-31",
+      "resolution": "Resolved by measurement, not by re-wording: `git ls-remote --tags origin 'refs/tags/v*` on 2026-12-31 returns ['v1.0.0', 'v6.0.0', 'v6.0.1'], which includes `v6.0.1`, the tag naming the declared authority. The disagreement this row carried - a `pyproject.toml` declaration of 6.0.1 with no tag of that name - no longer exists, so verify_release_identity would refuse the row as a stale exception rather than accept it as a waiver. The tag peels to cff09ef6ea69cde7400375b598a6e9520d37e0fa, whose tree is the consolidated-verdict tree carried by PR #1920. `v6.0.0` and `v1.0.0` were not moved. The row is kept here, with its original `detail`, so the sequence of states remains readable.",
+      "verification": {
+        "command": "git ls-remote --tags origin 'refs/tags/v*'",
+        "run_when": "inside this flip, before the record was written",
+        "release_tags_observed": [
+          "v1.0.0",
+          "v6.0.0",
+          "v6.0.1"
+        ],
+        "gate": "python -m engineering.tooling.verification.verify_release_identity"
+      }
+    }
+  ],
+  "v6_0_1_publication": {
+    "measured_on": "2026-12-31",
+    "command": "gh api repos/zarc-labs/ZARC/releases/504915331",
+    "release_id": 504915331,
+    "tag": "v6.0.1",
+    "name": "ZARC 6.0.1",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-12-31T04:41:18Z",
+    "html_url": "https://github.com/zarc-labs/ZARC/releases/tag/v6.0.1",
+    "target_commitish": "cff09ef6ea69cde7400375b598a6e9520d37e0fa",
+    "revision_built": "cff09ef6ea69cde7400375b598a6e9520d37e0fa",
+    "asset_count": 8,
+    "assets": [
+      {
+        "name": "BUILD_SHA",
+        "size_bytes": 42,
+        "sha256": "9a481ef8d92ec00477620ffaf932f02c4f4b70676ef4daf35af606ae611f8226",
+        "content_type": "application/octet-stream",
+        "download_count": 0,
+        "node_id": "RA_kwDOV94UqM46LDkh"
+      },
+      {
+        "name": "certified-distribution.zip",
+        "size_bytes": 11188235,
+        "sha256": "38925cf01e59cb7bcf637ec33d5b30478865a5835f97971533fd6d7562fdb7f1",
+        "content_type": "application/zip",
+        "download_count": 0,
+        "node_id": "RA_kwDOV94UqM46LDjz"
+      },
+      {
+        "name": "dependency-sbom.zip",
+        "size_bytes": 29758,
+        "sha256": "2f150b3a11e6b33817ccbfdb3035940be544565d4cca5e35a8b40897ea37f88f",
+        "content_type": "application/zip",
+        "download_count": 0,
+        "node_id": "RA_kwDOV94UqM46LDju"
+      },
+      {
+        "name": "portable-sdk-release-ubuntu-24.04.zip",
+        "size_bytes": 4849,
+        "sha256": "6412213f46efbfa83e6ae32fcd9f8005e835867bb998a241cbd28ffbc85af5f5",
+        "content_type": "application/zip",
+        "download_count": 0,
+        "node_id": "RA_kwDOV94UqM46LDjt"
+      },
+      {
+        "name": "portable-sdk-release-windows-2025.zip",
+        "size_bytes": 4632,
+        "sha256": "22d03dab3abec642666dfb0f32d9daf3ca33dacccbc6766379843c8cd0f69ece",
+        "content_type": "application/zip",
+        "download_count": 0,
+        "node_id": "RA_kwDOV94UqM46LDjv"
+      },
+      {
+        "name": "RELEASE-SHA256SUMS.txt",
+        "size_bytes": 665,
+        "sha256": "fc72bf9b82a19bc1634b8424f7d65a7dd10085307f0c95453cca1d6f26150fc3",
+        "content_type": "text/plain; charset=utf-8",
+        "download_count": 0,
+        "node_id": "RA_kwDOV94UqM46LDka"
+      },
+      {
+        "name": "zarc_engineering-6.0.1-py3-none-any.whl",
+        "size_bytes": 2583447,
+        "sha256": "8c45e40a587e2ca532cdd6c6eaf0c9dc823ac8a692b941d838c5d1e44e0f6ca5",
+        "content_type": "application/octet-stream",
+        "download_count": 0,
+        "node_id": "RA_kwDOV94UqM46LDjw"
+      },
+      {
+        "name": "zarc_engineering-6.0.1.tar.gz",
+        "size_bytes": 3089214,
+        "sha256": "4eb6ad8e99415a7906c5d8f5726515cc1c37ab5900531ac24ef8138cd408aec0",
+        "content_type": "application/x-gtar",
+        "download_count": 0,
+        "node_id": "RA_kwDOV94UqM46LDkW"
+      }
+    ],
+    "asset_source": "Every asset was produced by GitHub Actions, not by a local build: they are the artifacts of the Consolidated main verification run whose head_sha is this tag's commit, downloaded from the actions artifact endpoint and re-uploaded unchanged. The wheel and sdist are the `dist/` members of the certified-distribution artifact; BUILD_SHA is the `revision` field of that artifact's own provenance/build-provenance.json.",
+    "digest_provenance": "The sha256 values are the platform `digest` field returned by the assets endpoint for this Release with its `sha256:` prefix stripped, which is the same source the v1.0.0 block cites, so they describe the stored bytes rather than the local copies.",
+    "signing": "NOT RUN",
+    "signing_detail": "provenance/signature-status.json inside the certified-distribution artifact reports \"signed\": false with the reason that the build job generates and discards its key, so no consumer can pin a public half. Nothing here is a signature, an in-toto or SLSA attestation, or a certification.",
+    "review_status": "NOT_RECORDED",
+    "not_claimed": [
+      "no product acceptance",
+      "no independent review",
+      "no conformance or certification",
+      "no hardware-target or platform qualification",
+      "no signature or provenance attestation"
+    ]
+  },
+  "record_scope_note_2026-12-31": "A reader of this document on 2026-12-31 has two published cuts to distinguish. `published_release`, `release_sha256sums`, `certified_distribution_manifest` and `reproducibility` describe the v1.0.0 Release and its eight attached assets, and the PRD-055 and PRD-177 deviations are bound to those bytes; they remain open because correcting a published asset is a release action this lane does not take, and no value in those blocks was edited to describe anything else. `v6_0_1_publication` describes the v6.0.1 Release cut on 2026-12-31. The manifest coverage rule stated in `release_sha256sums.coverage_rule_for_the_next_release_cut` was applied to the v6.0.1 cut: its RELEASE-SHA256SUMS.txt names every attached asset except itself, including BUILD_SHA."
 }
