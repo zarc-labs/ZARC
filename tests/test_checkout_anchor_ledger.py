@@ -22,12 +22,15 @@ different claims the row merges:
   anchors wearing a bootstrap's arithmetic; they now read the correct depth, so they leave the
   census instead of needing an exemption in it.
 
-The 15 anchors now resolve through :func:`engineering.output_policy.checkout_root` /
-:func:`engineering.output_policy.require_checkout`, which is where the ``CHECKOUT_ROOT`` override and
-the ``CheckoutRequiredError`` diagnostic live. The helper is in that root module rather than a new
-``engineering/checkout.py`` because ``tests/test_package_layering.py::RootModuleEdgeTests`` pins the
-set of root modules and their import inventory, and this lane does not own that file or
-``docs/architecture/package-layering.md`` - adding a root module is an owner's edit, not this lane's.
+The 17 anchors now resolve through :func:`engineering.output_policy.checkout_root` /
+:func:`engineering.output_policy.require_checkout` (14 and 3, counted with
+``len(CONVERTED)`` below; the prose read 15 until the Genesis zonal reference scenario was routed on
+2026-12-31, which was already one short of the ledger it describes), which is where the
+``CHECKOUT_ROOT`` override and the ``CheckoutRequiredError`` diagnostic live. The helper is in that
+root module rather than a new ``engineering/checkout.py`` because
+``tests/test_package_layering.py::RootModuleEdgeTests`` pins the set of root modules and their import
+inventory, and this lane does not own that file or ``docs/architecture/package-layering.md`` - adding
+a root module is an owner's edit, not this lane's.
 
 What this gate refuses, in order:
 
@@ -73,6 +76,12 @@ CONVERTED = {
     "src/engineering/pipeline/generate_independent_review_pack.py": "checkout_root",
     "src/engineering/pipeline/reconcile_completion.py": "require_checkout",
     "src/engineering/platform/sdv_classes.py": "checkout_root",
+    # Joined the census with the Genesis zonal reference scenario (0d0367d7f added the module with two
+    # `parents[3]` anchors, in `requirement_statuses` and as the `--studio-snapshot` default). Routed,
+    # not exempted, on the same terms as `oaif/authority.py` above: the ledger is exact and only moves
+    # down, so the two sites now ask the helper and BOOTSTRAP still holds only the two script-entry
+    # import bootstraps.
+    "src/engineering/simulation/genesis_reference_scenario.py": "checkout_root",
     "src/engineering/simulation/reference_host_campaign.py": "checkout_root",
     "src/engineering/simulation/reference_studio.py": "require_checkout",
     "src/engineering/simulation/reference_target_campaign.py": "checkout_root",
