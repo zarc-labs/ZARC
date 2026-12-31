@@ -542,9 +542,9 @@ def assert_synthetic_only(declarations, contract):
 
 def requirement_statuses():
     """Read the controlled register for the cited requirement ids, or report them as unread."""
-    from pathlib import Path
+    from engineering.output_policy import checkout_root
     import csv
-    path = Path(__file__).resolve().parents[3] / "docs/requirements/requirements.csv"
+    path = checkout_root(__file__) / "docs" / "requirements" / "requirements.csv"
     if not path.is_file():
         return {row: "REGISTER-ABSENT" for row in TRACE_REQUIREMENTS}
     found = {}
@@ -563,12 +563,15 @@ def main(argv=None):
     import sys
     from pathlib import Path
 
+    from engineering.output_policy import checkout_root
+
     parser = argparse.ArgumentParser(description="Run the ZARC Genesis zonal reference scenario")
     parser.add_argument("--source-commit", required=True,
                         help="40-hex revision the evidence is attributed to")
     parser.add_argument("--studio-snapshot", type=Path,
-                        default=Path(__file__).resolve().parents[3]
-                        / "tests/fixtures/genesis/studio-create-genesis-project-b60e3241d.json",
+                        default=checkout_root(__file__)
+                        / "tests" / "fixtures" / "genesis"
+                        / "studio-create-genesis-project-b60e3241d.json",
                         help="recorded six-node Studio architecture snapshot")
     parser.add_argument("--out", type=Path, help="write the evidence document here")
     parser.add_argument("--summary", action="store_true",

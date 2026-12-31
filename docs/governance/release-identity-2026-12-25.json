@@ -6,7 +6,7 @@
   "measured_at_base": "5bb8aab0c5f5f17c10d768faec03ca9a0db5c258",
   "recheck_by": "2027-03-25",
   "authority": {
-    "declared_version": "6.0.0",
+    "declared_version": "6.0.1",
     "declared_version_re_measured": {
       "date": "2026-12-29",
       "value": "6.0.0",
@@ -18,7 +18,24 @@
       "value": "4.0.0"
     },
     "source": "pyproject.toml [project] version",
-    "command": "grep -n '^version' pyproject.toml"
+    "command": "grep -n '^version' pyproject.toml",
+    "declared_version_before_the_bump_2026-12-31": {
+      "date": "2026-12-29",
+      "value": "6.0.0",
+      "command": "grep -n '^version' pyproject.toml",
+      "note": "Kept as the reading of 2026-12-29. The owner release directive of 2026-12-27 moved the authority to 6.0.0 and the v6.0.0 tag names it; this document does not re-point that tag."
+    },
+    "declared_version_re_measured_2026-12-31": {
+      "date": "2026-12-31",
+      "value": "6.0.1",
+      "command": "grep -n '^version' pyproject.toml",
+      "authority": "owner directive of 2026-12-31 (Genesis decision H1): publish v6.0.1 GitHub Releases for ZARC and ZARC-Studio at the post-Genesis green tips, never re-pointing v6.0.0 or v1.0.0.",
+      "provenance_limit": "Transcribed from the owner's selection in the promotion session; no repo-committed human-authored authorization artifact exists for it at any revision measured here.",
+      "tag_state_at_this_reading": [
+        "v1.0.0",
+        "v6.0.0"
+      ]
+    }
   },
   "tag_namespace": {
     "command": "git ls-remote --tags origin 'refs/tags/v*'",
@@ -84,6 +101,18 @@
       "pull_request_1822_disposition": "closed unmerged by the concurrent integration. The proof that nothing was lost is tree identity, not ancestry: `git rev-parse <rev>^{tree}` returns `1bbafdce3aca5e03956b01cd8094554ac5a098be` for `origin/main`, for `origin/pre-main` and for the closed branch head, and `git diff --quiet origin/main <branch-head>` exits 0. The branch's own re-pin of `docs/governance/automation-surface-pin-register.json` to digest `683a592c30772e3927bdc1a9baca953b1262c13a12adaa95b6296452a6a40d05` is present in `main`'s copy of that register.",
       "register_currency_at_the_measured_tip": "`python -m engineering.tooling.governance.review_register --check --tip origin/main` exits 0 with `findings: []`, `rows: 3281`, `tracked_at_tip: 3282`; `python -m engineering.tooling.verification.automation_surface_pins --check` exits 0 with 50 workflows pinned. The one-row gap between `rows` and `tracked_at_tip` is the register excluding its own path and is present at `main` independently of this edit.",
       "what_this_does_not_change": "No requirement, verdict, approval, acceptance, conformance or signing state moves here. The unsigned baseline, `approval.json` PENDING with a null signer, product acceptance NOT RUN and conformance C0 are unchanged by this block and by `main`'s advance. Nothing in this document records a human review, and `tests/test_release_version_consistency.py:498` continues to compare `tag_namespace.release_tags` against a live read, which is why the array above still names both tags.",
+      "review_status": "NOT_RECORDED"
+    },
+    "post_bump_remeasured_2026-12-31": {
+      "command": "git ls-remote --tags origin 'refs/tags/v*'",
+      "unfiltered_ref_count": 4,
+      "release_tags": [
+        "v1.0.0",
+        "v6.0.0"
+      ],
+      "v6_0_0_still_peels_to": "53480e6b13dac13c82e71ec25f568f5e9b4860e9",
+      "read_back": "Listed inside the bump act from the remote, not from the local ref store. The namespace is unchanged by the version bump: `git tag -v v6.0.0` reports no signature and no v6.0.1 tag or Release exists.",
+      "what_this_does_not_change": "No asset, size, digest, Release id, signing state, approval or acceptance value in this document was edited by the bump, and the v1.0.0 Release remains the only published Release.",
       "review_status": "NOT_RECORDED"
     }
   },
@@ -245,9 +274,22 @@
       "detail": "The attached certified-distribution.zip still ships the build/-prefixed manifest; the generator and the post-assembly verification job are in-tree at this base. Closing it needs a rebuilt and re-attached artifact (owner release action).",
       "recorded_at": "2026-12-25",
       "recheck_by": "2027-03-25"
+    },
+    {
+      "id": "PRD-059-version-tag-gap",
+      "kind": "declared_version_ahead_of_tag_namespace",
+      "status": "OPEN_OWNER_DECISION",
+      "detail": "Re-measured 2026-12-31: `pyproject.toml` declares 6.0.1 and the release-shaped tag namespace still contains only v1.0.0 and v6.0.0 (`git ls-remote --tags origin 'refs/tags/v*'`), so no tag names the declared version. This is the same class of disagreement PRD-059 carried from 2026-12-25 and that was retired on 2026-12-29 when `v6.0.0` was cut; the 2026-12-31 authority bump re-opens it against a newer declaration while `v6.0.0` stays published and un-moved. The row is recorded, not resolved: the owner act that closes it is a tag naming v6.0.1 at a revision whose consolidated verdict is green, plus the Release bound to it.",
+      "first_recorded_at": "2026-12-25",
+      "previously_retired_at": "2026-12-29",
+      "reopened_at": "2026-12-31",
+      "reopened_by": "DELEGATED_AGENT_GENESIS_PROMOTION_2026-12-31",
+      "recorded_at": "2026-12-31",
+      "recheck_by": "2027-03-31"
     }
   ],
-  "deviations_retired_2026-12-29": [
+  "deviations_retired_2026-12-29": [],
+  "deviations_reopened_2026-12-31": [
     {
       "id": "PRD-059-version-tag-gap",
       "kind": "declared_version_ahead_of_tag_namespace",
@@ -257,7 +299,11 @@
       "recheck_by": "2027-03-25",
       "retired_at": "2026-12-29",
       "retired_by": "DELEGATED_AGENT_REL6_2026-12-29",
-      "resolution": "Closed by the tag, not by this document. `v6.0.0` is published at 53480e6b13dac13c82e71ec25f568f5e9b4860e9, which is the commit whose Consolidated main verification verdict completed green, and the tag object is d165d12efc136c7d10ab4215bbea48a1639d3cbd. The disagreement this row carried - `pyproject.toml` declaring 6.0.0 against a namespace holding only v1.0.0 - no longer exists: the release-shaped tag namespace now carries both. `main` sits 0 commit(s) ahead of the tag at the moment of this flip, which is the same shape the repository already accepted for v1.0.0: a tag names a verified revision, it does not have to name the newest one. What remains outside this closure is unchanged and is an owner duty: the tag is unsigned, the requirements baseline approval record is unsigned and PENDING, acceptance and conformance are NOT RUN at this revision, and no GitHub Release object exists for 6.0.0."
+      "resolution": "Closed by the tag, not by this document. `v6.0.0` is published at 53480e6b13dac13c82e71ec25f568f5e9b4860e9, which is the commit whose Consolidated main verification verdict completed green, and the tag object is d165d12efc136c7d10ab4215bbea48a1639d3cbd. The disagreement this row carried - `pyproject.toml` declaring 6.0.0 against a namespace holding only v1.0.0 - no longer exists: the release-shaped tag namespace now carries both. `main` sits 0 commit(s) ahead of the tag at the moment of this flip, which is the same shape the repository already accepted for v1.0.0: a tag names a verified revision, it does not have to name the newest one. What remains outside this closure is unchanged and is an owner duty: the tag is unsigned, the requirements baseline approval record is unsigned and PENDING, acceptance and conformance are NOT RUN at this revision, and no GitHub Release object exists for 6.0.0.",
+      "reopened_at": "2026-12-31",
+      "reopened_by": "DELEGATED_AGENT_GENESIS_PROMOTION_2026-12-31",
+      "why_reopened": "The retirement stays true of what it measured -- `v6.0.0` exists at 53480e6b1 and closed the 4.0.0/6.0.0 gap -- but `verify_release_identity.check()` judges a retirement against the live authority, and the authority now reads 6.0.1 with no tag naming it. Kept here verbatim rather than deleted so the 2026-12-29 resolution text survives; the live exception reads in `deviations`, which is the more visible placement, not the less."
     }
-  ]
+  ],
+  "retirement_history_note_2026-12-31": "`deviations_retired_2026-12-29` is empty from this edit. Its only row was PRD-059, which moved back into `deviations` as a live OPEN exception; the retired text is preserved verbatim under `deviations_reopened_2026-12-31`. The two other rows in `deviations` (PRD-177 manifest coverage, PRD-055 shipped-manifest prefix) are untouched and were not re-measured by this act."
 }

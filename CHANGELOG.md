@@ -1221,6 +1221,45 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   workflow was reviewed for this register, nothing was re-tested, and no acceptance or readiness is
   claimed.
 
+## [6.0.1] - 2026-12-31
+
+The owner directive of 2026-12-31 (Genesis decision H1) is to publish `v6.0.1` GitHub Releases for
+ZARC and ZARC-Studio at the post-Genesis green tips. `pyproject.toml` is the single authority and was
+moved from `6.0.0` to `6.0.1`; the README `Software` badge, the SECURITY.md supported-versions row,
+the two restatements in `docs/design/local-engineering/DD-008-development-environment.md` and this
+heading are the human sites `tests/test_release_version_consistency.py` requires to agree with it.
+Measured with `PYTHONPATH=src python -m unittest tests.test_release_version_consistency
+tests.test_version_authority tests.test_version_authority_reconciliation`.
+
+**This section declares a version; it does not publish one.** At the time of writing no `v6.0.1` tag
+and no `v6.0.1` Release exists: `git ls-remote --tags origin 'refs/tags/v*'` returns `v1.0.0` and
+`v6.0.0` only, and `git tag -v v6.0.0` still reports no signature. The ordered acts recorded in the
+Genesis release manifest are version-authority bump → green consolidated verdict at that tip → tag
+plus Release bound to it, so this commit is the first of three and no release claim is made here.
+`docs/governance/release-identity-2026-12-25.json` carries the resulting disagreement as a live
+`declared_version_ahead_of_tag_namespace` exception instead of letting the reconciliation pass quietly:
+the `PRD-059` row retired on 2026-12-29 is re-opened against `6.0.1`, and its 2026-12-29 retirement
+text is preserved verbatim under `deviations_reopened_2026-12-31` rather than deleted. `v6.0.0` and
+`v1.0.0` are not re-pointed by anything in this commit.
+
+**What did not move.** The `6.0.0` on the OAIF interface axis is a different namespace: the vendored
+`docs/upstream/oaif-6.0.0/` corpus, the digest-pinned `src/engineering/integration/oaif/contract/`
+bytes and its `VERSION`, and every `oaif/6.0.0` format string are untouched, as is the `3.0.0`
+requirements baseline, its README badge and `docs/architecture/baseline.json`.
+`docs/guides/installation.md` keeps its measured `6.0.0` artifact names, sizes and entry counts, with a
+dated note saying they are the previous declaration's build; no artifact has been built or digested
+against `6.0.1` in this act.
+
+**Gate change in this commit.** `AuthoredProseVersionTests.claims()` exempted three tails (`-py`,
+`.whl`, `_`) from the prose sweep, so three distribution filenames in `docs/guides/installation.md`
+(`zarc_engineering-6.0.0.tar.gz`, `zarc_engineering-6.0.0.dist-info/`) were classified as restatements
+of the authority, which contradicts the rule the same function states in its own comment. The
+exemption is now the rule as a suffix pattern (`-pyN`, `.whl`, `.tar.gz`, `.tgz`, `.dist-info`,
+`.zip`). This narrows a false positive and does not widen what the sweep can miss: a bare
+`zarc_engineering-6.0.0` in prose is still a claim, and three shipped-name forms plus that prose case
+are now asserted in `test_stale_prose_is_detected_not_tolerated`. No assertion was removed and the
+dated-record exemption is unchanged.
+
 ## [6.0.0] - 2026-12-29
 
 The owner directive of 2026-12-27 names this release: "put a final 6.0.0 version of zarc and

@@ -726,6 +726,12 @@ class PublishedReleaseIdentityTests(unittest.TestCase):
             self.assertGreater(asset["size_bytes"], 0)
 
 
+# A version that sits immediately inside a distribution filename names a build artifact rather than
+# restating the authority. Placed here rather than with the other patterns so the governance records
+# that cite `tests/test_release_version_consistency.py:498` keep pointing at the same line.
+DISTRIBUTION_SUFFIX = re.compile(r"(-py\d|_py\d|\.whl|\.tar\.gz|\.tgz|\.dist-info|\.zip|_)")
+
+
 class AuthoredProseVersionTests(unittest.TestCase):
     """Prose restatements of the authority must follow it, not just the badge and the row.
 
@@ -778,9 +784,13 @@ class AuthoredProseVersionTests(unittest.TestCase):
             if re.search(self.VER, match.group("gap")):
                 continue
             tail = text[match.end():match.end() + 14]
-            if tail.startswith("-py") or tail.startswith(".whl") or tail.startswith("_"):
-                # `zarc_engineering-1.0.0-py3-none-any.whl` names a 1.0.0 release asset, it is not
-                # a restatement of the current authority.
+            if DISTRIBUTION_SUFFIX.match(tail):
+                # A version inside a distribution filename names a build artifact, it is not a
+                # restatement of the current authority. Only the wheel tail was enumerated here at
+                # first, so `zarc_engineering-6.0.0.tar.gz` and `zarc_engineering-6.0.0.dist-info/`
+                # were classified as authority claims. Suffix-shaped on purpose: a bare
+                # `zarc_engineering-6.0.0` in prose is still a claim, which the control leg below
+                # asserts so the exemption cannot widen into a blind spot.
                 continue
             out.append((match.group("version"), text[max(0, match.start() - 40):match.end()]))
         return out
@@ -826,6 +836,15 @@ class AuthoredProseVersionTests(unittest.TestCase):
         self.assertEqual(self.claims("the environment pins version 4.26.0 for the schema package."), [])
         self.assertEqual(
             self.claims("among them `zarc_engineering-1.0.0-py3-none-any.whl`, an sdist"), [])
+        # The distribution-suffix rule is suffix-shaped, not a filename-shaped licence to restate the
+        # old authority: each shipped name below is exempt, the same number standing in prose is not.
+        for shipped in ("built `zarc_engineering-6.0.0.tar.gz` from this tree",
+                        "installed metadata lives in `zarc_engineering-6.0.0.dist-info/`",
+                        "`zarc_engineering-6.0.0.zip` is the distribution archive"):
+            self.assertEqual(self.claims(shipped), [], shipped)
+        self.assertEqual(
+            [v for v, _ in self.claims("shipped as `zarc_engineering-6.0.0`, current")], ["6.0.0"],
+            "the suffix exemption widened past distribution filenames into prose")
 
     def test_dated_records_are_exempt_by_rule_not_by_accident(self):
         dated_hits = {}
