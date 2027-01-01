@@ -5,7 +5,7 @@ Run on the hosted candidate runner with three explicit repository checkouts:
     python tools/oaif_native_pair.py --oaif <checkout> --studio <checkout>
 
 This checks semantic-library and timing exact values, declaration admission,
-typed values and measurement documents only; it is not full product interoperability or release approval.
+typed values, measurement documents and static composition only; it is not full product interoperability or release approval.
 """
 from __future__ import annotations
 
@@ -23,6 +23,7 @@ from engineering.integration.oaif_timing import admit_timing_document, evaluate_
 from engineering.integration.oaif_semantics import admit_semantic_library
 from engineering.integration.oaif_value_document import admit_value_document
 from engineering.integration.oaif_measurement_document import admit_measurement_document
+from engineering.integration.oaif_composition import admit_composition
 
 
 def git_value(checkout: Path, expression: str) -> str:
@@ -41,6 +42,7 @@ const { evaluateTimingValueCase, admitTimingDocument } =
 const { admitSemanticLibrary } = await import(pathToFileURL(process.argv[3]).href);
 const { admitValueDocument, parseValueDocumentInput } = await import(pathToFileURL(process.argv[4]).href);
 const { admitMeasurementDocument } = await import(pathToFileURL(process.argv[5]).href);
+const { admitComposition } = await import(pathToFileURL(process.argv[6]).href);
 const parsed = parseValueDocumentInput(readFileSync(0, 'utf8'));
 const { suites, declarations } = parsed.document;
 const results = suites.flatMap(({ name, document, cases }) => cases.map(testCase => ({
@@ -48,12 +50,13 @@ const results = suites.flatMap(({ name, document, cases }) => cases.map(testCase
     evaluateTimingValueCase(document, testCase) :
     evaluateSemanticValueCase(document, testCase),
 })));
-for (const { name, schema, cases } of declarations) {
+for (const { name, schema, cases, library } of declarations) {
   for (const { id, document } of cases) {
     results.push({ id, actual: name === "timing" ? admitTimingDocument(document,schema) :
       name === "semantic-library" ? admitSemanticLibrary(document,schema) :
       name === "value-document" ? admitValueDocument(document,schema,parsed.isIntegerToken) :
-      admitMeasurementDocument(document,schema) });
+      name === "measurement-document" ? admitMeasurementDocument(document,schema) :
+      admitComposition(document,library,schema) });
   }
 }
 console.log(JSON.stringify({ pin: OAIF_RELEASE, results }));
@@ -135,8 +138,14 @@ def main() -> int:
     for name, admit in (("timing", admit_timing_document),
                         ("semantic-library", admit_semantic_library),
                         ("value-document", admit_value_document),
-                        ("measurement-document", admit_measurement_document)):
+                        ("measurement-document", admit_measurement_document),
+                        ("composition", admit_composition)):
         schema = json.loads((contract / f"{name}.schema.json").read_text(encoding="utf-8"))
+        library = None
+        if name == "composition":
+            schema = {dependency: json.loads((contract / f"{dependency}.schema.json").read_text(encoding="utf-8"))
+                      for dependency in (name,"semantic-library")}
+            library = json.loads((contract / "semantic-library.example.json").read_text(encoding="utf-8"))
         if name in ("value-document", "measurement-document"):
             schema = {dependency: json.loads((contract / f"{dependency}.schema.json").read_text(encoding="utf-8"))
                       for dependency in (name,"timing","semantic-library")}
@@ -151,14 +160,14 @@ def main() -> int:
                 parser.error(f"Duplicate case identifier: {case_id}")
             document = mutate_example(example, case.get("set", []), case.get("remove", []))
             expected[case_id] = case["expect"]
-            python_results[case_id] = admit(document, schema)
+            python_results[case_id] = admit(document, library, schema) if name == "composition" else admit(document, schema)
             cases.append({"id": case_id, "document": document})
-        declaration_suites.append({"name": name, "schema": schema, "cases": cases})
+        declaration_suites.append({"name": name, "schema": schema, "cases": cases, "library": library})
     run = subprocess.run(
         ["node", "--input-type=module", "-e", NODE_EVALUATOR,
          str(studio / "next/src/oaif-values.mjs"), str(studio / "next/src/oaif-timing.mjs"),
          str(studio / "next/src/oaif-semantics.mjs"), str(studio / "next/src/oaif-value-document.mjs"),
-         str(studio / "next/src/oaif-measurement-document.mjs")],
+         str(studio / "next/src/oaif-measurement-document.mjs"), str(studio / "next/src/oaif-composition.mjs")],
         input=json.dumps({"suites": suites, "declarations": declaration_suites}),
         text=True, capture_output=True, check=True,
     )
@@ -178,7 +187,7 @@ def main() -> int:
         })
     passed = sum(row["passed"] for row in evidence)
     print(json.dumps({
-        "scope": "semantic-library and timing exact values and declarations; typed value and measurement documents",
+        "scope": "semantic library, timing, typed value and measurement documents, static composition",
         "oaif": pin, "zarcCommit": git_value(ZARC, "HEAD"),
         "studioCommit": git_value(studio, "HEAD"),
         "total": len(evidence), "passed": passed, "cases": evidence,
