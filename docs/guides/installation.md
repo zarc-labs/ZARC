@@ -162,7 +162,9 @@ What a user can configure, and where each value lives:
 
 ## What an installed wheel can actually do
 
-`zarc list` from the installed wheel prints **139 commands across 12 domains**. Running all 139 from
+`zarc list` from the installed wheel prints **139 commands across 12 domains** — the 2026-12-31 census
+figure, dated with the host below; the same list printed 140 when re-measured on 2027-01-01, as the
+correction under that table records. Running all 139 from
 that environment with the working directory outside any repository produced, on the host named below:
 
 | Outcome | Count |
