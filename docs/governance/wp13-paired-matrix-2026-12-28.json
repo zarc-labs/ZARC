@@ -315,7 +315,7 @@
       "scenario": "Installed distributions and disconnected operation: no implicit source checkout, no undeclared runtime network dependency, no missing resources",
       "test": [
         "tests/test_wp13_export_reimport.py:154",
-        "tests/test_wp13_export_reimport.py:168"
+        "tests/test_wp13_export_reimport.py:174"
       ],
       "hosted_citations": [
         {

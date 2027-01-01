@@ -659,24 +659,46 @@ class PublishedReleaseIdentityTests(unittest.TestCase):
         covered = self.record["release_sha256sums"]["covers"]
         omitted = [o["name"] for o in self.record["release_sha256sums"]["omissions"]]
         self.assertEqual(sorted(covered + omitted), sorted(names))
-        self.assertNotIn("BUILD_SHA", covered,
-                         "BUILD_SHA is digested by the published manifest after a re-cut; "
-                         "until then the record must not claim it is")
-        self.assertIn("BUILD_SHA", omitted)
-        # Every published asset is accounted for either way; a silent gap is a finding.
+        # Premise re-measured 2027-01-01. The only published Release (v6.0.1) ships a manifest
+        # that digests BUILD_SHA, so the record claims full coverage; the omission-shaped case
+        # that the v1.0.0 record held is run below as a synthetic reading instead, so both
+        # directions of the rule stay under test rather than only the one the record happens
+        # to be in.
+        self.assertIn("BUILD_SHA", covered,
+                      "the published manifest no longer digests BUILD_SHA; retarget this leg so "
+                      "the omission-shaped case is the live record again")
+        self.assertEqual(self.identity.check(copy.deepcopy(self.record),
+                                             self.live_tags(), self.today), [])
+        # Every published asset is accounted for either way; a silent gap is a finding, and so
+        # is an entry count that disagrees with the names beside it.
         dropped = copy.deepcopy(self.record)
         dropped["release_sha256sums"]["covers"] = covered[:-1]
         findings = self.identity.check(dropped, self.live_tags(), self.today)
         self.assertTrue(any("neither covered by the manifest nor recorded" in f
                             for f in findings), findings)
-        # The rule for the next cut: a manifest that does digest BUILD_SHA satisfies it too.
-        full = copy.deepcopy(self.record)
-        full["release_sha256sums"]["covers"] = [n for n in names
-                                                if n != "RELEASE-SHA256SUMS.txt"]
-        full["release_sha256sums"]["entries"] = len(full["release_sha256sums"]["covers"])
-        full["release_sha256sums"]["omissions"] = [
-            {"name": "RELEASE-SHA256SUMS.txt", "reason": "a manifest cannot digest itself"}]
-        self.assertEqual(self.identity.check(full, self.live_tags(), self.today), [])
+        self.assertTrue(any("manifest entries but names" in f for f in findings), findings)
+        # The v1.0.0 shape: an asset the manifest omits is survivable while the omission is
+        # stated with a reason, and refused the moment it goes silent.
+        legacy = copy.deepcopy(self.record)
+        legacy["release_sha256sums"]["covers"] = [n for n in covered if n != "BUILD_SHA"]
+        legacy["release_sha256sums"]["entries"] = len(legacy["release_sha256sums"]["covers"])
+        legacy["release_sha256sums"]["omissions"] = [dict(o) for o in
+                                                     self.record["release_sha256sums"]["omissions"]] + [
+            {"name": "BUILD_SHA", "reason": "measured absent from the published manifest, "
+                                           "although it names the revision the bytes came from"}]
+        self.assertEqual(self.identity.check(legacy, self.live_tags(), self.today), [])
+        legacy["release_sha256sums"]["omissions"] = [
+            o for o in legacy["release_sha256sums"]["omissions"] if o["name"] != "BUILD_SHA"]
+        findings = self.identity.check(legacy, self.live_tags(), self.today)
+        self.assertTrue(any("neither covered by the manifest nor recorded" in f
+                            for f in findings), findings)
+        # A digest manifest always has to state its own exclusion.
+        self_exempt = copy.deepcopy(self.record)
+        self_exempt["release_sha256sums"]["omissions"] = [
+            o for o in self.record["release_sha256sums"]["omissions"]
+            if o["name"] != "RELEASE-SHA256SUMS.txt"]
+        findings = self.identity.check(self_exempt, self.live_tags(), self.today)
+        self.assertTrue(any("must state its own exclusion" in f for f in findings), findings)
 
     def test_asset_digest_move_is_detected_without_rewriting_history(self):
         live = {a["name"]: a["sha256"] for a in self.record["published_release"]["assets"]}
@@ -690,20 +712,38 @@ class PublishedReleaseIdentityTests(unittest.TestCase):
                             for f in findings), findings)
 
     def test_shipped_manifest_may_only_be_declared_fixed_with_evidence(self):
-        claimed = copy.deepcopy(self.record)
-        block = claimed["certified_distribution_manifest"]
-        self.assertEqual(block["entries_verifiable_from_extraction_root"], 0)
-        self.assertEqual(block["unreadable_entries_measured"], block["manifest_entries"])
-        block["entries_verifiable_from_extraction_root"] = block["manifest_entries"]
-        block["unreadable_entries_measured"] = 0
-        findings = self.identity.check(claimed, self.live_tags(), self.today)
+        # Premise re-measured 2027-01-01: the certified-distribution.zip attached to the only
+        # published Release ships a prefix-free provenance/SHA256SUMS whose six entries resolve
+        # from the extraction root (`sha256sum -c` exits 0 on this host), so the record now states
+        # a verified manifest with PRD-055 closed by that run. The leg keeps its direction -- a
+        # fix claimed apart from its evidence must refuse -- by taking the closure away rather
+        # than by depending on the defect still being live, and it adds the arithmetic case the
+        # v1.0.0 record represented.
+        block = self.record["certified_distribution_manifest"]
+        self.assertEqual(block["entries_verifiable_from_extraction_root"],
+                         block["manifest_entries"],
+                         "the record no longer claims a manifest that verifies from the extraction "
+                         "root; retarget this leg so the unreadable-shaped case is the live record")
+        self.assertEqual(self.identity.check(copy.deepcopy(self.record),
+                                            self.live_tags(), self.today), [])
+        unclosed = copy.deepcopy(self.record)
+        for row in unclosed["deviations"]:
+            if row["id"].startswith("PRD-055"):
+                row["status"] = "OPEN_OWNER_DECISION"
+        findings = self.identity.check(unclosed, self.live_tags(), self.today)
         self.assertTrue(any("PRD-055 deviation must be CLOSED" in f for f in findings),
                         findings)
-        for row in claimed["deviations"]:
+        for row in unclosed["deviations"]:
             if row["id"].startswith("PRD-055"):
-                row["status"] = "CLOSED_BY_OWNER_RUN"
-        findings = self.identity.check(claimed, self.live_tags(), self.today)
+                row["status"] = "CLOSED_MEASURED_2027-01-01"
+        findings = self.identity.check(unclosed, self.live_tags(), self.today)
         self.assertEqual([f for f in findings if "extraction" in f], [], findings)
+        # A manifest that does not resolve has to account for every entry it cannot read.
+        unproved = copy.deepcopy(self.record)
+        unproved["certified_distribution_manifest"].update({
+            "entries_verifiable_from_extraction_root": 2, "unreadable_entries_measured": 3})
+        findings = self.identity.check(unproved, self.live_tags(), self.today)
+        self.assertTrue(any("manifest arithmetic does not add up" in f for f in findings), findings)
 
     def test_sdist_non_reproducibility_stays_stated(self):
         sdist = self.record["reproducibility"]["sdist"]
@@ -725,6 +765,10 @@ class PublishedReleaseIdentityTests(unittest.TestCase):
             self.assertRegex(asset["sha256"], r"^[0-9a-f]{64}$")
             self.assertGreater(asset["size_bytes"], 0)
 
+
+# `sys` is imported here rather than with the module's other imports so that the
+# governance records citing `tests/test_release_version_consistency.py:498` keep resolving.
+import sys
 
 # A version that sits immediately inside a distribution filename names a build artifact rather than
 # restating the authority. Placed here rather than with the other patterns so the governance records
@@ -942,7 +986,7 @@ class PublishedTagProseTests(unittest.TestCase):
         # DD-008 publishes the *derived* value ("currently `6.0.0`"), a second hand on the same
         # clock; measure the CLI rather than trust the sentence.
         run = subprocess.run(
-            ["python", "-B", "-m", "engineering.local_exchange", "--version"],
+            [sys.executable, "-B", "-m", "engineering.local_exchange", "--version"],
             cwd=str(ROOT), capture_output=True, text=True, timeout=180)
         self.assertEqual(run.returncode, 0, run.stderr[-400:])
         self.assertEqual(run.stdout.strip().splitlines()[-1].strip(), self.declared)

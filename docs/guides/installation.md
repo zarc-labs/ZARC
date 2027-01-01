@@ -30,7 +30,7 @@ Measured from the built artifact at this revision, not from this page:
 | Field | Value | Where declared |
 | --- | --- | --- |
 | Distribution name | `zarc-engineering` | `pyproject.toml:15` |
-| Version | `6.0.1` | `pyproject.toml:16` |
+| Version | `7.0.0` | `pyproject.toml:16` |
 | Built wheel | `zarc_engineering-6.0.0-py3-none-any.whl`, 2 576 287 bytes, 767 archive entries | `python -m build` on this tree |
 | Built source distribution | `zarc_engineering-6.0.0.tar.gz`, 3 076 486 bytes, 1 042 files | same build |
 | Console entry point | `zarc = engineering.cli:main` | `[project.scripts]` |
