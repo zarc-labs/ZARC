@@ -249,4 +249,45 @@
     }
   ],
   "schema": "zarc.paired-release-manifest/1"
+,
+  "corrections_2027_01_01": {
+    "provenance": "DELEGATED_AGENT_REMEDIATION_2027-01-01",
+    "record_class": "AGENT EXECUTION RECORD - not a review, not an approval, not a product acceptance",
+    "statement": "This block does not rewrite the rows above it or the per-repository remote_rc_branch values; it records the state measured after them. The cross_repo_findings entries naming unpushed RC branches, and every remote_rc_branch.consequence reading \"the RC revision paired here exists only in this local clone; it has never been pushed\", were true when measured and are superseded as of the time below.",
+    "measured_at_utc": "2027-01-01T15:55Z",
+    "method": "gh api repos/zarc-labs/<repo>/commits/<branch> --jq .sha, compared with git rev-parse HEAD in each local clone",
+    "candidate_branches": {
+      "OAIF": {
+        "branch": "release/7.0.0-rc",
+        "head": "e206808de3033e13785df4a10436d09083c9b1a8"
+      },
+      "OAIF-verification": {
+        "branch": "ecosystem-7.0.0-rc",
+        "head": "d70322bbc30625b7c981e7db45bf841d3c0ca1fe"
+      },
+      "ZARC": {
+        "branch": "release/7.0.0-zarc-remediation",
+        "head": "57c46c39898a464e2753e59b355fbf5e627f6cf9"
+      },
+      "ZARC-Studio": {
+        "branch": "fix/oaif7-browser-release-candidate",
+        "head": "817971f573071f3d52e5a99d4449fab70a8dcea3"
+      },
+      "github-dot-github": {
+        "branch": "release/7.0.0-rc",
+        "head": "95720bd5e4336d563e10f9d497a68d6b3875c6a6"
+      },
+      "zarc-master-srs": {
+        "branch": "release/7.0.0-rc",
+        "head": "6834b0316579774e9dcaaeb3c1667a2f7839afee"
+      }
+    },
+    "still_true_after_the_push": [
+      "No v7.0.0 tag and no GitHub Release exists for any repository except OAIF, whose 7.0.0 release carries 0 assets.",
+      "No main or pre-main branch moved and no history was force-replaced.",
+      "Published GitHub releases still point at the previous product version for four repositories.",
+      "OAIF-verification still has no pull request; its branch push alone produced hosted evidence.",
+      "Conformance stays C0, runtime_functionality stays PARTIAL and hardware qualification stays NOT RUN; publishing bytes does not qualify a product."
+    ]
+  }
 }

@@ -3,7 +3,11 @@
 > **Dated record, not current-state prose.** Written 2027-01-01 against ZARC `97e81434` and
 > ZARC-Studio `817971f5`; the demonstration it walks through executed at ZARC
 > `3405d0461864b96f803c1029a6dc201d7c90207f`, and its retained evidence sits beside it under
-> `docs/verification/demo-run-7.0.0-2027-01-01/`. Line pointers were taken at those revisions.
+> `docs/verification/demo-run-7.0.0-2027-01-01/`. **Pointer basis, corrected:** the `R:` numbers were
+> taken against the run manifest as it stood at `574324bf`; commit `97e81434` then inserted 14 lines
+> at line 148 of that file, which moved every `R:` number at or above 148. All `R:` pointers in this
+> file were re-derived against the manifest at `57c46c39` (754 lines) by translating each number
+> through that commit's own diff map, then checked pointer by pointer against the content it names.
 > Interpreter paths of the form `/tmp/zarc-700/…` are **host scratch outside the repository and not
 > part of the release** — the venv was CPython 3.14.4 installed with
 > `pip install -e . --no-deps --no-build-isolation`. Substitute your own interpreter; every claim
@@ -32,7 +36,7 @@ the brief's ten, and says so rather than silently picking a number. The matrix's
 only row whose step did **not** pass — see Leg 11b.
 
 Every command below maps to a step whose recorded verdict is `PASS`
-(`R:run-manifest.json:171-733`). One journey row has no passing step and is marked `NOT RUN`.
+(`R:run-manifest.json:185-747`). One journey row has no passing step and is marked `NOT RUN`.
 
 | Leg | Matrix row | Steps | Verdicts | Wall |
 | --- | --- | --- | --- | --- |
@@ -61,7 +65,7 @@ git rev-parse HEAD
 git ls-files -z | tar --null -cf - -T - | tar -xf - -C "$SCRATCH/srccopy"
 ```
 **Expected:** `3405d0461864b96f803c1029a6dc201d7c90207f` (`R:steps/s01-revision.log`) and exit 0
-(`R:run-manifest.json:182-198`). Requirement `ZARC-SUP-016` → `ZRS-ORG-014`
+(`R:run-manifest.json:196-212`). Requirement `ZARC-SUP-016` → `ZRS-ORG-014`
 (`ZARC:docs/traceability/demo-scope-matrix-7.0.0-2027-01-01.md:41`).
 
 **Correct one recorded number here.** The step reason says "tracked paths copied 3706"; that is the
@@ -79,10 +83,10 @@ $RUNVENV/bin/zarc --version --json
 $RUNVENV/bin/zarc list
 ```
 **Expected:** wheel **2 662 835 bytes**, sha256
-`f0ead9b1df2639e1be6b757db2f9c668ba327f0373101f405cd9b42c3142ab48` (`R:run-manifest.json:199-209`);
+`f0ead9b1df2639e1be6b757db2f9c668ba327f0373101f405cd9b42c3142ab48` (`R:run-manifest.json:213-223`);
 install exit 0 with **no index** (`s02d`); version line verbatim as in the 5-minute script; and
 `zarc list` exit 0 printing **140 command lines across 12 domains**
-(`R:artifacts/console-list.txt`, counted; `R:run-manifest.json:255-271`).
+(`R:artifacts/console-list.txt`, counted; `R:run-manifest.json:269-285`).
 
 > **Discrepancy to disclose if an evaluator counts.** `zarc list` prints 140 here. Two guides say
 > 139 (`ZARC:docs/guides/installation.md:165`, `ZARC:docs/guides/getting-started.md:14`) and one says
@@ -135,7 +139,7 @@ snapshot" mean anything comes from `subsystem_parameters()` at
 `ZARC:src/engineering/simulation/genesis_reference_scenario.py:211`, used at line 241. Before the
 repair, a baseline and a `+2000`-threshold variant reported the **same** digest
 `sha256:bd2fc55572d620088dddc9286489921685a30604a9491100539f757eaa846c20`
-(`R:run-manifest.json:152-164`). At `3405d046` that function is **not in the committed tree**
+(`R:run-manifest.json:166-178`). At `3405d046` that function is **not in the committed tree**
 (verified: `git grep subsystem_parameters 3405d046…` → no match); it landed in `58d59e9d`.
 
 ## Leg 6 — Signal outputs from the same run (matrix row 6)
@@ -160,7 +164,7 @@ CSV headers verbatim:
 `tick,logical_time_ms,node,port,value,kind` (`R:artifacts/signals-time-series.csv:1`).
 
 **Important for reproducibility:** these three artifact rows were **restated** after the run.
-`R:run-manifest.json:120-149` (`record_amendments`) records that the driver originally wrote the
+`R:run-manifest.json:120-163` (`record_amendments`) records that the driver originally wrote the
 CSVs with CRLF while `.gitattributes` normalises to LF, so the run-time digests described
 working-copy bytes a clean checkout would not reproduce. Committed digests are now
 `9ec4358a41cb…` (time-series, 6 354 bytes) and `8a36d6a54e75…` (discrete, 3 688 bytes); the row
@@ -181,7 +185,7 @@ python3 -I -m json.tool artifacts/recording-replay.json | head
 > **Do not let an evaluator "catch you out" on digests here.** Two different digests appear for the
 > same recording and both are correct: the **file bytes** sha256 is
 > `43f463a6b5b363905be2584e95c19d6737892e7ba51b0f5b118d505d5b69a532`
-> (`R:run-manifest.json:451-472`; reproduced from disk), while `recording_sha256` is the
+> (`R:run-manifest.json:465-486`; reproduced from disk), while `recording_sha256` is the
 > **sealed-content** digest `6e61ae76b91284dff31148568db1a774b4668ecfe6561e9d385170d9e71afeb7`,
 > which is `seal["sha256"]` from `R:drivers/demo_steps.py:154`. The leg's own pass condition is
 > `seal["sha256"] == replay["recording"]["sha256"]` (`R:drivers/demo_steps.py:165`), not a
@@ -259,7 +263,7 @@ $PY -m engineering exchange trace
 
 > **Two disclosure items in this leg; raise them yourself.**
 > 1. **`s10e` is logged `PASS` while its own document says `closure: BLOCKED`**
->    (`R:run-manifest.json:631-635` reason `closure=BLOCKED`; `R:artifacts/traceability.json`).
+>    (`R:run-manifest.json:645-649` reason `closure=BLOCKED`; `R:artifacts/traceability.json`).
 >    The step measures "the trace ran and reported", not "traceability closed". Never summarise it
 >    as a trace pass without the word BLOCKED next to it.
 > 2. **`s10d` is labelled "read-only offline inspection" but its artifact reports
@@ -278,7 +282,7 @@ Covered in the 5-minute script (beats 3 and 7): exit **2** with
 ## Leg 11b — Missing-prerequisite feedback: **`NOT RUN`** (matrix row 11b)
 
 **There is no passing step for this row.** `s11c-prereq` carries the verdict `NOT RUN`
-(`R:run-manifest.json:670-680`) even though the driver exited 0 and wrote
+(`R:run-manifest.json:684-694`) even though the driver exited 0 and wrote
 `R:artifacts/missing-prerequisites.json`, and the scope matrix grades it
 `DEMONSTRATED (feedback leg; the capabilities it reports on stay BLOCKED)`
 (`ZARC:docs/traceability/demo-scope-matrix-7.0.0-2027-01-01.md:52`).
@@ -343,7 +347,7 @@ for the manifest entry that still calls this capability `NOT RUN`.
 
 | Axis | Value at this revision | Source |
 | --- | --- | --- |
-| Steps | 35 recorded, 34 `PASS`, 0 `FAIL`, 1 `NOT RUN` | `R:run-manifest.json:728-733` |
+| Steps | 35 recorded, 34 `PASS`, 0 `FAIL`, 1 `NOT RUN` | `R:run-manifest.json:742-747` |
 | Conformance | `C0` on every emitted document; no C1–C3 evidence resolves | `R:artifacts/package-verification.json`; `R:artifacts/h0/report.md`; scope matrix line 83 |
 | Runtime functionality | `PARTIAL` — synthetic reference-model path only; `native_ecu_execution: NOT RUN` | `paired-release-manifest…json` → `gate_scope_separation`; `R:artifacts/signal-outputs-summary.json` |
 | Hardware qualification | `NOT RUN` — no board, no physical CAN, no serial link | `paired-release-manifest…json` → `gate_scope_separation.hardware_qualification` |

@@ -3,7 +3,11 @@
 > **Dated record, not current-state prose.** Written 2027-01-01 against ZARC `97e81434` and
 > ZARC-Studio `817971f5`; the demonstration it walks through executed at ZARC
 > `3405d0461864b96f803c1029a6dc201d7c90207f`, and its retained evidence sits beside it under
-> `docs/verification/demo-run-7.0.0-2027-01-01/`. Line pointers were taken at those revisions.
+> `docs/verification/demo-run-7.0.0-2027-01-01/`. **Pointer basis, corrected:** the `R:` numbers were
+> taken against the run manifest as it stood at `574324bf`; commit `97e81434` then inserted 14 lines
+> at line 148 of that file, which moved every `R:` number at or above 148. All `R:` pointers in this
+> file were re-derived against the manifest at `57c46c39` (754 lines) by translating each number
+> through that commit's own diff map, then checked pointer by pointer against the content it names.
 > Interpreter paths of the form `/tmp/zarc-700/…` are **host scratch outside the repository and not
 > part of the release** — the venv was CPython 3.14.4 installed with
 > `pip install -e . --no-deps --no-build-isolation`. Substitute your own interpreter; every claim
@@ -41,16 +45,16 @@ These are measurements, not assumptions. They decide which commands work.
 | **There is no `python` binary on this host** | `/tmp/zarc-700/pyshim` supplies one | `R:run-manifest.json:75` |
 | `pytest -p xdist` is broken here | `INTERNALERROR KeyError WorkerController` while exiting 0 → all suites ran **serially** | `R:run-manifest.json:76` |
 | Absent optional prerequisites | `torch`, `tkinter`, no `google-chrome`/`chromium`/`chromium-browser` (only `/usr/bin/firefox`) | `R:run-manifest.json:39-70`; `R:artifacts/missing-prerequisites.json` |
-| ZARC revision the run executed against | `3405d0461864b96f803c1029a6dc201d7c90207f` on `release/7.0.0-rc` | `R:run-manifest.json:739`; `R:steps/s01-revision.log` |
-| Current RC tip while this page was written | `3f39a2ea3d8cc578158f48f45cbb54c2eff65e3d` — **moved by 7 commits after the run measured `3405d046`** | `git rev-parse HEAD`; `R:run-manifest.json:151` (`revision_note`) |
-| Tree state at run time | tracked tree **DIRTY, 2 files**: `docs/guides/installation.md`, `src/engineering/simulation/genesis_reference_scenario.py` | `R:run-manifest.json:734-738`; `R:steps/s01-revision.log` |
+| ZARC revision the run executed against | `3405d0461864b96f803c1029a6dc201d7c90207f` on `release/7.0.0-rc` | `R:run-manifest.json:753`; `R:steps/s01-revision.log` |
+| Current RC tip while this page was written | `3f39a2ea3d8cc578158f48f45cbb54c2eff65e3d` — **moved by 7 commits after the run measured `3405d046`** | `git rev-parse HEAD`; `R:run-manifest.json:165` (`revision_note`) |
+| Tree state at run time | tracked tree **DIRTY, 2 files**: `docs/guides/installation.md`, `src/engineering/simulation/genesis_reference_scenario.py` | `R:run-manifest.json:748-752`; `R:steps/s01-revision.log` |
 
 > **Read this before you demo the determinism leg.** The determinism result in §3 depends on a
 > source repair that was **uncommitted at the revision the run pinned**. Verified directly:
 > `git grep -c subsystem_parameters 3405d046… -- src/engineering/simulation/genesis_reference_scenario.py`
 > returns nothing (exit 1), while `git log 3405d046..HEAD -- <same file>` names
 > `58d59e9d Put subsystem parameter values into the pinned scenario snapshot`. The file the run
-> cited (`R:run-manifest.json:152-164`, `root_cause_fixes`, lines 211–247) is therefore a
+> cited (`R:run-manifest.json:166-178`, `root_cause_fixes`, lines 211–247) is therefore a
 > **working-copy dependency at `3405d046`, a committed fact only at `58d59e9d` and later**.
 > Do not present the determinism claim as reproducible from `3405d046` alone.
 
@@ -95,12 +99,12 @@ line read from a repo file.
 
 | # | Command (as recorded) | Measured status | Measured result |
 | --- | --- | --- | --- |
-| 1 | `git ls-files -z \| tar --null -cf - -T - \| tar -xf - -C /tmp/zarc-700-lane-c/srccopy` | `PASS` | exit 0; copy completed; `pyproject` present `True` (`R:run-manifest.json:182-198`) |
-| 2 | `python -m pip wheel --no-deps --no-build-isolation -w <dist> <srccopy>` | `PASS` | `zarc_engineering-7.0.0-py3-none-any.whl`, **2 662 835 bytes**, sha256 `f0ead9b1df2639e1be6b757db2f9c668ba327f0373101f405cd9b42c3142ab48` (`R:run-manifest.json:199-209`) |
-| 3 | `python -m venv <venv>` | `PASS` | exit 0 (`R:run-manifest.json:210-220`) |
-| 4 | `python -m pip install --no-index --no-deps <wheel>` | `PASS` | exit 0, offline, no index (`R:run-manifest.json:221-237`) |
-| 5 | `zarc --version --json` | `PASS` | exit 0 → see transcript below (`R:run-manifest.json:238-254`) |
-| 6 | `zarc list` | `PASS` | exit 0; **140 command lines** across 12 domains (`R:artifacts/console-list.txt`, counted; `R:run-manifest.json:255-271`) |
+| 1 | `git ls-files -z \| tar --null -cf - -T - \| tar -xf - -C /tmp/zarc-700-lane-c/srccopy` | `PASS` | exit 0; copy completed; `pyproject` present `True` (`R:run-manifest.json:196-212`) |
+| 2 | `python -m pip wheel --no-deps --no-build-isolation -w <dist> <srccopy>` | `PASS` | `zarc_engineering-7.0.0-py3-none-any.whl`, **2 662 835 bytes**, sha256 `f0ead9b1df2639e1be6b757db2f9c668ba327f0373101f405cd9b42c3142ab48` (`R:run-manifest.json:213-223`) |
+| 3 | `python -m venv <venv>` | `PASS` | exit 0 (`R:run-manifest.json:224-234`) |
+| 4 | `python -m pip install --no-index --no-deps <wheel>` | `PASS` | exit 0, offline, no index (`R:run-manifest.json:235-251`) |
+| 5 | `zarc --version --json` | `PASS` | exit 0 → see transcript below (`R:run-manifest.json:252-268`) |
+| 6 | `zarc list` | `PASS` | exit 0; **140 command lines** across 12 domains (`R:artifacts/console-list.txt`, counted; `R:run-manifest.json:269-285`) |
 
 Substitute `python` with the interpreter that exists on this host (`/tmp/zarc-700/venv/bin/python`,
 per `R:run-manifest.json:80`), because bare `python` is absent (`R:run-manifest.json:75`).
@@ -119,9 +123,9 @@ This single line is the **three-namespace proof**: product version, requirements
 
 > **Two caveats you must state out loud if you show this line.**
 > 1. `surface` is `checkout` although the wheel was installed in step 4: the wheel was built from a
->    tree that was **dirty** (`R:run-manifest.json:734-738`), and `git ls-files`-style copying takes
+>    tree that was **dirty** (`R:run-manifest.json:748-752`), and `git ls-files`-style copying takes
 >    the working-copy bytes, not the committed blobs.
-> 2. `R:run-manifest.json:182-198` records `tracked paths copied 3706`. **3706 is not a tracked-file
+> 2. `R:run-manifest.json:196-212` records `tracked paths copied 3706`. **3706 is not a tracked-file
 >    count.** `R:run_demo.py:190-191` counts `(SCRATCH/'srccopy').rglob('*')`, which includes
 >    directories. Reproduced at `3405d046`: 3 423 tracked files + 283 directories = **exactly 3 706**.
 >    Quote "3 423 tracked files", not "3 706 paths".
@@ -158,7 +162,7 @@ functionality and not hardware timing.
 ```
 Expected: exit **2**, stderr verbatim
 `Genesis reference scenario refused: a 40-hex source commit is required for traceable evidence`
-(`R:steps/s11a-bad-commit.log`; step verdict `PASS` at `R:run-manifest.json:642-652`).
+(`R:steps/s11a-bad-commit.log`; step verdict `PASS` at `R:run-manifest.json:656-666`).
 
 ```sh
 /tmp/zarc-700/venv/bin/python -m engineering oaif native-admit artifacts/invalid-declaration.json
@@ -277,7 +281,7 @@ in any material built from this page:
 4. "independent or third-party review of any recorded result"
 5. "product acceptance, which stays NOT RUN on every document this run emitted"
 
-Plus the run's own scope sentence, `R:run-manifest.json:165`, and OAIF's boundary at the pinned
+Plus the run's own scope sentence, `R:run-manifest.json:179`, and OAIF's boundary at the pinned
 commit: "OAIF is a contract-only specification for portable engineering information"
 (`OAIF:README.md:3`), "No ZARC or ZARC-Studio consumer interoperability, physical qualification or
 runtime realization is asserted by this contract-only release candidate" (`OAIF:README.md:40`), and

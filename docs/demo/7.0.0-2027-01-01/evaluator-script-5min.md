@@ -3,7 +3,11 @@
 > **Dated record, not current-state prose.** Written 2027-01-01 against ZARC `97e81434` and
 > ZARC-Studio `817971f5`; the demonstration it walks through executed at ZARC
 > `3405d0461864b96f803c1029a6dc201d7c90207f`, and its retained evidence sits beside it under
-> `docs/verification/demo-run-7.0.0-2027-01-01/`. Line pointers were taken at those revisions.
+> `docs/verification/demo-run-7.0.0-2027-01-01/`. **Pointer basis, corrected:** the `R:` numbers were
+> taken against the run manifest as it stood at `574324bf`; commit `97e81434` then inserted 14 lines
+> at line 148 of that file, which moved every `R:` number at or above 148. All `R:` pointers in this
+> file were re-derived against the manifest at `57c46c39` (754 lines) by translating each number
+> through that commit's own diff map, then checked pointer by pointer against the content it names.
 > Interpreter paths of the form `/tmp/zarc-700/…` are **host scratch outside the repository and not
 > part of the release** — the venv was CPython 3.14.4 installed with
 > `pip install -e . --no-deps --no-build-isolation`. Substitute your own interpreter; every claim
@@ -15,7 +19,7 @@ product acceptance, not hardware qualification.
 **Every beat below is a step whose recorded verdict is `PASS` in
 `ZARC:docs/verification/demo-run-7.0.0-2027-01-01/run-manifest.json`.** No skipped step and no
 `NOT RUN` step is used as a demo instruction. The one `NOT RUN` step in the run
-(`s11c-prereq`, `R:run-manifest.json:670-680`) appears only in the closing honest-limits line.
+(`s11c-prereq`, `R:run-manifest.json:684-694`) appears only in the closing honest-limits line.
 
 Paths: `R` = `ZARC:docs/verification/demo-run-7.0.0-2027-01-01`. Run from the ZARC checkout.
 On this host **there is no `python` binary** — use
@@ -46,7 +50,7 @@ cd /run/media/sharp/white/projects/zarc/ZARC && git rev-parse HEAD
 ```
 > If your tip differs, say so: the RC tip moved **7 commits** after this run measured
 > `3405d046` — it is now `3f39a2ea…` (`git log --oneline 3405d046..HEAD`), and the run itself
-> recorded that the tree moves under the lane (`R:run-manifest.json:151`). Everything below is a
+> recorded that the tree moves under the lane (`R:run-manifest.json:165`). Everything below is a
 > record of `3405d046`, not of your tip.
 
 ## Beat 1 — one line proves three separate namespaces (0:35)
@@ -63,7 +67,7 @@ sha256 `9ca90cba11023d4f77f586f702129827ffbbfa2f13b1ec730b61349e95d55660`):
 identifiers are a third namespace again — "a data-format identifier namespace, not the product
 version axis and not the requirements axis" (`R:run-manifest.json:90`).
 **Do not say** that `surface: checkout` means a clean tree: the tracked tree was **DIRTY (2 files)**
-at this step (`R:steps/s01-revision.log`, `R:run-manifest.json:734-738`).
+at this step (`R:steps/s01-revision.log`, `R:run-manifest.json:748-752`).
 
 ## Beat 2 — a whole-vehicle synthetic project loads in ~0.1 s (0:45)
 
@@ -71,7 +75,7 @@ at this step (`R:steps/s01-revision.log`, `R:run-manifest.json:734-738`).
 /tmp/zarc-700/venv/bin/python -m engineering.simulation.reference_vehicle_demo \
   > artifacts/reference-vehicle-demo.json
 ```
-Step `s03a-vehicle`: exit 0, wall **0.117 s** (`R:run-manifest.json:272-276`).
+Step `s03a-vehicle`: exit 0, wall **0.117 s** (`R:run-manifest.json:286-290`).
 **Expected, verbatim from the artifact** (`R:artifacts/reference-vehicle-demo.json`):
 ```json
     "acceptance": "NOT RUN",
@@ -147,7 +151,7 @@ It is not runtime functionality and not timing. The scenario's own limitation bl
 (`R:artifacts/variant-comparison.json` → `limits`).
 **Required caveat for this beat:** the `scenario_definition_digest` shown here is meaningful only
 because of a source repair that was **uncommitted at `3405d046`** and landed later in `58d59e9d`
-(`R:run-manifest.json:152-164`; verified: `git grep subsystem_parameters 3405d046…` finds nothing).
+(`R:run-manifest.json:166-178`; verified: `git grep subsystem_parameters 3405d046…` finds nothing).
 Do not claim a clean checkout of `3405d046` reproduces it.
 
 ## Beat 5 — export → verify, with the honest verdict pair (0:45)
@@ -225,7 +229,7 @@ and `"semantic_loss": "NOT ASSESSED beyond scoped package verification"` on the 
 
 ## Close (0:15) — say the limits before they are asked for
 
-> "35 steps, 34 `PASS`, 0 `FAIL`, 1 `NOT RUN` (`R:run-manifest.json:728-733`), one Linux host,
+> "35 steps, 34 `PASS`, 0 `FAIL`, 1 `NOT RUN` (`R:run-manifest.json:742-747`), one Linux host,
 > `SYNTHETIC_HOST`, no board, no physical bus. This run does **not** establish OAIF conformance,
 > runtime functionality on target silicon, hardware/HIL/timing qualification, any independent
 > review, or product acceptance — those five are the run's own words

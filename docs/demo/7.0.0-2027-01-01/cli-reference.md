@@ -3,7 +3,11 @@
 > **Dated record, not current-state prose.** Written 2027-01-01 against ZARC `97e81434` and
 > ZARC-Studio `817971f5`; the demonstration it walks through executed at ZARC
 > `3405d0461864b96f803c1029a6dc201d7c90207f`, and its retained evidence sits beside it under
-> `docs/verification/demo-run-7.0.0-2027-01-01/`. Line pointers were taken at those revisions.
+> `docs/verification/demo-run-7.0.0-2027-01-01/`. **Pointer basis, corrected:** the `R:` numbers were
+> taken against the run manifest as it stood at `574324bf`; commit `97e81434` then inserted 14 lines
+> at line 148 of that file, which moved every `R:` number at or above 148. All `R:` pointers in this
+> file were re-derived against the manifest at `57c46c39` (754 lines) by translating each number
+> through that commit's own diff map, then checked pointer by pointer against the content it names.
 > Interpreter paths of the form `/tmp/zarc-700/…` are **host scratch outside the repository and not
 > part of the release** — the venv was CPython 3.14.4 installed with
 > `pip install -e . --no-deps --no-build-isolation`. Substitute your own interpreter; every claim
@@ -32,11 +36,11 @@ Checked mechanically against `C` (parsed all 148 markdown rows, compared every `
 
 | Claim in `tool-surface-derived.md` | Verdict | Evidence |
 | --- | --- | --- |
-| "148 tools in 12 domains, 14 aliases" | **CORRECT** | 148 `TOOLS` entries, 12 domains, 14 `ALIASES` (`C:26-245`, `C:260-275`); reproduced by loading the module |
+| "148 tools in 12 domains, 14 aliases" | **CORRECT** | 148 `TOOLS` entries, 12 domains, 14 `ALIASES` (`C:29-257`, `C:260-278`); reproduced by loading the module |
 | Domain counts `architecture 11, dependencies 11, evidence 14, governance 17, oaif 8, pipeline 16, publication 8, quality 5, requirements 6, simulation 12, studio 3, verification 37` | **CORRECT** | sums to 148; matches the recomputed `Counter` |
 | Every `invocation` / `module` / `executable` row | **CORRECT** | 0 mismatches across all 148 rows; no catalog entry omitted, none invented |
 | `executable` column split | **CORRECT but under-explained** | 125 `True` / 23 `False` — matches `R:steps/s12c-tooling-surface.log` (`catalog_entries 148`, `catalog_executable 125`) |
-| 14 alias mappings | **CORRECT** | identical key→target set as `C:260-275` |
+| 14 alias mappings | **CORRECT** | identical key→target set as `C:260-278` |
 
 **Nothing in the derived file is factually wrong.** Its problem is what it does not say, below.
 
@@ -102,7 +106,7 @@ a guarded module the catalog omits. Measured at this tip: `guarded_modules 196`,
 
 ### C4. `requirements verify` is a dispatcher special case, not a catalog entry
 
-`CLI:161-162` injects `verify` into the `requirements` list and `CLI:258-259` routes it to a resolved
+`CLI:161-162` injects `verify` into the `requirements` list and `CLI:262-263` routes it to a resolved
 verifier script rather than to a `TOOLS` module. It has no catalog row. The derived file correctly
 omits it from the tables, but a reader reconciling "148 rows" against "140 printed commands" needs
 this line to close the arithmetic.
@@ -116,7 +120,7 @@ At this revision `zarc list` prints **140** (`R:artifacts/console-list.txt`). Th
 `requirements verify` special case (C4). The guide figures are a census taken at an earlier
 declaration on a different host, and they are **not** restated for this revision — do not quote them
 as current counts. **Now reconciled in-tree** at `574324bf`: both guides carry a dated correction
-(`ZARC:docs/guides/installation.md:177`, `ZARC:docs/guides/surface-prerequisites.md:31`) saying 139/137
+(`ZARC:docs/guides/installation.md:179-186`, `ZARC:docs/guides/surface-prerequisites.md:31`) saying 139/137
 are the 2026-12-31 Windows 11 / CPython 3.14.10 census from base `8d338adcf7f5`, 140 is this tip's
 count, and the one-row delta is `oaif native-admit` (added by `ad5b74c9`). Cite 140 for the list and
 139/137 only for the installed-wheel outcome census, which was not re-run.
@@ -124,7 +128,7 @@ count, and the one-row delta is `oaif native-admit` (added by `ad5b74c9`). Cite 
 ### C6. Seven executable commands have no option parser of their own
 
 For these, `zarc <domain> <cmd> --help` prints a **dispatcher stub**, not real options
-(`CLI:214-222` → `_declares_argument_parser` false → `_command_help` at `CLI:284-290`, which says so
+(`CLI:214-222` → `_declares_argument_parser` false → `_command_help` at `CLI:229-233`, which says so
 in words: "declares no option parser … Read the module source for its arguments"):
 
 | domain | command | module |
@@ -146,7 +150,7 @@ For the other 118 executable commands the target module answers `--help` itself,
 
 The recorded demonstration calls `python -m engineering.simulation.genesis_reference_scenario` and
 `python -m engineering.simulation.reference_vehicle_demo` **as modules**
-(`R:run-manifest.json:368-372`, `272-276`), not through the console tool
+(`R:run-manifest.json:382-386`, `272-276`), not through the console tool
 `zarc simulation genesis-scenario` (`C:232-235`). The console form is registered; the measured
 evidence is for the module form. `NOT ESTABLISHED`: that the `zarc simulation genesis-scenario`
 console route produces the identical document at this revision — it was not invoked in this run.
@@ -177,22 +181,23 @@ Measured `zarc --version --json` output at the pinned revision
 
 ### 3.2 The `exchange` surface (`LX:294-370`) — not in the catalog at all
 
-Every `zarc exchange …` verb is argparse-built in `LX`, so all seven have real `--help`. Six of the
-ten were executed in the demonstration run and all six are `PASS`.
+Every `zarc exchange …` verb is argparse-built in `LX`, so all **eleven** have real `--help`. **Seven**
+of the eleven were executed in the demonstration run and all seven recorded exit 0 with a `PASS`-class
+verdict; the remaining four (`validate`, `impact`, `view`, `mutate`) are `NOT RUN` in this record.
 
 | Verb | Key arguments | Executed in run? | Measured |
 | --- | --- | --- | --- |
 | `validate` | `--workspace`, `--json-out` (`LX:298-301`) | no | `NOT RUN` |
-| `inspect` | `--workspace`, `--expected`, `--allow-network`, `--json-out` (`LX:304-309`) | **yes** `s10d` | exit 0, `verdict PASS`, `network_attempts 0` (`R:run-manifest.json:614-618`) |
-| `trace` | `--workspace`, `--strict`, `--json-out` (`LX:311-315`) | **yes** `s10e` | exit 0, `closure BLOCKED` (`R:run-manifest.json:631-635`) |
+| `inspect` | `--workspace`, `--expected`, `--allow-network`, `--json-out` (`LX:304-309`) | **yes** `s10d` | exit 0, `verdict PASS`, `network_attempts 0` (`R:run-manifest.json:628-632`) |
+| `trace` | `--workspace`, `--strict`, `--json-out` (`LX:311-315`) | **yes** `s10e` | exit 0, `closure BLOCKED` (`R:run-manifest.json:645-649`) |
 | `impact` | `--case` (required), `--workspace`, `--json-out` (`LX:317-321`) | no (runs inside `demo`) | `NOT RUN` standalone |
 | `view` | `--workspace`, `--role` (repeatable), `--out-dir`, `--json-out` (`LX:323-328`) | no | `NOT RUN` |
 | `mutate` | `--case`, `--workspace`, `--out-dir`, `--json-out` (`LX:330-335`) | no (H0-02 inside `demo`) | `NOT RUN` standalone |
-| `package` | `--workspace`, `--fixtures`, `--out`, `--created`, `--json-out` (`LX:337-343`) | **yes** `s09b` | exit 0, `artifact_count 23` (`R:run-manifest.json:512-516`) |
-| `verify-package` | `--package` (required), `--json-out` (`LX:345-347`) | **yes** `s10a` | exit 0, `verdict PASS` (`R:run-manifest.json:563-567`) |
-| `archive-package` | `--package`, `--manifest-sha256`, `--out` (all required) (`LX:350-353`) | **yes** `s10b` | exit 0, 58 420 bytes (`R:run-manifest.json:580-584`) |
+| `package` | `--workspace`, `--fixtures`, `--out`, `--created`, `--json-out` (`LX:337-343`) | **yes** `s09b` | exit 0, `artifact_count 23` (`R:run-manifest.json:526-530`) |
+| `verify-package` | `--package` (required), `--json-out` (`LX:345-347`) | **yes** `s10a` | exit 0, `verdict PASS` (`R:run-manifest.json:577-581`) |
+| `archive-package` | `--package`, `--manifest-sha256`, `--out` (all required) (`LX:350-353`) | **yes** `s10b` | exit 0, 58 420 bytes (`R:run-manifest.json:594-598`) |
 | `verify-archive` | `--archive`, `--archive-sha256`, `--manifest-sha256` (all required), `--json-out` (`LX:356-360`) | **yes** `s10c` + negative `s11b` | exit 0 `interpretation PASS`; exit **2** on a wrong digest |
-| `demo` | `--workspace`, `--fixtures`, `--out`, `--created` (`LX:363-368`) | **yes** `s09a` | exit 0, `Overall: PASS` (`R:run-manifest.json:495-499`) |
+| `demo` | `--workspace`, `--fixtures`, `--out`, `--created` (`LX:363-368`) | **yes** `s09a` | exit 0, `Overall: PASS` (`R:run-manifest.json:509-513`) |
 
 No flag on this table is invented: each is transcribed from `LX`. Uniform error contract:
 `LX:373-379` catches `OSError, ValueError, RuntimeError`, prints `error: <msg>` to stderr and returns
@@ -205,7 +210,7 @@ No flag on this table is invented: each is transcribed from `LX`. Uniform error 
 | --- | --- | --- |
 | `zarc oaif authority` | `PASS: OAIF 7.0.0 at 1afe750752a7501aa4808703b4e66c90703f5c52, 10 verified schemas` | `PASS` (`R:steps/s12-oaif-gates.log`) |
 | `zarc oaif contract` | `PASS: 459/459 portable cases; portable contract cases only; no runtime qualification or product acceptance` | `PASS` (`R:run-manifest.json:101-119`) |
-| `zarc oaif native-admit <doc>` | JSON with `outcome` ∈ `ADMIT` / `PARSE_REFUSE`, pinned `commit`, `scope` | `PASS` ×3 + refusal `PASS` (`R:run-manifest.json:306-367`) |
+| `zarc oaif native-admit <doc>` | JSON with `outcome` ∈ `ADMIT` / `PARSE_REFUSE`, pinned `commit`, `scope` | `PASS` ×3 + refusal `PASS` (`R:run-manifest.json:320-381`) |
 | `zarc oaif automotive-stack` | composed stack review; `verdict: NOT_QUALIFIED, cutover NOT_AUTHORIZED, acceptance NOT RUN` | `PASS` (`R:steps/s09d-automotive-stack.log`) |
 | `zarc oaif oaif6-candidate` / `oaif6-can-binding` / `oaif6-data-projection` / `oaif6-corpus-census` / `oaif6-vendor` | thin forwards that **refuse (exit 2) without a caller-provisioned pinned verifier environment** (`C:47-52`) | `NOT RUN` in this demonstration |
 
@@ -219,7 +224,7 @@ one recorded demonstration run, and therefore what a sponsor or evaluator may st
 
 | Class | Count | Basis |
 | --- | --- | --- |
-| Console commands executed and `PASS` this revision | **7** — `oaif authority`, `oaif contract`, `oaif native-admit`, `oaif automotive-stack`, `quality verify`, plus the two dispatcher probes `--version --json` and `list` | `R:run-manifest.json:238-259, 306-367, 495-641, 698-733` |
+| Console commands executed and `PASS` this revision | **7** — `oaif authority`, `oaif contract`, `oaif native-admit`, `oaif automotive-stack`, `quality verify`, plus the two dispatcher probes `--version --json` and `list` | `R:run-manifest.json:252-273, 306-367, 495-641, 698-733` |
 | `zarc exchange` verbs executed and `PASS` | **6** (`demo`, `package`, `verify-package`, `archive-package`, `verify-archive`, `inspect`) + `trace` `PASS`-with-`BLOCKED` | §3.2 |
 | Negative-path refusals demonstrated | **2** (exit 2 tampered archive, exit 1 `PARSE_REFUSE`) + exit 2 bad commit | `R:steps/s11a-bad-commit.log`, `s11b-tampered.log`, `s04-refuse.log` |
 | Registered but not exercised | **135** of 148 catalogued tools | absence of a step, stated not inferred |

@@ -3,7 +3,11 @@
 > **Dated record, not current-state prose.** Written 2027-01-01 against ZARC `97e81434` and
 > ZARC-Studio `817971f5`; the demonstration it walks through executed at ZARC
 > `3405d0461864b96f803c1029a6dc201d7c90207f`, and its retained evidence sits beside it under
-> `docs/verification/demo-run-7.0.0-2027-01-01/`. Line pointers were taken at those revisions.
+> `docs/verification/demo-run-7.0.0-2027-01-01/`. **Pointer basis, corrected:** the `R:` numbers were
+> taken against the run manifest as it stood at `574324bf`; commit `97e81434` then inserted 14 lines
+> at line 148 of that file, which moved every `R:` number at or above 148. All `R:` pointers in this
+> file were re-derived against the manifest at `57c46c39` (754 lines) by translating each number
+> through that commit's own diff map, then checked pointer by pointer against the content it names.
 > Interpreter paths of the form `/tmp/zarc-700/…` are **host scratch outside the repository and not
 > part of the release** — the venv was CPython 3.14.4 installed with
 > `pip install -e . --no-deps --no-build-isolation`. Substitute your own interpreter; every claim
