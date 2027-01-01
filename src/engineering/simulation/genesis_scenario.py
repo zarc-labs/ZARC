@@ -191,7 +191,7 @@ def read(path, maximum):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(prog=__name__, description=__doc__)
     parser.add_argument("--scenario", type=Path, required=True)
     parser.add_argument("--scenario-sha256", required=True)
     parser.add_argument("--report", type=Path, required=True)

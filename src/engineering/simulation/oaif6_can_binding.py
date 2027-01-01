@@ -166,7 +166,7 @@ def unique(pairs):
 
 
 def main(environment_factory):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(prog=__name__, description=__doc__)
     for name in ("specification-dir", "verifier-dir", "interpreter", "bundle", "readings"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--bundle-sha256", required=True)

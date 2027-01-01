@@ -124,7 +124,7 @@ def run_slot(args, name, source, artifacts, output):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(prog=__name__, description=__doc__)
     for name in ("baseline-source","baseline-artifacts","candidate-source","candidate-artifacts",
                  "output","session-script","renode","qemu"):
         parser.add_argument("--"+name, type=Path, required=True)

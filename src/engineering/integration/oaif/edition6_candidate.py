@@ -869,7 +869,7 @@ def _validate_value(types: dict[str, Any], name: str, value: Any,
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(prog=__name__, description=__doc__)
     parser.add_argument("--specification-dir", type=Path, required=True)
     parser.add_argument("--verifier-dir", type=Path, required=True)
     parser.add_argument("--interpreter", type=Path, required=True)
