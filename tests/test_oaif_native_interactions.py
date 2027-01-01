@@ -20,3 +20,6 @@ class InteractionTests(unittest.TestCase):
         doc["queryHistories"][0]["complete"]=True
         doc["queryHistories"][0]["payload"]="ééé"
         self.assertEqual(admit_interactions(doc,library,schemas),"VALUE_LENGTH")
+        doc["queryHistories"][0]["payload"]="x"
+        doc["queryHistories"][0]["request"]=12
+        self.assertEqual(admit_interactions(doc,library,schemas),"VALUE_LENGTH")
