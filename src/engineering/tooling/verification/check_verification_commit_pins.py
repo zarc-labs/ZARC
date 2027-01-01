@@ -99,6 +99,21 @@ EXEMPTIONS = {
     # written pin would be stale the moment the generator ran.
     "docs/verification/test-command-map.md": "engineering.tooling.verification."
                                              "generate_test_command_map",
+    # Written by `write_text(package / "README.md", ...)` in
+    # src/engineering/local_exchange/package.py:108 and sealed as artifact `ART-README` at
+    # :292, so the digest of these two retained copies is carried in the package manifest and
+    # re-checked by `exchange verify-package` / `verify-archive`. A pin line here is not merely
+    # redundant, it is impossible: annotating a sealed member changes its bytes and fails the
+    # package's own integrity verdict. Measured 2027-01-01 -- adding a `Commit pin:` line to
+    # `artifacts/h0-package/README.md` turned `verify-package` to `ARTIFACT_DIGEST_MISMATCH` /
+    # `integrity: FAIL` / `verdict: FAIL` on 23 artifacts, and the retained archive verified the
+    # same way until the line was removed. The revision these reports describe is stated beside
+    # them, not inside them, at
+    # docs/verification/demo-run-7.0.0-2027-01-01/sealed-package-pins-2027-01-01.md.
+    "docs/verification/demo-run-7.0.0-2027-01-01/artifacts/h0-package/README.md":
+        "engineering.local_exchange.package",
+    "docs/verification/demo-run-7.0.0-2027-01-01/artifacts/h0/package/README.md":
+        "engineering.local_exchange.package",
 }
 
 

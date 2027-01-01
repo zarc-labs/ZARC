@@ -166,8 +166,9 @@ this record or the reading of one was misleading. No retained measurement JSON w
 - That note has a consequence worth naming: it changes the bytes of a rendered artifact, so the digest
   row `run-manifest.json:483` pinned for step `s09a-h0-demo` (2871 bytes, `660b87ac…`) lags the committed
   blob (4056 bytes, `5e8bfa3c…`). The row already lagged before this section — commit `0de83602` added the
-  report's `Commit pin:` header, giving 3135 bytes / `6b8dda1f…` — and recomputing all 33 pinned rows at
-  this tip finds this one blob disagreeing; the other absolute-path row, the lane-C wheel at
+  report's `Commit pin:` header, giving 3135 bytes / `6b8dda1f…` — and recomputing every pinned artifact row under
+  `artifacts` at this tip (30 rows, plus the four digest-bearing rows of the two
+  `record_amendments` entries) finds this one blob disagreeing; the other absolute-path row, the lane-C wheel at
   `run-manifest.json:193`, still hashes to its pinned `f0ead9b1…`. Restating a pinned row belongs to the
   `record_amendments` mechanism at `run-manifest.json:120`, whose precedent records both the new digest
   and the superseded one, so it is named here rather than made here, and no manifest or measurement JSON

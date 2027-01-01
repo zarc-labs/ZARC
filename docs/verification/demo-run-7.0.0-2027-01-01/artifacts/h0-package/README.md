@@ -1,8 +1,5 @@
 # ZARC H0 exchange package
 
-Commit pin: 3405d0461864b96f803c1029a6dc201d7c90207f
-Stated at the revision the run executed against, per `../run-manifest.json` (`zarc_revision`); the tree moved while this lane ran, so the pin is the measured revision and not the commit that recorded the file.
-
 Package: `PKG-H0-62BFAB199E82`
 Configuration: `CFG-H0-001`
 Conformance: `C0` (no product verdict is asserted).
