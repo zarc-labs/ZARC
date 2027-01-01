@@ -5,7 +5,7 @@ Run on the hosted candidate runner with three explicit repository checkouts:
     python tools/oaif_native_pair.py --oaif <checkout> --studio <checkout>
 
 This checks semantic-library and timing exact values, declaration admission,
-typed values, measurement documents, static composition, representation declarations and finite interaction histories, encoding and domain catalogs only; it is not full product interoperability or release approval.
+typed values, measurement documents, static composition, representation declarations and finite interaction histories, encoding, domain catalogs, module sets and engineering packages; it is not full product interoperability or release approval.
 """
 from __future__ import annotations
 
@@ -27,6 +27,8 @@ from engineering.integration.oaif_composition import admit_composition
 from engineering.integration.oaif_representations import admit_representations
 from engineering.integration.oaif_interactions import admit_interactions
 from engineering.integration.oaif_domain_catalog import admit_domain_catalog
+from engineering.integration.oaif_module_set import admit_module_set
+from engineering.integration.oaif_engineering_package import admit_engineering_package
 
 
 def git_value(checkout: Path, expression: str) -> str:
@@ -50,6 +52,8 @@ const { admitRepresentations } = await import(pathToFileURL(process.argv[7]).hre
 const { admitInteractions } = await import(pathToFileURL(process.argv[8]).href);
 const { encodingOutcome } = await import(pathToFileURL(process.argv[9]).href);
 const { admitDomainCatalog } = await import(pathToFileURL(process.argv[10]).href);
+const { admitModuleSet } = await import(pathToFileURL(process.argv[11]).href);
+const { admitEngineeringPackage } = await import(pathToFileURL(process.argv[12]).href);
 const parsed = parseValueDocumentInput(readFileSync(0, 'utf8'));
 const { suites, declarations, encodingCases } = parsed.document;
 const results = suites.flatMap(({ name, document, cases }) => cases.map(testCase => ({
@@ -66,7 +70,9 @@ for (const { name, schema, cases, library } of declarations) {
       name === "composition" ? admitComposition(document,library,schema) :
       name === "representations" ? admitRepresentations(document,library,schema,parsed.isIntegerToken) :
       name === "interaction" ? admitInteractions(document,library,schema,parsed.isIntegerToken) :
-      admitDomainCatalog(document,schema,parsed.isIntegerToken) });
+      name === "domain-catalog" ? admitDomainCatalog(document,schema,parsed.isIntegerToken) :
+      name === "engineering-package" ? admitEngineeringPackage(document,schema,parsed.isIntegerToken) :
+      admitModuleSet(document,schema,parsed.isIntegerToken) });
   }
 }
 for (const testCase of encodingCases) results.push({id:testCase.id,actual:encodingOutcome(testCase.text)});
@@ -180,6 +186,26 @@ def main() -> int:
             python_results[case_id] = admit(document, library, schema) if name in ("composition", "representations", "interaction") else admit(document, schema)
             cases.append({"id": case_id, "document": document})
         declaration_suites.append({"name": name, "schema": schema, "cases": cases, "library": library})
+    all_schemas = {name: json.loads((contract / f"{name}.schema.json").read_text(encoding="utf-8"))
+                   for name in ("semantic-library", "timing", "composition", "interaction",
+                                "representations", "value-document", "measurement-document",
+                                "domain-catalog", "module-set", "engineering-package")}
+    for name in ("module-set", "module-set.extended", "module-set.domain", "engineering-package"):
+        admit = admit_engineering_package if name == "engineering-package" else admit_module_set
+        example = json.loads((contract / f"{name}.example.json").read_text(encoding="utf-8"))
+        corpus = json.loads((contract / f"{name}.cases.json").read_text(encoding="utf-8"))
+        if not corpus:
+            parser.error(f"Empty declaration corpus: {name}")
+        cases = []
+        for case in corpus:
+            cid = case["id"]
+            if cid in expected:
+                parser.error(f"Duplicate case identifier: {cid}")
+            document = mutate_example(example, case.get("set", []), case.get("remove", []))
+            expected[cid] = case["expect"]
+            python_results[cid] = admit(document, all_schemas)
+            cases.append({"id": cid, "document": document})
+        declaration_suites.append({"name": name, "schema": all_schemas, "cases": cases})
     encoding_corpus = json.loads((contract / "encoding.cases.json").read_text(encoding="utf-8"))
     if not encoding_corpus:
         parser.error("Empty encoding corpus")
@@ -191,13 +217,16 @@ def main() -> int:
         expected[case_id] = case["expect"]
         python_results[case_id] = encoding_outcome(case["text"])
         encoding_cases.append({"id": case_id, "text": case["text"]})
+    if len(expected) != 459:
+        parser.error(f"Expected 459 released cases, observed {len(expected)}")
     run = subprocess.run(
         ["node", "--input-type=module", "-e", NODE_EVALUATOR,
          str(studio / "next/src/oaif-values.mjs"), str(studio / "next/src/oaif-timing.mjs"),
          str(studio / "next/src/oaif-semantics.mjs"), str(studio / "next/src/oaif-value-document.mjs"),
          str(studio / "next/src/oaif-measurement-document.mjs"), str(studio / "next/src/oaif-composition.mjs"),
          str(studio / "next/src/oaif-representations.mjs"), str(studio / "next/src/oaif-interactions.mjs"),
-         str(studio / "next/src/oaif-encoding.mjs"), str(studio / "next/src/oaif-domain-catalog.mjs")],
+         str(studio / "next/src/oaif-encoding.mjs"), str(studio / "next/src/oaif-domain-catalog.mjs"),
+         str(studio / "next/src/oaif-module-set.mjs"), str(studio / "next/src/oaif-engineering-package.mjs")],
         input=json.dumps({"suites": suites, "declarations": declaration_suites, "encodingCases": encoding_cases}),
         text=True, capture_output=True, check=True,
     )
@@ -217,7 +246,7 @@ def main() -> int:
         })
     passed = sum(row["passed"] for row in evidence)
     print(json.dumps({
-        "scope": "semantic library, timing, typed value and measurement documents, composition, representations, interaction histories, encoding and domain catalogs",
+        "scope": "all 459 released portable contract cases; not product interoperability or release approval",
         "oaif": pin, "zarcCommit": git_value(ZARC, "HEAD"),
         "studioCommit": git_value(studio, "HEAD"),
         "total": len(evidence), "passed": passed, "cases": evidence,
