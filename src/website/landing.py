@@ -125,10 +125,14 @@ def oaif_note(checkout: str) -> str:
     """One accurate OAIF sentence, its real status, and revision-pinned sources."""
     return (
         '<div class="oaif-note"><h3>One more name: OAIF</h3><p>' + OAIF_PLAIN + "</p>"
-        '<p class="fine">ZARC retains its pinned historical declaration authority and a separate '
-        "edition 6 candidate path for the virtual Genesis campaign. Each uses an exact upstream "
-        "revision. Candidate checks do not authorize a product cutover or establish independent "
-        'qualification. <a href="https://github.com/zarc-labs/OAIF" rel="external '
+        '<p class="fine">OAIF 7.0.0 is the normative interface baseline here: one exact upstream '
+        "commit, which the authority and contract commands in this repository resolve against. The "
+        "pinned historical declaration authority and the separate edition 6 candidate path for the "
+        "virtual Genesis campaign are superseded candidate and vendored surfaces kept as evidence, "
+        "not alternate execution paths, and their disposition is an open owner decision. "
+        "Cross-implementation checks and that campaign are NOT RUN at this revision; no candidate "
+        'check authorizes a product cutover, conformance or independent qualification. '
+        '<a href="https://github.com/zarc-labs/OAIF" rel="external '
         'noopener">OAIF on GitHub &#8599;</a> &middot; <a href="' + REPO + "/blob/" + checkout +
         '/docs/oaif-consumption.md" rel="external noopener">How ZARC consumes it &#8599;</a></p></div>'
     )
