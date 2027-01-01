@@ -163,6 +163,15 @@ this record or the reading of one was misleading. No retained measurement JSON w
   was pointed at. Neither measurement changed: `artifacts/h0/execution-record.json` and
   `artifacts/workspace-inspection.json` keep their bytes, and this section — plus a dated note under the
   H0-01 table in `artifacts/h0/report.md` — is the reading.
+- That note has a consequence worth naming: it changes the bytes of a rendered artifact, so the digest
+  row `run-manifest.json:483` pinned for step `s09a-h0-demo` (2871 bytes, `660b87ac…`) lags the committed
+  blob (4056 bytes, `5e8bfa3c…`). The row already lagged before this section — commit `0de83602` added the
+  report's `Commit pin:` header, giving 3135 bytes / `6b8dda1f…` — and recomputing all 33 pinned rows at
+  this tip finds this one blob disagreeing; the other absolute-path row, the lane-C wheel at
+  `run-manifest.json:193`, still hashes to its pinned `f0ead9b1…`. Restating a pinned row belongs to the
+  `record_amendments` mechanism at `run-manifest.json:120`, whose precedent records both the new digest
+  and the superseded one, so it is named here rather than made here, and no manifest or measurement JSON
+  was touched by this section.
 
 ### F.3 Journey step count — "eleven" named this run's legs, and the product journey is nine declared / eight completed
 
