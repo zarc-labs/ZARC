@@ -337,6 +337,37 @@ def convert_measurement(
     }
 
 
+def convert_measurement_wire(
+    value: Any,
+    absolute_uncertainty: Any,
+    library: Mapping[str, Any],
+    quantity: str,
+    source_unit: str,
+    target_unit: str,
+    *,
+    source_frame: str | None = None,
+    target_frame: str | None = None,
+) -> dict[str, dict[str, str]]:
+    """Convert exactly and require both result fields to fit OAIF rational bounds.
+
+    Unlike the unbounded computational result, this pair fits the signed value
+    and unsigned absolute-uncertainty wire fields. No rounding or saturation
+    is applied. This is not admission of a complete measurement document.
+    """
+    result = convert_measurement(
+        value, absolute_uncertainty, library, quantity, source_unit, target_unit,
+        source_frame=source_frame, target_frame=target_frame)
+    try:
+        rational_value(result["value"])
+        _ratio(result["absoluteUncertainty"], 0, (1 << 64) - 1, "VALUE_RATIONAL")
+    except ContractValueError as error:
+        if error.code != "VALUE_RATIONAL":
+            raise
+        raise ContractValueError("VALUE_OVERFLOW",
+                                 "Exact measurement result exceeds wire rational bounds") from error
+    return result
+
+
 def bounded_text(value: Any, max_utf8_bytes: int) -> str:
     """Interpret a bounded text value (SL-R08, VD-R06)."""
     text = _scalar_string(value, "VALUE_TYPE")
