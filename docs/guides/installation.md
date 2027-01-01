@@ -68,6 +68,18 @@ artifact. `pip install zarc-engineering` from an index is therefore not a route 
 today; the commands below install the locally built artifact. See
 [Status and claims](../../README.md#status-and-claims) for the same record and its date.
 
+**Dated correction, 2027-01-01.** Neither sentence above describes the estate now, and both are kept as
+the reading of the state each measured. Re-measured with `git ls-remote --tags origin 'refs/tags/v*'`
+(two refs, naming only `v6.0.1`) and `gh api repos/zarc-labs/ZARC/releases/tags/v1.0.0` (HTTP 404): the
+`v1.0.0` Release and the unsigned `v6.0.0` tag no longer exist on origin, so the only published Release is
+`v6.0.1` at `cff09ef6ea69cde7400375b598a6e9520d37e0fa`. The packaging authority in this tree moved to
+`7.0.0` on 2027-01-01, so the published identity still does not match the declared one and now trails it by
+one further release; the gap is recorded as `PRD-059-version-tag-gap` = `OPEN_OWNER_DECISION` in
+[release-identity-2026-12-25.json](../governance/release-identity-2026-12-25.json), because cutting the
+`v7.0.0` tag and Release is an owner release act this page does not take. No `7.0.0` artifact, signature,
+review or product acceptance is claimed here, and index installation remains unavailable for the reason
+stated above.
+
 ## Supported operating systems and processor architectures
 
 The honest answer is that the **supported** set and the **measured** set are different sizes, and
