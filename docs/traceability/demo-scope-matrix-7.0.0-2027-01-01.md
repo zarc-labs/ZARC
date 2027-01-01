@@ -105,8 +105,8 @@ eight of — see §F.3.
 Provenance: `DELEGATED_AGENT_REMEDIATION_2027-01-01`. A documentation-versus-evidence sweep on
 2027-01-01 opened four questions against this record and the bytes under the evidence root. Nothing
 below rewrites a measurement: each value that stands is named with the file and line that produced
-it, the sweep claims the tree did not support are stated as unsupported, and the only prose changed
-is prose this record itself got wrong. No retained artifact JSON was edited.
+it, the sweep claims the tree did not support are stated as unsupported, and prose changed only where
+this record or the reading of one was misleading. No retained measurement JSON was edited.
 
 ### F.1 Interpreter — the Host line was wrong; one interpreter, CPython 3.14.4, ran everything
 
@@ -160,7 +160,9 @@ is prose this record itself got wrong. No retained artifact JSON was edited.
 - **Verdict: not a contradiction, and neither value is wrong.** The report sentence claims what its
   name says — that the workspace the H0-01 case inspected had no writable file — and that workspace
   was the sandboxed copy. The inspection artifact claims the same predicate about the fixture tree it
-  was pointed at. Both artifacts keep their bytes; this section is the reading.
+  was pointed at. Neither measurement changed: `artifacts/h0/execution-record.json` and
+  `artifacts/workspace-inspection.json` keep their bytes, and this section — plus a dated note under the
+  H0-01 table in `artifacts/h0/report.md` — is the reading.
 
 ### F.3 Journey step count — "eleven" named this run's legs, and the product journey is nine declared / eight completed
 
