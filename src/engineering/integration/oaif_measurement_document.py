@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Exact numerical admission of fictional or declared physical measurements."""
+from copy import deepcopy
 from fractions import Fraction
-from .oaif_native import ContractValueError
+from .oaif_native import ContractValueError, convert_measurement_wire
 from .oaif_semantics import admit_semantic_library
 from .oaif_timing import admit_timing_document
 
@@ -79,3 +80,41 @@ def admit_measurement_document(document, schemas):
         return "ADMIT"
     except ContractValueError as error:
         return error.code
+
+
+def convert_measurement_document_unit(document, measurement_id, target_unit, schemas):
+    """Return a new admitted parsed document with one measurement unit edited.
+
+    Validate both the input and result with the supplied frozen schemas and
+    semantic rules. Preserve canonical values, quality, source, frame, time,
+    and unavailable reason. No unavailable sample or frame transformation
+    is inferred. MEAS_EDIT_ID identifies an unresolved local edit selection.
+    """
+    outcome = admit_measurement_document(document, schemas)
+    if outcome != "ADMIT":
+        _fail(outcome)
+    library = document["semanticLibrary"]
+    measurements = {item["id"]: item for item in document["measurements"]}
+    if not isinstance(measurement_id, str):
+        _fail("MEAS_EDIT_ID")
+    if not isinstance(target_unit, str):
+        _fail("MEAS_UNIT")
+    item = _lookup(measurements, measurement_id, "MEAS_EDIT_ID")
+    unit = _lookup({row["id"]: row for row in library["units"]}, target_unit, "MEAS_UNIT")
+    quantity = _lookup({row["id"]: row for row in library["quantities"]},
+                       item["quantity"], "MEAS_QUANTITY")
+    if quantity["dimension"] != unit["dimension"]:
+        _fail("MEAS_DIMENSION")
+
+    result = deepcopy(document)
+    edited = next(row for row in result["measurements"] if row["id"] == measurement_id)
+    if item["quality"] != "unavailable":
+        frame = item["referenceFrame"]
+        edited.update(convert_measurement_wire(
+            item["value"], item["absoluteUncertainty"], library, item["quantity"],
+            item["unit"], target_unit, source_frame=frame, target_frame=frame))
+    edited["unit"] = target_unit
+    outcome = admit_measurement_document(result, schemas)
+    if outcome != "ADMIT":
+        _fail(outcome)
+    return result
