@@ -98,3 +98,62 @@ def evaluate_timing_value_case(document, case):
         return "UNSUPPORTED_CASE"
     except ContractValueError as error:
         return error.code
+
+
+def _unique(items):
+    ids = {item["id"] for item in items}
+    if len(ids) != len(items):
+        _fail("TIME_DUPLICATE", "Repeated identifier within a declaration table")
+    return ids
+
+
+def admit_timing_document(document, schema):
+    """Apply the supplied frozen timing schema, then its semantic rules.
+
+    The caller must take schema from the pinned OAIF release. This interface
+    operates on parsed documents; original-byte admission is separate.
+    """
+    from jsonschema import Draft202012Validator
+
+    if not Draft202012Validator(schema).is_valid(document):
+        return "SCHEMA"
+    try:
+        clocks = _unique(document["clocks"])
+        _unique(document["observations"])
+        _unique(document["budgets"])
+        _unique(document.get("correspondences", []))
+
+        def clock_exists(identifier):
+            if identifier not in clocks:
+                _fail("TIME_CLOCK", "Unresolved declared clock")
+
+        for clock in document["clocks"]:
+            _ratio(clock["tickNs"])
+        for observation in document["observations"]:
+            clock_exists(observation["clock"])
+            _number(observation["ticks"], signed=True)
+            _number(observation["uncertaintyNs"])
+        for budget in document["budgets"]:
+            clock_exists(budget["clock"])
+            _unique(budget["stages"])
+            deadline = _number(budget["deadlineNs"], positive=True)
+            _number(budget["freshnessNs"], positive=True)
+            total = _number(budget["uncertaintyNs"])
+            total += sum(_number(stage["durationNs"]) for stage in budget["stages"])
+            if total > deadline:
+                _fail("TIME_DEADLINE", "Exact budget duration exceeds deadline")
+        for correspondence in document.get("correspondences", []):
+            clock_exists(correspondence["sourceClock"])
+            clock_exists(correspondence["targetClock"])
+            if correspondence["sourceClock"] == correspondence["targetClock"]:
+                _fail("TIME_CORRESPONDENCE", "Source and target clocks must differ")
+            _ratio(correspondence["rate"])
+            _ratio(correspondence["offsetNs"], signed=True)
+            start = _number(correspondence["minimumSourceTick"], signed=True)
+            finish = _number(correspondence["maximumSourceTick"], signed=True)
+            _number(correspondence["uncertaintyNs"])
+            if start > finish:
+                _fail("TIME_INTERVAL", "Inverted correspondence interval")
+        return "ADMIT"
+    except ContractValueError as error:
+        return error.code
