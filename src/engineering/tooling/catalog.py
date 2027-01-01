@@ -213,6 +213,7 @@ TOOLS = {
     "studio_portable": Tool("studio", "engineering.tooling.studio.studio_portable", True),
     "build_requirements_site": Tool("publication", "engineering.tooling.publication.build_requirements_site", True),
     "check_terminology": Tool("publication", "engineering.tooling.publication.check_terminology", True),
+    "terminology_retentions": Tool("publication", "engineering.tooling.publication.terminology_retentions", False),
     "verify_experience_browser": Tool("publication", "engineering.tooling.publication.verify_experience_browser", True),
     "verify_publications": Tool("publication", "engineering.tooling.publication.verify_publications", True),
     "verify_review_inventory": Tool("publication", "engineering.tooling.publication.verify_review_inventory", True),

@@ -156,14 +156,20 @@ class CliFromForeignDirectoryTests(unittest.TestCase):
             done = self._run(["oaif", "authority"], temp)
             self.assertEqual(done.returncode, 0, done.stderr.decode("utf-8", "replace")[:400])
             text = done.stdout.decode("utf-8", "replace")
-            self.assertIn("OAIF authority: PASS", text)
-            self.assertIn("CONTRACT_REVIEW_CANDIDATE", text,
-                          "the candidate posture must survive the command surface")
-            self.assertIn("oaif/3.0.0", text, "the interface token must stay as declared")
-            self.assertIn("release      6.0.0", text)
-            for marker in ("cutover      NOT_AUTHORIZED", "admission    NOT_APPROVED",
-                           "rights       NOT_RECORDED"):
-                self.assertIn(marker, text, "a refusal marker vanished from the command output")
+            from engineering.integration.oaif_native import OAIF_RELEASE
+            self.assertIn(f"PASS: OAIF {OAIF_RELEASE.version}", text)
+            self.assertIn(OAIF_RELEASE.commit, text)
+            self.assertIn("10 verified schemas", text)
+            detailed = self._run(["oaif", "authority", "--json"], temp)
+            self.assertEqual(detailed.returncode, 0, detailed.stderr.decode("utf-8", "replace"))
+            import json
+            report = json.loads(detailed.stdout)
+            self.assertEqual(report["status"], "PASS")
+            self.assertEqual(report["release"], "7.0.0")
+            self.assertEqual(report["commit"], OAIF_RELEASE.commit)
+            self.assertEqual(report["tree"], OAIF_RELEASE.tree)
+            self.assertEqual(len(report["schemas"]), 10)
+            self.assertIn("no product acceptance", report["scope"])
 
     def test_unknown_command_in_the_paired_family_is_a_usage_refusal(self) -> None:
         with tempfile.TemporaryDirectory() as temp:

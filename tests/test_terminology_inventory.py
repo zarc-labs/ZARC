@@ -14,6 +14,7 @@ from zipfile import ZipFile
 from unittest.mock import patch
 
 import engineering.tooling.publication.check_terminology as terminology
+from engineering.tooling.publication import terminology_retentions
 
 POLICY = "docs/standards/terminology.json"
 MAPPED_TERM = ("Capability "
@@ -813,6 +814,28 @@ class AuditReportPathTests(unittest.TestCase):
             self.assertTrue(Path(outside).is_file(),
                             "an out-of-tree destination is the capability PRD-202 admitted")
 
+
+
+class NativeRefusalCodeTests(unittest.TestCase):
+    def test_exact_frozen_case_requires_literal_and_digest(self):
+        from unittest.mock import Mock
+        source = Mock()
+        bundle = terminology.ROOT / terminology_retentions.NATIVE_CORPUS
+        source.read.return_value = ("a" * 40, bundle.read_bytes())
+        reference = terminology.native_refusal_reference(source)
+        self.assertIsNotNone(reference)
+        code, blob = reference
+        self.assertEqual(code, "EP_EVIDENCE_" + "ARTIFACT")
+        policy = terminology.phrase("Evidence " + "Artifact")
+        line = f'    _fail("{code}")'
+        self.assertEqual(terminology.native_refusal_occurrence(
+            terminology.NATIVE_PACKAGE, line, policy, reference), blob)
+        self.assertIsNone(terminology.native_refusal_occurrence(
+            terminology.NATIVE_PACKAGE, line + "  # evidence " + "artifact", policy, reference))
+        self.assertIsNone(terminology.native_refusal_occurrence(
+            "unrelated.py", line, policy, reference))
+        with patch.object(terminology_retentions, "NATIVE_CASES_DIGEST", "0" * 64):
+            self.assertIsNone(terminology.native_refusal_reference(source))
 
 
 if __name__ == "__main__":

@@ -990,7 +990,7 @@ VENDOR_ASSEMBLY_IMPORTS = frozenset({"clr", "TyphoonHIL"})
 # about `.github/`, not about `[project.optional-dependencies]`.
 EXTRA_PROVENANCE = {
     "verification": ("platform-verification-requirements.txt",
-                     {"jsonschema": "jsonschema",
+                     {"jsonschema": "jsonschema", "referencing": "referencing",
                       "cryptography": "cryptography", "lxml": "lxml"}),
     "coverage": ("verification-requirements.txt", {"coverage": "coverage"}),
     "mdf": ("studio-mdf-verification-requirements.txt",

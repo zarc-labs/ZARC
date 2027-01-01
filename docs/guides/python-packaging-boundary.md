@@ -213,7 +213,7 @@ being named here.
 | Manifest | What it provisions for the installed surface | Reached from | Installed by |
 | --- | --- | --- | --- |
 | `build-requirements.txt` | The build backend itself: `setuptools==84.2.1`, `build`, `wheel`, `packaging`, `pyproject_hooks`. Never imported by an installed module. | nothing at runtime | `verify-distribution-packaging.yml` (`BUILD_LOCK`, `:38`) |
-| `platform-verification-requirements.txt` | `jsonschema==4.26.0`, `cryptography==51.0.1`, `lxml==6.2.1` and their closures; `pyyaml==6.0.5` provisions the checkout harness only, since no installed module imports it after 2026-12-27 | `tooling/verification/declaration_conformance_fixtures.py`, `platform/signed_update_review.py`, `platform/arxml_schema.py` | `native-review.yml:178`, `record-requirement-execution.yml:42` |
+| `platform-verification-requirements.txt` | `jsonschema==4.26.0`, `referencing==0.37.0` (directly imported by the native OAIF document validators), `cryptography==51.0.1`, `lxml==6.2.1` and their closures; `pyyaml==6.0.5` provisions the checkout harness only, since no installed module imports it after 2026-12-27 | `tooling/verification/declaration_conformance_fixtures.py`, `platform/signed_update_review.py`, `platform/arxml_schema.py` | `native-review.yml:178`, `record-requirement-execution.yml:42` |
 | `verification-requirements.txt` | `coverage==7.16.2` | `tooling/quality/measure_coverage.py` | `verify-offline-review-gates.yml:111` |
 | `studio-mdf-verification-requirements.txt` | `asammdf==8.8.35` and `mdfreader[fallback]==4.8.1` as direct pins, plus `numpy==2.5.5` and `lxml==6.2.1` in its closure | `local_exchange/studio_recording.py` (`asammdf`, `numpy`), `local_exchange/studio_mdf_peer.py` (`mdfreader`) | `verify-mdf-source-boundary.yml:23`, `verify-studio-recordings.yml:22` |
 | `inference-verification-requirements.txt` | `torch==2.13.0+cpu` and its closure | `platform/inference_runtime.py` | `native-review.yml:183`, `record-requirement-execution.yml:47` |
@@ -225,7 +225,7 @@ being named here.
 
 `[project.optional-dependencies]` restates three of those manifests under pip-side names
 so an installed consumer can name what a command group needs instead of guessing:
-`verification` (three of the four `platform-verification-requirements.txt` roots),
+`verification` (three roots plus the directly imported `referencing` member of `platform-verification-requirements.txt`),
 `coverage` and `mdf` (`asammdf`, plus `numpy`, which is a closure member of that lock but is
 imported directly by `local_exchange/studio_recording.py:325-326`).
 `tests/test_distribution_packaging.py` proves each entry equals the version the
