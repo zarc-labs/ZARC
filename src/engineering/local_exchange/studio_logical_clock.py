@@ -3,6 +3,8 @@
 
 Anchors are supplied observations, not proof of native or physical synchronization.
 No extrapolation, timestamp substitution or ordering of overlapping intervals.
+Unprojected observations retain their identities and a reason; absence is not a
+zero-valued timestamp or a synchronized observation.
 """
 from fractions import Fraction
 
@@ -33,13 +35,25 @@ def project(snapshot, anchors):
             raise ValueError("Clock anchors must increase")
         maps[source]=(first,last)
     result=[]
+    unprojected=[]
+    identities=set()
+    ordinals=set()
     for row in snapshot["observations"]:
         if (type(row) is not dict
                 or not {"source", "sequence", "source_ns", "arrival_ordinal"} <= row.keys()
                 or type(row["source"]) is not str or row["source"] not in maps
                 or not integer(row["sequence"]) or not integer(row["arrival_ordinal"])):
             raise ValueError("Invalid acquisition observation")
+        identity=(row["source"],row["sequence"])
+        ordinal=row["arrival_ordinal"]
+        if identity in identities or ordinal in ordinals:
+            raise ValueError("Duplicate acquisition observation identity or arrival ordinal")
+        identities.add(identity)
+        ordinals.add(ordinal)
         if row["source_ns"] is None:
+            unprojected.append({"source":row["source"],"sequence":row["sequence"],
+                                "arrival_ordinal":ordinal,"source_ns":None,
+                                "reason":"SOURCE_TIMESTAMP_UNAVAILABLE"})
             continue
         a,b=maps[row["source"]]
         t=row["source_ns"]
@@ -55,7 +69,11 @@ def project(snapshot, anchors):
                        "logical_lower_ns":max(0,lo.numerator//lo.denominator),
                        "logical_upper_ns":-(-hi.numerator//hi.denominator)})
     result.sort(key=lambda row:(row["logical_lower_ns"],row["arrival_ordinal"]))
+    unprojected.sort(key=lambda row:row["arrival_ordinal"])
     return {"schema":"zarc.studio-logical-clock-projection/1","run_id":snapshot["run_id"],
-            "observations":result,"clock_scope":"CALLER_DECLARED_INTERPOLATION_ONLY",
+            "observations":result,"unprojected_observations":unprojected,
+            "observation_counts":{"input":len(snapshot["observations"]),
+                                  "projected":len(result),"unprojected":len(unprojected)},
+            "clock_scope":"CALLER_DECLARED_INTERPOLATION_ONLY",
             "cross_clock_order":"NOT ASSERTED","physical_synchronization":"NOT VERIFIED",
             "acceptance":"NOT RUN"}

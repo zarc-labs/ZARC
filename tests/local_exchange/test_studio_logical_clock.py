@@ -68,8 +68,37 @@ class LogicalClockTests(unittest.TestCase):
         self.assertEqual([(r["logical_lower_ns"],r["logical_upper_ns"]) for r in result],
                          [(0,2),(96,104)])
         snapshot["observations"][0]["source_ns"]=None
-        result=project(snapshot,self.anchors())["observations"]
-        self.assertEqual([r["source"] for r in result],["b"])
+        projection=project(snapshot,self.anchors())
+        self.assertEqual([r["source"] for r in projection["observations"]],["b"])
+        self.assertEqual(projection["unprojected_observations"],[
+            {"source":"a","sequence":0,"arrival_ordinal":0,"source_ns":None,
+             "reason":"SOURCE_TIMESTAMP_UNAVAILABLE"}])
+        self.assertEqual(projection["observation_counts"],
+                         {"input":2,"projected":1,"unprojected":1})
+
+    def test_all_timestamps_unavailable_preserve_every_identity(self):
+        snapshot=self.fixture()
+        for row in snapshot["observations"]:
+            row["source_ns"]=None
+        projection=project(snapshot,self.anchors())
+        self.assertEqual(projection["observations"],[])
+        self.assertEqual([r["source"] for r in projection["unprojected_observations"]],["a","b"])
+        self.assertEqual(projection["observation_counts"],
+                         {"input":2,"projected":0,"unprojected":2})
+        self.assertEqual(projection["physical_synchronization"],"NOT VERIFIED")
+
+    def test_duplicate_identity_or_ordinal_refused_even_when_unprojected(self):
+        for duplicate_identity in (True, False):
+            snapshot=self.fixture()
+            row=snapshot["observations"][1]
+            row["source_ns"]=None
+            if duplicate_identity:
+                row["source"]="a"
+                row["sequence"]=0
+            else:
+                row["arrival_ordinal"]=0
+            with self.subTest(duplicate_identity=duplicate_identity), self.assertRaises(ValueError):
+                project(snapshot,self.anchors())
 
 
 if __name__ == "__main__":
