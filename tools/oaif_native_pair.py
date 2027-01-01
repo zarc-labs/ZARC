@@ -5,7 +5,7 @@ Run on the hosted candidate runner with three explicit repository checkouts:
     python tools/oaif_native_pair.py --oaif <checkout> --studio <checkout>
 
 This checks semantic-library and timing exact values, declaration admission,
-typed values, measurement documents, static composition, representation declarations and finite interaction histories only; it is not full product interoperability or release approval.
+typed values, measurement documents, static composition, representation declarations and finite interaction histories and encoding only; it is not full product interoperability or release approval.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ import sys
 
 ZARC = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ZARC / "src"))
-from engineering.integration.oaif_native import OAIF_RELEASE, evaluate_semantic_value_case
+from engineering.integration.oaif_native import OAIF_RELEASE, encoding_outcome, evaluate_semantic_value_case
 from engineering.integration.oaif_timing import admit_timing_document, evaluate_timing_value_case
 from engineering.integration.oaif_semantics import admit_semantic_library
 from engineering.integration.oaif_value_document import admit_value_document
@@ -47,8 +47,9 @@ const { admitMeasurementDocument } = await import(pathToFileURL(process.argv[5])
 const { admitComposition } = await import(pathToFileURL(process.argv[6]).href);
 const { admitRepresentations } = await import(pathToFileURL(process.argv[7]).href);
 const { admitInteractions } = await import(pathToFileURL(process.argv[8]).href);
+const { encodingOutcome } = await import(pathToFileURL(process.argv[9]).href);
 const parsed = parseValueDocumentInput(readFileSync(0, 'utf8'));
-const { suites, declarations } = parsed.document;
+const { suites, declarations, encodingCases } = parsed.document;
 const results = suites.flatMap(({ name, document, cases }) => cases.map(testCase => ({
   id: testCase.id, actual: name === "timing" ?
     evaluateTimingValueCase(document, testCase) :
@@ -65,6 +66,7 @@ for (const { name, schema, cases, library } of declarations) {
       admitInteractions(document,library,schema,parsed.isIntegerToken) });
   }
 }
+for (const testCase of encodingCases) results.push({id:testCase.id,actual:encodingOutcome(testCase.text)});
 console.log(JSON.stringify({ pin: OAIF_RELEASE, results }));
 """
 
@@ -171,13 +173,25 @@ def main() -> int:
             python_results[case_id] = admit(document, library, schema) if name in ("composition", "representations", "interaction") else admit(document, schema)
             cases.append({"id": case_id, "document": document})
         declaration_suites.append({"name": name, "schema": schema, "cases": cases, "library": library})
+    encoding_corpus = json.loads((contract / "encoding.cases.json").read_text(encoding="utf-8"))
+    if not encoding_corpus:
+        parser.error("Empty encoding corpus")
+    encoding_cases = []
+    for case in encoding_corpus:
+        case_id = case["id"]
+        if case_id in expected:
+            parser.error(f"Duplicate case identifier: {case_id}")
+        expected[case_id] = case["expect"]
+        python_results[case_id] = encoding_outcome(case["text"])
+        encoding_cases.append({"id": case_id, "text": case["text"]})
     run = subprocess.run(
         ["node", "--input-type=module", "-e", NODE_EVALUATOR,
          str(studio / "next/src/oaif-values.mjs"), str(studio / "next/src/oaif-timing.mjs"),
          str(studio / "next/src/oaif-semantics.mjs"), str(studio / "next/src/oaif-value-document.mjs"),
          str(studio / "next/src/oaif-measurement-document.mjs"), str(studio / "next/src/oaif-composition.mjs"),
-         str(studio / "next/src/oaif-representations.mjs"), str(studio / "next/src/oaif-interactions.mjs")],
-        input=json.dumps({"suites": suites, "declarations": declaration_suites}),
+         str(studio / "next/src/oaif-representations.mjs"), str(studio / "next/src/oaif-interactions.mjs"),
+         str(studio / "next/src/oaif-encoding.mjs")],
+        input=json.dumps({"suites": suites, "declarations": declaration_suites, "encodingCases": encoding_cases}),
         text=True, capture_output=True, check=True,
     )
     response = json.loads(run.stdout)
@@ -196,7 +210,7 @@ def main() -> int:
         })
     passed = sum(row["passed"] for row in evidence)
     print(json.dumps({
-        "scope": "semantic library, timing, typed value and measurement documents, static composition, representations, interaction declarations and histories",
+        "scope": "semantic library, timing, typed value and measurement documents, composition, representations, interaction histories, encoding",
         "oaif": pin, "zarcCommit": git_value(ZARC, "HEAD"),
         "studioCommit": git_value(studio, "HEAD"),
         "total": len(evidence), "passed": passed, "cases": evidence,
