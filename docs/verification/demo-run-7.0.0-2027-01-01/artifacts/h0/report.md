@@ -27,6 +27,17 @@ Overall prototype result: **PASS**
 | Network attempts | 0 |
 | Workspace filesystem read-only | True |
 
+> Dated 2027-01-01, `Provenance: DELEGATED_AGENT_REMEDIATION_2027-01-01`. The row above describes the
+> workspace this case inspected, which was the read-only copy `exchange demo` made for it:
+> `src/engineering/local_exchange/cli.py:221` calls `make_read_only_copy` into
+> `docs/verification/demo-run-7.0.0-2027-01-01/artifacts/h0/workspace-readonly/` (retained beside this
+> report, mode read-only) before inspecting it. It is not a statement about the repository checkout. The
+> separate document `docs/verification/demo-run-7.0.0-2027-01-01/artifacts/workspace-inspection.json`,
+> line 374, produced by step `s10d-inspect` with no `--workspace` argument, read the writable fixture
+> tree `tests/fixtures/local-engineering/supplier-workspace` and therefore reports `false`. Both
+> measurements stand; they have different roots. Full reading in
+> `docs/traceability/demo-scope-matrix-7.0.0-2027-01-01.md` section F.2.
+
 ## H0-02 - refusal and reporting behaviour
 
 | Stimulus | Expected | Actual | Matched |

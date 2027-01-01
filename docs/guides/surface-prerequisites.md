@@ -28,6 +28,18 @@ it has been demonstrated; product acceptance remains `NOT RUN`.
 | **Installed offline OAIF authority read** | `zarc oaif authority` · `zarc oaif contract` | Windows, Linux, macOS | Python 3.10+ only; the frozen contract schema and corpus bytes travel inside the wheel as native modules | `engineering/integration/oaif_schema_bundle.py` and `oaif_corpus_bundle.py`, verified by per-file digest |
 | **Every other `zarc` command** | the remaining 137 entries `zarc list` prints | **A checkout, whatever the host** | Measured 2026-12-31 on Windows 11 AMD64 / CPython 3.14.10: none completed from an installed wheel outside a repository — 40 raised a traceback, 73 asked for repository-file arguments, the rest failed against a site-packages path. **Experimental as an installed capability**; supported from a checkout per the rows above | census in `docs/verification/clean-install-2026-12-31.json` |
 
+> **Dated correction, 2027-01-01** (`Provenance: DELEGATED_AGENT_REMEDIATION_2027-01-01`). The 137 in the
+> last row is 139 − 2, and 139 is that record's own dated count for 2026-12-31. Re-measured on
+> 2027-01-01 on Linux x86-64 / CPython 3.14.4 at the current `release/7.0.0-rc` tip, `zarc list` prints
+> **140** entries across the same 12 domains; the extra row is `oaif native-admit`, added by commit
+> `ad5b74c9` on 2027-01-01. By the same arithmetic this row would then cover 138 entries. That arithmetic
+> is not a new measurement: the outcome census — which entries complete, crash, or refuse from an
+> installed wheel outside a repository — was not re-run on the Linux host, so the 40 / 73 / rest split
+> and the two commands that completed stay the 2026-12-31 figures. Count reconciliation (148 catalogued
+> rows, 23 non-executable, 14 aliases, 1 hardcoded command) is in
+> [Installation and supported surface](installation.md) under "What an installed wheel can actually do"
+> and in `docs/traceability/demo-scope-matrix-7.0.0-2027-01-01.md` section F.4.
+
 The three rows above are the installed product; every row above them is the checkout. They are not
 the same surface and a host reaching one does not thereby reach the other. Installation, removal,
 the operating systems and architectures actually measured, and the limits are in

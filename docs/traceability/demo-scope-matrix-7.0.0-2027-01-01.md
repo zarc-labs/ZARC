@@ -6,7 +6,7 @@
 | ZARC revision measured | `3405d0461864b96f803c1029a6dc201d7c90207f` on `release/7.0.0-rc` (mandate opened at `6d223fed76b197ce4fd7251a01e7f12807973588`; both recorded in the run manifest) |
 | Paired revisions | `docs/traceability/paired-release-manifest-7.0.0-2027-01-01.json` |
 | Evidence root | `docs/verification/demo-run-7.0.0-2027-01-01/` (`run-manifest.json`, `steps/*.log`, `artifacts/*`) |
-| Host | Linux 7.0.0-56-generic, `/tmp/zarc-700/venv/bin/python` (CPython 3.12), no display, no `torch`, no `tkinter`, no Chrome/Chromium |
+| Host | Linux 7.0.0-56-generic, one interpreter throughout: `/tmp/zarc-700/venv/bin/python`, CPython 3.14.4 (first published here as "CPython 3.12"; see §F.1), no display, no `torch`, no `tkinter`, no Chrome/Chromium |
 | Scope | Software-only demonstration of the ZARC side of the estate. No board, no physical bus, no target build. |
 
 ## How to read the classification column
@@ -17,7 +17,7 @@ Exactly one value per row:
 | --- | --- |
 | `DEMONSTRATED` | A command was executed on this host at the revision above and its bytes are retained under the evidence root. |
 | `VERIFIED-SEPARATELY` | An existing in-tree record or committed suite covers it; this run re-ran a guard around it but did not re-perform the demonstration. |
-| `OUTSIDE-FIRST-DEMO` | Real estate capability that the eleven evaluator-journey steps do not ask for; untouched here. |
+| `OUTSIDE-FIRST-DEMO` | Real estate capability that the eleven demonstration legs in section A do not ask for; untouched here. |
 | `EXPERIMENTAL` | The code path exists but the estate labels it experimental / non-authoritative, so it cannot carry a demo claim. |
 | `HARDWARE-DEPENDENT` | Needs silicon, a physical bus or a bench; not reachable by a software-only run. |
 | `EXTERNALLY-DEPENDENT` | Needs an artifact authored outside this estate (pinned external input, a hosted site, a second organization). |
@@ -34,7 +34,11 @@ and `docs/architecture/baseline.json` records `formal_approval: PENDING`,
 Requirement IDs are unchanged by this record; the ZRS column is read from
 `zarc-master-srs/registers/adopted.csv` `Prior_ID`, not invented.
 
-## A. The eleven evaluator-journey steps
+## A. The eleven demonstration legs of this run
+
+Numbered 1–11, with `11b` a feedback leg inside number 11. These are this record's legs, not the
+product's evaluator journey, which the code declares as nine guided steps and this run completed
+eight of — see §F.3.
 
 | # | Requirement (ZARC → master SRS) | Feature demonstrated | Command / test executed | Retained evidence | Classification |
 | --- | --- | --- | --- | --- | --- |
@@ -47,7 +51,7 @@ Requirement IDs are unchanged by this record; the ZRS column is read from
 | 7 | `ZARC-PL-023` → `ZRS-BRG-017`, `ZARC-ADOPT-047` → `ZRS-SIM-001` | Sealed recording written and replayed: `zarc.studio-recording/2`, 192 observation rows between the header and the digest seal; replay through the sealed reader returned the selected `cabin/fan` trace for all 12 ticks with a seal digest equal to the recorded one; admitted `FUNCTIONAL_MODEL`/`LOGICAL_TICK`/`FUNCTIONAL_MODEL` mapping; `source_authentication: NOT VERIFIED` | `drivers/demo_steps.py recording` | `artifacts/recording-baseline.jsonl`, `artifacts/recording-replay.json`, `steps/s07-recording.log` | `DEMONSTRATED` |
 | 8 | `ZARC-ADOPT-036` → `ZRS-CFG-002` | Two parameter variants compared with the observable difference explained (thermal threshold 26000 → 28000; first divergent tick 7; fan peak 10000 → 8000; `CHK-SUB-THERMAL` PASS → FAIL) | `drivers/demo_steps.py variants` | `artifacts/variant-comparison.json`, `artifacts/recording-{baseline,revised}.jsonl`, `steps/s08-variants.log` | `DEMONSTRATED` |
 | 9 | `ZARC-VER-003` → `ZRS-EVI-024`, `ZARC-ENG-001` → `ZRS-TRC-003`, `ZARC-ENG-009` → `ZRS-EVI-009` | Engineering package and report exported with scenario identity, runtime revision, inputs, outputs, requirement ids, results and limitations; source verdict kept separate from any recipient acceptance (`acceptance: NOT RUN`) | `python -m engineering exchange demo --out artifacts/h0`; `exchange package --out artifacts/h0-package`; `oaif automotive-stack` | `artifacts/h0/`, `artifacts/h0-package/`, `artifacts/package-export.json`, `artifacts/automotive-stack.json`, `steps/s09{a,b,d}-*.log` | `DEMONSTRATED` |
-| 10 | `ZARC-R3-AD-01` → `ZRS-EXO-003`, `ZARC-SUP-014` → `ZRS-EXO-006` | Re-import and re-execute with deterministic restoration verified offline: package verify, archive under its measured digest, archive verify, read-only inspect, requirement→evidence trace | `exchange verify-package`, `archive-package`, `verify-archive`, `inspect`, `trace` | `artifacts/package-verification.json`, `artifacts/h0-archive.bin`, `artifacts/archive-verification.json`, `artifacts/workspace-inspection.json`, `artifacts/traceability.json`, `steps/s10{a,b,c,d,e}-*.log` | `DEMONSTRATED` |
+| 10 | `ZARC-R3-AD-01` → `ZRS-EXO-003`, `ZARC-SUP-014` → `ZRS-EXO-006` | Re-import and re-execute with deterministic restoration verified offline: package verify, archive under its measured digest, archive verify, read-only inspect (run against the writable fixture workspace, not the row-9 read-only copy — see §F.2), requirement→evidence trace | `exchange verify-package`, `archive-package`, `verify-archive`, `inspect`, `trace` | `artifacts/package-verification.json`, `artifacts/h0-archive.bin`, `artifacts/archive-verification.json`, `artifacts/workspace-inspection.json`, `artifacts/traceability.json`, `steps/s10{a,b,c,d,e}-*.log` | `DEMONSTRATED` |
 | 11 | `ZARC-ENG-002` → `ZRS-CHG-001`, `ZARC-CON-004` → `ZRS-IFC-002` | Benign invalid input rejected with named cause: a non-40-hex `--source-commit` (exit 2) and a tampered archive digest (exit 2, `archive digest or size mismatch`) | `genesis_reference_scenario --source-commit deadbeef --summary`; `exchange verify-archive` with a wrong digest | `steps/s11a-bad-commit.log`, `steps/s11b-tampered.log` | `DEMONSTRATED` |
 | 11b | `ZARC-ENG-007` → `ZRS-EVI-008` | Missing optional prerequisite reported as absent rather than assumed satisfied (`torch`, `tkinter`, chrome/chromium, and `virtual_interface()` on the default namespace) | `drivers/demo_steps.py prerequisites` | `artifacts/missing-prerequisites.json`, `steps/s11c-prereq.log` | `DEMONSTRATED` (feedback leg; the capabilities it reports on stay `BLOCKED` — see section C) |
 
@@ -95,3 +99,112 @@ Requirement IDs are unchanged by this record; the ZRS column is read from
   (see `paired-release-manifest-7.0.0-2027-01-01.json`).
 - No guard ledger was re-recorded by this lane, and no ceiling, glob, skip, assertion or review
   register was edited.
+
+## F. Corrections and clarifications, dated 2027-01-01
+
+Provenance: `DELEGATED_AGENT_REMEDIATION_2027-01-01`. A documentation-versus-evidence sweep on
+2027-01-01 opened four questions against this record and the bytes under the evidence root. Nothing
+below rewrites a measurement: each value that stands is named with the file and line that produced
+it, the sweep claims the tree did not support are stated as unsupported, and the only prose changed
+is prose this record itself got wrong. No retained artifact JSON was edited.
+
+### F.1 Interpreter — the Host line was wrong; one interpreter, CPython 3.14.4, ran everything
+
+- First published here: `/tmp/zarc-700/venv/bin/python` "(CPython 3.12)". That is the figure this
+  section corrects.
+- The run's own bytes disagreed with it from the start: `run-manifest.json:80-81` records
+  `"python": "/tmp/zarc-700/venv/bin/python"` with `"python_version": "3.14.4"`, and
+  `artifacts/h0/report.md:15` prints `Python: 3.14.4` because
+  `artifacts/h0/execution-record.json` carries `"python":"3.14.4"`.
+- Measured on this host 2027-01-01: `/tmp/zarc-700/venv/bin/python -V` → `Python 3.14.4`;
+  `/tmp/zarc-700/venv/pyvenv.cfg` → `version = 3.14.4`, `executable = /usr/bin/python3.14`. The host
+  has no 3.12 binary at all — `/usr/bin` carries `python3` and `python3.14` only. The isolated install
+  lane's environment is the same interpreter: `/tmp/zarc-700-lane-c/venv/pyvenv.cfg` records it was
+  created by `/tmp/zarc-700/venv/bin/python -m venv`.
+- Which interpreter each surface used, read from the retained invocations rather than inferred: of the
+  37 logs under `steps/`, 31 open with `$ /tmp/zarc-700/venv/bin/python` — including the suite step
+  (`steps/s12b-wp13-suite.log`), so the demonstration steps and the pytest suite ran on the same
+  3.14.4 venv and there is no split to report. Three open on the isolated install lane
+  (`/tmp/zarc-700-lane-c/venv/bin/…`), an environment that same interpreter created, and three invoke
+  `git`, `tar` or `unshare` without a Python binary. No 3.12 invocation appears in any retained log.
+  The bare `python` in the three prerequisite probes and in the SocketCAN recipe resolves through
+  `/tmp/zarc-700/pyshim/python`, a symlink to `/usr/bin/python3`, also 3.14.4
+  (`run-manifest.json:75`).
+- **Verdict: 3.14.4 stands and the matrix line was the error.** The likely origin of "3.12" is the
+  CI-pinned interpreter this lane did not run on, documented at
+  `docs/guides/installation.md:91` and `docs/guides/surface-prerequisites.md:20`.
+
+### F.2 The two read-only readings measure different roots — both values stand
+
+- `artifacts/h0/report.md:28` prints `Workspace filesystem read-only | True`. The line is rendered, not
+  authored: `src/engineering/local_exchange/report.py:93` prints
+  `h0_01.get('workspace_read_only')`, whose input is `artifacts/h0/execution-record.json`
+  (`cases.H0-01.workspace_read_only: true`). That document was measured against a **per-file read-only
+  copy the demo made for this case**: `src/engineering/local_exchange/cli.py:221` calls
+  `make_read_only_copy(workspace_root, out_dir / "workspace-readonly")` before
+  `_prepare(readonly_root, …)`, which inspects it at `src/engineering/local_exchange/cli.py:52`. The
+  copy is retained at `artifacts/h0/workspace-readonly/`.
+- `artifacts/workspace-inspection.json:374` prints `false`. Its producing step is `s10d-inspect`,
+  recorded command `/tmp/zarc-700/venv/bin/python -m engineering exchange inspect` with no
+  `--workspace` (`run-manifest.json:612`), so it read `DEFAULT_WORKSPACE` — the writable fixture
+  checkout `tests/fixtures/local-engineering/supplier-workspace`
+  (`src/engineering/local_exchange/cli.py:27`, used at `:85`, defaulted at `:305`).
+- The predicate is a file mode, not a mount: `src/engineering/local_exchange/input_inspection.py:155`
+  is true only when every snapshotted regular file lacks the owner-write bit, which is set per entry at
+  `src/engineering/local_exchange/model.py:254` and stripped by
+  `src/engineering/local_exchange/cases.py:51`.
+- Reproduced 2027-01-01 with the committed code and both roots: the default fixture workspace reports
+  `workspace_read_only: false` with `file_count: 11`; the retained
+  `artifacts/h0/workspace-readonly` tree reports `workspace_read_only: true` with `file_count: 11` and
+  `oracle_match: true`. Same eleven documents, different permission state.
+- **Verdict: not a contradiction, and neither value is wrong.** The report sentence claims what its
+  name says — that the workspace the H0-01 case inspected had no writable file — and that workspace
+  was the sandboxed copy. The inspection artifact claims the same predicate about the fixture tree it
+  was pointed at. Both artifacts keep their bytes; this section is the reading.
+
+### F.3 Journey step count — "eleven" named this run's legs, and the product journey is nine declared / eight completed
+
+- The sweep read "eleven" against a journey of ten. The tree supports neither reading as one journey.
+- The only journey constant in the product is `src/engineering/simulation/genesis_journey.py:51`,
+  whose comment at `:50` states "The nine guided steps", and
+  `src/engineering/simulation/genesis_reference_scenario.py:13` repeats "the nine steps"; the same
+  nine are transcribed at `tests/test_genesis_journey.py:46`.
+- Completed steps are deliberately one fewer: the scenario appends only
+  `JOURNEY_STEPS[:-1]` (`src/engineering/simulation/genesis_reference_scenario.py:465`), asserted at
+  `tests/test_genesis_reference_scenario.py:162`, and the retained
+  `artifacts/scenario-baseline.json`, `artifacts/scenario-rerun1.json` and
+  `artifacts/scenario-rerun2.json` each record a `journey.completed_steps` list of eight entries.
+- The eleven the matrix counted are its own section-A rows: numbered 1–11 with `11b` a feedback leg.
+  The heading and the `OUTSIDE-FIRST-DEMO` definition said "evaluator-journey steps" for them, which
+  collides with the product term, so both now read "demonstration legs". No count of this run's
+  evidence changed.
+- **Verdict: nine declared, eight completed for the product journey; eleven legs for this record.**
+  Nothing in the tree states a ten-step journey.
+
+### F.4 Command census — the dated 139/137 figures stand, and 140 is this tip's count
+
+- Re-measured 2027-01-01 from the repo root:
+  `PATH=/tmp/zarc-700/pyshim:$PATH /tmp/zarc-700/venv/bin/zarc list | wc -l` → 152 lines, of which
+  140 are command entries under 12 `Usage:` domain headers. `engineering.cli:main` is the console
+  entry point (`pyproject.toml:73`); `engineering.local_exchange` has no `list` subcommand, so the
+  suggested `-m engineering.local_exchange list` form refuses with argparse exit 2 and prints zero.
+  The live output is byte-identical to the retained `artifacts/console-list.txt` from step
+  `s02f-list`, so 140 was also the count at the revision this run executed against.
+- The original figures are not restated: **139 commands across 12 domains, and 137 = 139 − 2, are dated
+  measurements of 2026-12-31** on Windows 11 AMD64 / CPython 3.14.10 from base revision `8d338adcf7f5`
+  (`docs/verification/clean-install-2026-12-31.json`, keys `host`, `repository`,
+  `console_surface.commands_listed_by_installed_zarc_list`), where the wheel reported product `6.0.0`.
+- Reconciliation of 148 catalogued rows against the 140 printed, measured at this tip:
+  `src/engineering/tooling/catalog.py` declares 148 `TOOLS` rows, of which 23 carry
+  `executable=False` — library or report helpers with no `if __name__ == "__main__":` guard, which the
+  dispatcher must refuse rather than list — leaving 125. `src/engineering/cli.py:157-163` then adds the
+  14 names in `catalog.ALIASES` (architecture 6, publication 3, dependencies 1, evidence 1, quality 1,
+  simulation 1, studio 1) and one hardcoded `requirements verify`, giving 140.
+- The single row that moved since 2026-12-31 is `oaif native-admit`, added by commit `ad5b74c9` on
+  2027-01-01, which is why the `oaif` domain reads 8 where the dated census recorded 7. Every other
+  domain matches the dated per-domain counts.
+- **Verdict: 140 at this tip on Linux x86-64 / CPython 3.14.4; 139 stands for 2026-12-31 on the host it
+  names.** The per-command outcome census (which of them complete from an installed wheel outside a
+  checkout) was **not** re-run here, so the "2 of 139" result and the derived 137 remain the only
+  measured outcome figures, and `docs/guides/installation.md` now says so.
+

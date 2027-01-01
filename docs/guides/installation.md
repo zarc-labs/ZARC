@@ -174,6 +174,23 @@ that environment with the working directory outside any repository produced, on 
 | Other filesystem or `git` failure against a site-packages path | 21 |
 | `ERROR:` line without the designed refusal | 2 |
 
+> **Dated correction, 2027-01-01** (`Provenance: DELEGATED_AGENT_REMEDIATION_2027-01-01`). The 139
+> counted above, and the 137 in [Surface prerequisites](surface-prerequisites.md), are dated measurements
+> of 2026-12-31 on Windows 11 AMD64 / CPython 3.14.10 from base revision `8d338adcf7f5`, and they stand
+> for that host and that revision. Re-measured on 2027-01-01 on Linux x86-64 / CPython 3.14.4 at the
+> current `release/7.0.0-rc` tip, `zarc list` prints **140 commands across the same 12 domains** (152
+> output lines, of which 12 are the `Usage:` domain headers). The difference is one row:
+> `oaif native-admit`, added by commit `ad5b74c9` on 2027-01-01, after that census — the `oaif` domain
+> reads 8 where the record lists 7, and every other domain is unchanged. The 148 rows in
+> `src/engineering/tooling/catalog.py` reconcile to the 140 printed as follows: 23 rows carry
+> `executable=False` (library or report helpers with no `__main__` guard, which the dispatcher must
+> refuse) leaving 125, and `src/engineering/cli.py` adds the 14 names of `catalog.ALIASES` plus one
+> hardcoded `requirements verify`. The per-command outcome census in the table was **not** re-run from an
+> installed wheel on the Linux host, so "2 completed" and the derived remainder of 137 stay 2026-12-31
+> figures and are the only measured outcome numbers here. Same correction recorded against the
+> demonstration run in `docs/traceability/demo-scope-matrix-7.0.0-2027-01-01.md` section F.4; row-level
+> executability is enforced by `tests/test_tooling_catalog_reachability.py`.
+
 Also reachable and correct: `zarc --version` (reports `6.0.0`, `source commit: NOT RECORDED`,
 `requirements revision: NOT RECORDED`), `zarc --help`, `zarc list`, and plain `import engineering` /
 `import website`.
@@ -213,7 +230,10 @@ no console entry), `docs/oaif-consumption.md`, and the guided paths in
 2. **One host is evidenced.** The clean-install record below covers Windows 11 10.0.26300 AMD64 with
    CPython 3.14.10. Everything else is inference from CI on Linux x86-64 or is unverified.
 3. **Installed breadth is narrow.** 2 of 139 listed commands were shown to run from an installed
-   wheel outside a checkout; 40 of them crash instead of refusing cleanly.
+   wheel outside a checkout; 40 of them crash instead of refusing cleanly. The 139 is the dated
+   2026-12-31 census; the same list printed 140 commands when re-measured on 2027-01-01, and the
+   outcome counts were not re-run — see the dated correction under "What an installed wheel can
+   actually do".
 4. **No signing, provenance attestation or publication is configured.**
    `verify-distribution-packaging.yml` records those as NOT CONFIGURED and the retained digests as
    unsigned; the `v1.0.0` release is titled an unsigned engineering candidate.
@@ -246,7 +266,9 @@ console, command-census and uninstall results in one object.
 
 The run it records: build with a PEP 517 frontend in an isolated environment, install into a fresh
 environment with `--no-index`, then the console probes, the 139-command census, and the uninstall
-residue check. Host of record, from `platform.platform()` and `platform.machine()` on that machine:
+residue check. The census figure is dated with that run: `zarc list` printed 140 commands when
+re-measured on 2027-01-01 on Linux x86-64 / CPython 3.14.4, one `oaif` row added since. Host of record,
+from `platform.platform()` and `platform.machine()` on that machine:
 
 ```
 Windows-11-10.0.26300-SP0  AMD64  CPython 3.14.10  pip 26.2.2
