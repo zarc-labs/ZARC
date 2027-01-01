@@ -12,6 +12,7 @@ from fractions import Fraction
 import json
 import re
 from typing import Any, Mapping
+from engineering.local_exchange.serialization import duplicate_key_rejector
 
 
 @dataclass(frozen=True)
@@ -54,13 +55,9 @@ def _scalar_string(value: Any, code: str) -> str:
     return value
 
 
-def _pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    result: dict[str, Any] = {}
-    for key, value in pairs:
-        if key in result:
-            _refuse("PARSE_REFUSE", "Duplicate JSON object member")
-        result[key] = value
-    return result
+def _parse_guard(condition: bool, message: str) -> None:
+    if not condition:
+        _refuse("PARSE_REFUSE", message)
 
 
 def _nonfinite(token: str) -> None:
@@ -91,7 +88,7 @@ def decode_document(data: bytes | str) -> dict[str, Any]:
         elif not isinstance(data, str):
             _refuse("PARSE_REFUSE", "Expected bytes or text")
         result = json.loads(
-            data, object_pairs_hook=_pairs, parse_float=Decimal,
+            data, object_pairs_hook=duplicate_key_rejector("duplicate JSON key", guard=_parse_guard), parse_float=Decimal,
             parse_constant=_nonfinite,
         )
         if not isinstance(result, dict):

@@ -1,0 +1,13 @@
+$ /tmp/zarc-700/venv/bin/python -m engineering exchange demo --out artifacts/h0
+--- exit 0 ---
+--- stdout ---
+H0-01 PASS (oracle match: True)
+H0-02 PASS (5/5 stimuli)
+H0-03 PASS (oracle match: True)
+H0-04 PASS
+Traceability closure: BLOCKED (acceptance NOT RUN)
+Package PKG-H0-53414C1F484F verification: PASS
+Overall: PASS
+Report: /run/media/sharp/white/projects/zarc/ZARC/docs/verification/demo-run-7.0.0-2027-01-01/artifacts/h0/report.md
+--- stderr ---
+

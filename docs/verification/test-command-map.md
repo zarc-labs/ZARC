@@ -8,11 +8,11 @@ and compares, so the map cannot drift away from the workflows. Issue #1214 exit 
 
 | fact | value |
 |---|---|
-| `test_*.py` files in the tree | 742 |
-| of those, under `tests/` | 692 |
+| `test_*.py` files in the tree | 754 |
+| of those, under `tests/` | 704 |
 | discovery rules declared in CI sources | 56 |
-| suites reached by exactly one command | 320 |
-| suites whose only command is the aggregate Python campaign | 300 |
+| suites reached by exactly one command | 332 |
+| suites whose only command is the aggregate Python campaign | 312 |
 | suites with no CI command | 1 |
 | CI source files parsed | 140 |
 
@@ -209,6 +209,18 @@ commands are executed. This map re-states the measured counts; it does not repla
 | `tests/test_oaif_canonical_core.py` | 1 | 0 | 1 |
 | `tests/test_oaif_consumer_review.py` | 1 | 0 | 1 |
 | `tests/test_oaif_model_field_tables.py` | 1 | 0 | 1 |
+| `tests/test_oaif_native_admission.py` | 1 | 0 | 1 |
+| `tests/test_oaif_native_composition.py` | 1 | 0 | 1 |
+| `tests/test_oaif_native_domain_catalog.py` | 1 | 0 | 1 |
+| `tests/test_oaif_native_encoding.py` | 1 | 0 | 1 |
+| `tests/test_oaif_native_interactions.py` | 1 | 0 | 1 |
+| `tests/test_oaif_native_measurement_document.py` | 1 | 0 | 1 |
+| `tests/test_oaif_native_module_package.py` | 1 | 0 | 1 |
+| `tests/test_oaif_native_representations.py` | 1 | 0 | 1 |
+| `tests/test_oaif_native_semantics.py` | 1 | 0 | 1 |
+| `tests/test_oaif_native_timing.py` | 1 | 0 | 1 |
+| `tests/test_oaif_native_value_document.py` | 1 | 0 | 1 |
+| `tests/test_oaif_native_values.py` | 1 | 0 | 1 |
 | `tests/test_oaif_validate_keywords.py` | 1 | 0 | 1 |
 | `tests/test_oaif_vendor_subset.py` | 1 | 0 | 1 |
 | `tests/test_oaif_yaml_subset_dialect.py` | 1 | 0 | 1 |

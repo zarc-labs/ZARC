@@ -1,0 +1,6 @@
+$ /tmp/zarc-700/venv/bin/python -m engineering oaif authority
+--- exit 0 ---
+--- stdout ---
+PASS: OAIF 7.0.0 at 1afe750752a7501aa4808703b4e66c90703f5c52, 10 verified schemas
+--- stderr ---
+

@@ -1,0 +1,5 @@
+$ git ls-files -z | tar --null -cf - -T - | tar -xf - -C /tmp/zarc-700-lane-c/srccopy
+--- exit 0 ---
+--- stdout ---
+--- stderr ---
+

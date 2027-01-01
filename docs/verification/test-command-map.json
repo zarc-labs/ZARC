@@ -910,6 +910,66 @@
       "specialized": 0,
       "suites": 1
     },
+    "tests/test_oaif_native_admission.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_oaif_native_composition.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_oaif_native_domain_catalog.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_oaif_native_encoding.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_oaif_native_interactions.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_oaif_native_measurement_document.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_oaif_native_module_package.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_oaif_native_representations.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_oaif_native_semantics.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_oaif_native_timing.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_oaif_native_value_document.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
+    "tests/test_oaif_native_values.py": {
+      "aggregate_only": 1,
+      "specialized": 0,
+      "suites": 1
+    },
     "tests/test_oaif_validate_keywords.py": {
       "aggregate_only": 1,
       "specialized": 0,
@@ -4270,6 +4330,42 @@
     "tests/test_oaif_model_field_tables.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
+    "tests/test_oaif_native_admission.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_oaif_native_composition.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_oaif_native_domain_catalog.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_oaif_native_encoding.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_oaif_native_interactions.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_oaif_native_measurement_document.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_oaif_native_module_package.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_oaif_native_representations.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_oaif_native_semantics.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_oaif_native_timing.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_oaif_native_value_document.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
+    "tests/test_oaif_native_values.py": [
+      ".github/scripts/full-python-campaign.sh (unittest-discover)"
+    ],
     "tests/test_oaif_validate_keywords.py": [
       ".github/scripts/full-python-campaign.sh (unittest-discover)"
     ],
@@ -4616,11 +4712,11 @@
   "totals": {
     "ci_source_files": 140,
     "discovery_rules": 56,
-    "suites": 742,
-    "suites_only_in_aggregate_campaign": 300,
-    "suites_under_tests": 692,
+    "suites": 754,
+    "suites_only_in_aggregate_campaign": 312,
+    "suites_under_tests": 704,
     "suites_with_no_executor": 1,
-    "suites_with_one_executor": 320
+    "suites_with_one_executor": 332
   },
   "uncovered_unexempt": []
 }

@@ -1,0 +1,6 @@
+$ unshare -rn --mount bash -c 'ip link add dev vcan-zarc type vcan && ip link set dev vcan-zarc mtu 72 && ip link set up dev vcan-zarc && python -c <the exchange() invocation above>' > artifacts/socketcan-exchange.json
+--- exit 0 ---
+--- stdout ---
+{"acceptance": "NOT RUN", "observations": [{"fd": false, "payload_hex": "5a415243"}, {"fd": true, "payload_hex": "000102030405060708090a0b"}], "physical_timing": "NOT ASSERTED", "transport": "LINUX_VCAN"}
+--- stderr ---
+

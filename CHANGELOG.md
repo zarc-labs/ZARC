@@ -1221,6 +1221,16 @@ PR #1533 leaves behind are itemized in the candidate-consumption record.
   workflow was reviewed for this register, nothing was re-tested, and no acceptance or readiness is
   claimed.
 
+## [7.0.0] - 2027-01-01
+
+Coordinated 7.0.0 ecosystem baseline. Owner directive of 2027-01-01 establishes 7.0.0 as
+the first production release identity for the estate, with OAIF 7.0.0 as the sole normative
+interface authority. This commit moves the product-version authority and the authored
+restatements that derive from it; it publishes nothing and creates no tag or Release.
+Requirements revision 3.0.0 and every `oaif/*` format identifier are separate namespaces and
+are deliberately not swept (tests/test_release_version_consistency.py
+test_requirements_baseline_is_not_swept_into_the_product_version).
+
 ## [6.0.1] - 2026-12-31
 
 The owner directive of 2026-12-31 (Genesis decision H1) is to publish `v6.0.1` GitHub Releases for

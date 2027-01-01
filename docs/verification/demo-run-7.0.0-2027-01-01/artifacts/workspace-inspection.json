@@ -1,0 +1,375 @@
+{
+  "case_id": "H0-01",
+  "configuration_id": "CFG-H0-001",
+  "file_count": 11,
+  "integrity_reasons": [],
+  "inventory": {
+    "active_revision": "rev-2",
+    "configuration_id": "CFG-H0-001",
+    "files": [
+      {
+        "path": "change-request.json",
+        "role": "change_request",
+        "schema": "zarc.change-request/1.0.0",
+        "sha256": "9824e4f988556e66134c38ee9374074e9f6d50b0c010c64285438a6327939beb"
+      },
+      {
+        "path": "conformance.json",
+        "role": "conformance",
+        "schema": "zarc.conformance/1.0.0",
+        "sha256": "d175cd68048dcc445526fb11d2919c292daafc115a3a728f78ca4a3b7f0e415d"
+      },
+      {
+        "path": "design.json",
+        "role": "design",
+        "schema": "zarc.design/1.0.0",
+        "sha256": "6fe2c3d18ca0292aecd2e5e069121647eab27666dfd3ec1ea63366e7736f124e"
+      },
+      {
+        "path": "evidence.json",
+        "role": "evidence",
+        "schema": "zarc.evidence/1.0.0",
+        "sha256": "80a6efa6e8c2b3ff5afa7d1f47128c53965c6034beff5275652efba55eb6d54f"
+      },
+      {
+        "path": "inventory.rev1.json",
+        "role": "inventory",
+        "schema": "zarc.inventory/1.0.0",
+        "sha256": "c08f63b93a1725c1a785ff4fbfd4ccdb9671e93dc9dd16e55157f023d60ec99a"
+      },
+      {
+        "path": "inventory.rev2.json",
+        "role": "inventory",
+        "schema": "zarc.inventory/1.0.0",
+        "sha256": "2d8f7deeeccfd2bc0a7ac6b8e88ade586c3867256d598ac9e7a6c8729387d065"
+      },
+      {
+        "path": "needs.json",
+        "role": "needs",
+        "schema": "zarc.needs/1.0.0",
+        "sha256": "1ac741f5743b999950f813edf97c8d0370046b72c80c14ed07939c2a160c82ce"
+      },
+      {
+        "path": "permissions.json",
+        "role": "permissions",
+        "schema": "zarc.permissions/1.0.0",
+        "sha256": "eb4f189c2abfed5682bda8e770625375215a8fc10a8e79723374f7ec12eb9fef"
+      },
+      {
+        "path": "requirements.json",
+        "role": "requirements",
+        "schema": "zarc.requirements/1.0.0",
+        "sha256": "36eb108f10a6a80fc139e27a0f16c9a3b1252161e97deef98d63281c540e683d"
+      },
+      {
+        "path": "verification.json",
+        "role": "verification",
+        "schema": "zarc.verification/1.0.0",
+        "sha256": "6079782bb7981fbc1e8ea2ca04fc00a2e1a3f4ddcdbde694ab70d5448a6faa73"
+      }
+    ],
+    "revisions": {
+      "rev-1": [
+        {
+          "attribute": "calibration_note",
+          "authority": "SUP-ALPHA",
+          "authority_kind": "source",
+          "fact_id": "FACT-BAT-CALNOTE-V1",
+          "optional_status": "verified",
+          "revision": "rev-1",
+          "sensitivity": "public",
+          "subject_id": "ITM-BAT-001",
+          "value": "bench confirmation pending",
+          "value_type": "string"
+        },
+        {
+          "attribute": "max_charge_current",
+          "authority": "SUP-ALPHA",
+          "authority_kind": "source",
+          "fact_id": "FACT-BAT-MAXCHG-V1",
+          "revision": "rev-1",
+          "sensitivity": "contract",
+          "subject_id": "ITM-BAT-001",
+          "unit": "A",
+          "value": 250,
+          "value_type": "number"
+        },
+        {
+          "attribute": "nominal_voltage",
+          "authority": "SUP-ALPHA",
+          "authority_kind": "source",
+          "fact_id": "FACT-BAT-NOMVOLT-V1",
+          "optional_status": "verified",
+          "revision": "rev-1",
+          "sensitivity": "contract",
+          "subject_id": "ITM-BAT-001",
+          "unit": "V",
+          "value": 400,
+          "value_type": "number"
+        },
+        {
+          "attribute": "usable_capacity",
+          "authority": "SUP-ALPHA",
+          "authority_kind": "derived",
+          "derived_from": [
+            "FACT-BAT-NOMVOLT-V1"
+          ],
+          "fact_id": "FACT-BAT-USABLE-V1",
+          "revision": "rev-1",
+          "sensitivity": "contract",
+          "subject_id": "ITM-BAT-001",
+          "unit": "kWh",
+          "value": 380,
+          "value_type": "number"
+        },
+        {
+          "attribute": "peak_efficiency",
+          "authority": "SUP-ALPHA",
+          "authority_kind": "source",
+          "fact_id": "FACT-INV-EFF-V1",
+          "revision": "rev-1",
+          "sensitivity": "contract",
+          "subject_id": "ITM-INV-001",
+          "unit": "ratio",
+          "value": 0.97,
+          "value_type": "number"
+        },
+        {
+          "attribute": "can_fd_data_rate",
+          "authority": "SUP-ALPHA",
+          "authority_kind": "source",
+          "fact_id": "FACT-VCU-CANFD-V1",
+          "revision": "rev-1",
+          "sensitivity": "public",
+          "subject_id": "ITM-VCU-001",
+          "unit": "bit/s",
+          "value": 5000000,
+          "value_type": "integer"
+        },
+        {
+          "attribute": "supplier_cost",
+          "authority": "SUP-ALPHA",
+          "authority_kind": "source",
+          "fact_id": "FACT-VCU-COST-V1",
+          "revision": "rev-1",
+          "sensitivity": "restricted",
+          "subject_id": "ITM-VCU-001",
+          "unit": "EUR",
+          "value": 412.5,
+          "value_type": "number"
+        }
+      ],
+      "rev-2": [
+        {
+          "attribute": "calibration_note",
+          "authority": "SUP-ALPHA",
+          "authority_kind": "source",
+          "fact_id": "FACT-BAT-CALNOTE-V2",
+          "optional_status": "verified",
+          "revision": "rev-2",
+          "sensitivity": "public",
+          "subject_id": "ITM-BAT-001",
+          "value": "bench confirmation pending",
+          "value_type": "string"
+        },
+        {
+          "attribute": "max_charge_current",
+          "authority": "SUP-ALPHA",
+          "authority_kind": "source",
+          "fact_id": "FACT-BAT-MAXCHG-V2",
+          "revision": "rev-2",
+          "sensitivity": "contract",
+          "subject_id": "ITM-BAT-001",
+          "unit": "A",
+          "value": 275,
+          "value_type": "number"
+        },
+        {
+          "attribute": "nominal_voltage",
+          "authority": "SUP-ALPHA",
+          "authority_kind": "source",
+          "fact_id": "FACT-BAT-NOMVOLT-V2",
+          "optional_status": "verified",
+          "revision": "rev-2",
+          "sensitivity": "contract",
+          "subject_id": "ITM-BAT-001",
+          "unit": "V",
+          "value": 400,
+          "value_type": "number"
+        },
+        {
+          "attribute": "usable_capacity",
+          "authority": "SUP-ALPHA",
+          "authority_kind": "derived",
+          "derived_from": [
+            "FACT-BAT-NOMVOLT-V2"
+          ],
+          "fact_id": "FACT-BAT-USABLE-V2",
+          "revision": "rev-2",
+          "sensitivity": "contract",
+          "subject_id": "ITM-BAT-001",
+          "unit": "kWh",
+          "value": 380,
+          "value_type": "number"
+        },
+        {
+          "attribute": "peak_efficiency",
+          "authority": "SUP-ALPHA",
+          "authority_kind": "source",
+          "fact_id": "FACT-INV-EFF-V2",
+          "revision": "rev-2",
+          "sensitivity": "contract",
+          "subject_id": "ITM-INV-001",
+          "unit": "ratio",
+          "value": 0.97,
+          "value_type": "number"
+        },
+        {
+          "attribute": "can_fd_data_rate",
+          "authority": "SUP-ALPHA",
+          "authority_kind": "source",
+          "fact_id": "FACT-VCU-CANFD-V2",
+          "revision": "rev-2",
+          "sensitivity": "public",
+          "subject_id": "ITM-VCU-001",
+          "unit": "bit/s",
+          "value": 5000000,
+          "value_type": "integer"
+        },
+        {
+          "attribute": "supplier_cost",
+          "authority": "SUP-ALPHA",
+          "authority_kind": "source",
+          "fact_id": "FACT-VCU-COST-V2",
+          "revision": "rev-2",
+          "sensitivity": "restricted",
+          "subject_id": "ITM-VCU-001",
+          "unit": "EUR",
+          "value": 412.5,
+          "value_type": "number"
+        }
+      ]
+    },
+    "workspace_id": "WS-H0-SYNTHETIC-001"
+  },
+  "network_attempts": 0,
+  "offline": true,
+  "oracle_differences": [],
+  "oracle_match": true,
+  "schema_registry": [
+    {
+      "schema_id": "zarc.change-request/1.0.0",
+      "sha256": "bbb9cc7915bb7f44c3246eb2ff837cc25011e2364c9afa41fc6e4eccf4659873"
+    },
+    {
+      "schema_id": "zarc.conformance/1.0.0",
+      "sha256": "16192e4689bb2e0c81c00752d3c0d1f807c7d96be869e3cd4c242850f5a40079"
+    },
+    {
+      "schema_id": "zarc.design/1.0.0",
+      "sha256": "fdf3a60ac318bb6bec4191d01130e927ab2413cf040127640f7f934d3bd67939"
+    },
+    {
+      "schema_id": "zarc.evidence/1.0.0",
+      "sha256": "12e885729b169153ff281a0859aa4e4eba76d1e97c0c360de4be6e7e427bcc85"
+    },
+    {
+      "schema_id": "zarc.inventory/1.0.0",
+      "sha256": "0b55db423a4a42ad0d5507fd23367b5c80a07306995cfbeca20eaf2c88d8e008"
+    },
+    {
+      "schema_id": "zarc.needs/1.0.0",
+      "sha256": "3e1323d7457c0edd629f19ee3ae15e14f17635747cc70c775891f8e5ff1cd620"
+    },
+    {
+      "schema_id": "zarc.permissions/1.0.0",
+      "sha256": "2dba237c65a3cc78755e4bc00a021dcfd322a67bb12fc39ced7206fe39007988"
+    },
+    {
+      "schema_id": "zarc.requirements/1.0.0",
+      "sha256": "6e0df6dfbb2c939ab6d262c76c10f49fa850b341ea7d227d0f5291acd8f20abf"
+    },
+    {
+      "schema_id": "zarc.verification/1.0.0",
+      "sha256": "19c06cd153741ec3596411f201bdbce7c0a4a5babe15d4669ab8f7eff52728a8"
+    },
+    {
+      "schema_id": "zarc.workspace/1.0.0",
+      "sha256": "d519a8bcb6b34909693b46a4b9148079f9a25ae35f95f30ff0af8159cb8e2d5e"
+    }
+  ],
+  "snapshot_differences": [],
+  "source_unchanged": true,
+  "validation": {
+    "checks": [
+      {
+        "check": "configuration_identity",
+        "detail": "CFG-H0-001",
+        "status": "PASS"
+      },
+      {
+        "check": "source_authorities",
+        "detail": "2 declared",
+        "status": "PASS"
+      },
+      {
+        "check": "inventory_identity",
+        "detail": "",
+        "status": "PASS"
+      },
+      {
+        "check": "conflict_detection",
+        "detail": "",
+        "status": "PASS"
+      },
+      {
+        "check": "accountable_provenance",
+        "detail": "14 resolved fact origins",
+        "status": "PASS"
+      },
+      {
+        "check": "need_requirement_links",
+        "detail": "4 needs",
+        "status": "PASS"
+      },
+      {
+        "check": "design_verification_links",
+        "detail": "",
+        "status": "PASS"
+      },
+      {
+        "check": "evidence_records",
+        "detail": "3 records",
+        "status": "PASS"
+      },
+      {
+        "check": "reciprocal_trace_integrity",
+        "detail": "0 structural findings",
+        "status": "PASS"
+      },
+      {
+        "check": "conformance_declaration",
+        "detail": "",
+        "status": "PASS"
+      },
+      {
+        "check": "change_declaration",
+        "detail": "1 observed change(s)",
+        "status": "PASS"
+      },
+      {
+        "check": "permission_rules",
+        "detail": "",
+        "status": "PASS"
+      }
+    ],
+    "error_count": 0,
+    "errors": [],
+    "verdict": "PASS",
+    "warning_count": 0,
+    "warnings": []
+  },
+  "verdict": "PASS",
+  "workspace_id": "WS-H0-SYNTHETIC-001",
+  "workspace_read_only": false
+}

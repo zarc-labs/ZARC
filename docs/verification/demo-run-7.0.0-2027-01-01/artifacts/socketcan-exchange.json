@@ -1,0 +1,1 @@
+{"acceptance": "NOT RUN", "observations": [{"fd": false, "payload_hex": "5a415243"}, {"fd": true, "payload_hex": "000102030405060708090a0b"}], "physical_timing": "NOT ASSERTED", "transport": "LINUX_VCAN"}

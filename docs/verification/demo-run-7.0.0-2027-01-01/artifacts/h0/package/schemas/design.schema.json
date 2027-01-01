@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "zarc.design/1.0.0",
+  "title": "Design allocations",
+  "type": "object",
+  "required": ["schema", "designs"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "zarc.design/1.0.0"},
+    "designs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["design_id", "requirement_ids", "component_id", "interface_ids", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "design_id": {"type": "string", "pattern": "^DES-[A-Z0-9-]+$"},
+          "requirement_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}, "uniqueItems": true},
+          "component_id": {"type": "string", "pattern": "^CMP-[0-9]{3}$"},
+          "interface_ids": {
+            "type": "array",
+            "items": {"type": "string", "pattern": "^INT-[0-9]{3}$"},
+            "uniqueItems": true
+          },
+          "description": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

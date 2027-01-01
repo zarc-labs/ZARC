@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "zarc.workspace/1.0.0",
+  "title": "ZARC H0 supplier workspace manifest",
+  "type": "object",
+  "required": [
+    "schema",
+    "workspace_id",
+    "configuration_id",
+    "requirement_set",
+    "profiles",
+    "created_utc",
+    "source_authority",
+    "revisions",
+    "baseline_revision",
+    "active_revision",
+    "sources",
+    "files"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "zarc.workspace/1.0.0"},
+    "workspace_id": {"type": "string", "pattern": "^WS-[A-Z0-9-]+$"},
+    "configuration_id": {"type": "string", "pattern": "^CFG-[A-Z0-9-]+$"},
+    "requirement_set": {"type": "string", "minLength": 1},
+    "profiles": {"type": "array", "minItems": 1, "items": {"type": "string"}, "uniqueItems": true},
+    "created_utc": {"type": "string", "format": "date-time"},
+    "source_authority": {"type": "string", "minLength": 1},
+    "revisions": {"type": "array", "minItems": 1, "items": {"type": "string"}, "uniqueItems": true},
+    "baseline_revision": {"type": "string"},
+    "active_revision": {"type": "string"},
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["source_id", "organization", "owner", "revision", "role"],
+        "additionalProperties": false,
+        "properties": {
+          "source_id": {"type": "string", "pattern": "^SUP-[A-Z0-9-]+$"},
+          "organization": {"type": "string", "minLength": 1},
+          "owner": {"type": "string", "minLength": 1},
+          "revision": {"type": "string", "minLength": 1},
+          "role": {"enum": ["supplier", "tier", "recipient"]}
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["path", "role", "schema", "sha256"],
+        "additionalProperties": false,
+        "properties": {
+          "path": {"type": "string", "pattern": "^[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$"},
+          "role": {
+            "enum": [
+              "inventory",
+              "needs",
+              "requirements",
+              "design",
+              "verification",
+              "evidence",
+              "permissions",
+              "change_request",
+              "conformance"
+            ]
+          },
+          "schema": {"type": "string", "pattern": "^zarc\\.[a-z-]+/[0-9]+\\.[0-9]+\\.[0-9]+$"},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        }
+      }
+    }
+  }
+}

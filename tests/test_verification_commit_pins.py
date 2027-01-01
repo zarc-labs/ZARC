@@ -36,15 +36,18 @@ REPO = Path(__file__).resolve().parents[1]
 def staged(reports_written):
     """A minimal repository-shaped tree: docs/verification plus the named reports.
 
-    The generator-owned exempt report is always present, because an exemption whose
-    file has gone is itself a failure and the cases below are about pins.
+    Every generator-owned exempt path is always present, because an exemption whose
+    file has gone is itself a failure and the cases below are about pins. Seeding them
+    from EXEMPTIONS rather than by name is what keeps a third exemption from turning
+    every pin fixture red at once.
     """
     directory = tempfile.TemporaryDirectory()
     root = Path(directory.name)
     (root / "docs" / "verification").mkdir(parents=True)
-    staged_map = {"test-command-map.md": "# Test and command map\n\nGenerated.\n"}
+    staged_map = {relative: "# Seeded exempt report\n\nGenerated.\n" for relative in EXEMPTIONS}
     for relative, body in {**staged_map, **reports_written}.items():
-        target = root / "docs" / "verification" / relative
+        target = (root / relative) if relative in EXEMPTIONS else (
+            root / "docs" / "verification" / relative)
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(body, encoding="utf-8")
     return root, directory
@@ -68,7 +71,10 @@ def committed(reports_written):
     for name, value in (("user.name", "DELEGATED_AGENT"), ("user.email", "delegated-agent@localhost")):
         git(root, "config", name, value)
     (root / "docs" / "verification").mkdir(parents=True)
-    (root / "docs" / "verification" / "test-command-map.md").write_text("# map\n", encoding="utf-8")
+    for exempt in EXEMPTIONS:
+        target = root / exempt
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("# map\n", encoding="utf-8")
     (root / "base.md").write_text("base\n", encoding="utf-8")
     git(root, "add", "-A")
     git(root, "commit", "-q", "-m", "base")
@@ -119,10 +125,21 @@ class VerificationCommitPinTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.assertEqual(unpinned(root), ["docs/verification/inline.md"])
 
-    def test_the_only_exempt_report_is_generator_owned_and_exact(self):
-        self.assertEqual(list(EXEMPTIONS), ["docs/verification/test-command-map.md"])
-        self.assertTrue(any(name in generator for name in ("generate_test_command_map",)
-                            for generator in EXEMPTIONS.values()))
+    def test_every_exempt_report_is_generator_owned_and_the_paths_are_exact(self):
+        # The list is exact rather than pattern-matched, so an exemption can only arrive with a
+        # named generator and a named file. Two of the three are digest-sealed package members:
+        # writing a marker into them fails the retained package's own integrity verdict, which is
+        # measured in docs/verification/demo-run-7.0.0-2027-01-01/sealed-package-pins-2027-01-01.md.
+        self.assertEqual(sorted(EXEMPTIONS), sorted([
+            "docs/verification/test-command-map.md",
+            "docs/verification/demo-run-7.0.0-2027-01-01/artifacts/h0-package/README.md",
+            "docs/verification/demo-run-7.0.0-2027-01-01/artifacts/h0/package/README.md",
+        ]))
+        for path, generator in EXEMPTIONS.items():
+            self.assertRegex(generator, r"[A-Za-z_][A-Za-z0-9_.]*",
+                             "an exemption must name the module that generates it: " + path)
+        self.assertEqual(sum(1 for g in EXEMPTIONS.values() if "local_exchange.package" in g), 2,
+                         "only the two sealed package READMEs may borrow the sealing basis")
         root, directory = staged({"subdir/deep.md": "# Deep\n\nx\n"})
         self.addCleanup(directory.cleanup)
         # Nesting is covered: a report in a subdirectory is still a report.
@@ -135,7 +152,7 @@ class VerificationCommitPinTests(unittest.TestCase):
         (root / "docs" / "verification" / "a.md").write_text(
             "# A\n\n" + PIN_MARKER + "c" * 40 + "\n", encoding="utf-8")
         self.addCleanup(directory.cleanup)
-        self.assertEqual(stale_exemptions(root), ["docs/verification/test-command-map.md"])
+        self.assertEqual(sorted(stale_exemptions(root)), sorted(EXEMPTIONS))
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             self.assertEqual(main(["--root", str(root)]), 1)
@@ -330,12 +347,31 @@ class VerificationCommitPinTests(unittest.TestCase):
             self.assertIn("stale churn-pin ledger entry", err.getvalue())
 
     def test_the_committed_tree_carries_exactly_the_recorded_churn_debt_and_no_more(self):
-        """The narrowing bites 26 of 28 committed reports, and the ledger says so by name.
+        """The narrowing bites 26 of 30 committed reports, and the ledger says so by name.
 
         This is the measurement, not a waiver: every listed report pins a commit whose own
         diff rewrote that report, so none of them attests to a revision the statements were
         reconciled against. Re-anchoring them is an act of verification this lane did not
         perform, so the debt is recorded instead of hidden.
+
+        Measured 2027-01-01: the denominator moved 28 -> 31 because the 7.0.0 demonstration
+        recorded three reports under `docs/verification/demo-run-7.0.0-2027-01-01/artifacts/`
+        (`h0/report.md`, `h0/package/README.md`, `h0-package/README.md`). They are pinned to
+        `3405d0461864b96f803c1029a6dc201d7c90207f`, the `zarc_revision` the run executed
+        against as recorded in that run's `run-manifest.json`, which is an ancestor of their
+        own last edit and did not rewrite them - so they join the governed population without
+        joining the churn debt, which is why 26 is unchanged while 28 is not.
+
+        Measured again the same day, later: 31 -> 30. The two package READMEs left the governed
+        population and became exemptions, not because a pin was inconvenient but because writing
+        one destroys the evidence. They are sealed members (`ART-README`) of the retained
+        exchange package, and annotating them made `exchange verify-package` return
+        `ARTIFACT_DIGEST_MISMATCH` / `integrity: FAIL` / `verdict: FAIL` on 23 artifacts; after
+        restoring the generated bytes the same command returns PASS, and `verify-archive` returns
+        PASS with the embedded package verification PASS. The report beside them now carries the
+        revision those two files were generated at, which is what the marker exists to convey.
+        `h0/report.md` stays governed: it is not a sealed member, and its digest lag is recorded
+        in `run-manifest.json`'s own `record_amendments` list.
         """
         details = self_certifying_details(REPO)
         self.assertEqual(sorted(details), sorted(CHURN_PINS),
@@ -343,7 +379,7 @@ class VerificationCommitPinTests(unittest.TestCase):
                          "omits an offender")
         self.assertEqual(churn_pin_debt(REPO), ([], []))
         self.assertEqual(len(details), 26)
-        self.assertEqual(len(reports(REPO)) - len(EXEMPTIONS), 28)
+        self.assertEqual(len(reports(REPO)) - len(EXEMPTIONS), 30)
 
     def test_no_churn_verdict_is_reached_where_history_cannot_be_asked(self):
         root, directory = staged({"a.md": "# A\n\n" + PIN_MARKER + "f" * 40 + "\n"})

@@ -418,7 +418,7 @@ def diagnose(association_raw, association_sha256, capture_raw, capture_report_ra
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser = argparse.ArgumentParser(prog=__name__, description=__doc__, allow_abbrev=False)
     parser.add_argument("--association", required=True, type=Path)
     parser.add_argument("--association-sha256", required=True)
     parser.add_argument("--capture", required=True, type=Path)

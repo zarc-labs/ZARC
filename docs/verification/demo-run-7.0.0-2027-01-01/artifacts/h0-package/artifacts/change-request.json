@@ -1,0 +1,1 @@
+{"authority":"OEM Systems Change Board","change_id":"CR-H0-003","changes":[{"attribute":"max_charge_current","from_unit":"A","from_value":250,"subject_id":"ITM-BAT-001","to_unit":"A","to_value":275}],"from_revision":"rev-1","rationale":"Supplier revision raises the declared charge current within the connector rating.","schema":"zarc.change-request/1.0.0","to_revision":"rev-2"}

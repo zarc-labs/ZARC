@@ -1,0 +1,25 @@
+{
+  "schema": "zarc.needs/1.0.0",
+  "needs": [
+    {
+      "need_id": "NEED-RANGE-001",
+      "statement": "Certified range shall be achieved without exceeding any component rating.",
+      "owner": "OEM Programme"
+    },
+    {
+      "need_id": "NEED-SAFE-001",
+      "statement": "Thermal and electrical limits shall be respected under the declared duty cycle.",
+      "owner": "OEM Safety"
+    },
+    {
+      "need_id": "NEED-COMMS-001",
+      "statement": "The controller network shall interoperate with the recipient test bench.",
+      "owner": "OEM Integration"
+    },
+    {
+      "need_id": "NEED-DIAG-001",
+      "statement": "Diagnostic evidence shall be available for the declared controller configuration.",
+      "owner": "OEM Aftersales"
+    }
+  ]
+}

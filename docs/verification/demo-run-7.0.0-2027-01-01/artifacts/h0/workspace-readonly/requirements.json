@@ -1,0 +1,49 @@
+{
+  "schema": "zarc.requirements/1.0.0",
+  "requirements": [
+    {
+      "requirement_id": "REQ-CHARGE-001",
+      "statement": "Charging current shall not exceed the declared battery pack rating.",
+      "need_ids": ["NEED-RANGE-001"],
+      "owner": "OEM Systems",
+      "profile": "P-INTEROP",
+      "configuration_id": "CFG-H0-001",
+      "clause_ids": ["CL-CHARGE-001"],
+      "design_ids": ["DES-CHARGE-001"],
+      "verification_ids": ["VER-CHARGE-001"]
+    },
+    {
+      "requirement_id": "REQ-THERM-001",
+      "statement": "Inverter efficiency shall remain within the declared thermal model.",
+      "need_ids": ["NEED-SAFE-001"],
+      "owner": "OEM Safety",
+      "profile": "P-INTEROP",
+      "configuration_id": "CFG-H0-001",
+      "clause_ids": ["CL-THERM-001"],
+      "design_ids": ["DES-THERM-001"],
+      "verification_ids": ["VER-THERM-001"]
+    },
+    {
+      "requirement_id": "REQ-COMMS-001",
+      "statement": "The controller shall expose CAN FD at the declared bit rate.",
+      "need_ids": ["NEED-COMMS-001"],
+      "owner": "OEM Integration",
+      "profile": "P-INTEROP",
+      "configuration_id": "CFG-H0-001",
+      "clause_ids": ["CL-COMMS-001"],
+      "design_ids": ["DES-COMMS-001"],
+      "verification_ids": ["VER-COMMS-001"]
+    },
+    {
+      "requirement_id": "REQ-DIAG-001",
+      "statement": "The controller shall provide diagnostic evidence for the declared configuration.",
+      "need_ids": ["NEED-DIAG-001"],
+      "owner": "OEM Aftersales",
+      "profile": "P-INTEROP",
+      "configuration_id": "CFG-H0-001",
+      "clause_ids": ["CL-DIAG-001"],
+      "design_ids": ["DES-DIAG-001"],
+      "verification_ids": ["VER-DIAG-001"]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "zarc.verification/1.0.0",
+  "title": "Verification definitions and dependency declarations",
+  "type": "object",
+  "required": ["schema", "verifications"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "zarc.verification/1.0.0"},
+    "verifications": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "verification_id",
+          "requirement_ids",
+          "method",
+          "status",
+          "applicability",
+          "depends_on",
+          "evidence_ids",
+          "configuration_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "verification_id": {"type": "string", "pattern": "^VER-[A-Z0-9-]+$"},
+          "requirement_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}, "uniqueItems": true},
+          "method": {"enum": ["Test", "Analysis", "Inspection", "Review", "Demonstration"]},
+          "status": {"enum": ["NOT RUN", "PASS", "FAIL", "BLOCKED"]},
+          "applicability": {"enum": ["KNOWN", "UNKNOWN", "NOT_APPLICABLE"]},
+          "depends_on": {
+            "type": "array",
+            "items": {"type": "string", "pattern": "^[A-Z0-9-]+\\.[a-z][a-z0-9_]*$"},
+            "uniqueItems": true
+          },
+          "evidence_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+          "configuration_id": {"type": "string", "pattern": "^CFG-[A-Z0-9-]+$"}
+        }
+      }
+    }
+  }
+}

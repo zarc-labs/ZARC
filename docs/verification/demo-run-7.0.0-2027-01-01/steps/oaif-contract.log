@@ -1,0 +1,3 @@
+$ /tmp/zarc-700/venv/bin/python -m engineering oaif contract
+--- exit 0 ---
+PASS: 459/459 portable cases; portable contract cases only; no runtime qualification or product acceptance

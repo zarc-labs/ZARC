@@ -1,0 +1,18 @@
+{
+  "schema": "zarc.change-request/1.0.0",
+  "change_id": "CR-H0-003",
+  "from_revision": "rev-1",
+  "to_revision": "rev-2",
+  "authority": "OEM Systems Change Board",
+  "rationale": "Supplier revision raises the declared charge current within the connector rating.",
+  "changes": [
+    {
+      "subject_id": "ITM-BAT-001",
+      "attribute": "max_charge_current",
+      "from_value": 250,
+      "from_unit": "A",
+      "to_value": 275,
+      "to_unit": "A"
+    }
+  ]
+}

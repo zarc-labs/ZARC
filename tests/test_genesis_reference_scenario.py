@@ -173,6 +173,32 @@ class GenesisReferenceScenarioTests(unittest.TestCase):
         recomputed = "sha256:" + hashlib.sha256(ref.canonical(ref.scenario_definition())).hexdigest()
         self.assertEqual(digest, recomputed)
 
+    def test_subsystem_parameter_values_reach_the_pinned_snapshot(self):
+        # Until 2027-01-01 `scenario_definition()` mapped each subsystem with `sorted(spec)`, and
+        # over a dict that yields only the key names: the snapshot recorded which parameters a law
+        # declares but never what they were set to, so two runs that closed different thresholds,
+        # gains and ceilings could pin an identical digest. Both halves of every entry have to reach
+        # the canonical bytes, and a tuple value has to become a plain array while keeping its items.
+        definition = ref.scenario_definition()
+        for member, spec in ref.SUBSYSTEMS.items():
+            self.assertEqual(sorted(spec), sorted(definition["subsystems"][member]))
+            for key, value in spec.items():
+                self.assertEqual(definition["subsystems"][member][key],
+                                 list(value) if isinstance(value, tuple) else value,
+                                 f"{member}.{key} reaches the snapshot as a name only")
+        original = {member: dict(spec) for member, spec in ref.SUBSYSTEMS.items()}
+        try:
+            ref.SUBSYSTEMS["thermal"]["threshold"] = original["thermal"]["threshold"] + 1
+            self.assertNotEqual(ref.pin(ref.scenario_definition()),
+                                self.result["scenario"]["definition_digest"],
+                                "a subsystem threshold is not covered by the pinned parameter snapshot")
+            ref.SUBSYSTEMS["thermal"]["threshold"] = original["thermal"]["threshold"]
+            self.assertEqual(ref.pin(ref.scenario_definition()),
+                             self.result["scenario"]["definition_digest"])
+        finally:
+            ref.SUBSYSTEMS.clear()
+            ref.SUBSYSTEMS.update(original)
+
     def test_evidence_file_round_trips_to_the_pinned_digest(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "evidence.json"

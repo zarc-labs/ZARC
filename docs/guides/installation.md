@@ -30,7 +30,7 @@ Measured from the built artifact at this revision, not from this page:
 | Field | Value | Where declared |
 | --- | --- | --- |
 | Distribution name | `zarc-engineering` | `pyproject.toml:15` |
-| Version | `6.0.1` | `pyproject.toml:16` |
+| Version | `7.0.0` | `pyproject.toml:16` |
 | Built wheel | `zarc_engineering-6.0.0-py3-none-any.whl`, 2 576 287 bytes, 767 archive entries | `python -m build` on this tree |
 | Built source distribution | `zarc_engineering-6.0.0.tar.gz`, 3 076 486 bytes, 1 042 files | same build |
 | Console entry point | `zarc = engineering.cli:main` | `[project.scripts]` |
@@ -67,6 +67,18 @@ publishes no release and no
 artifact. `pip install zarc-engineering` from an index is therefore not a route a person can take
 today; the commands below install the locally built artifact. See
 [Status and claims](../../README.md#status-and-claims) for the same record and its date.
+
+**Dated correction, 2027-01-01.** Neither sentence above describes the estate now, and both are kept as
+the reading of the state each measured. Re-measured with `git ls-remote --tags origin 'refs/tags/v*'`
+(two refs, naming only `v6.0.1`) and `gh api repos/zarc-labs/ZARC/releases/tags/v1.0.0` (HTTP 404): the
+`v1.0.0` Release and the unsigned `v6.0.0` tag no longer exist on origin, so the only published Release is
+`v6.0.1` at `cff09ef6ea69cde7400375b598a6e9520d37e0fa`. The packaging authority in this tree moved to
+`7.0.0` on 2027-01-01, so the published identity still does not match the declared one and now trails it by
+one further release; the gap is recorded as `PRD-059-version-tag-gap` = `OPEN_OWNER_DECISION` in
+[release-identity-2026-12-25.json](../governance/release-identity-2026-12-25.json), because cutting the
+`v7.0.0` tag and Release is an owner release act this page does not take. No `7.0.0` artifact, signature,
+review or product acceptance is claimed here, and index installation remains unavailable for the reason
+stated above.
 
 ## Supported operating systems and processor architectures
 
@@ -150,7 +162,9 @@ What a user can configure, and where each value lives:
 
 ## What an installed wheel can actually do
 
-`zarc list` from the installed wheel prints **139 commands across 12 domains**. Running all 139 from
+`zarc list` from the installed wheel prints **139 commands across 12 domains** — the 2026-12-31 census
+figure, dated with the host below; the same list printed 140 when re-measured on 2027-01-01, as the
+correction under that table records. Running all 139 from
 that environment with the working directory outside any repository produced, on the host named below:
 
 | Outcome | Count |
@@ -161,6 +175,25 @@ that environment with the working directory outside any repository produced, on 
 | Argument-usage refusal naming a repository file as a required argument | 73 |
 | Other filesystem or `git` failure against a site-packages path | 21 |
 | `ERROR:` line without the designed refusal | 2 |
+
+> **Dated correction, 2027-01-01** (`Provenance: DELEGATED_AGENT_REMEDIATION_2027-01-01`). The 139
+> counted above, and the 137 in [Surface prerequisites](surface-prerequisites.md), are dated measurements
+> of 2026-12-31 on Windows 11 AMD64 / CPython 3.14.10 from base revision `8d338adcf7f5`, and they stand
+> for that host and that revision. Re-measured on 2027-01-01 on Linux x86-64 / CPython 3.14.4 at the
+> current `release/7.0.0-rc` tip, `zarc list` prints **140 commands across the same 12 domains** (152
+> output lines, of which 12 are the `Usage:` domain headers) — counted both from the installed console
+> script and from the checkout with `python -m engineering list`, identically; this was not a fresh
+> clean-room install on a new host. The difference is one row:
+> `oaif native-admit`, added by commit `ad5b74c9` on 2027-01-01, after that census — the `oaif` domain
+> reads 8 where the record lists 7, and every other domain is unchanged. The 148 rows in
+> `src/engineering/tooling/catalog.py` reconcile to the 140 printed as follows: 23 rows carry
+> `executable=False` (library or report helpers with no `__main__` guard, which the dispatcher must
+> refuse) leaving 125, and `src/engineering/cli.py` adds the 14 names of `catalog.ALIASES` plus one
+> hardcoded `requirements verify`. The per-command outcome census in the table was **not** re-run from an
+> installed wheel on the Linux host, so "2 completed" and the derived remainder of 137 stay 2026-12-31
+> figures and are the only measured outcome numbers here. Same correction recorded against the
+> demonstration run in `docs/traceability/demo-scope-matrix-7.0.0-2027-01-01.md` section F.4; row-level
+> executability is enforced by `tests/test_tooling_catalog_reachability.py`.
 
 Also reachable and correct: `zarc --version` (reports `6.0.0`, `source commit: NOT RECORDED`,
 `requirements revision: NOT RECORDED`), `zarc --help`, `zarc list`, and plain `import engineering` /
@@ -201,7 +234,10 @@ no console entry), `docs/oaif-consumption.md`, and the guided paths in
 2. **One host is evidenced.** The clean-install record below covers Windows 11 10.0.26300 AMD64 with
    CPython 3.14.10. Everything else is inference from CI on Linux x86-64 or is unverified.
 3. **Installed breadth is narrow.** 2 of 139 listed commands were shown to run from an installed
-   wheel outside a checkout; 40 of them crash instead of refusing cleanly.
+   wheel outside a checkout; 40 of them crash instead of refusing cleanly. The 139 is the dated
+   2026-12-31 census; the same list printed 140 commands when re-measured on 2027-01-01, and the
+   outcome counts were not re-run — see the dated correction under "What an installed wheel can
+   actually do".
 4. **No signing, provenance attestation or publication is configured.**
    `verify-distribution-packaging.yml` records those as NOT CONFIGURED and the retained digests as
    unsigned; the `v1.0.0` release is titled an unsigned engineering candidate.
@@ -234,7 +270,9 @@ console, command-census and uninstall results in one object.
 
 The run it records: build with a PEP 517 frontend in an isolated environment, install into a fresh
 environment with `--no-index`, then the console probes, the 139-command census, and the uninstall
-residue check. Host of record, from `platform.platform()` and `platform.machine()` on that machine:
+residue check. The census figure is dated with that run: `zarc list` printed 140 commands when
+re-measured on 2027-01-01 on Linux x86-64 / CPython 3.14.4, one `oaif` row added since. Host of record,
+from `platform.platform()` and `platform.machine()` on that machine:
 
 ```
 Windows-11-10.0.26300-SP0  AMD64  CPython 3.14.10  pip 26.2.2

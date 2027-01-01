@@ -1,0 +1,162 @@
+{
+  "acceptance": "NOT RUN",
+  "baseline_evidence_digest": "sha256:20f8dc2be27d6176e81cd2604096ce344f4019b777ffaafb5b00d3f0a308b0e9",
+  "baseline_recording_sha256": "6e61ae76b91284dff31148568db1a774b4668ecfe6561e9d385170d9e71afeb7",
+  "baseline_scenario_definition_digest": "sha256:85cc5cbdecded1f501b5bf8c904130592314158a08b1b9e47aee28fcb7629820",
+  "baseline_threshold": 26000,
+  "cabin_fan_duty_baseline": [
+    {
+      "duty": 0,
+      "tick": 1
+    },
+    {
+      "duty": 0,
+      "tick": 2
+    },
+    {
+      "duty": 0,
+      "tick": 3
+    },
+    {
+      "duty": 0,
+      "tick": 4
+    },
+    {
+      "duty": 0,
+      "tick": 5
+    },
+    {
+      "duty": 0,
+      "tick": 6
+    },
+    {
+      "duty": 4000,
+      "tick": 7
+    },
+    {
+      "duty": 8000,
+      "tick": 8
+    },
+    {
+      "duty": 10000,
+      "tick": 9
+    },
+    {
+      "duty": 10000,
+      "tick": 10
+    },
+    {
+      "duty": 10000,
+      "tick": 11
+    },
+    {
+      "duty": 10000,
+      "tick": 12
+    }
+  ],
+  "cabin_fan_duty_revised": [
+    {
+      "duty": 0,
+      "tick": 1
+    },
+    {
+      "duty": 0,
+      "tick": 2
+    },
+    {
+      "duty": 0,
+      "tick": 3
+    },
+    {
+      "duty": 0,
+      "tick": 4
+    },
+    {
+      "duty": 0,
+      "tick": 5
+    },
+    {
+      "duty": 0,
+      "tick": 6
+    },
+    {
+      "duty": 0,
+      "tick": 7
+    },
+    {
+      "duty": 0,
+      "tick": 8
+    },
+    {
+      "duty": 4000,
+      "tick": 9
+    },
+    {
+      "duty": 8000,
+      "tick": 10
+    },
+    {
+      "duty": 8000,
+      "tick": 11
+    },
+    {
+      "duty": 4000,
+      "tick": 12
+    }
+  ],
+  "comparison_acceptance": "NOT RUN",
+  "comparison_alignment": "NOT ASSERTED",
+  "comparison_recording_digests": [
+    "6e61ae76b91284dff31148568db1a774b4668ecfe6561e9d385170d9e71afeb7",
+    "33935be4dd260eb1ae7741633a15b38c9ae0927a13c374800b0f13567d91cd85"
+  ],
+  "definition_digests_differ": true,
+  "explanation": "Raising the declared thermal threshold by 2000 engineering units (0.01 degC) delays fan actuation: on the baseline the duty leaves zero at logical tick 7 and saturates at the declared 10000 ceiling, while on the revised variant it stays at zero until tick 9 and peaks at 8000 before the ramp turns over. The revised variant also fails its own CHK-SUB-THERMAL monotone_above_threshold assertion because the stimulus turns over and descends back through the raised threshold inside the same 12-tick window, so the law no longer has room to climb monotonically. This is the observable difference; it is a behaviour of the ZARC software model under claim class modeled, with acceptance NOT RUN.",
+  "first_divergent_tick": 7,
+  "leg": "compare-two-parameter-variants",
+  "limits": [
+    "integer logical clock only; no CPU emulation, no firmware image, no emulator process",
+    "declared waveforms; no sensor physics, no bus arbitration, no fault injection",
+    "software-model actuation values on lab PWM/DAC ports; no physical actuation path exists",
+    "host model of a ZARC interface contract; not OAIF conformance, not third-party qualification"
+  ],
+  "native_ecu_execution": "NOT RUN",
+  "product_acceptance": "NOT RUN",
+  "recordings_differ": true,
+  "revised_evidence_digest": "sha256:37de599772eb130e5e63d4f517e94c7d25d15851c424f2301a8988dc23038644",
+  "revised_recording_sha256": "33935be4dd260eb1ae7741633a15b38c9ae0927a13c374800b0f13567d91cd85",
+  "revised_scenario_definition_digest": "sha256:05fea0b1380055ebe81e947de806a17c2a757b1af7e26d43f12cdd85fab231f8",
+  "revised_threshold": 28000,
+  "source_commit": "3405d0461864b96f803c1029a6dc201d7c90207f",
+  "thermal_check_baseline": {
+    "expected": "fan duty stays zero below the declared threshold and rises monotonically, clamped at the declared maximum, at and above it",
+    "id": "CHK-SUB-THERMAL",
+    "observed": {
+      "fan_at_final_tick": 10000,
+      "monotone_above_threshold": true,
+      "peak_fan": 10000,
+      "peak_temperature": 30000,
+      "threshold": 26000,
+      "zero_below_threshold": true
+    },
+    "pass": true,
+    "subsystem": "thermal",
+    "verdict": "PASS"
+  },
+  "thermal_check_revised": {
+    "expected": "fan duty stays zero below the declared threshold and rises monotonically, clamped at the declared maximum, at and above it",
+    "id": "CHK-SUB-THERMAL",
+    "observed": {
+      "fan_at_final_tick": 4000,
+      "monotone_above_threshold": false,
+      "peak_fan": 8000,
+      "peak_temperature": 30000,
+      "threshold": 28000,
+      "zero_below_threshold": true
+    },
+    "pass": false,
+    "subsystem": "thermal",
+    "verdict": "FAIL"
+  },
+  "variant_axis": "SUBSYSTEMS['thermal']['threshold']"
+}

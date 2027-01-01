@@ -17,6 +17,10 @@ import xml.etree.ElementTree as ET
 from zipfile import BadZipFile, ZipFile
 
 from engineering.output_policy import add_read_only_option, dry_run_notice, resolve_report_path
+from engineering.tooling.publication.terminology_retentions import (
+    NATIVE_PACKAGE, NATIVE_CASES_DIGEST, NATIVE_CASE, native_refusal_reference,
+    native_refusal_occurrence as _native_refusal_occurrence, citation_blob as _citation_blob,
+)
 
 ROOT = Path(__file__).resolve().parents[4]
 POLICY = "docs/standards/terminology.json"
@@ -893,30 +897,7 @@ def vendor_paths(source, vendored):
 
 
 def citation_blob(line, pattern, citations):
-    """The pinned vendor path whose own text accounts for every match of this term on this line.
-
-    Each live citation is cut out of the raw line and the term is matched again against what is
-    left. The retention applies only when nothing survives that cut, so a line that also uses the
-    discouraged phrase as prose next to a pinned path keeps gating. A cut can only ever remove
-    words the pinned upstream path itself carries, which is what makes this narrower than ignoring
-    path-derived matches: the phrase stays in the report either way, with the path and blob named.
-    """
-    covered = sorted({(raw, blob) for raw, blob in citations if raw in line},
-                     key=lambda row: (-len(row[0]), row[0], row[1]))
-    if not covered:
-        return None
-    cut = line
-    for raw, _blob in covered:
-        cut = cut.replace(raw, "\x00")
-    if pattern.search(normalized(cut, preserve_commas=True)):
-        return None
-    for raw, blob in covered:
-        # Name the pinned path whose own text carries the phrase, not merely one that happens
-        # to share the line; longest first, so a full tracked path is named over its tail.
-        if pattern.search(normalized(raw, preserve_commas=True)):
-            return raw, blob
-    return None
-
+    return _citation_blob(line, pattern, citations, normalized)
 
 def historical_quotation(rel, line, entry, match, summary):
     """Recognize only the original summary's one mapped phrase, not other uses."""
@@ -938,10 +919,17 @@ def historical_quotation(rel, line, entry, match, summary):
     hits = list(phrase(entry["term"]).finditer(normalized(prefix, preserve_commas=True)))
     return len(hits) == 1 and (hits[0].start(), hits[0].end()) == (match.start(), match.end())
 
+def native_refusal_occurrence(rel, line, pattern, reference):
+    return _native_refusal_occurrence(rel, line, pattern, reference, normalized)
 
 def gating_finding(finding):
     if finding["action"] not in GATING_ACTIONS:
         return False
+    if finding["action"] == "avoid" and finding.get("disposition") == "RETAIN_NATIVE_REFUSAL_CODE":
+        return not (finding.get("path") == NATIVE_PACKAGE
+                    and finding.get("case") == NATIVE_CASE
+                    and finding.get("source_sha256") == NATIVE_CASES_DIGEST
+                    and finding.get("source_blob"))
     if finding["action"] == "review" and finding.get("disposition") == "RETAIN_INHERITED_VENDOR_BYTES":
         # Retained only while the bytes still carry the blob the vendor index recorded.
         return not finding.get("source_blob")
@@ -986,6 +974,7 @@ def scan(root, revision="HEAD"):
     with Revision(root, tree=(commit, paths, modes)) as source:
         vendored = vendored_bytes(source)
         citations = vendor_paths(source, vendored)
+        native_reference = native_refusal_reference(source)
         for rel in paths:
             path = root / rel
             try:
@@ -1033,6 +1022,14 @@ def scan(root, revision="HEAD"):
                                 finding.update(disposition="RETAIN_INHERITED_VENDOR_BYTES",
                                                source_blob=blob,
                                                rationale="Byte-for-byte third-party import pinned by its vendor index; not a ZARC term choice",
+                                               reviewer=None, review_date=None)
+                            elif entry["action"] == "avoid" and (
+                                    native_blob := native_refusal_occurrence(rel, line, pattern, native_reference)):
+                                finding.update(disposition="RETAIN_NATIVE_REFUSAL_CODE",
+                                               source_blob=native_blob,
+                                               source_sha256=NATIVE_CASES_DIGEST,
+                                               case=NATIVE_CASE,
+                                               rationale="Exact upstream refusal identifier, not editorial terminology",
                                                reviewer=None, review_date=None)
                             elif entry["action"] == "avoid" and citations and (
                                     cited := citation_blob(line, pattern, citations)):
@@ -1200,6 +1197,9 @@ def main():
         elif finding.get("disposition") == "RETAIN_INHERITED_VENDOR_PATH":
             print(f"INHERITED PATH {finding['path']}:{finding['line']}: {finding['term']} "
                   f"retained as upstream path pinned to blob {finding['source_blob']}")
+        elif finding.get("disposition") == "RETAIN_NATIVE_REFUSAL_CODE":
+            print(f"NATIVE REFUSAL {finding['path']}:{finding['line']} retained for "
+                  f"{finding['case']} at digest {finding['source_sha256']}")
         elif finding.get("disposition") == "RETAIN_VENDOR_PATH_CITATION":
             print(f"INHERITED CITATION {finding['path']}:{finding['line']}: {finding['term']} "
                   f"retained inside upstream path {finding['vendor_path']} pinned to blob "

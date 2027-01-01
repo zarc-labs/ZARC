@@ -230,7 +230,11 @@ SHARED_USERS = 19
 # comment, which the census does not read). The body ledger is unchanged by all three: census() bodies
 # equal LEDGER exactly, and the helper now reaches 20 modules against a floor of 19. Re-measure with
 # `python -c "import tests.test_duplicate_key_rejector_ledger as m; print(len(m.census()[2]))"`.
-LITERAL_BASELINE = 50
+# OAIF 7.0.0 introduces the normative SEM_DUPLICATE_FIELD refusal identifier.
+# Native JSON decoding now uses the shared hook and its existing wording; the
+# one remaining increase is the externally specified semantic refusal code,
+# which must not be rewritten to satisfy a local diagnostic-wording ratchet.
+LITERAL_BASELINE = 51
 
 
 def tracked_sources():

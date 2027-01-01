@@ -96,7 +96,7 @@ def inspect(raw, expected_sha256):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(prog=__name__, description=__doc__)
     parser.add_argument("--capture", type=Path, required=True)
     parser.add_argument("--sha256", required=True)
     args = parser.parse_args()

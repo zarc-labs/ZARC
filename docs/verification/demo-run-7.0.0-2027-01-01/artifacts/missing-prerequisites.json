@@ -1,0 +1,59 @@
+{
+  "classification": "environmental exclusion",
+  "leg": "missing-optional-prerequisite",
+  "note": "None of these legs is a pass and none is a defect: the capabilities they would exercise stay NOT RUN on this host, and this record says which prerequisite each one is missing.",
+  "probes": {
+    "browser_for_site_verification": {
+      "command": "shutil.which over google-chrome, chromium, chromium-browser (the same list verify_experience_browser.py:132-133 uses)",
+      "gated_capability": "python -m engineering publication verify-experience-browser <site>",
+      "measured": "none found",
+      "other_browsers_on_path": {
+        "firefox": "/usr/bin/firefox",
+        "webkitgtk": null
+      },
+      "present": false,
+      "status": "NOT RUN on this host"
+    },
+    "socketcan_prerequisite_module": {
+      "command": "python -c 'from engineering.simulation.communication_socketcan import virtual_interface; virtual_interface()'",
+      "error_text": "dedicated virtual interface unavailable",
+      "error_type": "RuntimeError",
+      "gated_capability": "SocketCAN CAN-FD exchange on vcan-zarc at mtu 72",
+      "interface": "vcan-zarc",
+      "present": false,
+      "required_mtu": 72,
+      "status": "NOT RUN on this host"
+    },
+    "tkinter_studio_desktop": {
+      "command": "python -c 'import tkinter'",
+      "error_text": "No module named 'tkinter'",
+      "error_type": "ModuleNotFoundError",
+      "gated_capability": "tests/local_exchange/test_studio_recording_gui.py (opt-in ZARC_STUDIO_GUI_TEST=1)",
+      "present": false,
+      "status": "NOT RUN on this host"
+    },
+    "torch_inference_evaluation": {
+      "command": "python -c 'import torch'",
+      "error_text": "No module named 'torch'",
+      "error_type": "ModuleNotFoundError",
+      "gated_capability": "tests/platform/test_inference_evaluation.py",
+      "present": false,
+      "status": "NOT RUN on this host"
+    },
+    "vcan_inside_private_netns": {
+      "command": "unshare -rn --mount bash -c 'ip link add dev vcan-zarc type vcan && ip link set up dev vcan-zarc'",
+      "flags": [
+        "NOARP",
+        "UP",
+        "LOWER_UP"
+      ],
+      "gated_capability": "the SocketCAN leg only exists inside a private network namespace",
+      "ifname": "vcan-zarc",
+      "kind": "vcan",
+      "mtu": 2060,
+      "present": true,
+      "status": "available but rejected by ZARC: this kernel brings a fresh vcan up at mtu 2060 while communication_socketcan.virtual_interface() requires mtu == CAN FD struct size 72 (communication_socketcan.py:52-63), so the caller must set mtu 72 explicitly before the exchange runs"
+    }
+  },
+  "source_commit": "3405d0461864b96f803c1029a6dc201d7c90207f"
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "zarc.needs/1.0.0",
+  "title": "Stakeholder needs",
+  "type": "object",
+  "required": ["schema", "needs"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "zarc.needs/1.0.0"},
+    "needs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["need_id", "statement", "owner"],
+        "additionalProperties": false,
+        "properties": {
+          "need_id": {"type": "string", "pattern": "^NEED-[A-Z0-9-]+$"},
+          "statement": {"type": "string", "minLength": 1},
+          "owner": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

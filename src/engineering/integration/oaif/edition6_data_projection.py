@@ -298,7 +298,7 @@ def read(path, pin):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(prog=__name__, description=__doc__)
     for name in ("specification-dir", "verifier-dir", "interpreter", "bundle", "reading"):
         parser.add_argument("--" + name, type=Path, required=True)
     for name in ("bundle-sha256", "reading-sha256", "target", "edition", "selector"):

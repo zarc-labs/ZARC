@@ -126,7 +126,7 @@ def evaluate_portable_cases(read):
         declaration_suites.append({"name": name, "schema": all_schemas, "cases": cases})
     encoding_corpus = read("encoding.cases.json")
     if not encoding_corpus:
-        raise ValueError("Empty encoding corpus")
+        raise ValueError("encoding.cases.json: expected at least one released case")
     encoding_cases = []
     for case in encoding_corpus:
         case_id = case["id"]

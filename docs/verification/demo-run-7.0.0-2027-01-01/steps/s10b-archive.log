@@ -1,0 +1,11 @@
+$ /tmp/zarc-700/venv/bin/python -m engineering exchange archive-package --package artifacts/h0-package --manifest-sha256 <measured> --out artifacts/h0-archive.bin
+--- exit 0 ---
+--- stdout ---
+{
+  "acceptance": "NOT RUN",
+  "archive_sha256": "d6b4020c6adb2c3ea17aca8075d0721704019ee565ee95ab1914f6ef21992b4f",
+  "bytes": 58420,
+  "manifest_sha256": "357d0675e3525a6184fad9e34ac38bac8577e282ce008f69391ea272d1bb1112"
+}
+--- stderr ---
+

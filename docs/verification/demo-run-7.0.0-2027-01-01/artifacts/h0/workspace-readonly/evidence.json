@@ -1,0 +1,74 @@
+{
+  "schema": "zarc.evidence/1.0.0",
+  "evidence": [
+    {
+      "evidence_id": "EVD-CHARGE-001",
+      "verification_ids": ["VER-CHARGE-001"],
+      "result_state": "PASS",
+      "evidence_class": "SUPPLIER_RECORD",
+      "source_verdict": "Supplier record reports PASS against revision rev-1.",
+      "artifact_sha256": "b19cc50ab295931c27ccb2a3c25f7f1180832858b9de618203d92850a0c2b767",
+      "configuration_id": "CFG-H0-001",
+      "scope": {
+        "configuration_id": "CFG-H0-001",
+        "requirement_ids": ["REQ-CHARGE-001"]
+      },
+      "validity": {
+        "declared_bound": "rev-1 inventory and the declared bench configuration",
+        "invalidation_triggers": ["max_charge_current change", "configuration change"]
+      },
+      "invalidated": false,
+      "producer": {
+        "organization": "Alpha Components",
+        "tool": "Bench Recorder",
+        "version": "3.4.1"
+      }
+    },
+    {
+      "evidence_id": "EVD-THERM-001",
+      "verification_ids": ["VER-THERM-001"],
+      "result_state": "PASS",
+      "evidence_class": "SUPPLIER_RECORD",
+      "source_verdict": "Supplier analysis reports PASS against revision rev-1.",
+      "artifact_sha256": "1c4c6a6d98a61a32f11601ff50d303dfbf4001a753541f543ee51f75f2bce501",
+      "configuration_id": "CFG-H0-001",
+      "scope": {
+        "configuration_id": "CFG-H0-001",
+        "requirement_ids": ["REQ-THERM-001"]
+      },
+      "validity": {
+        "declared_bound": "rev-1 inventory and the declared thermal model",
+        "invalidation_triggers": ["peak_efficiency change", "configuration change"]
+      },
+      "invalidated": false,
+      "producer": {
+        "organization": "Alpha Components",
+        "tool": "Thermal Solver",
+        "version": "2.0.0"
+      }
+    },
+    {
+      "evidence_id": "EVD-COMMS-001",
+      "verification_ids": ["VER-COMMS-001"],
+      "result_state": "PARTIAL",
+      "evidence_class": "SUPPLIER_RECORD",
+      "source_verdict": "Supplier record is partial; applicability is unresolved at rev-1.",
+      "artifact_sha256": "130bbccf9ba6b8c50fff3a7683dca2fc9059c00e4ac9a92fdcaaede288b892ec",
+      "configuration_id": "CFG-H0-001",
+      "scope": {
+        "configuration_id": "CFG-H0-001",
+        "requirement_ids": ["REQ-COMMS-001"]
+      },
+      "validity": {
+        "declared_bound": "rev-1 inventory and the declared network configuration",
+        "invalidation_triggers": ["can_fd_data_rate change", "configuration change"]
+      },
+      "invalidated": false,
+      "producer": {
+        "organization": "Alpha Components",
+        "tool": "Network Trace Import",
+        "version": "1.9.0"
+      }
+    }
+  ]
+}

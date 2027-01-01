@@ -125,7 +125,7 @@ def bind(project, topology, catalog, revision, *, topology_sha256, catalog_sha25
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(prog=__name__, description=__doc__)
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--commit", required=True)
     for name in ("project", "topology", "catalog"):

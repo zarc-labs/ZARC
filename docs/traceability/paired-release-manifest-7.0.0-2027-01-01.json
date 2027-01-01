@@ -1,0 +1,293 @@
+{
+  "companion_evidence": "docs/verification/demo-run-7.0.0-2027-01-01/run-manifest.json",
+  "cross_repo_findings": [
+    {
+      "consequence": "The paired RC set is not reproducible from GitHub as measured. Any statement that the estate RC is published would be false at these SHAs.",
+      "detail": "gh api returns 404 for release/7.0.0-rc on ZARC, ZARC-Studio and OAIF, and for ecosystem-7.0.0-rc on OAIF-verification. The ZARC and ZARC-Studio local branches track differently-named remote branches (origin/release/7.0.0-zarc-remediation and origin/fix/oaif7-browser-release-candidate), so their upstream counts are not an RC-branch comparison.",
+      "finding": "Five of six RC branches have never been pushed"
+    },
+    {
+      "consequence": "The published register and community contract lag the RC working copy by unpushed commits.",
+      "detail": "zarc-master-srs: remote 5721d0f83cee54a875569f60fb0a0bb86633960e vs local 6834b0316579774e9dcaaeb3c1667a2f7839afee (0 behind / 2 ahead). .github: remote 28b305af2d7779c073ea72908679dd191d6b8a27 vs local 95720bd5e4336d563e10f9d497a68d6b3875c6a6 (0 behind / 3 ahead).",
+      "finding": "The two RC branches that do exist remotely are behind their local tips"
+    },
+    {
+      "consequence": "The estate's 7.0.0 identity is declared in each authority file but published only for OAIF. Pairing is therefore declaration-level plus local-revision, not published-artifact level.",
+      "detail": "ZARC v6.0.1, ZARC-Studio v6.0.1 and zarc-master-srs v5.0.0 are the latest releases; no v7.0.0 tag exists for them (gh api .../git/ref/tags/v7.0.0 returns 404). OAIF is the only repo whose published release is 7.0.0, and it carries 0 assets. OAIF-verification and .github have no releases at all.",
+      "finding": "Published GitHub releases still point at the previous product version for four repos"
+    },
+    {
+      "consequence": "The verifier bytes the source lock names and the verifier bytes on the RC branch have diverged. The ZARC-side 459/459 gate reads its own bundled portable corpus, so it is unaffected; this is recorded as an observation, not as a defect, and it was not investigated further in this lane.",
+      "detail": "source-lock.json pins verifierSource 04c013ba1fe64e01b67a2aa0e8c2cfe3cf241bb4, which git reports on origin/oaif-contract-domain-catalog only; merge-base with the RC tip d70322bbc30625b7c981e7db45bf841d3c0ca1fe is 67e2ba6e903bb028879295cd1bc87dbda3f7497f, and neither commit contains the other.",
+      "finding": "OAIF-verification's own verifierSource pin is not an ancestor of its RC branch"
+    }
+  ],
+  "gate_scope_separation": {
+    "conformance": "NOT ESTABLISHED by these gates. The OAIF RC publication records independentReview = not-performed-owner-review-accepted.",
+    "hardware_qualification": "NOT RUN - no target board, no physical CAN, no serial link was involved in this run.",
+    "rule": "The two ZARC OAIF gates measure contract-surface agreement over a portable corpus. They are kept separate from any runtime or hardware claim, and the gate's own stdout already says so verbatim: 'portable contract cases only; no runtime qualification or product acceptance'.",
+    "runtime_functionality": "PARTIAL - only the synthetic reference-model path executed here; no native ECU execution, no scheduled real-time execution."
+  },
+  "identity_namespaces": {
+    "data_format_identifiers": {
+      "authority": "OAIF/VERSION at the pinned commit 1afe750752a7501aa4808703b4e66c90703f5c52, plus that revision's release.json, whose own format field is the release-control identifier. Cited by revision and not copied here: restating a format id in a ZARC record adds no verification and the format-token census in docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json would then require a disposition for a token this repository neither reads nor writes.",
+      "note": "The oaif/* format identifiers are a third namespace. They are neither the product version 7.0.0 nor the requirements revision 3.0.0-draft.1, and this record does not merge them.",
+      "value": "oaif/* identifiers, contract 7.0.0"
+    },
+    "product_version": {
+      "authority": "ZARC/pyproject.toml line 16",
+      "value": "7.0.0"
+    },
+    "requirements_revision": {
+      "acceptance_evidence": "NOT RUN",
+      "approval_decision": "PENDING",
+      "authority": "ZARC/docs/architecture/baseline.json -> architecture_baseline and requirements_baseline.version",
+      "counts_recorded": {
+        "activation_conditions": 112,
+        "clauses": 46,
+        "historical_mapping_rows": 267,
+        "requirements": 382,
+        "scope_qualifiers": 20,
+        "stakeholder_needs": 54,
+        "trace_rows": 382
+      },
+      "value": "3.0.0-draft.1"
+    },
+    "separation_rule": "Verified by the run: `zarc --version --json` reports product 7.0.0 and requirements revision 3.0.0-draft.1 as distinct fields, and the OAIF contract identifiers are read from the pinned contract bytes rather than from either version."
+  },
+  "lane": "C - software-only engineering demonstration (ZARC side)",
+  "measured_at_utc": "2027-01-01",
+  "not_established_by_this_manifest": [
+    "product acceptance or release authorization for any of the six repositories",
+    "independent review of the OAIF 7.0.0 contract",
+    "conformance verdict for any profile",
+    "hardware qualification, real-time timing or physical CAN behaviour",
+    "closure of any requirement Evidence field in either register"
+  ],
+  "oaif_contract_pin": {
+    "commit": "1afe750752a7501aa4808703b4e66c90703f5c52",
+    "portable_cases": "459/459",
+    "relationship_note": "git -C OAIF merge-base --is-ancestor 1afe7507... e206808d... exits 0, so the pinned contract bytes the ZARC gates measure are contained in OAIF's RC tip.",
+    "relationship_to_oaif_rc_tip": "ancestor",
+    "source": "ZARC-side gate `python -m engineering oaif authority`, verbatim stdout",
+    "stdout_verbatim": "PASS: OAIF 7.0.0 at 1afe750752a7501aa4808703b4e66c90703f5c52, 10 verified schemas",
+    "tree": "07983564aec0d049e909a1e5623234d87ad20be1"
+  },
+  "pairing_purpose": "Pin the exact revision of every estate repository that the ZARC demonstration run depends on, and state what is published versus what exists only in this working copy.",
+  "record_class": "AGENT EXECUTION RECORD - not a review, not an approval, not a product acceptance",
+  "repositories": [
+    {
+      "ahead_behind_vs_upstream": "0\t4",
+      "declared_version": {
+        "authority_file": "pyproject.toml (line 16)",
+        "companion": "docs/architecture/baseline.json -> requirements_baseline 3.0.0-draft.1 (a separate namespace)",
+        "declared_product_version": "7.0.0"
+      },
+      "dirty_paths_sample": [
+        "M docs/guides/installation.md",
+        " M src/engineering/simulation/genesis_reference_scenario.py",
+        "?? docs/verification/demo-run-7.0.0-2027-01-01/",
+        "?? studio-topology/"
+      ],
+      "dirty_working_tree": true,
+      "local_upstream_branch": "origin/release/7.0.0-zarc-remediation",
+      "published_release": {
+        "assets": 8,
+        "name": "ZARC 6.0.1",
+        "published": true,
+        "published_at": "2026-12-31T04:41:18Z",
+        "tag": "v6.0.1"
+      },
+      "rc_branch": "release/7.0.0-rc",
+      "rc_tip_sha": "3405d0461864b96f803c1029a6dc201d7c90207f",
+      "remote_rc_branch": {
+        "consequence": "the RC revision paired here exists only in this local clone; it has never been pushed",
+        "exists": false,
+        "gh_api": "404 for release/7.0.0-rc and ecosystem-7.0.0-rc"
+      },
+      "repo": "zarc-labs/ZARC",
+      "tip_committed_at": "2027-01-01T13:54:00+01:00"
+    },
+    {
+      "ahead_behind_vs_upstream": "0\t8",
+      "declared_version": {
+        "authority_file": "package.json",
+        "companion": "name zarc-studio",
+        "declared_product_version": "7.0.0"
+      },
+      "dirty_paths_sample": [
+        "M .github/workflows/main-verification-pilot.yml",
+        " M next/README.md",
+        " M next/src/workspace-layout.ts",
+        " M next/tests/workbench-lifecycle.test.mjs",
+        " M next/tools/verify_release.py",
+        " M tests/ci-main-consolidation.test.mjs"
+      ],
+      "dirty_working_tree": true,
+      "local_upstream_branch": "origin/fix/oaif7-browser-release-candidate",
+      "published_release": {
+        "assets": 9,
+        "name": "ZARC Studio 6.0.1",
+        "published": true,
+        "published_at": "2026-12-31T03:46:06Z",
+        "tag": "v6.0.1"
+      },
+      "rc_branch": "release/7.0.0-rc",
+      "rc_tip_sha": "63bf76481ae6998f86fe985d0f2c0bea6f45e5bf",
+      "remote_rc_branch": {
+        "consequence": "the RC revision paired here exists only in this local clone; it has never been pushed",
+        "exists": false,
+        "gh_api": "404 for release/7.0.0-rc and ecosystem-7.0.0-rc"
+      },
+      "repo": "zarc-labs/ZARC-Studio",
+      "tip_committed_at": "2027-01-01T14:04:21+01:00"
+    },
+    {
+      "ahead_behind_vs_upstream": null,
+      "declared_version": {
+        "authority_file": "VERSION",
+        "companion": "release.json: versionSource VERSION, publication authorized, decisions.independentReview = not-performed-owner-review-accepted",
+        "declared_product_version": "7.0.0"
+      },
+      "dirty_paths_sample": [],
+      "dirty_working_tree": false,
+      "local_upstream_branch": "NO UPSTREAM CONFIGURED",
+      "published_release": {
+        "assets": 0,
+        "name": "OAIF 7.0.0 \u2014 Official Production Specification Release",
+        "published": true,
+        "published_at": "2026-12-31T22:37:21Z",
+        "tag": "v7.0.0"
+      },
+      "rc_branch": "release/7.0.0-rc",
+      "rc_tip_sha": "e206808de3033e13785df4a10436d09083c9b1a8",
+      "remote_rc_branch": {
+        "consequence": "the RC revision paired here exists only in this local clone; it has never been pushed",
+        "exists": false,
+        "gh_api": "404 for release/7.0.0-rc and ecosystem-7.0.0-rc"
+      },
+      "repo": "zarc-labs/OAIF",
+      "tip_committed_at": "2027-01-01T13:08:46+01:00"
+    },
+    {
+      "ahead_behind_vs_upstream": "0\t1",
+      "declared_version": {
+        "authority_file": "source-lock.json",
+        "companion": "pins OAIF commit 1afe750752a7501aa4808703b4e66c90703f5c52 and tree 07983564aec0d049e909a1e5623234d87ad20be1; verifierSource 04c013ba1fe64e01b67a2aa0e8c2cfe3cf241bb4",
+        "declared_product_version": "7.0.0"
+      },
+      "dirty_paths_sample": [],
+      "dirty_working_tree": false,
+      "local_upstream_branch": "origin/ecosystem-7.0.0-rc",
+      "published_release": {
+        "gh_api": "404 - no release exists",
+        "published": false
+      },
+      "rc_branch": "ecosystem-7.0.0-rc",
+      "rc_tip_sha": "d70322bbc30625b7c981e7db45bf841d3c0ca1fe",
+      "remote_rc_branch": {
+        "branch": "ecosystem-7.0.0-rc",
+        "exists": true,
+        "matches_local_tip": false,
+        "sha": "ae3ef088ab28d14da25fff7084ed1aefea9dce46"
+      },
+      "repo": "zarc-labs/OAIF-verification",
+      "tip_committed_at": "2027-01-01T13:04:05+01:00"
+    },
+    {
+      "ahead_behind_vs_upstream": "0\t2",
+      "declared_version": {
+        "authority_file": "package.json",
+        "companion": "SRS.md document version 7.0.0, register digest b8320e3a860d4614, 1183 rows",
+        "declared_product_version": "7.0.0"
+      },
+      "dirty_paths_sample": [],
+      "dirty_working_tree": false,
+      "local_upstream_branch": "origin/release/7.0.0-rc",
+      "published_release": {
+        "assets": 3,
+        "name": "zarc-master-srs 5.0.0 \u2014 first published register",
+        "published": true,
+        "published_at": "2026-12-27T06:14:15Z",
+        "tag": "v5.0.0"
+      },
+      "rc_branch": "release/7.0.0-rc",
+      "rc_tip_sha": "6834b0316579774e9dcaaeb3c1667a2f7839afee",
+      "remote_rc_branch": {
+        "branch": "release/7.0.0-rc",
+        "exists": true,
+        "matches_local_tip": false,
+        "sha": "5721d0f83cee54a875569f60fb0a0bb86633960e"
+      },
+      "repo": "zarc-labs/zarc-master-srs",
+      "tip_committed_at": "2027-01-01T13:10:56+01:00"
+    },
+    {
+      "ahead_behind_vs_upstream": "0\t3",
+      "declared_version": {
+        "authority_file": "genesis/repositories.json -> contract.version",
+        "companion": "schema zarc-labs.genesis.repositories/1, measuredAt 2027-01-01",
+        "declared_product_version": "7.0.0"
+      },
+      "dirty_paths_sample": [],
+      "dirty_working_tree": false,
+      "local_upstream_branch": "origin/release/7.0.0-rc",
+      "published_release": {
+        "gh_api": "404 - no release exists",
+        "published": false
+      },
+      "rc_branch": "release/7.0.0-rc",
+      "rc_tip_sha": "95720bd5e4336d563e10f9d497a68d6b3875c6a6",
+      "remote_rc_branch": {
+        "branch": "release/7.0.0-rc",
+        "exists": true,
+        "matches_local_tip": false,
+        "sha": "28b305af2d7779c073ea72908679dd191d6b8a27"
+      },
+      "repo": "zarc-labs/.github",
+      "tip_committed_at": "2027-01-01T13:12:34+01:00"
+    }
+  ],
+  "schema": "zarc.paired-release-manifest/1"
+,
+  "corrections_2027_01_01": {
+    "provenance": "DELEGATED_AGENT_REMEDIATION_2027-01-01",
+    "record_class": "AGENT EXECUTION RECORD - not a review, not an approval, not a product acceptance",
+    "statement": "This block does not rewrite the rows above it or the per-repository remote_rc_branch values; it records the state measured after them. The cross_repo_findings entries naming unpushed RC branches, and every remote_rc_branch.consequence reading \"the RC revision paired here exists only in this local clone; it has never been pushed\", were true when measured and are superseded as of the time below.",
+    "measured_at_utc": "2027-01-01T15:55Z",
+    "method": "gh api repos/zarc-labs/<repo>/commits/<branch> --jq .sha, compared with git rev-parse HEAD in each local clone",
+    "candidate_branches": {
+      "OAIF": {
+        "branch": "release/7.0.0-rc",
+        "head": "e206808de3033e13785df4a10436d09083c9b1a8"
+      },
+      "OAIF-verification": {
+        "branch": "ecosystem-7.0.0-rc",
+        "head": "d70322bbc30625b7c981e7db45bf841d3c0ca1fe"
+      },
+      "ZARC": {
+        "branch": "release/7.0.0-zarc-remediation",
+        "head": "57c46c39898a464e2753e59b355fbf5e627f6cf9"
+      },
+      "ZARC-Studio": {
+        "branch": "fix/oaif7-browser-release-candidate",
+        "head": "817971f573071f3d52e5a99d4449fab70a8dcea3"
+      },
+      "github-dot-github": {
+        "branch": "release/7.0.0-rc",
+        "head": "95720bd5e4336d563e10f9d497a68d6b3875c6a6"
+      },
+      "zarc-master-srs": {
+        "branch": "release/7.0.0-rc",
+        "head": "6834b0316579774e9dcaaeb3c1667a2f7839afee"
+      }
+    },
+    "still_true_after_the_push": [
+      "No v7.0.0 tag and no GitHub Release exists for any repository except OAIF, whose 7.0.0 release carries 0 assets.",
+      "No main or pre-main branch moved and no history was force-replaced.",
+      "Published GitHub releases still point at the previous product version for four repositories.",
+      "OAIF-verification still has no pull request; its branch push alone produced hosted evidence.",
+      "Conformance stays C0, runtime_functionality stays PARTIAL and hardware qualification stays NOT RUN; publishing bytes does not qualify a product."
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+$ /tmp/zarc-700/venv/bin/python /run/media/sharp/white/projects/zarc/ZARC/docs/verification/demo-run-7.0.0-2027-01-01/drivers/demo_steps.py /run/media/sharp/white/projects/zarc/ZARC wp13 /run/media/sharp/white/projects/zarc/ZARC/docs/verification/demo-run-7.0.0-2027-01-01/artifacts 3405d0461864b96f803c1029a6dc201d7c90207f
+--- exit 0 ---
+--- stdout ---
+--- stderr ---
+

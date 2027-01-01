@@ -1,0 +1,16 @@
+$ /tmp/zarc-700/venv/bin/python -m engineering quality verify
+--- exit 0 ---
+--- stdout ---
+{
+  "catalog_entries": 148,
+  "catalog_executable": 125,
+  "exclusion_register_entries": 71,
+  "guarded_and_catalogued": 125,
+  "guarded_modules": 196,
+  "scan_root": "/run/media/sharp/white/projects/zarc/ZARC",
+  "schema": "zarc.uncatalogued-modules/1",
+  "tooling_modules": 146,
+  "tooling_modules_unregistered": 0
+}
+--- stderr ---
+

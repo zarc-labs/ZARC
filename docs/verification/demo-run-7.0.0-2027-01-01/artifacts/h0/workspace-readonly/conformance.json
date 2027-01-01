@@ -1,0 +1,27 @@
+{
+  "schema": "zarc.conformance/1.0.0",
+  "declaration_id": "CD-H0-0001",
+  "level": "C0",
+  "product_revision": "zarc-h0-fixture/1.0.0",
+  "configuration_id": "CFG-H0-001",
+  "profiles": ["H0", "P-INTEROP"],
+  "requirement_set": "requirements",
+  "scope": "Synthetic local input check workspace only.",
+  "disposition": "DECLARED",
+  "evidence_ids": [],
+  "verdicts": [],
+  "deviations": [
+    {
+      "deviation_id": "DEV-H0-001",
+      "description": "Synthetic fixture; no physical target, independent recipient or product acceptance is claimed.",
+      "owner": "Verification Owner",
+      "approved": true
+    }
+  ],
+  "limitations": [
+    "Synthetic data only; not a supplier export.",
+    "No independent review or recipient decision.",
+    "No physical, SIL or HIL execution evidence.",
+    "System acceptance remains NOT RUN."
+  ]
+}

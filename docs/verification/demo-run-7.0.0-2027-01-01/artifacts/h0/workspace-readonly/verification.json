@@ -1,0 +1,45 @@
+{
+  "schema": "zarc.verification/1.0.0",
+  "verifications": [
+    {
+      "verification_id": "VER-CHARGE-001",
+      "requirement_ids": ["REQ-CHARGE-001"],
+      "method": "Test",
+      "status": "NOT RUN",
+      "applicability": "KNOWN",
+      "depends_on": ["ITM-BAT-001.max_charge_current"],
+      "evidence_ids": ["EVD-CHARGE-001"],
+      "configuration_id": "CFG-H0-001"
+    },
+    {
+      "verification_id": "VER-THERM-001",
+      "requirement_ids": ["REQ-THERM-001"],
+      "method": "Analysis",
+      "status": "NOT RUN",
+      "applicability": "KNOWN",
+      "depends_on": ["ITM-INV-001.peak_efficiency"],
+      "evidence_ids": ["EVD-THERM-001"],
+      "configuration_id": "CFG-H0-001"
+    },
+    {
+      "verification_id": "VER-COMMS-001",
+      "requirement_ids": ["REQ-COMMS-001"],
+      "method": "Test",
+      "status": "BLOCKED",
+      "applicability": "UNKNOWN",
+      "depends_on": ["ITM-VCU-001.can_fd_data_rate"],
+      "evidence_ids": ["EVD-COMMS-001"],
+      "configuration_id": "CFG-H0-001"
+    },
+    {
+      "verification_id": "VER-DIAG-001",
+      "requirement_ids": ["REQ-DIAG-001"],
+      "method": "Inspection",
+      "status": "NOT RUN",
+      "applicability": "KNOWN",
+      "depends_on": ["ITM-VCU-001.can_fd_data_rate"],
+      "evidence_ids": [],
+      "configuration_id": "CFG-H0-001"
+    }
+  ]
+}
