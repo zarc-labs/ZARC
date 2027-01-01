@@ -120,6 +120,22 @@ class NativeValueTests(unittest.TestCase):
                             dict(FIXED, rounding="reject"))
         self.assert_refusal("VALUE_OVERFLOW", native.fixed_raw, 4000, FIXED)
 
+    def test_fixed_storage_reencoding_exact_intermediate(self):
+        wide = dict(FIXED, storage="uint64", scale=ratio(1), offset=ratio(0))
+        half = dict(wide, scale=ratio(1, 2))
+        maximum = "18446744073709551615"
+        self.assertEqual(native.reencode_fixed(maximum, wide, wide), maximum)
+        self.assertEqual(native.reencode_fixed(maximum, half, wide), "9223372036854775808")
+        signed = dict(half, storage="int64")
+        target = dict(wide, storage="int64")
+        self.assertEqual(native.reencode_fixed("-3", signed, target), "-2")
+        self.assertEqual(native.reencode_fixed("-1", signed, target), "0")
+        self.assertEqual(native.reencode_fixed("-1", signed, dict(target, rounding="floor")), "-1")
+        self.assert_refusal("VALUE_FRACTION", native.reencode_fixed, "1", half,
+                            dict(wide, rounding="reject"))
+        self.assert_refusal("VALUE_OVERFLOW", native.reencode_fixed, maximum, wide, target)
+        self.assert_refusal("VALUE_INTEGER", native.reencode_fixed, "18446744073709551616", wide, wide)
+
     def test_bounded_text_and_bytes(self):
         self.assertEqual(native.bounded_text("é", 2), "é")
         self.assert_refusal("VALUE_LENGTH", native.bounded_text, "é", 1)

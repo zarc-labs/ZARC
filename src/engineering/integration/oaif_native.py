@@ -237,6 +237,16 @@ def fixed_raw(value: Fraction, declaration: Mapping[str, Any]) -> str:
     return str(result)
 
 
+def reencode_fixed(raw: Any, source: Mapping[str, Any], target: Mapping[str, Any]) -> str:
+    """Re-express raw fixed storage using exact arithmetic (SL-R09).
+
+    The caller supplies admitted declarations for the same numerical quantity
+    and frame. No unit or frame conversion is inferred. Only the target
+    declaration's rounding is applied, once, at its storage boundary.
+    """
+    return fixed_raw(fixed_value(raw, source), target)
+
+
 def _resolve(library: Mapping[str, Any], table: str, key: str) -> Mapping[str, Any]:
     if not isinstance(library, Mapping) or not isinstance(key, str):
         _refuse("VALUE_TYPE", "Expected a library and exact local identifier")
