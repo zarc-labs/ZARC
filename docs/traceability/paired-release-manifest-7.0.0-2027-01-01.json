@@ -30,7 +30,7 @@
   },
   "identity_namespaces": {
     "data_format_identifiers": {
-      "authority": "OAIF/VERSION plus OAIF/release.json format oaif.release-control/1",
+      "authority": "OAIF/VERSION at the pinned commit 1afe750752a7501aa4808703b4e66c90703f5c52, plus that revision's release.json, whose own format field is the release-control identifier. Cited by revision and not copied here: restating a format id in a ZARC record adds no verification and the format-token census in docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json would then require a disposition for a token this repository neither reads nor writes.",
       "note": "The oaif/* format identifiers are a third namespace. They are neither the product version 7.0.0 nor the requirements revision 3.0.0-draft.1, and this record does not merge them.",
       "value": "oaif/* identifiers, contract 7.0.0"
     },
