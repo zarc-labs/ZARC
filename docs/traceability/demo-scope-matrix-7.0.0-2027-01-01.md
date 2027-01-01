@@ -185,12 +185,15 @@ this record or the reading of one was misleading. No retained measurement JSON w
 
 ### F.4 Command census — the dated 139/137 figures stand, and 140 is this tip's count
 
-- Re-measured 2027-01-01 from the repo root:
-  `PATH=/tmp/zarc-700/pyshim:$PATH /tmp/zarc-700/venv/bin/zarc list | wc -l` → 152 lines, of which
-  140 are command entries under 12 `Usage:` domain headers. `engineering.cli:main` is the console
-  entry point (`pyproject.toml:73`); `engineering.local_exchange` has no `list` subcommand, so the
-  suggested `-m engineering.local_exchange list` form refuses with argparse exit 2 and prints zero.
-  The live output is byte-identical to the retained `artifacts/console-list.txt` from step
+- Re-measured 2027-01-01 from the repo root, two ways that agree:
+  `PATH=/tmp/zarc-700/pyshim:$PATH /tmp/zarc-700/venv/bin/zarc list` and, from the checkout,
+  `PYTHONPATH=src … -m engineering list` — each prints 152 lines, of which 140 are command entries
+  under 12 `Usage:` domain headers. The installed console script in that venv reports
+  `zarc-engineering 6.0.1`, so this is a count of the dispatcher's listing, not a fresh clean-room
+  install on a new host. `engineering.cli:main` is the console entry point (`pyproject.toml:73`);
+  `engineering.local_exchange` has no `list` subcommand, so the suggested
+  `-m engineering.local_exchange list` form refuses with argparse exit 2 and prints zero.
+  The console-script output is byte-identical to the retained `artifacts/console-list.txt` from step
   `s02f-list`, so 140 was also the count at the revision this run executed against.
 - The original figures are not restated: **139 commands across 12 domains, and 137 = 139 − 2, are dated
   measurements of 2026-12-31** on Windows 11 AMD64 / CPython 3.14.10 from base revision `8d338adcf7f5`

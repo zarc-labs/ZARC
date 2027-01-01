@@ -179,7 +179,9 @@ that environment with the working directory outside any repository produced, on 
 > of 2026-12-31 on Windows 11 AMD64 / CPython 3.14.10 from base revision `8d338adcf7f5`, and they stand
 > for that host and that revision. Re-measured on 2027-01-01 on Linux x86-64 / CPython 3.14.4 at the
 > current `release/7.0.0-rc` tip, `zarc list` prints **140 commands across the same 12 domains** (152
-> output lines, of which 12 are the `Usage:` domain headers). The difference is one row:
+> output lines, of which 12 are the `Usage:` domain headers) — counted both from the installed console
+> script and from the checkout with `python -m engineering list`, identically; this was not a fresh
+> clean-room install on a new host. The difference is one row:
 > `oaif native-admit`, added by commit `ad5b74c9` on 2027-01-01, after that census — the `oaif` domain
 > reads 8 where the record lists 7, and every other domain is unchanged. The 148 rows in
 > `src/engineering/tooling/catalog.py` reconcile to the 140 printed as follows: 23 rows carry
