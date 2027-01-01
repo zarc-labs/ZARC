@@ -5,7 +5,7 @@ Run on the hosted candidate runner with three explicit repository checkouts:
     python tools/oaif_native_pair.py --oaif <checkout> --studio <checkout>
 
 This checks semantic-library and timing exact values, declaration admission,
-and typed value documents only; it is not full product interoperability or release approval.
+typed values and measurement documents only; it is not full product interoperability or release approval.
 """
 from __future__ import annotations
 
@@ -22,6 +22,7 @@ from engineering.integration.oaif_native import OAIF_RELEASE, evaluate_semantic_
 from engineering.integration.oaif_timing import admit_timing_document, evaluate_timing_value_case
 from engineering.integration.oaif_semantics import admit_semantic_library
 from engineering.integration.oaif_value_document import admit_value_document
+from engineering.integration.oaif_measurement_document import admit_measurement_document
 
 
 def git_value(checkout: Path, expression: str) -> str:
@@ -39,6 +40,7 @@ const { evaluateTimingValueCase, admitTimingDocument } =
   await import(pathToFileURL(process.argv[2]).href);
 const { admitSemanticLibrary } = await import(pathToFileURL(process.argv[3]).href);
 const { admitValueDocument, parseValueDocumentInput } = await import(pathToFileURL(process.argv[4]).href);
+const { admitMeasurementDocument } = await import(pathToFileURL(process.argv[5]).href);
 const parsed = parseValueDocumentInput(readFileSync(0, 'utf8'));
 const { suites, declarations } = parsed.document;
 const results = suites.flatMap(({ name, document, cases }) => cases.map(testCase => ({
@@ -50,7 +52,8 @@ for (const { name, schema, cases } of declarations) {
   for (const { id, document } of cases) {
     results.push({ id, actual: name === "timing" ? admitTimingDocument(document,schema) :
       name === "semantic-library" ? admitSemanticLibrary(document,schema) :
-      admitValueDocument(document,schema,parsed.isIntegerToken) });
+      name === "value-document" ? admitValueDocument(document,schema,parsed.isIntegerToken) :
+      admitMeasurementDocument(document,schema) });
   }
 }
 console.log(JSON.stringify({ pin: OAIF_RELEASE, results }));
@@ -131,11 +134,12 @@ def main() -> int:
     declaration_suites = []
     for name, admit in (("timing", admit_timing_document),
                         ("semantic-library", admit_semantic_library),
-                        ("value-document", admit_value_document)):
+                        ("value-document", admit_value_document),
+                        ("measurement-document", admit_measurement_document)):
         schema = json.loads((contract / f"{name}.schema.json").read_text(encoding="utf-8"))
-        if name == "value-document":
+        if name in ("value-document", "measurement-document"):
             schema = {dependency: json.loads((contract / f"{dependency}.schema.json").read_text(encoding="utf-8"))
-                      for dependency in ("value-document","timing","semantic-library")}
+                      for dependency in (name,"timing","semantic-library")}
         example = json.loads((contract / f"{name}.example.json").read_text(encoding="utf-8"))
         corpus = json.loads((contract / f"{name}.cases.json").read_text(encoding="utf-8"))
         if not corpus:
@@ -153,7 +157,8 @@ def main() -> int:
     run = subprocess.run(
         ["node", "--input-type=module", "-e", NODE_EVALUATOR,
          str(studio / "next/src/oaif-values.mjs"), str(studio / "next/src/oaif-timing.mjs"),
-         str(studio / "next/src/oaif-semantics.mjs"), str(studio / "next/src/oaif-value-document.mjs")],
+         str(studio / "next/src/oaif-semantics.mjs"), str(studio / "next/src/oaif-value-document.mjs"),
+         str(studio / "next/src/oaif-measurement-document.mjs")],
         input=json.dumps({"suites": suites, "declarations": declaration_suites}),
         text=True, capture_output=True, check=True,
     )
@@ -173,7 +178,7 @@ def main() -> int:
         })
     passed = sum(row["passed"] for row in evidence)
     print(json.dumps({
-        "scope": "semantic-library and timing exact values and declarations; typed value documents",
+        "scope": "semantic-library and timing exact values and declarations; typed value and measurement documents",
         "oaif": pin, "zarcCommit": git_value(ZARC, "HEAD"),
         "studioCommit": git_value(studio, "HEAD"),
         "total": len(evidence), "passed": passed, "cases": evidence,
