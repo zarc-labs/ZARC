@@ -4,7 +4,7 @@
 Run on the hosted candidate runner with three explicit repository checkouts:
     python tools/oaif_native_pair.py --oaif <checkout> --studio <checkout>
 
-This checks semantic-library and timing exact values and timing declaration
+This checks semantic-library and timing exact values and declaration
 admission only; it is not full product interoperability or release approval.
 """
 from __future__ import annotations
@@ -20,6 +20,7 @@ ZARC = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ZARC / "src"))
 from engineering.integration.oaif_native import OAIF_RELEASE, evaluate_semantic_value_case
 from engineering.integration.oaif_timing import admit_timing_document, evaluate_timing_value_case
+from engineering.integration.oaif_semantics import admit_semantic_library
 
 
 def git_value(checkout: Path, expression: str) -> str:
@@ -35,20 +36,24 @@ const { OAIF_RELEASE, evaluateSemanticValueCase } =
   await import(pathToFileURL(process.argv[1]).href);
 const { evaluateTimingValueCase, admitTimingDocument } =
   await import(pathToFileURL(process.argv[2]).href);
-const { suites, timingDeclarations, timingSchema } = JSON.parse(readFileSync(0, 'utf8'));
+const { admitSemanticLibrary } = await import(pathToFileURL(process.argv[3]).href);
+const { suites, declarations } = JSON.parse(readFileSync(0, 'utf8'));
 const results = suites.flatMap(({ name, document, cases }) => cases.map(testCase => ({
   id: testCase.id, actual: name === "timing" ?
     evaluateTimingValueCase(document, testCase) :
     evaluateSemanticValueCase(document, testCase),
 })));
-for (const { id, document } of timingDeclarations) {
-  results.push({ id, actual: admitTimingDocument(document,timingSchema) });
+for (const { name, schema, cases } of declarations) {
+  for (const { id, document } of cases) {
+    results.push({ id, actual: name === "timing" ? admitTimingDocument(document,schema) :
+      admitSemanticLibrary(document,schema) });
+  }
 }
 console.log(JSON.stringify({ pin: OAIF_RELEASE, results }));
 """
 
 
-def mutate_example(example, operations):
+def mutate_example(example, operations, removals=()):
     """Apply the portable set operations to a fresh declaration fixture."""
     result = deepcopy(example)
     for operation in operations:
@@ -68,6 +73,14 @@ def mutate_example(example, operations):
                 parent[int(last)] = value
         else:
             parent[last] = value
+    for pointer in removals:
+        if not pointer.startswith("/"):
+            raise ValueError(f"Expected non-root JSON pointer: {pointer!r}")
+        tokens = [part.replace("~1", "/").replace("~0", "~") for part in pointer[1:].split("/")]
+        parent = result
+        for token in tokens[:-1]:
+            parent = parent[int(token)] if isinstance(parent, list) else parent[token]
+        del parent[int(tokens[-1]) if isinstance(parent, list) else tokens[-1]]
     return result
 
 
@@ -111,24 +124,29 @@ def main() -> int:
             inputs.append({key: value for key, value in case.items() if key != "expect"})
             python_results[case_id] = evaluator(document, inputs[-1])
         suites.append({"name": name, "document": document, "cases": inputs})
-    schema = json.loads((contract / "timing.schema.json").read_text(encoding="utf-8"))
-    example = json.loads((contract / "timing.example.json").read_text(encoding="utf-8"))
-    timing_cases = json.loads((contract / "timing.cases.json").read_text(encoding="utf-8"))
-    if not timing_cases:
-        parser.error("Empty timing declaration corpus")
-    declarations = []
-    for case in timing_cases:
-        case_id = case["id"]
-        if case_id in expected:
-            parser.error(f"Duplicate case identifier: {case_id}")
-        document = mutate_example(example, case["set"])
-        expected[case_id] = case["expect"]
-        python_results[case_id] = admit_timing_document(document, schema)
-        declarations.append({"id": case_id, "document": document})
+    declaration_suites = []
+    for name, admit in (("timing", admit_timing_document),
+                        ("semantic-library", admit_semantic_library)):
+        schema = json.loads((contract / f"{name}.schema.json").read_text(encoding="utf-8"))
+        example = json.loads((contract / f"{name}.example.json").read_text(encoding="utf-8"))
+        corpus = json.loads((contract / f"{name}.cases.json").read_text(encoding="utf-8"))
+        if not corpus:
+            parser.error(f"Empty declaration corpus: {name}")
+        cases = []
+        for case in corpus:
+            case_id = case["id"]
+            if case_id in expected:
+                parser.error(f"Duplicate case identifier: {case_id}")
+            document = mutate_example(example, case.get("set", []), case.get("remove", []))
+            expected[case_id] = case["expect"]
+            python_results[case_id] = admit(document, schema)
+            cases.append({"id": case_id, "document": document})
+        declaration_suites.append({"name": name, "schema": schema, "cases": cases})
     run = subprocess.run(
         ["node", "--input-type=module", "-e", NODE_EVALUATOR,
-         str(studio / "next/src/oaif-values.mjs"), str(studio / "next/src/oaif-timing.mjs")],
-        input=json.dumps({"suites": suites, "timingDeclarations": declarations, "timingSchema": schema}),
+         str(studio / "next/src/oaif-values.mjs"), str(studio / "next/src/oaif-timing.mjs"),
+         str(studio / "next/src/oaif-semantics.mjs")],
+        input=json.dumps({"suites": suites, "declarations": declaration_suites}),
         text=True, capture_output=True, check=True,
     )
     response = json.loads(run.stdout)
@@ -147,7 +165,7 @@ def main() -> int:
         })
     passed = sum(row["passed"] for row in evidence)
     print(json.dumps({
-        "scope": "semantic-library and timing exact values; timing declaration admission",
+        "scope": "semantic-library and timing exact values and declaration admission",
         "oaif": pin, "zarcCommit": git_value(ZARC, "HEAD"),
         "studioCommit": git_value(studio, "HEAD"),
         "total": len(evidence), "passed": passed, "cases": evidence,
