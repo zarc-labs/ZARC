@@ -2,9 +2,11 @@
 import unittest
 import json
 from copy import deepcopy
+from decimal import Decimal
 
 from engineering.integration.oaif_measurement_document import (
     admit_measurement_document, convert_measurement_document_unit,
+    create_measurement_document, import_measurement_document, export_measurement_document,
 )
 from engineering.integration.oaif_native import ContractValueError
 from engineering.integration.oaif_corpus_bundle import CORPUS_BYTES
@@ -102,3 +104,61 @@ class MeasurementDocumentEditingTests(unittest.TestCase):
                     self.edit(identifier, unit, document)
                 self.assertEqual(error.exception.code, code)
                 self.assertEqual(document, before)
+
+    def test_create_document_derives_only_missing_canonical_fields(self):
+        original = deepcopy(self.document)
+        records = deepcopy(original["measurements"])
+        for row in records:
+            row.pop("canonicalValue", None)
+            row.pop("canonicalUncertainty", None)
+        before = deepcopy(records)
+        result = create_measurement_document(original["semanticLibrary"], original["timing"],
+                                             records, self.schemas)
+        self.assertEqual(result, original)
+        self.assertEqual(records, before)
+        self.assertEqual(self.document, original)
+        invalid = deepcopy(records)
+        invalid[0]["canonicalValue"] = {"numerator": "0", "denominator": "1"}
+        with self.assertRaises(ContractValueError) as error:
+            create_measurement_document(original["semanticLibrary"], original["timing"],
+                                        invalid, self.schemas)
+        self.assertEqual(error.exception.code, "MEAS_CANONICAL_VALUE")
+        invalid = deepcopy(records)
+        invalid[2]["value"] = {"numerator": "0", "denominator": "1"}
+        with self.assertRaises(ContractValueError) as error:
+            create_measurement_document(original["semanticLibrary"], original["timing"],
+                                        invalid, self.schemas)
+        self.assertEqual(error.exception.code, "SCHEMA")
+
+    def test_raw_artifact_round_trip_and_exact_integer_tokens(self):
+        original = deepcopy(self.document)
+        original["measurements"][0]["source"] = "Fictional µ measurement"
+        payload = export_measurement_document(original, self.schemas)
+        self.assertIsInstance(payload, bytes)
+        self.assertEqual(import_measurement_document(payload, self.schemas), original)
+        self.assertEqual(import_measurement_document(payload.decode("utf-8"), self.schemas), original)
+        compact = json.dumps(original, separators=(",", ":"))
+        self.assertIn('"dimension":[1,', compact)
+        for token in ("1.0", "1e0", "100e-2"):
+            variant = compact.replace('"dimension":[1,', f'"dimension":[{token},', 1)
+            self.assertEqual(import_measurement_document(variant, self.schemas), original)
+        for token in ("1.0000000000000000001", "1e-1", "1e100", "9007199254740993"):
+            variant = compact.replace('"dimension":[1,', f'"dimension":[{token},', 1)
+            with self.assertRaises(ContractValueError) as error:
+                import_measurement_document(variant, self.schemas)
+            self.assertEqual(error.exception.code, "SCHEMA")
+        invalid = deepcopy(original)
+        invalid["format"] = "oaif.measurement-document/99"
+        for operation, argument in ((import_measurement_document, json.dumps(invalid)),
+                                    (export_measurement_document, invalid)):
+            with self.assertRaises(ContractValueError) as error:
+                operation(argument, self.schemas)
+            self.assertEqual(error.exception.code, "SCHEMA")
+        invalid = deepcopy(original)
+        invalid["semanticLibrary"]["units"][0]["dimension"][0] = Decimal("NaN")
+        with self.assertRaises(ContractValueError) as error:
+            export_measurement_document(invalid, self.schemas)
+        self.assertEqual(error.exception.code, "SCHEMA")
+        with self.assertRaises(ContractValueError) as error:
+            import_measurement_document("[]", self.schemas)
+        self.assertEqual(error.exception.code, "PARSE_REFUSE")
