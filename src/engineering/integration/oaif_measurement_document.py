@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """Exact numerical admission of fictional or declared physical measurements."""
 from copy import deepcopy
+from decimal import Decimal
 from fractions import Fraction
-from .oaif_native import ContractValueError, convert_measurement_wire
+import json
+from .oaif_native import ContractValueError, convert_measurement_wire, decode_document
 from .oaif_semantics import admit_semantic_library
 from .oaif_timing import admit_timing_document
 
@@ -118,3 +120,84 @@ def convert_measurement_document_unit(document, measurement_id, target_unit, sch
     if outcome != "ADMIT":
         _fail(outcome)
     return result
+
+
+def _json_measurement_value(value):
+    """Normalize only exact, schema-compatible JSON declaration numbers."""
+    if value is None or type(value) in (str, bool):
+        return value
+    if type(value) is int or isinstance(value, Decimal):
+        if isinstance(value, Decimal) and not value.is_finite():
+            _fail("SCHEMA")
+        if not (-(2**53 - 1) <= value <= 2**53 - 1):
+            _fail("SCHEMA")
+        if isinstance(value, Decimal) and value != value.to_integral_value():
+            _fail("SCHEMA")
+        return int(value)
+    if isinstance(value, list):
+        return [_json_measurement_value(item) for item in value]
+    if isinstance(value, dict) and all(isinstance(key, str) for key in value):
+        return {key: _json_measurement_value(item) for key, item in value.items()}
+    _fail("SCHEMA")
+
+
+def _admitted_document(document, schemas):
+    outcome = admit_measurement_document(document, schemas)
+    if outcome != "ADMIT":
+        _fail(outcome)
+    return document
+
+
+def create_measurement_document(library, timing, measurements, schemas):
+    """Assemble admitted declarations and derive only missing canonical fields.
+
+    Present observations must supply their exact value, uncertainty, source
+    and references. Unavailable observations never receive numeric fields.
+    Caller-owned records are not modified; supplied canonical fields are
+    validated rather than overwritten.
+    """
+    document = _json_measurement_value({
+        "format": "oaif.measurement-document/1", "semanticLibrary": library,
+        "timing": timing, "measurements": measurements,
+    })
+    library = document["semanticLibrary"]
+    for outcome in (admit_semantic_library(library, schemas["semantic-library"]),
+                    admit_timing_document(document["timing"], schemas["timing"])):
+        if outcome != "ADMIT":
+            _fail(outcome)
+    if not isinstance(document["measurements"], list):
+        _fail("SCHEMA")
+    quantities = {row["id"]: row for row in library["quantities"]}
+    for item in document["measurements"]:
+        if not isinstance(item, dict):
+            _fail("SCHEMA")
+        if item.get("quality") not in ("measured", "estimated"):
+            continue
+        if "canonicalValue" in item and "canonicalUncertainty" in item:
+            continue
+        if not all(key in item for key in ("quantity", "unit", "referenceFrame", "value",
+                                           "absoluteUncertainty")):
+            _fail("SCHEMA")
+        if not isinstance(item["quantity"], str) or not isinstance(item["unit"], str):
+            _fail("SCHEMA")
+        quantity = _lookup(quantities, item["quantity"], "MEAS_QUANTITY")
+        frame = item["referenceFrame"]
+        converted = convert_measurement_wire(
+            item["value"], item["absoluteUncertainty"], library, item["quantity"],
+            item["unit"], quantity["unit"], source_frame=frame, target_frame=frame)
+        item.setdefault("canonicalValue", converted["value"])
+        item.setdefault("canonicalUncertainty", converted["absoluteUncertainty"])
+    return _admitted_document(document, schemas)
+
+
+def import_measurement_document(data, schemas):
+    """Decode an offline OAIF JSON artifact and admit the complete document."""
+    return _admitted_document(_json_measurement_value(decode_document(data)), schemas)
+
+
+def export_measurement_document(document, schemas):
+    """Return UTF-8 JSON bytes after admission; no canonical byte identity asserted."""
+    document = _admitted_document(_json_measurement_value(document), schemas)
+    data = (json.dumps(document, ensure_ascii=True, allow_nan=False, indent=2) + "\n").encode("utf-8")
+    import_measurement_document(data, schemas)
+    return data
