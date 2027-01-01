@@ -4,7 +4,7 @@
 Run on the hosted candidate runner with three explicit repository checkouts:
     python tools/oaif_native_pair.py --oaif <checkout> --studio <checkout>
 
-This checks only the semantic-library exact-value corpus, not declaration
+This checks only the semantic-library and timing exact-value corpora, not declaration
 admission, encoding, full product interoperability, or release approval.
 """
 from __future__ import annotations
@@ -18,6 +18,7 @@ import sys
 ZARC = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ZARC / "src"))
 from engineering.integration.oaif_native import OAIF_RELEASE, evaluate_semantic_value_case
+from engineering.integration.oaif_timing import evaluate_timing_value_case
 
 
 def git_value(checkout: Path, expression: str) -> str:
@@ -31,10 +32,14 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 const { OAIF_RELEASE, evaluateSemanticValueCase } =
   await import(pathToFileURL(process.argv[1]).href);
-const { library, cases } = JSON.parse(readFileSync(0, 'utf8'));
-const results = cases.map(testCase => ({
-  id: testCase.id, actual: evaluateSemanticValueCase(library, testCase),
-}));
+const { evaluateTimingValueCase } =
+  await import(pathToFileURL(process.argv[2]).href);
+const { suites } = JSON.parse(readFileSync(0, 'utf8'));
+const results = suites.flatMap(({ name, document, cases }) => cases.map(testCase => ({
+  id: testCase.id, actual: name === "timing" ?
+    evaluateTimingValueCase(document, testCase) :
+    evaluateSemanticValueCase(document, testCase),
+})));
 console.log(JSON.stringify({ pin: OAIF_RELEASE, results }));
 """
 
@@ -61,19 +66,28 @@ def main() -> int:
     if any(observed[key] != pin[key] for key in observed):
         parser.error("OAIF checkout differs from the native release authority")
     contract = oaif / "contract"
-    library = json.loads((contract / "semantic-library.example.json").read_text(encoding="utf-8"))
-    corpus = json.loads((contract / "semantic-library.values.json").read_text(encoding="utf-8"))
-    if not corpus or len({case["id"] for case in corpus}) != len(corpus):
-        parser.error("Expected a nonempty corpus with unique identifiers")
-    inputs = [{key: value for key, value in case.items() if key != "expect"} for case in corpus]
-    expected = {case["id"]: case["expect"] for case in corpus}
-    python_results = {
-        case["id"]: evaluate_semantic_value_case(library, case) for case in inputs
-    }
+    suites = []
+    expected = {}
+    python_results = {}
+    for name, evaluator in (("semantic-library", evaluate_semantic_value_case),
+                            ("timing", evaluate_timing_value_case)):
+        document = json.loads((contract / f"{name}.example.json").read_text(encoding="utf-8"))
+        corpus = json.loads((contract / f"{name}.values.json").read_text(encoding="utf-8"))
+        if not corpus:
+            parser.error(f"Empty corpus: {name}")
+        inputs = []
+        for case in corpus:
+            case_id = case["id"]
+            if case_id in expected:
+                parser.error(f"Duplicate case identifier: {case_id}")
+            expected[case_id] = case["expect"]
+            inputs.append({key: value for key, value in case.items() if key != "expect"})
+            python_results[case_id] = evaluator(document, inputs[-1])
+        suites.append({"name": name, "document": document, "cases": inputs})
     run = subprocess.run(
         ["node", "--input-type=module", "-e", NODE_EVALUATOR,
-         str(studio / "next/src/oaif-values.mjs")],
-        input=json.dumps({"library": library, "cases": inputs}),
+         str(studio / "next/src/oaif-values.mjs"), str(studio / "next/src/oaif-timing.mjs")],
+        input=json.dumps({"suites": suites}),
         text=True, capture_output=True, check=True,
     )
     response = json.loads(run.stdout)
@@ -92,7 +106,7 @@ def main() -> int:
         })
     passed = sum(row["passed"] for row in evidence)
     print(json.dumps({
-        "scope": "semantic-library exact-value operations only",
+        "scope": "semantic-library and timing exact-value operations only",
         "oaif": pin, "zarcCommit": git_value(ZARC, "HEAD"),
         "studioCommit": git_value(studio, "HEAD"),
         "total": len(evidence), "passed": passed, "cases": evidence,
