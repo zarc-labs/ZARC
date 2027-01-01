@@ -147,7 +147,7 @@ def status(root):
         # The verifier is the authority; it recomputes digests as well as the signature.
         verifier = root / VERIFIER
         if verifier.is_file():
-            run = external(["python", str(verifier), "--require-approved"], cwd=root,
+            run = external([sys.executable, str(verifier), "--require-approved"], cwd=root,
                          check=False, capture_output=True,
                          timeout=VERIFIER_TIMEOUT_SECONDS)
             result["signature_verification"] = "PASS" if run.returncode == 0 else "FAIL"
