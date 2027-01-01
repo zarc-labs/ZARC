@@ -80,6 +80,8 @@ def _values(token, value, types, clocks):
             elif kind == "fixed":
                 integer_value(value, declaration["storage"])
             elif kind == "boundedText":
+                if not isinstance(value, str):
+                    _fail("VALUE_LENGTH")
                 bounded_text(value, declaration["maxUtf8Bytes"])
             elif kind == "boundedBytes":
                 _octets(value, True, declaration["maxBytes"])
