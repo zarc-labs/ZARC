@@ -353,3 +353,12 @@ def evaluate_semantic_value_case(
         return "UNSUPPORTED_CASE"
     except ContractValueError as error:
         return error.code
+
+
+def encoding_outcome(data: bytes | str) -> str:
+    """Portable parsing-only verdict, separate from semantic admission."""
+    try:
+        decode_document(data)
+        return "PARSE_ADMIT"
+    except ContractValueError:
+        return "PARSE_REFUSE"
