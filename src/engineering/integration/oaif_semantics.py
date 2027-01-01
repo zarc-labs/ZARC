@@ -84,6 +84,7 @@ def admit_semantic_library(document, schema):
                 frame_graph[key].add(frame["parent"])
         _acyclic(frame_graph, "SEM_FRAME_CYCLE")
         graph = {key: set() for key in types}
+        field_type_failure = False
 
         def reference(owner, token):
             if token.startswith("@"):
@@ -123,7 +124,7 @@ def admit_semantic_library(document, schema):
                         if q["dimension"] != u["dimension"]:
                             _fail("SEM_FIELD_DIMENSION")
                         if not numeric(field["type"]):
-                            _fail("SEM_FIELD_TYPE")
+                            field_type_failure = True
                     if "frame" in field:
                         _lookup(frames, field["frame"], "SEM_UNRESOLVED_FRAME")
             elif kind in ("array", "sequence", "optional", "tensor"):
@@ -141,6 +142,8 @@ def admit_semantic_library(document, schema):
             elif kind == "map":
                 reference(key, declaration["valueType"])
         _acyclic(graph, "SEM_TYPE_CYCLE")
+        if field_type_failure:
+            _fail("SEM_FIELD_TYPE")
         return "ADMIT"
     except ContractValueError as error:
         return error.code
