@@ -111,6 +111,33 @@ class NativeValueTests(unittest.TestCase):
         self.assert_refusal("SEM_CANONICAL_UNIT", native.convert_quantity, 90, source, "speed",
                             "kilometresPerHour", "metresPerSecond")
 
+    def test_measurement_conversion_preserves_absolute_uncertainty(self):
+        src = library()
+        cases = [
+            (ratio(0), ratio(1, 5), "temperature", "celsius", "kelvin",
+             ratio(5463, 20), ratio(1, 5)),
+            (ratio(90), ratio(9, 5), "speed", "kilometresPerHour", "metresPerSecond",
+             ratio(25), ratio(1, 2)),
+            (ratio(25), ratio(1, 2), "speed", "metresPerSecond", "kilometresPerHour",
+             ratio(90), ratio(9, 5)),
+            (ratio(0), ratio(0), "temperature", "celsius", "kelvin",
+             ratio(5463, 20), ratio(0)),
+            (ratio(0), ratio(2**64 - 1), "speed", "metresPerSecond", "kilometresPerHour",
+             ratio(0), ratio((2**64 - 1) * 18 // 5)),
+        ]
+        for value, uncertainty, quantity, source, target, expected, expected_uncertainty in cases:
+            with self.subTest(quantity=quantity, uncertainty=uncertainty):
+                self.assertEqual(native.convert_measurement(value, uncertainty, src, quantity, source, target),
+                                 {"value": expected, "absoluteUncertainty": expected_uncertainty})
+        for bad in (ratio(-1), ratio(0, 2), ratio(2**64), ratio(1, 0)):
+            self.assert_refusal("VALUE_RATIONAL", native.convert_measurement, ratio(0), bad,
+                                src, "temperature", "celsius", "kelvin")
+        self.assert_refusal("VALUE_DIMENSION", native.convert_measurement, ratio(90), ratio(1),
+                            src, "speed", "kilometresPerHour", "kelvin")
+        self.assert_refusal("VALUE_DIMENSION", native.convert_measurement, ratio(90), ratio(1),
+                            src, "speed", "kilometresPerHour", "metresPerSecond",
+                            source_frame="reference", target_frame="another")
+
     def test_fixed_rounding_and_bound(self):
         self.assertEqual(native.fixed_value("15", FIXED), 1)
         self.assertEqual(native.fixed_raw(Fraction(-11, 20), FIXED), "0")
