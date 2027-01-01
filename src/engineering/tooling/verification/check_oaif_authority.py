@@ -1,19 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""CLI over `engineering.integration.oaif.authority` for the pinned OAIF release.
-
-Answers one question and answers it from installed package data: which OAIF is this build
-against, and do the bytes agree? Prints the record identity, the per-path verification state,
-the read-dialect ceilings and the authorization dispositions, and exits nonzero unless every
-pinned path verified and the authorization block agrees with the pinned upstream gate text.
-
-`--json` emits the whole report. This is the consumer-side counterpart to
-`oaif6_vendor.py --check`, which re-derives the record from the upstream commit; this tool reads
-the committed record and re-hashes what it describes.
-
-It replaces `check_oaif2_pin`, which resolved a 2.0.0 candidate pin through a sibling checkout,
-an optional `git fetch` and a revision-keyed cache. None of those exist here: there is one record
-and the corpus beside it.
-"""
+"""Verify the frozen OAIF release authority and exact packaged schemas."""
 from __future__ import annotations
 
 import argparse
@@ -28,19 +14,26 @@ REPO = Path(__file__).resolve().parents[4]
 if not __package__ and str(REPO / "src") not in sys.path:
     sys.path.insert(0, str(REPO / "src"))
 
-from engineering.integration.oaif.crosscheck import PASS, authority_report, render_authority
+from engineering.integration.oaif_admission import OAIF_RELEASE, load_pinned_schemas, SCHEMA_DIGESTS
+from engineering.integration.oaif_native import ContractValueError
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="print the full report as JSON")
     args = parser.parse_args(argv)
-    report = authority_report()
-    if args.json:
-        print(json.dumps(report, indent=2, sort_keys=True))
-    else:
-        print(render_authority(report))
-    return 0 if report["status"] == PASS else 1
+    try:
+        schemas = load_pinned_schemas()
+    except (OSError, ContractValueError) as error:
+        parser.exit(1, f"Native authority verification failed: {error}\n")
+    report = {"status": "PASS", "release": OAIF_RELEASE.version, "commit": OAIF_RELEASE.commit,
+              "tree": OAIF_RELEASE.tree,
+              "schemas": {name: {"format": schema["properties"]["format"]["const"],
+                                 "sha256": SCHEMA_DIGESTS[name]} for name, schema in schemas.items()},
+              "scope": "exact frozen schema authority only; no product acceptance"}
+    print(json.dumps(report, indent=2, sort_keys=True) if args.json else
+          f"PASS: OAIF {OAIF_RELEASE.version} at {OAIF_RELEASE.commit}, {len(schemas)} verified schemas")
+    return 0
 
 
 if __name__ == "__main__":

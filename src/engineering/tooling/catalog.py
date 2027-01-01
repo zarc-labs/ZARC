@@ -28,14 +28,8 @@ class Tool:
 # guarded module that the catalog omits.
 TOOLS = {
     "native_admit": Tool("oaif", "engineering.tooling.verification.oaif_native_admit", True),
-    # The single OAIF release this build consumes is crosschecked from installed package data:
-    # re-hashed corpus bytes, every vendored example against the schema beside it, then the
-    # interface semantics model.py restates. Replaces the retired `contract` entry that read a
-    # 4.0.0 dialect directory the pinned release no longer contains, and `check_oaif2_contract`,
-    # which crosschecked a 2.0.0 pin through a sibling checkout.
+    # Native frozen schema authority and portable corpus checks.
     "contract": Tool("oaif", "engineering.tooling.verification.check_oaif_contract", True),
-    # "Which OAIF is this build against, and do the bytes agree?" -- the consumer-side counterpart
-    # to `oaif6_vendor --check`, which re-derives the record from the upstream commit.
     "authority": Tool("oaif", "engineering.tooling.verification.check_oaif_authority", True),
     # "Does one declared automotive stack survive the contract, the binding rows, the zonal placement
     # and the ABI leg together -- and does the report claim no more than the registers carry?" The
