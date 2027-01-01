@@ -5,7 +5,7 @@ Run on the hosted candidate runner with three explicit repository checkouts:
     python tools/oaif_native_pair.py --oaif <checkout> --studio <checkout>
 
 This checks semantic-library and timing exact values, declaration admission,
-typed values, measurement documents, static composition, representation declarations and finite interaction histories and encoding only; it is not full product interoperability or release approval.
+typed values, measurement documents, static composition, representation declarations and finite interaction histories, encoding and domain catalogs only; it is not full product interoperability or release approval.
 """
 from __future__ import annotations
 
@@ -26,6 +26,7 @@ from engineering.integration.oaif_measurement_document import admit_measurement_
 from engineering.integration.oaif_composition import admit_composition
 from engineering.integration.oaif_representations import admit_representations
 from engineering.integration.oaif_interactions import admit_interactions
+from engineering.integration.oaif_domain_catalog import admit_domain_catalog
 
 
 def git_value(checkout: Path, expression: str) -> str:
@@ -48,6 +49,7 @@ const { admitComposition } = await import(pathToFileURL(process.argv[6]).href);
 const { admitRepresentations } = await import(pathToFileURL(process.argv[7]).href);
 const { admitInteractions } = await import(pathToFileURL(process.argv[8]).href);
 const { encodingOutcome } = await import(pathToFileURL(process.argv[9]).href);
+const { admitDomainCatalog } = await import(pathToFileURL(process.argv[10]).href);
 const parsed = parseValueDocumentInput(readFileSync(0, 'utf8'));
 const { suites, declarations, encodingCases } = parsed.document;
 const results = suites.flatMap(({ name, document, cases }) => cases.map(testCase => ({
@@ -63,7 +65,8 @@ for (const { name, schema, cases, library } of declarations) {
       name === "measurement-document" ? admitMeasurementDocument(document,schema) :
       name === "composition" ? admitComposition(document,library,schema) :
       name === "representations" ? admitRepresentations(document,library,schema,parsed.isIntegerToken) :
-      admitInteractions(document,library,schema,parsed.isIntegerToken) });
+      name === "interaction" ? admitInteractions(document,library,schema,parsed.isIntegerToken) :
+      admitDomainCatalog(document,schema,parsed.isIntegerToken) });
   }
 }
 for (const testCase of encodingCases) results.push({id:testCase.id,actual:encodingOutcome(testCase.text)});
@@ -149,13 +152,17 @@ def main() -> int:
                         ("measurement-document", admit_measurement_document),
                         ("composition", admit_composition),
                         ("representations", admit_representations),
-                        ("interaction", admit_interactions)):
+                        ("interaction", admit_interactions),
+                        ("domain-catalog", admit_domain_catalog)):
         schema = json.loads((contract / f"{name}.schema.json").read_text(encoding="utf-8"))
         library = None
         if name in ("composition", "representations", "interaction"):
             schema = {dependency: json.loads((contract / f"{dependency}.schema.json").read_text(encoding="utf-8"))
                       for dependency in (name,"semantic-library")}
             library = json.loads((contract / "semantic-library.example.json").read_text(encoding="utf-8"))
+        if name == "domain-catalog":
+            schema = {dependency: json.loads((contract / f"{dependency}.schema.json").read_text(encoding="utf-8"))
+                      for dependency in (name,"semantic-library")}
         if name in ("value-document", "measurement-document"):
             schema = {dependency: json.loads((contract / f"{dependency}.schema.json").read_text(encoding="utf-8"))
                       for dependency in (name,"timing","semantic-library")}
@@ -190,7 +197,7 @@ def main() -> int:
          str(studio / "next/src/oaif-semantics.mjs"), str(studio / "next/src/oaif-value-document.mjs"),
          str(studio / "next/src/oaif-measurement-document.mjs"), str(studio / "next/src/oaif-composition.mjs"),
          str(studio / "next/src/oaif-representations.mjs"), str(studio / "next/src/oaif-interactions.mjs"),
-         str(studio / "next/src/oaif-encoding.mjs")],
+         str(studio / "next/src/oaif-encoding.mjs"), str(studio / "next/src/oaif-domain-catalog.mjs")],
         input=json.dumps({"suites": suites, "declarations": declaration_suites, "encodingCases": encoding_cases}),
         text=True, capture_output=True, check=True,
     )
@@ -210,7 +217,7 @@ def main() -> int:
         })
     passed = sum(row["passed"] for row in evidence)
     print(json.dumps({
-        "scope": "semantic library, timing, typed value and measurement documents, composition, representations, interaction histories, encoding",
+        "scope": "semantic library, timing, typed value and measurement documents, composition, representations, interaction histories, encoding and domain catalogs",
         "oaif": pin, "zarcCommit": git_value(ZARC, "HEAD"),
         "studioCommit": git_value(studio, "HEAD"),
         "total": len(evidence), "passed": passed, "cases": evidence,
