@@ -1,0 +1,114 @@
+{
+  "schema": "zarc.inventory/1.0.0",
+  "inventory_id": "INV-H0-002",
+  "revision": "rev-2",
+  "authority": "SUP-ALPHA",
+  "items": [
+    {
+      "item_id": "ITM-BAT-001",
+      "name": "Traction battery pack",
+      "category": "energy storage",
+      "owner": "Alpha Components"
+    },
+    {
+      "item_id": "ITM-INV-001",
+      "name": "Traction inverter",
+      "category": "power electronics",
+      "owner": "Alpha Components"
+    },
+    {
+      "item_id": "ITM-VCU-001",
+      "name": "Vehicle control unit",
+      "category": "controller",
+      "owner": "Alpha Components"
+    }
+  ],
+  "facts": [
+    {
+      "fact_id": "FACT-BAT-NOMVOLT-V2",
+      "subject_id": "ITM-BAT-001",
+      "attribute": "nominal_voltage",
+      "value": 400,
+      "unit": "V",
+      "value_type": "number",
+      "authority": "SUP-ALPHA",
+      "authority_kind": "source",
+      "revision": "rev-2",
+      "sensitivity": "contract",
+      "optional_status": "verified"
+    },
+    {
+      "fact_id": "FACT-BAT-MAXCHG-V2",
+      "subject_id": "ITM-BAT-001",
+      "attribute": "max_charge_current",
+      "value": 275,
+      "unit": "A",
+      "value_type": "number",
+      "authority": "SUP-ALPHA",
+      "authority_kind": "source",
+      "revision": "rev-2",
+      "sensitivity": "contract"
+    },
+    {
+      "fact_id": "FACT-BAT-USABLE-V2",
+      "subject_id": "ITM-BAT-001",
+      "attribute": "usable_capacity",
+      "value": 380,
+      "unit": "kWh",
+      "value_type": "number",
+      "authority": "SUP-ALPHA",
+      "authority_kind": "derived",
+      "derived_from": ["FACT-BAT-NOMVOLT-V2"],
+      "revision": "rev-2",
+      "sensitivity": "contract"
+    },
+    {
+      "fact_id": "FACT-INV-EFF-V2",
+      "subject_id": "ITM-INV-001",
+      "attribute": "peak_efficiency",
+      "value": 0.97,
+      "unit": "ratio",
+      "value_type": "number",
+      "authority": "SUP-ALPHA",
+      "authority_kind": "source",
+      "revision": "rev-2",
+      "sensitivity": "contract"
+    },
+    {
+      "fact_id": "FACT-VCU-CANFD-V2",
+      "subject_id": "ITM-VCU-001",
+      "attribute": "can_fd_data_rate",
+      "value": 5000000,
+      "unit": "bit/s",
+      "value_type": "integer",
+      "authority": "SUP-ALPHA",
+      "authority_kind": "source",
+      "revision": "rev-2",
+      "sensitivity": "public"
+    },
+    {
+      "fact_id": "FACT-VCU-COST-V2",
+      "subject_id": "ITM-VCU-001",
+      "attribute": "supplier_cost",
+      "value": 412.5,
+      "unit": "EUR",
+      "value_type": "number",
+      "authority": "SUP-ALPHA",
+      "authority_kind": "source",
+      "revision": "rev-2",
+      "sensitivity": "restricted"
+    },
+    {
+      "fact_id": "FACT-BAT-CALNOTE-V2",
+      "subject_id": "ITM-BAT-001",
+      "attribute": "calibration_note",
+      "value": "bench confirmation pending",
+      "value_type": "string",
+      "authority": "SUP-ALPHA",
+      "authority_kind": "source",
+      "revision": "rev-2",
+      "sensitivity": "public",
+      "optional_status": "verified"
+    }
+  ]
+}

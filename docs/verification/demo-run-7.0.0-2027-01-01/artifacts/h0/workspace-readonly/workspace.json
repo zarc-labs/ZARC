@@ -1,0 +1,96 @@
+{
+  "schema": "zarc.workspace/1.0.0",
+  "workspace_id": "WS-H0-SYNTHETIC-001",
+  "configuration_id": "CFG-H0-001",
+  "requirement_set": "requirements",
+  "profiles": [
+    "H0",
+    "P-INTEROP"
+  ],
+  "created_utc": "2026-12-04T09:00:00Z",
+  "source_authority": "SUP-ALPHA",
+  "revisions": [
+    "rev-1",
+    "rev-2"
+  ],
+  "baseline_revision": "rev-1",
+  "active_revision": "rev-2",
+  "sources": [
+    {
+      "source_id": "SUP-ALPHA",
+      "organization": "Alpha Components",
+      "owner": "Supplier Engineering",
+      "revision": "srev-7",
+      "role": "supplier"
+    },
+    {
+      "source_id": "SUP-BETA",
+      "organization": "Beta Systems",
+      "owner": "Tier Engineering",
+      "revision": "srev-3",
+      "role": "tier"
+    }
+  ],
+  "files": [
+    {
+      "path": "inventory.rev1.json",
+      "role": "inventory",
+      "schema": "zarc.inventory/1.0.0",
+      "sha256": "c08f63b93a1725c1a785ff4fbfd4ccdb9671e93dc9dd16e55157f023d60ec99a"
+    },
+    {
+      "path": "inventory.rev2.json",
+      "role": "inventory",
+      "schema": "zarc.inventory/1.0.0",
+      "sha256": "2d8f7deeeccfd2bc0a7ac6b8e88ade586c3867256d598ac9e7a6c8729387d065"
+    },
+    {
+      "path": "needs.json",
+      "role": "needs",
+      "schema": "zarc.needs/1.0.0",
+      "sha256": "1ac741f5743b999950f813edf97c8d0370046b72c80c14ed07939c2a160c82ce"
+    },
+    {
+      "path": "requirements.json",
+      "role": "requirements",
+      "schema": "zarc.requirements/1.0.0",
+      "sha256": "36eb108f10a6a80fc139e27a0f16c9a3b1252161e97deef98d63281c540e683d"
+    },
+    {
+      "path": "design.json",
+      "role": "design",
+      "schema": "zarc.design/1.0.0",
+      "sha256": "6fe2c3d18ca0292aecd2e5e069121647eab27666dfd3ec1ea63366e7736f124e"
+    },
+    {
+      "path": "verification.json",
+      "role": "verification",
+      "schema": "zarc.verification/1.0.0",
+      "sha256": "6079782bb7981fbc1e8ea2ca04fc00a2e1a3f4ddcdbde694ab70d5448a6faa73"
+    },
+    {
+      "path": "evidence.json",
+      "role": "evidence",
+      "schema": "zarc.evidence/1.0.0",
+      "sha256": "80a6efa6e8c2b3ff5afa7d1f47128c53965c6034beff5275652efba55eb6d54f"
+    },
+    {
+      "path": "permissions.json",
+      "role": "permissions",
+      "schema": "zarc.permissions/1.0.0",
+      "sha256": "eb4f189c2abfed5682bda8e770625375215a8fc10a8e79723374f7ec12eb9fef"
+    },
+    {
+      "path": "change-request.json",
+      "role": "change_request",
+      "schema": "zarc.change-request/1.0.0",
+      "sha256": "9824e4f988556e66134c38ee9374074e9f6d50b0c010c64285438a6327939beb"
+    },
+    {
+      "path": "conformance.json",
+      "role": "conformance",
+      "schema": "zarc.conformance/1.0.0",
+      "sha256": "d175cd68048dcc445526fb11d2919c292daafc115a3a728f78ca4a3b7f0e415d"
+    }
+  ]
+}

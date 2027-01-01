@@ -1,0 +1,4892 @@
+$ /tmp/zarc-700/venv/bin/python -m engineering.simulation.reference_vehicle_demo > artifacts/reference-vehicle-demo.json
+--- exit 0 ---
+--- stdout ---
+{
+  "record": {
+    "acceptance": "NOT RUN",
+    "campaign_sha256": "46a35b9f589f5c3d1243e630cd9b8e5e40ebcaf24abf2e20e32491a823826252",
+    "configuration": {
+      "acceptance": "NOT RUN",
+      "authority": "CALLER_PINNED_NOT_AUTHENTICATED",
+      "catalog_sha256": "bf9376b71211a60f41f1d1196fca0eef2007f8eaa2975c76d036b0f58ac44e52",
+      "configuration_check": "PASS",
+      "conformance": "C0",
+      "ecu_count": 21,
+      "execution": "NOT RUN",
+      "network_count": 5,
+      "provider_count": 1,
+      "route_count": 39,
+      "schema": "zarc.reference-topology-check/1",
+      "topology": "whole-vehicle-functional-fixture",
+      "topology_sha256": "f1bc7ef87188427804856978427307d7846887be7bf80d1b8f81fdad4d24db9c"
+    },
+    "conformance": "C0",
+    "firmware_sha256_by_profile": {
+      "adas": "7548f8a44c4b81709e7e173cd62104c36fdcffe8f601081887c4c092f4d66d7b",
+      "bms": "dade2184eae87b22ca20588075465972dba5edd7a70f8727f15b28b28e8cc971",
+      "body": "754a8ee3945208954dcb6c7acd9c6b27feb3f4943f15530e31487fab84209d01",
+      "brake": "b95b5ae601d58f8f432319e3a68a2353fa5a2971a5db1bd1472679f759f7ee80",
+      "central": "d417b30a9e8b4531f1f5d0851d87b3fc2a6408cbf5ec8d5d235a51fbc4e9c448",
+      "charger": "7beca4fb5efd737a032491c9d2f85d32ff913cce7637dda59557c074137ee0a5",
+      "cluster": "ad8ab31041531ea8db5a5fbc86005b65004a5fd8950d4ee1345ae7e4a783ca69",
+      "diagnostic": "f527b8c18acea098c493ba63061aeac43108a4b7719ec546e91a032a269c0472",
+      "gateway": "c75742d6abc4ec7062e5a9a1d868e511142d9111dec4056907c5fb74ca61543a",
+      "infotainment": "8b7d7aa208b5c8acf7203ed188214d2149196b353b1a19a9b0c4d3101af1d2be",
+      "motor": "f8a6ed641337d4823e932d15bc8e7cd03f3d0f1c1d79ab58e5bd4203a891da01",
+      "observer": "c3d16af15633d76396416245c5250a2f8cac3d9eda219b6fdba5754017c4acaa",
+      "sensor": "c0fac95745609e3c1a1d7c8021cc4ae5387ad67796b02d30e778f17c7be7d51e",
+      "steering": "f2662f42f2570eba0fa5d14e43669fa2bfe61bdca7f36435f3c36adcd6682447",
+      "telematics": "a5a9847b4178e9d7608ad477124798a96c81d64a4427096b02fd5c27c52d775d",
+      "thermal": "14320077ee38a8ea08d3a16ffc84e21a26ff7678fb74b93d0beea478a72d0fdc",
+      "vcu": "bc61c0ab35fd8b3190c3d960a8e68bac1b534cd030cc7b5a6a7c2a771d21e45d",
+      "zone_fl": "3c5df614a3a071fbdad0f5b04aca0b43efec341ddaade9ef41fd1b71acc69277",
+      "zone_fr": "11b87dbbfe73d3881c7aec0c1562cf1ec0eace748b7061e7788720df49804f82",
+      "zone_rl": "af59dda4524806a0b80a93267c3a3b5dec8f008e99fae25a6b8159b562453fa2",
+      "zone_rr": "349b58a240f3cabd03704c81cece564abab631fbbaf4506281792fc368f868d7"
+    },
+    "functional_execution": "COMPLETED",
+    "graph_run": {
+      "record": {
+        "acceptance": "NOT RUN",
+        "clock": "SINGLE_LOGICAL_AUTHORITY",
+        "external_interoperability": "NOT RUN",
+        "frames": [
+          {
+            "end_ms": 100,
+            "epoch": 0,
+            "inputs": {
+              "adas": {
+                "obstacle": 0,
+                "valid": 1
+              },
+              "bms": {
+                "charge": 0,
+                "load": 0,
+                "temp": 20
+              },
+              "body": {
+                "lamp_request": 0
+              },
+              "brake": {
+                "pedal": 0
+              },
+              "central": {
+                "faults": 0,
+                "ready": 0
+              },
+              "charger": {
+                "plug": 0,
+                "soc": 600
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 0,
+                "soc": 600,
+                "speed": 0
+              },
+              "diagnostic": {
+                "health": 1,
+                "permit": 1,
+                "valid": 1
+              },
+              "gateway": {
+                "available": 1
+              },
+              "infotainment": {
+                "ready": 0,
+                "selection": 2
+              },
+              "motor": {
+                "decel": 0,
+                "drive": 0,
+                "plugged": 0
+              },
+              "observer": {
+                "angle": 0,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 0,
+                "media": 0,
+                "soc": 0,
+                "speed": 0
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 1
+              },
+              "steering": {
+                "request": 12,
+                "speed": 0
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 600,
+                "speed": 0
+              },
+              "thermal": {
+                "charge": 0,
+                "load": 0
+              },
+              "vcu": {
+                "braking": 0,
+                "limit": 4000,
+                "permit": 1,
+                "plugged": 0,
+                "speed": 0,
+                "target": 2500,
+                "valid": 1
+              },
+              "zone_fl": {
+                "switch": 0
+              },
+              "zone_fr": {
+                "lamp": 0
+              },
+              "zone_rl": {
+                "braking": 0
+              },
+              "zone_rr": {
+                "lamp": 0
+              }
+            },
+            "outputs": {
+              "adas": {
+                "limit": 4000
+              },
+              "bms": {
+                "permit": 1,
+                "soc": 600
+              },
+              "body": {
+                "lamp": 0
+              },
+              "brake": {
+                "active": 0,
+                "decel": 0
+              },
+              "central": {
+                "ready": 0
+              },
+              "charger": {
+                "charge": 0,
+                "plugged": 0
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 0,
+                "soc": 600,
+                "speed": 0
+              },
+              "diagnostic": {
+                "faults": 0
+              },
+              "gateway": {
+                "health": 1
+              },
+              "infotainment": {
+                "media": 0
+              },
+              "motor": {
+                "load": 0,
+                "speed": 0
+              },
+              "observer": {
+                "angle": 0,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 0,
+                "media": 0,
+                "soc": 0,
+                "speed": 0
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 1
+              },
+              "steering": {
+                "angle": 12
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 600,
+                "speed": 0
+              },
+              "thermal": {
+                "temp": 20
+              },
+              "vcu": {
+                "drive": 200,
+                "ready": 1
+              },
+              "zone_fl": {
+                "lamp_request": 0
+              },
+              "zone_fr": {
+                "lamp": 0
+              },
+              "zone_rl": {
+                "brake_lamp": 0
+              },
+              "zone_rr": {
+                "lamp": 0
+              }
+            },
+            "quality": "FUNCTIONAL_MODEL_OUTPUT",
+            "reverse_authority": false,
+            "sequence": 0,
+            "start_ms": 0
+          },
+          {
+            "end_ms": 200,
+            "epoch": 0,
+            "inputs": {
+              "adas": {
+                "obstacle": 0,
+                "valid": 1
+              },
+              "bms": {
+                "charge": 0,
+                "load": 0,
+                "temp": 20
+              },
+              "body": {
+                "lamp_request": 0
+              },
+              "brake": {
+                "pedal": 0
+              },
+              "central": {
+                "faults": 0,
+                "ready": 1
+              },
+              "charger": {
+                "plug": 0,
+                "soc": 600
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 0,
+                "soc": 600,
+                "speed": 0
+              },
+              "diagnostic": {
+                "health": 1,
+                "permit": 1,
+                "valid": 1
+              },
+              "gateway": {
+                "available": 1
+              },
+              "infotainment": {
+                "ready": 0,
+                "selection": 2
+              },
+              "motor": {
+                "decel": 0,
+                "drive": 200,
+                "plugged": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 0,
+                "media": 0,
+                "soc": 600,
+                "speed": 0
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 1
+              },
+              "steering": {
+                "request": 12,
+                "speed": 0
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 600,
+                "speed": 0
+              },
+              "thermal": {
+                "charge": 0,
+                "load": 0
+              },
+              "vcu": {
+                "braking": 0,
+                "limit": 4000,
+                "permit": 1,
+                "plugged": 0,
+                "speed": 0,
+                "target": 2500,
+                "valid": 1
+              },
+              "zone_fl": {
+                "switch": 0
+              },
+              "zone_fr": {
+                "lamp": 0
+              },
+              "zone_rl": {
+                "braking": 0
+              },
+              "zone_rr": {
+                "lamp": 0
+              }
+            },
+            "outputs": {
+              "adas": {
+                "limit": 4000
+              },
+              "bms": {
+                "permit": 1,
+                "soc": 600
+              },
+              "body": {
+                "lamp": 0
+              },
+              "brake": {
+                "active": 0,
+                "decel": 0
+              },
+              "central": {
+                "ready": 1
+              },
+              "charger": {
+                "charge": 0,
+                "plugged": 0
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 0,
+                "soc": 600,
+                "speed": 0
+              },
+              "diagnostic": {
+                "faults": 0
+              },
+              "gateway": {
+                "health": 1
+              },
+              "infotainment": {
+                "media": 0
+              },
+              "motor": {
+                "load": 200,
+                "speed": 200
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 0,
+                "media": 0,
+                "soc": 600,
+                "speed": 0
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 1
+              },
+              "steering": {
+                "angle": 12
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 600,
+                "speed": 0
+              },
+              "thermal": {
+                "temp": 20
+              },
+              "vcu": {
+                "drive": 200,
+                "ready": 1
+              },
+              "zone_fl": {
+                "lamp_request": 0
+              },
+              "zone_fr": {
+                "lamp": 0
+              },
+              "zone_rl": {
+                "brake_lamp": 0
+              },
+              "zone_rr": {
+                "lamp": 0
+              }
+            },
+            "quality": "FUNCTIONAL_MODEL_OUTPUT",
+            "reverse_authority": false,
+            "sequence": 1,
+            "start_ms": 100
+          },
+          {
+            "end_ms": 300,
+            "epoch": 0,
+            "inputs": {
+              "adas": {
+                "obstacle": 0,
+                "valid": 1
+              },
+              "bms": {
+                "charge": 0,
+                "load": 200,
+                "temp": 20
+              },
+              "body": {
+                "lamp_request": 0
+              },
+              "brake": {
+                "pedal": 0
+              },
+              "central": {
+                "faults": 0,
+                "ready": 1
+              },
+              "charger": {
+                "plug": 0,
+                "soc": 600
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 0,
+                "soc": 600,
+                "speed": 200
+              },
+              "diagnostic": {
+                "health": 1,
+                "permit": 1,
+                "valid": 1
+              },
+              "gateway": {
+                "available": 1
+              },
+              "infotainment": {
+                "ready": 1,
+                "selection": 2
+              },
+              "motor": {
+                "decel": 0,
+                "drive": 200,
+                "plugged": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 0,
+                "media": 0,
+                "soc": 600,
+                "speed": 0
+              },
+              "sensor": {
+                "speed": 200,
+                "valid": 1
+              },
+              "steering": {
+                "request": 12,
+                "speed": 200
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 600,
+                "speed": 200
+              },
+              "thermal": {
+                "charge": 0,
+                "load": 200
+              },
+              "vcu": {
+                "braking": 0,
+                "limit": 4000,
+                "permit": 1,
+                "plugged": 0,
+                "speed": 0,
+                "target": 2500,
+                "valid": 1
+              },
+              "zone_fl": {
+                "switch": 1
+              },
+              "zone_fr": {
+                "lamp": 0
+              },
+              "zone_rl": {
+                "braking": 0
+              },
+              "zone_rr": {
+                "lamp": 0
+              }
+            },
+            "outputs": {
+              "adas": {
+                "limit": 4000
+              },
+              "bms": {
+                "permit": 1,
+                "soc": 596
+              },
+              "body": {
+                "lamp": 0
+              },
+              "brake": {
+                "active": 0,
+                "decel": 0
+              },
+              "central": {
+                "ready": 1
+              },
+              "charger": {
+                "charge": 0,
+                "plugged": 0
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 0,
+                "soc": 600,
+                "speed": 200
+              },
+              "diagnostic": {
+                "faults": 0
+              },
+              "gateway": {
+                "health": 1
+              },
+              "infotainment": {
+                "media": 2
+              },
+              "motor": {
+                "load": 200,
+                "speed": 400
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 0,
+                "media": 0,
+                "soc": 600,
+                "speed": 0
+              },
+              "sensor": {
+                "speed": 200,
+                "valid": 1
+              },
+              "steering": {
+                "angle": 12
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 600,
+                "speed": 200
+              },
+              "thermal": {
+                "temp": 40
+              },
+              "vcu": {
+                "drive": 200,
+                "ready": 1
+              },
+              "zone_fl": {
+                "lamp_request": 1
+              },
+              "zone_fr": {
+                "lamp": 0
+              },
+              "zone_rl": {
+                "brake_lamp": 0
+              },
+              "zone_rr": {
+                "lamp": 0
+              }
+            },
+            "quality": "FUNCTIONAL_MODEL_OUTPUT",
+            "reverse_authority": false,
+            "sequence": 2,
+            "start_ms": 200
+          },
+          {
+            "end_ms": 400,
+            "epoch": 0,
+            "inputs": {
+              "adas": {
+                "obstacle": 0,
+                "valid": 1
+              },
+              "bms": {
+                "charge": 0,
+                "load": 200,
+                "temp": 40
+              },
+              "body": {
+                "lamp_request": 1
+              },
+              "brake": {
+                "pedal": 0
+              },
+              "central": {
+                "faults": 0,
+                "ready": 1
+              },
+              "charger": {
+                "plug": 0,
+                "soc": 596
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 0,
+                "soc": 596,
+                "speed": 400
+              },
+              "diagnostic": {
+                "health": 1,
+                "permit": 1,
+                "valid": 1
+              },
+              "gateway": {
+                "available": 1
+              },
+              "infotainment": {
+                "ready": 1,
+                "selection": 2
+              },
+              "motor": {
+                "decel": 0,
+                "drive": 200,
+                "plugged": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 0,
+                "media": 2,
+                "soc": 600,
+                "speed": 200
+              },
+              "sensor": {
+                "speed": 400,
+                "valid": 1
+              },
+              "steering": {
+                "request": 12,
+                "speed": 400
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 596,
+                "speed": 400
+              },
+              "thermal": {
+                "charge": 0,
+                "load": 200
+              },
+              "vcu": {
+                "braking": 0,
+                "limit": 4000,
+                "permit": 1,
+                "plugged": 0,
+                "speed": 200,
+                "target": 2500,
+                "valid": 1
+              },
+              "zone_fl": {
+                "switch": 1
+              },
+              "zone_fr": {
+                "lamp": 0
+              },
+              "zone_rl": {
+                "braking": 0
+              },
+              "zone_rr": {
+                "lamp": 0
+              }
+            },
+            "outputs": {
+              "adas": {
+                "limit": 4000
+              },
+              "bms": {
+                "permit": 1,
+                "soc": 592
+              },
+              "body": {
+                "lamp": 1
+              },
+              "brake": {
+                "active": 0,
+                "decel": 0
+              },
+              "central": {
+                "ready": 1
+              },
+              "charger": {
+                "charge": 0,
+                "plugged": 0
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 0,
+                "soc": 596,
+                "speed": 400
+              },
+              "diagnostic": {
+                "faults": 0
+              },
+              "gateway": {
+                "health": 1
+              },
+              "infotainment": {
+                "media": 2
+              },
+              "motor": {
+                "load": 200,
+                "speed": 600
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 0,
+                "media": 2,
+                "soc": 600,
+                "speed": 200
+              },
+              "sensor": {
+                "speed": 400,
+                "valid": 1
+              },
+              "steering": {
+                "angle": 12
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 596,
+                "speed": 400
+              },
+              "thermal": {
+                "temp": 40
+              },
+              "vcu": {
+                "drive": 200,
+                "ready": 1
+              },
+              "zone_fl": {
+                "lamp_request": 1
+              },
+              "zone_fr": {
+                "lamp": 0
+              },
+              "zone_rl": {
+                "brake_lamp": 0
+              },
+              "zone_rr": {
+                "lamp": 0
+              }
+            },
+            "quality": "FUNCTIONAL_MODEL_OUTPUT",
+            "reverse_authority": false,
+            "sequence": 3,
+            "start_ms": 300
+          },
+          {
+            "end_ms": 500,
+            "epoch": 0,
+            "inputs": {
+              "adas": {
+                "obstacle": 1,
+                "valid": 1
+              },
+              "bms": {
+                "charge": 0,
+                "load": 200,
+                "temp": 40
+              },
+              "body": {
+                "lamp_request": 1
+              },
+              "brake": {
+                "pedal": 0
+              },
+              "central": {
+                "faults": 0,
+                "ready": 1
+              },
+              "charger": {
+                "plug": 0,
+                "soc": 592
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 0,
+                "soc": 592,
+                "speed": 600
+              },
+              "diagnostic": {
+                "health": 1,
+                "permit": 1,
+                "valid": 1
+              },
+              "gateway": {
+                "available": 1
+              },
+              "infotainment": {
+                "ready": 1,
+                "selection": 2
+              },
+              "motor": {
+                "decel": 0,
+                "drive": 200,
+                "plugged": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 0,
+                "media": 2,
+                "soc": 596,
+                "speed": 400
+              },
+              "sensor": {
+                "speed": 600,
+                "valid": 1
+              },
+              "steering": {
+                "request": 12,
+                "speed": 600
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 592,
+                "speed": 600
+              },
+              "thermal": {
+                "charge": 0,
+                "load": 200
+              },
+              "vcu": {
+                "braking": 0,
+                "limit": 4000,
+                "permit": 1,
+                "plugged": 0,
+                "speed": 400,
+                "target": 2500,
+                "valid": 1
+              },
+              "zone_fl": {
+                "switch": 1
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "braking": 0
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "outputs": {
+              "adas": {
+                "limit": 500
+              },
+              "bms": {
+                "permit": 1,
+                "soc": 588
+              },
+              "body": {
+                "lamp": 1
+              },
+              "brake": {
+                "active": 0,
+                "decel": 0
+              },
+              "central": {
+                "ready": 1
+              },
+              "charger": {
+                "charge": 0,
+                "plugged": 0
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 0,
+                "soc": 592,
+                "speed": 600
+              },
+              "diagnostic": {
+                "faults": 0
+              },
+              "gateway": {
+                "health": 1
+              },
+              "infotainment": {
+                "media": 2
+              },
+              "motor": {
+                "load": 200,
+                "speed": 800
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 0,
+                "media": 2,
+                "soc": 596,
+                "speed": 400
+              },
+              "sensor": {
+                "speed": 600,
+                "valid": 1
+              },
+              "steering": {
+                "angle": 12
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 592,
+                "speed": 600
+              },
+              "thermal": {
+                "temp": 40
+              },
+              "vcu": {
+                "drive": 200,
+                "ready": 1
+              },
+              "zone_fl": {
+                "lamp_request": 1
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "brake_lamp": 0
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "quality": "FUNCTIONAL_MODEL_OUTPUT",
+            "reverse_authority": false,
+            "sequence": 4,
+            "start_ms": 400
+          },
+          {
+            "end_ms": 600,
+            "epoch": 0,
+            "inputs": {
+              "adas": {
+                "obstacle": 1,
+                "valid": 1
+              },
+              "bms": {
+                "charge": 0,
+                "load": 200,
+                "temp": 40
+              },
+              "body": {
+                "lamp_request": 1
+              },
+              "brake": {
+                "pedal": 0
+              },
+              "central": {
+                "faults": 0,
+                "ready": 1
+              },
+              "charger": {
+                "plug": 0,
+                "soc": 588
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 1,
+                "soc": 588,
+                "speed": 800
+              },
+              "diagnostic": {
+                "health": 1,
+                "permit": 1,
+                "valid": 1
+              },
+              "gateway": {
+                "available": 1
+              },
+              "infotainment": {
+                "ready": 1,
+                "selection": 2
+              },
+              "motor": {
+                "decel": 0,
+                "drive": 200,
+                "plugged": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 0,
+                "media": 2,
+                "soc": 592,
+                "speed": 600
+              },
+              "sensor": {
+                "speed": 800,
+                "valid": 1
+              },
+              "steering": {
+                "request": 12,
+                "speed": 800
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 588,
+                "speed": 800
+              },
+              "thermal": {
+                "charge": 0,
+                "load": 200
+              },
+              "vcu": {
+                "braking": 0,
+                "limit": 500,
+                "permit": 1,
+                "plugged": 0,
+                "speed": 600,
+                "target": 2500,
+                "valid": 1
+              },
+              "zone_fl": {
+                "switch": 1
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "braking": 0
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "outputs": {
+              "adas": {
+                "limit": 500
+              },
+              "bms": {
+                "permit": 1,
+                "soc": 584
+              },
+              "body": {
+                "lamp": 1
+              },
+              "brake": {
+                "active": 0,
+                "decel": 0
+              },
+              "central": {
+                "ready": 1
+              },
+              "charger": {
+                "charge": 0,
+                "plugged": 0
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 1,
+                "soc": 588,
+                "speed": 800
+              },
+              "diagnostic": {
+                "faults": 0
+              },
+              "gateway": {
+                "health": 1
+              },
+              "infotainment": {
+                "media": 2
+              },
+              "motor": {
+                "load": 200,
+                "speed": 1000
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 0,
+                "media": 2,
+                "soc": 592,
+                "speed": 600
+              },
+              "sensor": {
+                "speed": 800,
+                "valid": 1
+              },
+              "steering": {
+                "angle": 12
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 588,
+                "speed": 800
+              },
+              "thermal": {
+                "temp": 40
+              },
+              "vcu": {
+                "drive": 0,
+                "ready": 1
+              },
+              "zone_fl": {
+                "lamp_request": 1
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "brake_lamp": 0
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "quality": "FUNCTIONAL_MODEL_OUTPUT",
+            "reverse_authority": false,
+            "sequence": 5,
+            "start_ms": 500
+          },
+          {
+            "end_ms": 700,
+            "epoch": 0,
+            "inputs": {
+              "adas": {
+                "obstacle": 0,
+                "valid": 1
+              },
+              "bms": {
+                "charge": 0,
+                "load": 200,
+                "temp": 40
+              },
+              "body": {
+                "lamp_request": 1
+              },
+              "brake": {
+                "pedal": 0
+              },
+              "central": {
+                "faults": 0,
+                "ready": 1
+              },
+              "charger": {
+                "plug": 0,
+                "soc": 584
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 1,
+                "soc": 584,
+                "speed": 1000
+              },
+              "diagnostic": {
+                "health": 1,
+                "permit": 1,
+                "valid": 1
+              },
+              "gateway": {
+                "available": 1
+              },
+              "infotainment": {
+                "ready": 1,
+                "selection": 2
+              },
+              "motor": {
+                "decel": 0,
+                "drive": 0,
+                "plugged": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 1,
+                "media": 2,
+                "soc": 588,
+                "speed": 800
+              },
+              "sensor": {
+                "speed": 1000,
+                "valid": 0
+              },
+              "steering": {
+                "request": 12,
+                "speed": 1000
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 584,
+                "speed": 1000
+              },
+              "thermal": {
+                "charge": 0,
+                "load": 200
+              },
+              "vcu": {
+                "braking": 0,
+                "limit": 500,
+                "permit": 1,
+                "plugged": 0,
+                "speed": 800,
+                "target": 2500,
+                "valid": 1
+              },
+              "zone_fl": {
+                "switch": 1
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "braking": 0
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "outputs": {
+              "adas": {
+                "limit": 4000
+              },
+              "bms": {
+                "permit": 1,
+                "soc": 580
+              },
+              "body": {
+                "lamp": 1
+              },
+              "brake": {
+                "active": 0,
+                "decel": 0
+              },
+              "central": {
+                "ready": 1
+              },
+              "charger": {
+                "charge": 0,
+                "plugged": 0
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 1,
+                "soc": 584,
+                "speed": 1000
+              },
+              "diagnostic": {
+                "faults": 0
+              },
+              "gateway": {
+                "health": 1
+              },
+              "infotainment": {
+                "media": 2
+              },
+              "motor": {
+                "load": 0,
+                "speed": 1000
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 1,
+                "media": 2,
+                "soc": 588,
+                "speed": 800
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 0
+              },
+              "steering": {
+                "angle": 12
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 584,
+                "speed": 1000
+              },
+              "thermal": {
+                "temp": 40
+              },
+              "vcu": {
+                "drive": 0,
+                "ready": 1
+              },
+              "zone_fl": {
+                "lamp_request": 1
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "brake_lamp": 0
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "quality": "FUNCTIONAL_MODEL_OUTPUT",
+            "reverse_authority": false,
+            "sequence": 6,
+            "start_ms": 600
+          },
+          {
+            "end_ms": 800,
+            "epoch": 0,
+            "inputs": {
+              "adas": {
+                "obstacle": 0,
+                "valid": 0
+              },
+              "bms": {
+                "charge": 0,
+                "load": 0,
+                "temp": 40
+              },
+              "body": {
+                "lamp_request": 1
+              },
+              "brake": {
+                "pedal": 0
+              },
+              "central": {
+                "faults": 0,
+                "ready": 1
+              },
+              "charger": {
+                "plug": 0,
+                "soc": 580
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 1,
+                "soc": 580,
+                "speed": 1000
+              },
+              "diagnostic": {
+                "health": 1,
+                "permit": 1,
+                "valid": 0
+              },
+              "gateway": {
+                "available": 1
+              },
+              "infotainment": {
+                "ready": 1,
+                "selection": 2
+              },
+              "motor": {
+                "decel": 0,
+                "drive": 0,
+                "plugged": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 1,
+                "media": 2,
+                "soc": 584,
+                "speed": 1000
+              },
+              "sensor": {
+                "speed": 1000,
+                "valid": 0
+              },
+              "steering": {
+                "request": 12,
+                "speed": 1000
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 580,
+                "speed": 1000
+              },
+              "thermal": {
+                "charge": 0,
+                "load": 0
+              },
+              "vcu": {
+                "braking": 0,
+                "limit": 4000,
+                "permit": 1,
+                "plugged": 0,
+                "speed": 0,
+                "target": 2500,
+                "valid": 0
+              },
+              "zone_fl": {
+                "switch": 1
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "braking": 0
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "outputs": {
+              "adas": {
+                "limit": 0
+              },
+              "bms": {
+                "permit": 1,
+                "soc": 580
+              },
+              "body": {
+                "lamp": 1
+              },
+              "brake": {
+                "active": 0,
+                "decel": 0
+              },
+              "central": {
+                "ready": 1
+              },
+              "charger": {
+                "charge": 0,
+                "plugged": 0
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 1,
+                "soc": 580,
+                "speed": 1000
+              },
+              "diagnostic": {
+                "faults": 1
+              },
+              "gateway": {
+                "health": 1
+              },
+              "infotainment": {
+                "media": 2
+              },
+              "motor": {
+                "load": 0,
+                "speed": 1000
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 1,
+                "media": 2,
+                "soc": 584,
+                "speed": 1000
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 0
+              },
+              "steering": {
+                "angle": 12
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 580,
+                "speed": 1000
+              },
+              "thermal": {
+                "temp": 20
+              },
+              "vcu": {
+                "drive": 0,
+                "ready": 0
+              },
+              "zone_fl": {
+                "lamp_request": 1
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "brake_lamp": 0
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "quality": "FUNCTIONAL_MODEL_OUTPUT",
+            "reverse_authority": false,
+            "sequence": 7,
+            "start_ms": 700
+          },
+          {
+            "end_ms": 900,
+            "epoch": 0,
+            "inputs": {
+              "adas": {
+                "obstacle": 0,
+                "valid": 0
+              },
+              "bms": {
+                "charge": 0,
+                "load": 0,
+                "temp": 20
+              },
+              "body": {
+                "lamp_request": 1
+              },
+              "brake": {
+                "pedal": 0
+              },
+              "central": {
+                "faults": 1,
+                "ready": 0
+              },
+              "charger": {
+                "plug": 0,
+                "soc": 580
+              },
+              "cluster": {
+                "faults": 1,
+                "lamp": 1,
+                "soc": 580,
+                "speed": 1000
+              },
+              "diagnostic": {
+                "health": 1,
+                "permit": 1,
+                "valid": 0
+              },
+              "gateway": {
+                "available": 1
+              },
+              "infotainment": {
+                "ready": 1,
+                "selection": 2
+              },
+              "motor": {
+                "decel": 0,
+                "drive": 0,
+                "plugged": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 1,
+                "media": 2,
+                "soc": 580,
+                "speed": 1000
+              },
+              "sensor": {
+                "speed": 1000,
+                "valid": 0
+              },
+              "steering": {
+                "request": 12,
+                "speed": 1000
+              },
+              "telematics": {
+                "faults": 1,
+                "soc": 580,
+                "speed": 1000
+              },
+              "thermal": {
+                "charge": 0,
+                "load": 0
+              },
+              "vcu": {
+                "braking": 0,
+                "limit": 0,
+                "permit": 1,
+                "plugged": 0,
+                "speed": 0,
+                "target": 2500,
+                "valid": 0
+              },
+              "zone_fl": {
+                "switch": 1
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "braking": 0
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "outputs": {
+              "adas": {
+                "limit": 0
+              },
+              "bms": {
+                "permit": 1,
+                "soc": 580
+              },
+              "body": {
+                "lamp": 1
+              },
+              "brake": {
+                "active": 0,
+                "decel": 0
+              },
+              "central": {
+                "ready": 0
+              },
+              "charger": {
+                "charge": 0,
+                "plugged": 0
+              },
+              "cluster": {
+                "faults": 1,
+                "lamp": 1,
+                "soc": 580,
+                "speed": 1000
+              },
+              "diagnostic": {
+                "faults": 1
+              },
+              "gateway": {
+                "health": 1
+              },
+              "infotainment": {
+                "media": 2
+              },
+              "motor": {
+                "load": 0,
+                "speed": 1000
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 1,
+                "media": 2,
+                "soc": 580,
+                "speed": 1000
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 0
+              },
+              "steering": {
+                "angle": 12
+              },
+              "telematics": {
+                "faults": 1,
+                "soc": 580,
+                "speed": 1000
+              },
+              "thermal": {
+                "temp": 20
+              },
+              "vcu": {
+                "drive": 0,
+                "ready": 0
+              },
+              "zone_fl": {
+                "lamp_request": 1
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "brake_lamp": 0
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "quality": "FUNCTIONAL_MODEL_OUTPUT",
+            "reverse_authority": false,
+            "sequence": 8,
+            "start_ms": 800
+          },
+          {
+            "end_ms": 1000,
+            "epoch": 0,
+            "inputs": {
+              "adas": {
+                "obstacle": 0,
+                "valid": 0
+              },
+              "bms": {
+                "charge": 0,
+                "load": 0,
+                "temp": 20
+              },
+              "body": {
+                "lamp_request": 1
+              },
+              "brake": {
+                "pedal": 0
+              },
+              "central": {
+                "faults": 1,
+                "ready": 0
+              },
+              "charger": {
+                "plug": 0,
+                "soc": 580
+              },
+              "cluster": {
+                "faults": 1,
+                "lamp": 1,
+                "soc": 580,
+                "speed": 1000
+              },
+              "diagnostic": {
+                "health": 1,
+                "permit": 1,
+                "valid": 0
+              },
+              "gateway": {
+                "available": 1
+              },
+              "infotainment": {
+                "ready": 0,
+                "selection": 2
+              },
+              "motor": {
+                "decel": 0,
+                "drive": 0,
+                "plugged": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 1,
+                "lamp": 1,
+                "media": 2,
+                "soc": 580,
+                "speed": 1000
+              },
+              "sensor": {
+                "speed": 1000,
+                "valid": 0
+              },
+              "steering": {
+                "request": 12,
+                "speed": 1000
+              },
+              "telematics": {
+                "faults": 1,
+                "soc": 580,
+                "speed": 1000
+              },
+              "thermal": {
+                "charge": 0,
+                "load": 0
+              },
+              "vcu": {
+                "braking": 0,
+                "limit": 0,
+                "permit": 1,
+                "plugged": 0,
+                "speed": 0,
+                "target": 2500,
+                "valid": 0
+              },
+              "zone_fl": {
+                "switch": 1
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "braking": 0
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "outputs": {
+              "adas": {
+                "limit": 0
+              },
+              "bms": {
+                "permit": 1,
+                "soc": 580
+              },
+              "body": {
+                "lamp": 1
+              },
+              "brake": {
+                "active": 0,
+                "decel": 0
+              },
+              "central": {
+                "ready": 0
+              },
+              "charger": {
+                "charge": 0,
+                "plugged": 0
+              },
+              "cluster": {
+                "faults": 1,
+                "lamp": 1,
+                "soc": 580,
+                "speed": 1000
+              },
+              "diagnostic": {
+                "faults": 1
+              },
+              "gateway": {
+                "health": 1
+              },
+              "infotainment": {
+                "media": 0
+              },
+              "motor": {
+                "load": 0,
+                "speed": 1000
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 1,
+                "lamp": 1,
+                "media": 2,
+                "soc": 580,
+                "speed": 1000
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 0
+              },
+              "steering": {
+                "angle": 12
+              },
+              "telematics": {
+                "faults": 1,
+                "soc": 580,
+                "speed": 1000
+              },
+              "thermal": {
+                "temp": 20
+              },
+              "vcu": {
+                "drive": 0,
+                "ready": 0
+              },
+              "zone_fl": {
+                "lamp_request": 1
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "brake_lamp": 0
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "quality": "FUNCTIONAL_MODEL_OUTPUT",
+            "reverse_authority": false,
+            "sequence": 9,
+            "start_ms": 900
+          },
+          {
+            "end_ms": 1100,
+            "epoch": 0,
+            "inputs": {
+              "adas": {
+                "obstacle": 0,
+                "valid": 0
+              },
+              "bms": {
+                "charge": 0,
+                "load": 0,
+                "temp": 20
+              },
+              "body": {
+                "lamp_request": 1
+              },
+              "brake": {
+                "pedal": 70
+              },
+              "central": {
+                "faults": 1,
+                "ready": 0
+              },
+              "charger": {
+                "plug": 0,
+                "soc": 580
+              },
+              "cluster": {
+                "faults": 1,
+                "lamp": 1,
+                "soc": 580,
+                "speed": 1000
+              },
+              "diagnostic": {
+                "health": 1,
+                "permit": 1,
+                "valid": 0
+              },
+              "gateway": {
+                "available": 1
+              },
+              "infotainment": {
+                "ready": 0,
+                "selection": 2
+              },
+              "motor": {
+                "decel": 0,
+                "drive": 0,
+                "plugged": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 1,
+                "lamp": 1,
+                "media": 0,
+                "soc": 580,
+                "speed": 1000
+              },
+              "sensor": {
+                "speed": 1000,
+                "valid": 1
+              },
+              "steering": {
+                "request": 12,
+                "speed": 1000
+              },
+              "telematics": {
+                "faults": 1,
+                "soc": 580,
+                "speed": 1000
+              },
+              "thermal": {
+                "charge": 0,
+                "load": 0
+              },
+              "vcu": {
+                "braking": 0,
+                "limit": 0,
+                "permit": 1,
+                "plugged": 0,
+                "speed": 0,
+                "target": 2500,
+                "valid": 0
+              },
+              "zone_fl": {
+                "switch": 1
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "braking": 0
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "outputs": {
+              "adas": {
+                "limit": 0
+              },
+              "bms": {
+                "permit": 1,
+                "soc": 580
+              },
+              "body": {
+                "lamp": 1
+              },
+              "brake": {
+                "active": 1,
+                "decel": 280
+              },
+              "central": {
+                "ready": 0
+              },
+              "charger": {
+                "charge": 0,
+                "plugged": 0
+              },
+              "cluster": {
+                "faults": 1,
+                "lamp": 1,
+                "soc": 580,
+                "speed": 1000
+              },
+              "diagnostic": {
+                "faults": 1
+              },
+              "gateway": {
+                "health": 1
+              },
+              "infotainment": {
+                "media": 0
+              },
+              "motor": {
+                "load": 0,
+                "speed": 1000
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 1,
+                "lamp": 1,
+                "media": 0,
+                "soc": 580,
+                "speed": 1000
+              },
+              "sensor": {
+                "speed": 1000,
+                "valid": 1
+              },
+              "steering": {
+                "angle": 12
+              },
+              "telematics": {
+                "faults": 1,
+                "soc": 580,
+                "speed": 1000
+              },
+              "thermal": {
+                "temp": 20
+              },
+              "vcu": {
+                "drive": 0,
+                "ready": 0
+              },
+              "zone_fl": {
+                "lamp_request": 1
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "brake_lamp": 0
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "quality": "FUNCTIONAL_MODEL_OUTPUT",
+            "reverse_authority": false,
+            "sequence": 10,
+            "start_ms": 1000
+          },
+          {
+            "end_ms": 1200,
+            "epoch": 0,
+            "inputs": {
+              "adas": {
+                "obstacle": 0,
+                "valid": 1
+              },
+              "bms": {
+                "charge": 0,
+                "load": 0,
+                "temp": 20
+              },
+              "body": {
+                "lamp_request": 1
+              },
+              "brake": {
+                "pedal": 70
+              },
+              "central": {
+                "faults": 1,
+                "ready": 0
+              },
+              "charger": {
+                "plug": 0,
+                "soc": 580
+              },
+              "cluster": {
+                "faults": 1,
+                "lamp": 1,
+                "soc": 580,
+                "speed": 1000
+              },
+              "diagnostic": {
+                "health": 1,
+                "permit": 1,
+                "valid": 1
+              },
+              "gateway": {
+                "available": 1
+              },
+              "infotainment": {
+                "ready": 0,
+                "selection": 2
+              },
+              "motor": {
+                "decel": 280,
+                "drive": 0,
+                "plugged": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 1,
+                "lamp": 1,
+                "media": 0,
+                "soc": 580,
+                "speed": 1000
+              },
+              "sensor": {
+                "speed": 1000,
+                "valid": 1
+              },
+              "steering": {
+                "request": 12,
+                "speed": 1000
+              },
+              "telematics": {
+                "faults": 1,
+                "soc": 580,
+                "speed": 1000
+              },
+              "thermal": {
+                "charge": 0,
+                "load": 0
+              },
+              "vcu": {
+                "braking": 1,
+                "limit": 0,
+                "permit": 1,
+                "plugged": 0,
+                "speed": 1000,
+                "target": 2500,
+                "valid": 1
+              },
+              "zone_fl": {
+                "switch": 1
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "braking": 1
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "outputs": {
+              "adas": {
+                "limit": 4000
+              },
+              "bms": {
+                "permit": 1,
+                "soc": 580
+              },
+              "body": {
+                "lamp": 1
+              },
+              "brake": {
+                "active": 1,
+                "decel": 280
+              },
+              "central": {
+                "ready": 0
+              },
+              "charger": {
+                "charge": 0,
+                "plugged": 0
+              },
+              "cluster": {
+                "faults": 1,
+                "lamp": 1,
+                "soc": 580,
+                "speed": 1000
+              },
+              "diagnostic": {
+                "faults": 0
+              },
+              "gateway": {
+                "health": 1
+              },
+              "infotainment": {
+                "media": 0
+              },
+              "motor": {
+                "load": 0,
+                "speed": 720
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 1,
+                "lamp": 1,
+                "media": 0,
+                "soc": 580,
+                "speed": 1000
+              },
+              "sensor": {
+                "speed": 1000,
+                "valid": 1
+              },
+              "steering": {
+                "angle": 12
+              },
+              "telematics": {
+                "faults": 1,
+                "soc": 580,
+                "speed": 1000
+              },
+              "thermal": {
+                "temp": 20
+              },
+              "vcu": {
+                "drive": 0,
+                "ready": 1
+              },
+              "zone_fl": {
+                "lamp_request": 1
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "brake_lamp": 1
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "quality": "FUNCTIONAL_MODEL_OUTPUT",
+            "reverse_authority": false,
+            "sequence": 11,
+            "start_ms": 1100
+          },
+          {
+            "end_ms": 1300,
+            "epoch": 0,
+            "inputs": {
+              "adas": {
+                "obstacle": 0,
+                "valid": 1
+              },
+              "bms": {
+                "charge": 0,
+                "load": 0,
+                "temp": 20
+              },
+              "body": {
+                "lamp_request": 1
+              },
+              "brake": {
+                "pedal": 70
+              },
+              "central": {
+                "faults": 0,
+                "ready": 1
+              },
+              "charger": {
+                "plug": 0,
+                "soc": 580
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 1,
+                "soc": 580,
+                "speed": 720
+              },
+              "diagnostic": {
+                "health": 1,
+                "permit": 1,
+                "valid": 1
+              },
+              "gateway": {
+                "available": 0
+              },
+              "infotainment": {
+                "ready": 0,
+                "selection": 2
+              },
+              "motor": {
+                "decel": 280,
+                "drive": 0,
+                "plugged": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 1,
+                "faults": 1,
+                "lamp": 1,
+                "media": 0,
+                "soc": 580,
+                "speed": 1000
+              },
+              "sensor": {
+                "speed": 720,
+                "valid": 1
+              },
+              "steering": {
+                "request": 12,
+                "speed": 720
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 580,
+                "speed": 720
+              },
+              "thermal": {
+                "charge": 0,
+                "load": 0
+              },
+              "vcu": {
+                "braking": 1,
+                "limit": 4000,
+                "permit": 1,
+                "plugged": 0,
+                "speed": 1000,
+                "target": 2500,
+                "valid": 1
+              },
+              "zone_fl": {
+                "switch": 1
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "braking": 1
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "outputs": {
+              "adas": {
+                "limit": 4000
+              },
+              "bms": {
+                "permit": 1,
+                "soc": 580
+              },
+              "body": {
+                "lamp": 1
+              },
+              "brake": {
+                "active": 1,
+                "decel": 280
+              },
+              "central": {
+                "ready": 1
+              },
+              "charger": {
+                "charge": 0,
+                "plugged": 0
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 1,
+                "soc": 580,
+                "speed": 720
+              },
+              "diagnostic": {
+                "faults": 0
+              },
+              "gateway": {
+                "health": 0
+              },
+              "infotainment": {
+                "media": 0
+              },
+              "motor": {
+                "load": 0,
+                "speed": 440
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 1,
+                "faults": 1,
+                "lamp": 1,
+                "media": 0,
+                "soc": 580,
+                "speed": 1000
+              },
+              "sensor": {
+                "speed": 720,
+                "valid": 1
+              },
+              "steering": {
+                "angle": 12
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 580,
+                "speed": 720
+              },
+              "thermal": {
+                "temp": 20
+              },
+              "vcu": {
+                "drive": 0,
+                "ready": 1
+              },
+              "zone_fl": {
+                "lamp_request": 1
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "brake_lamp": 1
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "quality": "FUNCTIONAL_MODEL_OUTPUT",
+            "reverse_authority": false,
+            "sequence": 12,
+            "start_ms": 1200
+          },
+          {
+            "end_ms": 1400,
+            "epoch": 0,
+            "inputs": {
+              "adas": {
+                "obstacle": 0,
+                "valid": 1
+              },
+              "bms": {
+                "charge": 0,
+                "load": 0,
+                "temp": 20
+              },
+              "body": {
+                "lamp_request": 1
+              },
+              "brake": {
+                "pedal": 70
+              },
+              "central": {
+                "faults": 0,
+                "ready": 1
+              },
+              "charger": {
+                "plug": 0,
+                "soc": 580
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 1,
+                "soc": 580,
+                "speed": 440
+              },
+              "diagnostic": {
+                "health": 0,
+                "permit": 1,
+                "valid": 1
+              },
+              "gateway": {
+                "available": 0
+              },
+              "infotainment": {
+                "ready": 1,
+                "selection": 2
+              },
+              "motor": {
+                "decel": 280,
+                "drive": 0,
+                "plugged": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 1,
+                "faults": 0,
+                "lamp": 1,
+                "media": 0,
+                "soc": 580,
+                "speed": 720
+              },
+              "sensor": {
+                "speed": 440,
+                "valid": 1
+              },
+              "steering": {
+                "request": 12,
+                "speed": 440
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 580,
+                "speed": 440
+              },
+              "thermal": {
+                "charge": 0,
+                "load": 0
+              },
+              "vcu": {
+                "braking": 1,
+                "limit": 4000,
+                "permit": 1,
+                "plugged": 0,
+                "speed": 720,
+                "target": 2500,
+                "valid": 1
+              },
+              "zone_fl": {
+                "switch": 1
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "braking": 1
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "outputs": {
+              "adas": {
+                "limit": 4000
+              },
+              "bms": {
+                "permit": 1,
+                "soc": 580
+              },
+              "body": {
+                "lamp": 1
+              },
+              "brake": {
+                "active": 1,
+                "decel": 280
+              },
+              "central": {
+                "ready": 1
+              },
+              "charger": {
+                "charge": 0,
+                "plugged": 0
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 1,
+                "soc": 580,
+                "speed": 440
+              },
+              "diagnostic": {
+                "faults": 1
+              },
+              "gateway": {
+                "health": 0
+              },
+              "infotainment": {
+                "media": 2
+              },
+              "motor": {
+                "load": 0,
+                "speed": 160
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 1,
+                "faults": 0,
+                "lamp": 1,
+                "media": 0,
+                "soc": 580,
+                "speed": 720
+              },
+              "sensor": {
+                "speed": 440,
+                "valid": 1
+              },
+              "steering": {
+                "angle": 12
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 580,
+                "speed": 440
+              },
+              "thermal": {
+                "temp": 20
+              },
+              "vcu": {
+                "drive": 0,
+                "ready": 1
+              },
+              "zone_fl": {
+                "lamp_request": 1
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "brake_lamp": 1
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "quality": "FUNCTIONAL_MODEL_OUTPUT",
+            "reverse_authority": false,
+            "sequence": 13,
+            "start_ms": 1300
+          },
+          {
+            "end_ms": 1500,
+            "epoch": 0,
+            "inputs": {
+              "adas": {
+                "obstacle": 0,
+                "valid": 1
+              },
+              "bms": {
+                "charge": 0,
+                "load": 0,
+                "temp": 20
+              },
+              "body": {
+                "lamp_request": 1
+              },
+              "brake": {
+                "pedal": 0
+              },
+              "central": {
+                "faults": 1,
+                "ready": 1
+              },
+              "charger": {
+                "plug": 0,
+                "soc": 580
+              },
+              "cluster": {
+                "faults": 1,
+                "lamp": 1,
+                "soc": 580,
+                "speed": 160
+              },
+              "diagnostic": {
+                "health": 0,
+                "permit": 1,
+                "valid": 1
+              },
+              "gateway": {
+                "available": 0
+              },
+              "infotainment": {
+                "ready": 1,
+                "selection": 2
+              },
+              "motor": {
+                "decel": 280,
+                "drive": 0,
+                "plugged": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 1,
+                "faults": 0,
+                "lamp": 1,
+                "media": 2,
+                "soc": 580,
+                "speed": 440
+              },
+              "sensor": {
+                "speed": 160,
+                "valid": 1
+              },
+              "steering": {
+                "request": 12,
+                "speed": 160
+              },
+              "telematics": {
+                "faults": 1,
+                "soc": 580,
+                "speed": 160
+              },
+              "thermal": {
+                "charge": 0,
+                "load": 0
+              },
+              "vcu": {
+                "braking": 1,
+                "limit": 4000,
+                "permit": 1,
+                "plugged": 0,
+                "speed": 440,
+                "target": 0,
+                "valid": 1
+              },
+              "zone_fl": {
+                "switch": 1
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "braking": 1
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "outputs": {
+              "adas": {
+                "limit": 4000
+              },
+              "bms": {
+                "permit": 1,
+                "soc": 580
+              },
+              "body": {
+                "lamp": 1
+              },
+              "brake": {
+                "active": 0,
+                "decel": 0
+              },
+              "central": {
+                "ready": 0
+              },
+              "charger": {
+                "charge": 0,
+                "plugged": 0
+              },
+              "cluster": {
+                "faults": 1,
+                "lamp": 1,
+                "soc": 580,
+                "speed": 160
+              },
+              "diagnostic": {
+                "faults": 1
+              },
+              "gateway": {
+                "health": 0
+              },
+              "infotainment": {
+                "media": 2
+              },
+              "motor": {
+                "load": 0,
+                "speed": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 1,
+                "faults": 0,
+                "lamp": 1,
+                "media": 2,
+                "soc": 580,
+                "speed": 440
+              },
+              "sensor": {
+                "speed": 160,
+                "valid": 1
+              },
+              "steering": {
+                "angle": 12
+              },
+              "telematics": {
+                "faults": 1,
+                "soc": 580,
+                "speed": 160
+              },
+              "thermal": {
+                "temp": 20
+              },
+              "vcu": {
+                "drive": 0,
+                "ready": 1
+              },
+              "zone_fl": {
+                "lamp_request": 1
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "brake_lamp": 1
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "quality": "FUNCTIONAL_MODEL_OUTPUT",
+            "reverse_authority": false,
+            "sequence": 14,
+            "start_ms": 1400
+          },
+          {
+            "end_ms": 1600,
+            "epoch": 0,
+            "inputs": {
+              "adas": {
+                "obstacle": 0,
+                "valid": 1
+              },
+              "bms": {
+                "charge": 0,
+                "load": 0,
+                "temp": 20
+              },
+              "body": {
+                "lamp_request": 1
+              },
+              "brake": {
+                "pedal": 0
+              },
+              "central": {
+                "faults": 1,
+                "ready": 1
+              },
+              "charger": {
+                "plug": 0,
+                "soc": 580
+              },
+              "cluster": {
+                "faults": 1,
+                "lamp": 1,
+                "soc": 580,
+                "speed": 0
+              },
+              "diagnostic": {
+                "health": 0,
+                "permit": 1,
+                "valid": 1
+              },
+              "gateway": {
+                "available": 1
+              },
+              "infotainment": {
+                "ready": 0,
+                "selection": 2
+              },
+              "motor": {
+                "decel": 0,
+                "drive": 0,
+                "plugged": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 1,
+                "faults": 1,
+                "lamp": 1,
+                "media": 2,
+                "soc": 580,
+                "speed": 160
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 1
+              },
+              "steering": {
+                "request": 12,
+                "speed": 0
+              },
+              "telematics": {
+                "faults": 1,
+                "soc": 580,
+                "speed": 0
+              },
+              "thermal": {
+                "charge": 0,
+                "load": 0
+              },
+              "vcu": {
+                "braking": 0,
+                "limit": 4000,
+                "permit": 1,
+                "plugged": 0,
+                "speed": 160,
+                "target": 0,
+                "valid": 1
+              },
+              "zone_fl": {
+                "switch": 0
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "braking": 0
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "outputs": {
+              "adas": {
+                "limit": 4000
+              },
+              "bms": {
+                "permit": 1,
+                "soc": 580
+              },
+              "body": {
+                "lamp": 1
+              },
+              "brake": {
+                "active": 0,
+                "decel": 0
+              },
+              "central": {
+                "ready": 0
+              },
+              "charger": {
+                "charge": 0,
+                "plugged": 0
+              },
+              "cluster": {
+                "faults": 1,
+                "lamp": 1,
+                "soc": 580,
+                "speed": 0
+              },
+              "diagnostic": {
+                "faults": 1
+              },
+              "gateway": {
+                "health": 1
+              },
+              "infotainment": {
+                "media": 0
+              },
+              "motor": {
+                "load": 0,
+                "speed": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 1,
+                "faults": 1,
+                "lamp": 1,
+                "media": 2,
+                "soc": 580,
+                "speed": 160
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 1
+              },
+              "steering": {
+                "angle": 12
+              },
+              "telematics": {
+                "faults": 1,
+                "soc": 580,
+                "speed": 0
+              },
+              "thermal": {
+                "temp": 20
+              },
+              "vcu": {
+                "drive": 0,
+                "ready": 1
+              },
+              "zone_fl": {
+                "lamp_request": 0
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "brake_lamp": 0
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "quality": "FUNCTIONAL_MODEL_OUTPUT",
+            "reverse_authority": false,
+            "sequence": 15,
+            "start_ms": 1500
+          },
+          {
+            "end_ms": 1700,
+            "epoch": 0,
+            "inputs": {
+              "adas": {
+                "obstacle": 0,
+                "valid": 1
+              },
+              "bms": {
+                "charge": 0,
+                "load": 0,
+                "temp": 20
+              },
+              "body": {
+                "lamp_request": 0
+              },
+              "brake": {
+                "pedal": 0
+              },
+              "central": {
+                "faults": 1,
+                "ready": 1
+              },
+              "charger": {
+                "plug": 1,
+                "soc": 580
+              },
+              "cluster": {
+                "faults": 1,
+                "lamp": 1,
+                "soc": 580,
+                "speed": 0
+              },
+              "diagnostic": {
+                "health": 1,
+                "permit": 1,
+                "valid": 1
+              },
+              "gateway": {
+                "available": 1
+              },
+              "infotainment": {
+                "ready": 0,
+                "selection": 2
+              },
+              "motor": {
+                "decel": 0,
+                "drive": 0,
+                "plugged": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 1,
+                "lamp": 1,
+                "media": 0,
+                "soc": 580,
+                "speed": 0
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 1
+              },
+              "steering": {
+                "request": 12,
+                "speed": 0
+              },
+              "telematics": {
+                "faults": 1,
+                "soc": 580,
+                "speed": 0
+              },
+              "thermal": {
+                "charge": 0,
+                "load": 0
+              },
+              "vcu": {
+                "braking": 0,
+                "limit": 4000,
+                "permit": 1,
+                "plugged": 0,
+                "speed": 0,
+                "target": 0,
+                "valid": 1
+              },
+              "zone_fl": {
+                "switch": 0
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "braking": 0
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "outputs": {
+              "adas": {
+                "limit": 4000
+              },
+              "bms": {
+                "permit": 1,
+                "soc": 580
+              },
+              "body": {
+                "lamp": 0
+              },
+              "brake": {
+                "active": 0,
+                "decel": 0
+              },
+              "central": {
+                "ready": 0
+              },
+              "charger": {
+                "charge": 10,
+                "plugged": 1
+              },
+              "cluster": {
+                "faults": 1,
+                "lamp": 1,
+                "soc": 580,
+                "speed": 0
+              },
+              "diagnostic": {
+                "faults": 0
+              },
+              "gateway": {
+                "health": 1
+              },
+              "infotainment": {
+                "media": 0
+              },
+              "motor": {
+                "load": 0,
+                "speed": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 1,
+                "lamp": 1,
+                "media": 0,
+                "soc": 580,
+                "speed": 0
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 1
+              },
+              "steering": {
+                "angle": 12
+              },
+              "telematics": {
+                "faults": 1,
+                "soc": 580,
+                "speed": 0
+              },
+              "thermal": {
+                "temp": 20
+              },
+              "vcu": {
+                "drive": 0,
+                "ready": 1
+              },
+              "zone_fl": {
+                "lamp_request": 0
+              },
+              "zone_fr": {
+                "lamp": 1
+              },
+              "zone_rl": {
+                "brake_lamp": 0
+              },
+              "zone_rr": {
+                "lamp": 1
+              }
+            },
+            "quality": "FUNCTIONAL_MODEL_OUTPUT",
+            "reverse_authority": false,
+            "sequence": 16,
+            "start_ms": 1600
+          },
+          {
+            "end_ms": 1800,
+            "epoch": 0,
+            "inputs": {
+              "adas": {
+                "obstacle": 0,
+                "valid": 1
+              },
+              "bms": {
+                "charge": 10,
+                "load": 0,
+                "temp": 20
+              },
+              "body": {
+                "lamp_request": 0
+              },
+              "brake": {
+                "pedal": 0
+              },
+              "central": {
+                "faults": 0,
+                "ready": 1
+              },
+              "charger": {
+                "plug": 1,
+                "soc": 580
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 1,
+                "soc": 580,
+                "speed": 0
+              },
+              "diagnostic": {
+                "health": 1,
+                "permit": 1,
+                "valid": 1
+              },
+              "gateway": {
+                "available": 1
+              },
+              "infotainment": {
+                "ready": 0,
+                "selection": 2
+              },
+              "motor": {
+                "decel": 0,
+                "drive": 0,
+                "plugged": 1
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 1,
+                "lamp": 1,
+                "media": 0,
+                "soc": 580,
+                "speed": 0
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 1
+              },
+              "steering": {
+                "request": 12,
+                "speed": 0
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 580,
+                "speed": 0
+              },
+              "thermal": {
+                "charge": 10,
+                "load": 0
+              },
+              "vcu": {
+                "braking": 0,
+                "limit": 4000,
+                "permit": 1,
+                "plugged": 1,
+                "speed": 0,
+                "target": 0,
+                "valid": 1
+              },
+              "zone_fl": {
+                "switch": 0
+              },
+              "zone_fr": {
+                "lamp": 0
+              },
+              "zone_rl": {
+                "braking": 0
+              },
+              "zone_rr": {
+                "lamp": 0
+              }
+            },
+            "outputs": {
+              "adas": {
+                "limit": 4000
+              },
+              "bms": {
+                "permit": 1,
+                "soc": 590
+              },
+              "body": {
+                "lamp": 0
+              },
+              "brake": {
+                "active": 0,
+                "decel": 0
+              },
+              "central": {
+                "ready": 1
+              },
+              "charger": {
+                "charge": 10,
+                "plugged": 1
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 1,
+                "soc": 580,
+                "speed": 0
+              },
+              "diagnostic": {
+                "faults": 0
+              },
+              "gateway": {
+                "health": 1
+              },
+              "infotainment": {
+                "media": 0
+              },
+              "motor": {
+                "load": 0,
+                "speed": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 1,
+                "lamp": 1,
+                "media": 0,
+                "soc": 580,
+                "speed": 0
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 1
+              },
+              "steering": {
+                "angle": 12
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 580,
+                "speed": 0
+              },
+              "thermal": {
+                "temp": 30
+              },
+              "vcu": {
+                "drive": 0,
+                "ready": 0
+              },
+              "zone_fl": {
+                "lamp_request": 0
+              },
+              "zone_fr": {
+                "lamp": 0
+              },
+              "zone_rl": {
+                "brake_lamp": 0
+              },
+              "zone_rr": {
+                "lamp": 0
+              }
+            },
+            "quality": "FUNCTIONAL_MODEL_OUTPUT",
+            "reverse_authority": false,
+            "sequence": 17,
+            "start_ms": 1700
+          },
+          {
+            "end_ms": 1900,
+            "epoch": 0,
+            "inputs": {
+              "adas": {
+                "obstacle": 0,
+                "valid": 1
+              },
+              "bms": {
+                "charge": 10,
+                "load": 0,
+                "temp": 30
+              },
+              "body": {
+                "lamp_request": 0
+              },
+              "brake": {
+                "pedal": 0
+              },
+              "central": {
+                "faults": 0,
+                "ready": 0
+              },
+              "charger": {
+                "plug": 1,
+                "soc": 590
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 0,
+                "soc": 590,
+                "speed": 0
+              },
+              "diagnostic": {
+                "health": 1,
+                "permit": 1,
+                "valid": 1
+              },
+              "gateway": {
+                "available": 1
+              },
+              "infotainment": {
+                "ready": 1,
+                "selection": 2
+              },
+              "motor": {
+                "decel": 0,
+                "drive": 0,
+                "plugged": 1
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 1,
+                "media": 0,
+                "soc": 580,
+                "speed": 0
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 1
+              },
+              "steering": {
+                "request": 12,
+                "speed": 0
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 590,
+                "speed": 0
+              },
+              "thermal": {
+                "charge": 10,
+                "load": 0
+              },
+              "vcu": {
+                "braking": 0,
+                "limit": 4000,
+                "permit": 1,
+                "plugged": 1,
+                "speed": 0,
+                "target": 0,
+                "valid": 1
+              },
+              "zone_fl": {
+                "switch": 0
+              },
+              "zone_fr": {
+                "lamp": 0
+              },
+              "zone_rl": {
+                "braking": 0
+              },
+              "zone_rr": {
+                "lamp": 0
+              }
+            },
+            "outputs": {
+              "adas": {
+                "limit": 4000
+              },
+              "bms": {
+                "permit": 1,
+                "soc": 600
+              },
+              "body": {
+                "lamp": 0
+              },
+              "brake": {
+                "active": 0,
+                "decel": 0
+              },
+              "central": {
+                "ready": 0
+              },
+              "charger": {
+                "charge": 10,
+                "plugged": 1
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 0,
+                "soc": 590,
+                "speed": 0
+              },
+              "diagnostic": {
+                "faults": 0
+              },
+              "gateway": {
+                "health": 1
+              },
+              "infotainment": {
+                "media": 2
+              },
+              "motor": {
+                "load": 0,
+                "speed": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 1,
+                "media": 0,
+                "soc": 580,
+                "speed": 0
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 1
+              },
+              "steering": {
+                "angle": 12
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 590,
+                "speed": 0
+              },
+              "thermal": {
+                "temp": 30
+              },
+              "vcu": {
+                "drive": 0,
+                "ready": 0
+              },
+              "zone_fl": {
+                "lamp_request": 0
+              },
+              "zone_fr": {
+                "lamp": 0
+              },
+              "zone_rl": {
+                "brake_lamp": 0
+              },
+              "zone_rr": {
+                "lamp": 0
+              }
+            },
+            "quality": "FUNCTIONAL_MODEL_OUTPUT",
+            "reverse_authority": false,
+            "sequence": 18,
+            "start_ms": 1800
+          },
+          {
+            "end_ms": 2000,
+            "epoch": 0,
+            "inputs": {
+              "adas": {
+                "obstacle": 0,
+                "valid": 1
+              },
+              "bms": {
+                "charge": 10,
+                "load": 0,
+                "temp": 30
+              },
+              "body": {
+                "lamp_request": 0
+              },
+              "brake": {
+                "pedal": 0
+              },
+              "central": {
+                "faults": 0,
+                "ready": 0
+              },
+              "charger": {
+                "plug": 1,
+                "soc": 600
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 0,
+                "soc": 600,
+                "speed": 0
+              },
+              "diagnostic": {
+                "health": 1,
+                "permit": 1,
+                "valid": 1
+              },
+              "gateway": {
+                "available": 1
+              },
+              "infotainment": {
+                "ready": 0,
+                "selection": 2
+              },
+              "motor": {
+                "decel": 0,
+                "drive": 0,
+                "plugged": 1
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 0,
+                "media": 2,
+                "soc": 590,
+                "speed": 0
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 1
+              },
+              "steering": {
+                "request": 12,
+                "speed": 0
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 600,
+                "speed": 0
+              },
+              "thermal": {
+                "charge": 10,
+                "load": 0
+              },
+              "vcu": {
+                "braking": 0,
+                "limit": 4000,
+                "permit": 1,
+                "plugged": 1,
+                "speed": 0,
+                "target": 0,
+                "valid": 1
+              },
+              "zone_fl": {
+                "switch": 0
+              },
+              "zone_fr": {
+                "lamp": 0
+              },
+              "zone_rl": {
+                "braking": 0
+              },
+              "zone_rr": {
+                "lamp": 0
+              }
+            },
+            "outputs": {
+              "adas": {
+                "limit": 4000
+              },
+              "bms": {
+                "permit": 1,
+                "soc": 610
+              },
+              "body": {
+                "lamp": 0
+              },
+              "brake": {
+                "active": 0,
+                "decel": 0
+              },
+              "central": {
+                "ready": 0
+              },
+              "charger": {
+                "charge": 10,
+                "plugged": 1
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 0,
+                "soc": 600,
+                "speed": 0
+              },
+              "diagnostic": {
+                "faults": 0
+              },
+              "gateway": {
+                "health": 1
+              },
+              "infotainment": {
+                "media": 0
+              },
+              "motor": {
+                "load": 0,
+                "speed": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 0,
+                "media": 2,
+                "soc": 590,
+                "speed": 0
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 1
+              },
+              "steering": {
+                "angle": 12
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 600,
+                "speed": 0
+              },
+              "thermal": {
+                "temp": 30
+              },
+              "vcu": {
+                "drive": 0,
+                "ready": 0
+              },
+              "zone_fl": {
+                "lamp_request": 0
+              },
+              "zone_fr": {
+                "lamp": 0
+              },
+              "zone_rl": {
+                "brake_lamp": 0
+              },
+              "zone_rr": {
+                "lamp": 0
+              }
+            },
+            "quality": "FUNCTIONAL_MODEL_OUTPUT",
+            "reverse_authority": false,
+            "sequence": 19,
+            "start_ms": 1900
+          },
+          {
+            "end_ms": 2100,
+            "epoch": 0,
+            "inputs": {
+              "adas": {
+                "obstacle": 0,
+                "valid": 1
+              },
+              "bms": {
+                "charge": 10,
+                "load": 0,
+                "temp": 30
+              },
+              "body": {
+                "lamp_request": 0
+              },
+              "brake": {
+                "pedal": 0
+              },
+              "central": {
+                "faults": 0,
+                "ready": 0
+              },
+              "charger": {
+                "plug": 1,
+                "soc": 610
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 0,
+                "soc": 610,
+                "speed": 0
+              },
+              "diagnostic": {
+                "health": 1,
+                "permit": 1,
+                "valid": 1
+              },
+              "gateway": {
+                "available": 1
+              },
+              "infotainment": {
+                "ready": 0,
+                "selection": 2
+              },
+              "motor": {
+                "decel": 0,
+                "drive": 0,
+                "plugged": 1
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 0,
+                "media": 0,
+                "soc": 600,
+                "speed": 0
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 1
+              },
+              "steering": {
+                "request": 12,
+                "speed": 0
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 610,
+                "speed": 0
+              },
+              "thermal": {
+                "charge": 10,
+                "load": 0
+              },
+              "vcu": {
+                "braking": 0,
+                "limit": 4000,
+                "permit": 1,
+                "plugged": 1,
+                "speed": 0,
+                "target": 0,
+                "valid": 1
+              },
+              "zone_fl": {
+                "switch": 0
+              },
+              "zone_fr": {
+                "lamp": 0
+              },
+              "zone_rl": {
+                "braking": 0
+              },
+              "zone_rr": {
+                "lamp": 0
+              }
+            },
+            "outputs": {
+              "adas": {
+                "limit": 4000
+              },
+              "bms": {
+                "permit": 1,
+                "soc": 620
+              },
+              "body": {
+                "lamp": 0
+              },
+              "brake": {
+                "active": 0,
+                "decel": 0
+              },
+              "central": {
+                "ready": 0
+              },
+              "charger": {
+                "charge": 10,
+                "plugged": 1
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 0,
+                "soc": 610,
+                "speed": 0
+              },
+              "diagnostic": {
+                "faults": 0
+              },
+              "gateway": {
+                "health": 1
+              },
+              "infotainment": {
+                "media": 0
+              },
+              "motor": {
+                "load": 0,
+                "speed": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 0,
+                "media": 0,
+                "soc": 600,
+                "speed": 0
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 1
+              },
+              "steering": {
+                "angle": 12
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 610,
+                "speed": 0
+              },
+              "thermal": {
+                "temp": 30
+              },
+              "vcu": {
+                "drive": 0,
+                "ready": 0
+              },
+              "zone_fl": {
+                "lamp_request": 0
+              },
+              "zone_fr": {
+                "lamp": 0
+              },
+              "zone_rl": {
+                "brake_lamp": 0
+              },
+              "zone_rr": {
+                "lamp": 0
+              }
+            },
+            "quality": "FUNCTIONAL_MODEL_OUTPUT",
+            "reverse_authority": false,
+            "sequence": 20,
+            "start_ms": 2000
+          },
+          {
+            "end_ms": 2200,
+            "epoch": 0,
+            "inputs": {
+              "adas": {
+                "obstacle": 0,
+                "valid": 1
+              },
+              "bms": {
+                "charge": 10,
+                "load": 0,
+                "temp": 30
+              },
+              "body": {
+                "lamp_request": 0
+              },
+              "brake": {
+                "pedal": 0
+              },
+              "central": {
+                "faults": 0,
+                "ready": 0
+              },
+              "charger": {
+                "plug": 1,
+                "soc": 620
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 0,
+                "soc": 620,
+                "speed": 0
+              },
+              "diagnostic": {
+                "health": 1,
+                "permit": 1,
+                "valid": 1
+              },
+              "gateway": {
+                "available": 1
+              },
+              "infotainment": {
+                "ready": 0,
+                "selection": 2
+              },
+              "motor": {
+                "decel": 0,
+                "drive": 0,
+                "plugged": 1
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 0,
+                "media": 0,
+                "soc": 610,
+                "speed": 0
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 1
+              },
+              "steering": {
+                "request": 12,
+                "speed": 0
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 620,
+                "speed": 0
+              },
+              "thermal": {
+                "charge": 10,
+                "load": 0
+              },
+              "vcu": {
+                "braking": 0,
+                "limit": 4000,
+                "permit": 1,
+                "plugged": 1,
+                "speed": 0,
+                "target": 0,
+                "valid": 1
+              },
+              "zone_fl": {
+                "switch": 0
+              },
+              "zone_fr": {
+                "lamp": 0
+              },
+              "zone_rl": {
+                "braking": 0
+              },
+              "zone_rr": {
+                "lamp": 0
+              }
+            },
+            "outputs": {
+              "adas": {
+                "limit": 4000
+              },
+              "bms": {
+                "permit": 1,
+                "soc": 630
+              },
+              "body": {
+                "lamp": 0
+              },
+              "brake": {
+                "active": 0,
+                "decel": 0
+              },
+              "central": {
+                "ready": 0
+              },
+              "charger": {
+                "charge": 10,
+                "plugged": 1
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 0,
+                "soc": 620,
+                "speed": 0
+              },
+              "diagnostic": {
+                "faults": 0
+              },
+              "gateway": {
+                "health": 1
+              },
+              "infotainment": {
+                "media": 0
+              },
+              "motor": {
+                "load": 0,
+                "speed": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 0,
+                "media": 0,
+                "soc": 610,
+                "speed": 0
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 1
+              },
+              "steering": {
+                "angle": 12
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 620,
+                "speed": 0
+              },
+              "thermal": {
+                "temp": 30
+              },
+              "vcu": {
+                "drive": 0,
+                "ready": 0
+              },
+              "zone_fl": {
+                "lamp_request": 0
+              },
+              "zone_fr": {
+                "lamp": 0
+              },
+              "zone_rl": {
+                "brake_lamp": 0
+              },
+              "zone_rr": {
+                "lamp": 0
+              }
+            },
+            "quality": "FUNCTIONAL_MODEL_OUTPUT",
+            "reverse_authority": false,
+            "sequence": 21,
+            "start_ms": 2100
+          },
+          {
+            "end_ms": 2300,
+            "epoch": 0,
+            "inputs": {
+              "adas": {
+                "obstacle": 0,
+                "valid": 1
+              },
+              "bms": {
+                "charge": 10,
+                "load": 0,
+                "temp": 30
+              },
+              "body": {
+                "lamp_request": 0
+              },
+              "brake": {
+                "pedal": 0
+              },
+              "central": {
+                "faults": 0,
+                "ready": 0
+              },
+              "charger": {
+                "plug": 1,
+                "soc": 630
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 0,
+                "soc": 630,
+                "speed": 0
+              },
+              "diagnostic": {
+                "health": 1,
+                "permit": 1,
+                "valid": 1
+              },
+              "gateway": {
+                "available": 1
+              },
+              "infotainment": {
+                "ready": 0,
+                "selection": 2
+              },
+              "motor": {
+                "decel": 0,
+                "drive": 0,
+                "plugged": 1
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 0,
+                "media": 0,
+                "soc": 620,
+                "speed": 0
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 1
+              },
+              "steering": {
+                "request": 12,
+                "speed": 0
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 630,
+                "speed": 0
+              },
+              "thermal": {
+                "charge": 10,
+                "load": 0
+              },
+              "vcu": {
+                "braking": 0,
+                "limit": 4000,
+                "permit": 1,
+                "plugged": 1,
+                "speed": 0,
+                "target": 0,
+                "valid": 1
+              },
+              "zone_fl": {
+                "switch": 0
+              },
+              "zone_fr": {
+                "lamp": 0
+              },
+              "zone_rl": {
+                "braking": 0
+              },
+              "zone_rr": {
+                "lamp": 0
+              }
+            },
+            "outputs": {
+              "adas": {
+                "limit": 4000
+              },
+              "bms": {
+                "permit": 1,
+                "soc": 640
+              },
+              "body": {
+                "lamp": 0
+              },
+              "brake": {
+                "active": 0,
+                "decel": 0
+              },
+              "central": {
+                "ready": 0
+              },
+              "charger": {
+                "charge": 10,
+                "plugged": 1
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 0,
+                "soc": 630,
+                "speed": 0
+              },
+              "diagnostic": {
+                "faults": 0
+              },
+              "gateway": {
+                "health": 1
+              },
+              "infotainment": {
+                "media": 0
+              },
+              "motor": {
+                "load": 0,
+                "speed": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 0,
+                "media": 0,
+                "soc": 620,
+                "speed": 0
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 1
+              },
+              "steering": {
+                "angle": 12
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 630,
+                "speed": 0
+              },
+              "thermal": {
+                "temp": 30
+              },
+              "vcu": {
+                "drive": 0,
+                "ready": 0
+              },
+              "zone_fl": {
+                "lamp_request": 0
+              },
+              "zone_fr": {
+                "lamp": 0
+              },
+              "zone_rl": {
+                "brake_lamp": 0
+              },
+              "zone_rr": {
+                "lamp": 0
+              }
+            },
+            "quality": "FUNCTIONAL_MODEL_OUTPUT",
+            "reverse_authority": false,
+            "sequence": 22,
+            "start_ms": 2200
+          },
+          {
+            "end_ms": 2400,
+            "epoch": 0,
+            "inputs": {
+              "adas": {
+                "obstacle": 0,
+                "valid": 1
+              },
+              "bms": {
+                "charge": 10,
+                "load": 0,
+                "temp": 30
+              },
+              "body": {
+                "lamp_request": 0
+              },
+              "brake": {
+                "pedal": 0
+              },
+              "central": {
+                "faults": 0,
+                "ready": 0
+              },
+              "charger": {
+                "plug": 1,
+                "soc": 640
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 0,
+                "soc": 640,
+                "speed": 0
+              },
+              "diagnostic": {
+                "health": 1,
+                "permit": 1,
+                "valid": 1
+              },
+              "gateway": {
+                "available": 1
+              },
+              "infotainment": {
+                "ready": 0,
+                "selection": 2
+              },
+              "motor": {
+                "decel": 0,
+                "drive": 0,
+                "plugged": 1
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 0,
+                "media": 0,
+                "soc": 630,
+                "speed": 0
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 1
+              },
+              "steering": {
+                "request": 12,
+                "speed": 0
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 640,
+                "speed": 0
+              },
+              "thermal": {
+                "charge": 10,
+                "load": 0
+              },
+              "vcu": {
+                "braking": 0,
+                "limit": 4000,
+                "permit": 1,
+                "plugged": 1,
+                "speed": 0,
+                "target": 0,
+                "valid": 1
+              },
+              "zone_fl": {
+                "switch": 0
+              },
+              "zone_fr": {
+                "lamp": 0
+              },
+              "zone_rl": {
+                "braking": 0
+              },
+              "zone_rr": {
+                "lamp": 0
+              }
+            },
+            "outputs": {
+              "adas": {
+                "limit": 4000
+              },
+              "bms": {
+                "permit": 1,
+                "soc": 650
+              },
+              "body": {
+                "lamp": 0
+              },
+              "brake": {
+                "active": 0,
+                "decel": 0
+              },
+              "central": {
+                "ready": 0
+              },
+              "charger": {
+                "charge": 10,
+                "plugged": 1
+              },
+              "cluster": {
+                "faults": 0,
+                "lamp": 0,
+                "soc": 640,
+                "speed": 0
+              },
+              "diagnostic": {
+                "faults": 0
+              },
+              "gateway": {
+                "health": 1
+              },
+              "infotainment": {
+                "media": 0
+              },
+              "motor": {
+                "load": 0,
+                "speed": 0
+              },
+              "observer": {
+                "angle": 12,
+                "brake_lamp": 0,
+                "faults": 0,
+                "lamp": 0,
+                "media": 0,
+                "soc": 630,
+                "speed": 0
+              },
+              "sensor": {
+                "speed": 0,
+                "valid": 1
+              },
+              "steering": {
+                "angle": 12
+              },
+              "telematics": {
+                "faults": 0,
+                "soc": 640,
+                "speed": 0
+              },
+              "thermal": {
+                "temp": 30
+              },
+              "vcu": {
+                "drive": 0,
+                "ready": 0
+              },
+              "zone_fl": {
+                "lamp_request": 0
+              },
+              "zone_fr": {
+                "lamp": 0
+              },
+              "zone_rl": {
+                "brake_lamp": 0
+              },
+              "zone_rr": {
+                "lamp": 0
+              }
+            },
+            "quality": "FUNCTIONAL_MODEL_OUTPUT",
+            "reverse_authority": false,
+            "sequence": 23,
+            "start_ms": 2300
+          }
+        ],
+        "graph_sha256": "6b7b361f1e72e81d404338ef067de9c46881c95396cc45fae297d8b44b0151c2",
+        "routing": "PRIOR_OUTPUT",
+        "schema": "zarc.cosim-graph-run/1",
+        "scope": "FUNCTIONAL_GRAPH"
+      },
+      "record_sha256": "44ffafb56274cdebe80fd0e0784956f47dcd9a4e1d97c69fb77d8d7e320bec29"
+    },
+    "native_execution": "NOT RUN",
+    "participant_identity": "CALLER_PROVISIONED_FUNCTIONAL_MODELS",
+    "physical_correlation": "NOT RUN",
+    "reverse_authority": false,
+    "route_bindings": [
+      {
+        "connection": [
+          "motor",
+          "speed",
+          "sensor",
+          "speed"
+        ],
+        "route": "motor-to-sensor"
+      },
+      {
+        "connection": [
+          "motor",
+          "speed",
+          "steering",
+          "speed"
+        ],
+        "route": "motor-to-steering"
+      },
+      {
+        "connection": [
+          "sensor",
+          "valid",
+          "adas",
+          "valid"
+        ],
+        "route": "sensor-to-adas"
+      },
+      {
+        "connection": [
+          "sensor",
+          "valid",
+          "vcu",
+          "valid"
+        ],
+        "route": "sensor-to-vcu"
+      },
+      {
+        "connection": [
+          "sensor",
+          "speed",
+          "vcu",
+          "speed"
+        ],
+        "route": "sensor-to-vcu"
+      },
+      {
+        "connection": [
+          "adas",
+          "limit",
+          "vcu",
+          "limit"
+        ],
+        "route": "adas-to-vcu"
+      },
+      {
+        "connection": [
+          "brake",
+          "active",
+          "vcu",
+          "braking"
+        ],
+        "route": "brake-to-vcu"
+      },
+      {
+        "connection": [
+          "bms",
+          "permit",
+          "vcu",
+          "permit"
+        ],
+        "route": "bms-to-vcu"
+      },
+      {
+        "connection": [
+          "charger",
+          "plugged",
+          "vcu",
+          "plugged"
+        ],
+        "route": "charger-to-vcu"
+      },
+      {
+        "connection": [
+          "vcu",
+          "drive",
+          "motor",
+          "drive"
+        ],
+        "route": "vcu-to-motor"
+      },
+      {
+        "connection": [
+          "brake",
+          "decel",
+          "motor",
+          "decel"
+        ],
+        "route": "brake-to-motor"
+      },
+      {
+        "connection": [
+          "charger",
+          "plugged",
+          "motor",
+          "plugged"
+        ],
+        "route": "charger-to-motor"
+      },
+      {
+        "connection": [
+          "motor",
+          "load",
+          "bms",
+          "load"
+        ],
+        "route": "motor-to-bms"
+      },
+      {
+        "connection": [
+          "charger",
+          "charge",
+          "bms",
+          "charge"
+        ],
+        "route": "charger-to-bms"
+      },
+      {
+        "connection": [
+          "thermal",
+          "temp",
+          "bms",
+          "temp"
+        ],
+        "route": "thermal-to-bms"
+      },
+      {
+        "connection": [
+          "bms",
+          "soc",
+          "charger",
+          "soc"
+        ],
+        "route": "bms-to-charger"
+      },
+      {
+        "connection": [
+          "motor",
+          "load",
+          "thermal",
+          "load"
+        ],
+        "route": "motor-to-thermal"
+      },
+      {
+        "connection": [
+          "charger",
+          "charge",
+          "thermal",
+          "charge"
+        ],
+        "route": "charger-to-thermal"
+      },
+      {
+        "connection": [
+          "zone_fl",
+          "lamp_request",
+          "body",
+          "lamp_request"
+        ],
+        "route": "zone_fl-to-body"
+      },
+      {
+        "connection": [
+          "body",
+          "lamp",
+          "zone_fr",
+          "lamp"
+        ],
+        "route": "body-to-zone_fr"
+      },
+      {
+        "connection": [
+          "body",
+          "lamp",
+          "zone_rr",
+          "lamp"
+        ],
+        "route": "body-to-zone_rr"
+      },
+      {
+        "connection": [
+          "brake",
+          "active",
+          "zone_rl",
+          "braking"
+        ],
+        "route": "brake-to-zone_rl"
+      },
+      {
+        "connection": [
+          "sensor",
+          "valid",
+          "diagnostic",
+          "valid"
+        ],
+        "route": "sensor-to-diagnostic"
+      },
+      {
+        "connection": [
+          "bms",
+          "permit",
+          "diagnostic",
+          "permit"
+        ],
+        "route": "bms-to-diagnostic"
+      },
+      {
+        "connection": [
+          "gateway",
+          "health",
+          "diagnostic",
+          "health"
+        ],
+        "route": "gateway-to-diagnostic"
+      },
+      {
+        "connection": [
+          "vcu",
+          "ready",
+          "central",
+          "ready"
+        ],
+        "route": "vcu-to-central"
+      },
+      {
+        "connection": [
+          "diagnostic",
+          "faults",
+          "central",
+          "faults"
+        ],
+        "route": "diagnostic-to-central"
+      },
+      {
+        "connection": [
+          "central",
+          "ready",
+          "infotainment",
+          "ready"
+        ],
+        "route": "central-to-infotainment"
+      },
+      {
+        "connection": [
+          "motor",
+          "speed",
+          "cluster",
+          "speed"
+        ],
+        "route": "motor-to-cluster"
+      },
+      {
+        "connection": [
+          "bms",
+          "soc",
+          "cluster",
+          "soc"
+        ],
+        "route": "bms-to-cluster"
+      },
+      {
+        "connection": [
+          "diagnostic",
+          "faults",
+          "cluster",
+          "faults"
+        ],
+        "route": "diagnostic-to-cluster"
+      },
+      {
+        "connection": [
+          "motor",
+          "speed",
+          "telematics",
+          "speed"
+        ],
+        "route": "motor-to-telematics"
+      },
+      {
+        "connection": [
+          "bms",
+          "soc",
+          "telematics",
+          "soc"
+        ],
+        "route": "bms-to-telematics"
+      },
+      {
+        "connection": [
+          "diagnostic",
+          "faults",
+          "telematics",
+          "faults"
+        ],
+        "route": "diagnostic-to-telematics"
+      },
+      {
+        "connection": [
+          "zone_fr",
+          "lamp",
+          "cluster",
+          "lamp"
+        ],
+        "route": "zone_fr-to-cluster"
+      },
+      {
+        "connection": [
+          "cluster",
+          "lamp",
+          "observer",
+          "lamp"
+        ],
+        "route": "cluster-to-observer"
+      },
+      {
+        "connection": [
+          "cluster",
+          "speed",
+          "observer",
+          "speed"
+        ],
+        "route": "cluster-to-observer"
+      },
+      {
+        "connection": [
+          "telematics",
+          "soc",
+          "observer",
+          "soc"
+        ],
+        "route": "telematics-to-observer"
+      },
+      {
+        "connection": [
+          "telematics",
+          "faults",
+          "observer",
+          "faults"
+        ],
+        "route": "telematics-to-observer"
+      },
+      {
+        "connection": [
+          "zone_rl",
+          "brake_lamp",
+          "observer",
+          "brake_lamp"
+        ],
+        "route": "zone_rl-to-observer"
+      },
+      {
+        "connection": [
+          "steering",
+          "angle",
+          "observer",
+          "angle"
+        ],
+        "route": "steering-to-observer"
+      },
+      {
+        "connection": [
+          "infotainment",
+          "media",
+          "observer",
+          "media"
+        ],
+        "route": "infotainment-to-observer"
+      }
+    ],
+    "schema": "zarc.reference-graph-run/1",
+    "wire_execution": "NOT RUN"
+  },
+  "record_sha256": "5d9dba1c30b1c3969e96904c1ada6d1ebc8284594e2fab5f80526412798c417e"
+}
+--- stderr ---
+

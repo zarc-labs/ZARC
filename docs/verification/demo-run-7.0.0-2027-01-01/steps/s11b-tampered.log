@@ -1,0 +1,6 @@
+$ /tmp/zarc-700/venv/bin/python -m engineering exchange verify-archive --archive /run/media/sharp/white/projects/zarc/ZARC/docs/verification/demo-run-7.0.0-2027-01-01/artifacts/h0-archive.bin --archive-sha256 0000000000000000000000000000000000000000000000000000000000000000 --manifest-sha256 357d0675e3525a6184fad9e34ac38bac8577e282ce008f69391ea272d1bb1112
+--- exit 2 ---
+--- stdout ---
+--- stderr ---
+error: archive digest or size mismatch
+

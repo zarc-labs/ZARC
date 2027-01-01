@@ -1,0 +1,157 @@
+$ /tmp/zarc-700-lane-c/venv/bin/zarc list > artifacts/console-list.txt
+--- exit 0 ---
+--- stdout ---
+Usage: python -m engineering architecture COMMAND [ARGS]
+  check-detailed-design-trace
+  export-zonal-deployment
+  gen-architecture-traceability
+  layering
+  package-layering
+  runtime-include-direction
+  runtime-includes
+  trace
+  verify
+  verify-allocation-review
+  verify-architecture
+  verify-clause-review
+  verify-component-delegation
+  verify-delegation
+  zonal-deployment-record
+Usage: python -m engineering dependencies COMMAND [ARGS]
+  audit
+  check-campaign-pins
+  check-python-advisories
+  dependency-review
+  export-native-workspace-sbom
+  export-python-sbom
+  lock-python-report
+  report-native-dependency-cycles
+  report-python-dependency-cycles
+  report-python-import-usage
+  run-commonapi-qualification
+Usage: python -m engineering evidence COMMAND [ARGS]
+  ci-artifact-manifest
+  collect
+  collect-vhl-evidence
+  configuration-snapshot
+  execution-benchmark-report
+  execution-evidence
+  execution-ledger
+  gap-analysis
+  generate-build-manifest
+  master-rtm
+  native-evidence
+  quality-measurements
+  verdict-surface
+  verify-binary-identity
+  wp14-register-binding
+Usage: python -m engineering governance COMMAND [ARGS]
+  approval-vocabulary
+  baseline-approval
+  bootstrap-master-task-register
+  governance-review
+  project-work-plan
+  reconcile-master-task-register
+  review-register
+  technology-change-review
+  update-master-task-register
+  wp-closure
+Usage: python -m engineering oaif COMMAND [ARGS]
+  authority
+  automotive-stack
+  contract
+  native-admit
+  oaif6-can-binding
+  oaif6-candidate
+  oaif6-corpus-census
+  oaif6-data-projection
+Usage: python -m engineering pipeline COMMAND [ARGS]
+  assess-implementation
+  generate-implementation-register
+  generate-independent-review-pack
+  merge-assessment-batches
+  reconcile-assessment-identities
+  reconcile-assessment-pins
+  reconcile-completion
+  reconcile-h0
+  record-unit-execution
+  review-context-findings
+  source-discovery-inventory
+  verify-assessment-pins
+  verify-freeze-readiness
+Usage: python -m engineering publication COMMAND [ARGS]
+  build
+  build-requirements-site
+  check-terminology
+  verify
+  verify-deployed
+  verify-deployed-site
+  verify-experience-browser
+  verify-publications
+  verify-review-inventory
+  verify-site
+Usage: python -m engineering quality COMMAND [ARGS]
+  check-tooling-surface
+  measure-coverage
+  prerequisite-doctor
+  raise-message-census
+  skip-budget
+  verify
+Usage: python -m engineering requirements COMMAND [ARGS]
+  assess-stakeholder-needs
+  check-need-review
+  gen-allocation-rules
+  generate-validation-plan
+  requirement-volatility
+  stakeholder-evidence-register
+  verify
+Usage: python -m engineering simulation COMMAND [ARGS]
+  genesis-capture
+  genesis-deployment
+  genesis-diagnostics
+  genesis-scenario
+  genesis-virtual-replacement
+  run
+  simulation-evidence-claims
+  trace-vhl-verification
+  validate-vhl-inventory
+  verify-model-scope
+  verify-vhal-release
+  vhl-completion-dashboard
+  vhl-orchestrator
+Usage: python -m engineering studio COMMAND [ARGS]
+  exchange-recipient-verifier
+  install
+  install-studio
+  studio-portable
+Usage: python -m engineering verification COMMAND [ARGS]
+  aggregate-verification
+  automation-surface-pins
+  check-ctest-scope
+  check-oaif-consumer-review
+  check-oaif-governed-history
+  check-oaif-numeric
+  check-release-evidence
+  check-verification-commit-pins
+  compare-release-artifacts
+  declaration-conformance-fixtures
+  duplication-review
+  generate-test-command-map
+  header-status-surface
+  licensing-inventory
+  migration-references
+  oaif-vendor
+  oaif200-reference-sweep
+  oaif200-token-census
+  oaif6-vendor
+  repository-inventory
+  requirements-quality
+  source-quality
+  test-category-gate
+  verify-release-identity
+  verify-requirement-review
+  verify-source-syntax
+  verify-workflow-actions
+  virtual-lab-campaign-verdict
+--- stderr ---
+

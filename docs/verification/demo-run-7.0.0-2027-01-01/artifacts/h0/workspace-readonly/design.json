@@ -1,0 +1,33 @@
+{
+  "schema": "zarc.design/1.0.0",
+  "designs": [
+    {
+      "design_id": "DES-CHARGE-001",
+      "requirement_ids": ["REQ-CHARGE-001"],
+      "component_id": "CMP-002",
+      "interface_ids": ["INT-002"],
+      "description": "Bounded charging-current limit allocated to the typed contract runtime."
+    },
+    {
+      "design_id": "DES-THERM-001",
+      "requirement_ids": ["REQ-THERM-001"],
+      "component_id": "CMP-002",
+      "interface_ids": ["INT-002"],
+      "description": "Efficiency observation contract used by the thermal model."
+    },
+    {
+      "design_id": "DES-COMMS-001",
+      "requirement_ids": ["REQ-COMMS-001"],
+      "component_id": "CMP-010",
+      "interface_ids": ["INT-025"],
+      "description": "CAN FD binding for the controller status frame."
+    },
+    {
+      "design_id": "DES-DIAG-001",
+      "requirement_ids": ["REQ-DIAG-001"],
+      "component_id": "CMP-018",
+      "interface_ids": ["INT-014"],
+      "description": "Diagnostic service exposure for the declared configuration."
+    }
+  ]
+}

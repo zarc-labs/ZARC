@@ -1,0 +1,8 @@
+$ /tmp/zarc-700-lane-c/venv/bin/python -m pip install --no-index --no-deps /tmp/zarc-700-lane-c/dist/zarc_engineering-7.0.0-py3-none-any.whl
+--- exit 0 ---
+--- stdout ---
+Processing /tmp/zarc-700-lane-c/dist/zarc_engineering-7.0.0-py3-none-any.whl
+Installing collected packages: zarc-engineering
+Successfully installed zarc-engineering-7.0.0
+--- stderr ---
+

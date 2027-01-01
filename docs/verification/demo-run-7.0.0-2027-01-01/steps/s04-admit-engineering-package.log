@@ -1,0 +1,6 @@
+$ /tmp/zarc-700/venv/bin/python -m engineering oaif native-admit artifacts/engineering-package > artifacts/admit-engineering-package.json
+--- exit 0 ---
+--- stdout ---
+{"commit": "1afe750752a7501aa4808703b4e66c90703f5c52", "outcome": "ADMIT", "release": "7.0.0", "scope": "document admission only; no product acceptance", "sourceSha256": "37f60b6d55d7e53506bb56795d9058073492e8d018903ca6739c2224d8878042"}
+--- stderr ---
+

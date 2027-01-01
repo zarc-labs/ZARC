@@ -1,0 +1,6 @@
+$ /tmp/zarc-700/venv/bin/python -m engineering.simulation.genesis_reference_scenario --source-commit deadbeef --summary
+--- exit 2 ---
+--- stdout ---
+--- stderr ---
+Genesis reference scenario refused: a 40-hex source commit is required for traceable evidence
+

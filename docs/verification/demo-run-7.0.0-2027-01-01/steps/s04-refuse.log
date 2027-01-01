@@ -1,0 +1,6 @@
+$ /tmp/zarc-700/venv/bin/python -m engineering oaif native-admit /run/media/sharp/white/projects/zarc/ZARC/docs/verification/demo-run-7.0.0-2027-01-01/artifacts/invalid-declaration.json
+--- exit 1 ---
+--- stdout ---
+{"commit": "1afe750752a7501aa4808703b4e66c90703f5c52", "outcome": "PARSE_REFUSE", "release": "7.0.0", "scope": "document admission only; no product acceptance", "sourceSha256": "6f8820728ebf506eece59b6bd58d6e98dab75690ac5af1012689ff5374c1b652"}
+--- stderr ---
+

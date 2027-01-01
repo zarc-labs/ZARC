@@ -1,0 +1,14 @@
+$ /tmp/zarc-700/venv/bin/python -m engineering exchange package --out artifacts/h0-package --created 2027-01-01T00:00:00Z > artifacts/package-export.json
+--- exit 0 ---
+--- stdout ---
+{
+  "artifact_count": 23,
+  "claims": "PASS",
+  "findings": [],
+  "integrity": "PASS",
+  "output": "/run/media/sharp/white/projects/zarc/ZARC/docs/verification/demo-run-7.0.0-2027-01-01/artifacts/h0-package",
+  "package_id": "PKG-H0-62BFAB199E82",
+  "verdict": "PASS"
+}
+--- stderr ---
+

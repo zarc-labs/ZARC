@@ -1,0 +1,25 @@
+{
+  "schema": "zarc.permissions/1.0.0",
+  "default_visibility": "deny",
+  "roles": [
+    {
+      "role": "internal-review",
+      "allowed_sensitivities": ["public", "contract", "restricted"]
+    },
+    {
+      "role": "supplier-export",
+      "allowed_sensitivities": ["public", "contract"]
+    }
+  ],
+  "field_classification": [
+    {
+      "subject_id": "ITM-VCU-001",
+      "attribute": "supplier_cost",
+      "sensitivity": "restricted"
+    }
+  ],
+  "audit": {
+    "reason_codes": ["SENSITIVITY_NOT_PERMITTED"],
+    "record_visibility": "internal-audit"
+  }
+}

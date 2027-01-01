@@ -1,0 +1,196 @@
+$ /tmp/zarc-700/venv/bin/python -m engineering exchange trace > artifacts/traceability.json
+--- exit 0 ---
+--- stdout ---
+{
+  "acceptance_state": "NOT RUN",
+  "closure": "BLOCKED",
+  "conformance": {
+    "claims_evidence": false,
+    "declaration_id": "CD-H0-0001",
+    "declared_profiles": [
+      "H0",
+      "P-INTEROP"
+    ],
+    "level": "C0",
+    "requirement_set": "requirements"
+  },
+  "counts": {
+    "designs": 4,
+    "evidence": 3,
+    "needs": 4,
+    "requirements": 4,
+    "traceable": 2,
+    "unresolved": 2,
+    "verifications": 4
+  },
+  "integrity_findings": [],
+  "orphans": {
+    "designs": [],
+    "evidence": [],
+    "verifications": []
+  },
+  "requirements": [
+    {
+      "blockers": [],
+      "design_ids": [
+        "DES-CHARGE-001"
+      ],
+      "evidence_ids": [
+        "EVD-CHARGE-001"
+      ],
+      "evidence_states": [
+        "PASS"
+      ],
+      "links_complete": true,
+      "need_ids": [
+        "NEED-RANGE-001"
+      ],
+      "profile": "P-INTEROP",
+      "requirement_id": "REQ-CHARGE-001",
+      "status": "TRACEABLE",
+      "verification_ids": [
+        "VER-CHARGE-001"
+      ]
+    },
+    {
+      "blockers": [],
+      "design_ids": [
+        "DES-THERM-001"
+      ],
+      "evidence_ids": [
+        "EVD-THERM-001"
+      ],
+      "evidence_states": [
+        "PASS"
+      ],
+      "links_complete": true,
+      "need_ids": [
+        "NEED-SAFE-001"
+      ],
+      "profile": "P-INTEROP",
+      "requirement_id": "REQ-THERM-001",
+      "status": "TRACEABLE",
+      "verification_ids": [
+        "VER-THERM-001"
+      ]
+    },
+    {
+      "blockers": [
+        "APPLICABILITY_UNKNOWN:VER-COMMS-001",
+        "EVIDENCE_NOT_PASS:EVD-COMMS-001"
+      ],
+      "design_ids": [
+        "DES-COMMS-001"
+      ],
+      "evidence_ids": [
+        "EVD-COMMS-001"
+      ],
+      "evidence_states": [
+        "PARTIAL"
+      ],
+      "links_complete": true,
+      "need_ids": [
+        "NEED-COMMS-001"
+      ],
+      "profile": "P-INTEROP",
+      "requirement_id": "REQ-COMMS-001",
+      "status": "UNRESOLVED",
+      "verification_ids": [
+        "VER-COMMS-001"
+      ]
+    },
+    {
+      "blockers": [
+        "EVIDENCE_MISSING:VER-DIAG-001"
+      ],
+      "design_ids": [
+        "DES-DIAG-001"
+      ],
+      "evidence_ids": [],
+      "evidence_states": [
+        "MISSING"
+      ],
+      "links_complete": true,
+      "need_ids": [
+        "NEED-DIAG-001"
+      ],
+      "profile": "P-INTEROP",
+      "requirement_id": "REQ-DIAG-001",
+      "status": "UNRESOLVED",
+      "verification_ids": [
+        "VER-DIAG-001"
+      ]
+    }
+  ],
+  "validation": {
+    "checks": [
+      {
+        "check": "configuration_identity",
+        "detail": "CFG-H0-001",
+        "status": "PASS"
+      },
+      {
+        "check": "source_authorities",
+        "detail": "2 declared",
+        "status": "PASS"
+      },
+      {
+        "check": "inventory_identity",
+        "detail": "",
+        "status": "PASS"
+      },
+      {
+        "check": "conflict_detection",
+        "detail": "",
+        "status": "PASS"
+      },
+      {
+        "check": "accountable_provenance",
+        "detail": "14 resolved fact origins",
+        "status": "PASS"
+      },
+      {
+        "check": "need_requirement_links",
+        "detail": "4 needs",
+        "status": "PASS"
+      },
+      {
+        "check": "design_verification_links",
+        "detail": "",
+        "status": "PASS"
+      },
+      {
+        "check": "evidence_records",
+        "detail": "3 records",
+        "status": "PASS"
+      },
+      {
+        "check": "reciprocal_trace_integrity",
+        "detail": "0 structural findings",
+        "status": "PASS"
+      },
+      {
+        "check": "conformance_declaration",
+        "detail": "",
+        "status": "PASS"
+      },
+      {
+        "check": "change_declaration",
+        "detail": "1 observed change(s)",
+        "status": "PASS"
+      },
+      {
+        "check": "permission_rules",
+        "detail": "",
+        "status": "PASS"
+      }
+    ],
+    "error_count": 0,
+    "errors": [],
+    "verdict": "PASS",
+    "warning_count": 0,
+    "warnings": []
+  }
+}
+--- stderr ---
+

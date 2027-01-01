@@ -1,0 +1,1283 @@
+{
+  "acceptance": "NOT RUN",
+  "axes": {
+    "frontend_display_state": "NOT RENDERED",
+    "operations": "SIMULATED",
+    "provider_health": "NOT RUN",
+    "terminal_result": "COMPLETED"
+  },
+  "evaluation": {
+    "checks": [
+      {
+        "expected": "fan duty stays zero below the declared threshold and rises monotonically, clamped at the declared maximum, at and above it",
+        "id": "CHK-SUB-THERMAL",
+        "observed": {
+          "fan_at_final_tick": 10000,
+          "monotone_above_threshold": true,
+          "peak_fan": 10000,
+          "peak_temperature": 30000,
+          "threshold": 26000,
+          "zero_below_threshold": true
+        },
+        "pass": true,
+        "subsystem": "thermal",
+        "verdict": "PASS"
+      },
+      {
+        "expected": "the cabin door state reaches both rear zone lamps exactly one logical tick later at an identical duty on both sides",
+        "id": "CHK-SUB-LIGHTING",
+        "observed": {
+          "both_lamps_identical": true,
+          "door_open_ticks": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "final_lamp_duties": [
+            0,
+            0
+          ],
+          "lamp_ticks": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "peak_lamp_duty": 6000
+        },
+        "pass": true,
+        "subsystem": "lighting",
+        "verdict": "PASS"
+      },
+      {
+        "expected": "front-left brake feedback equals the central demand exactly one tick earlier at every tick after the first",
+        "id": "CHK-SUB-BRAKING",
+        "observed": {
+          "lag_verified_ticks": 11,
+          "peak_demand": 48000,
+          "ticks_compared": 11
+        },
+        "pass": true,
+        "subsystem": "braking",
+        "verdict": "PASS"
+      },
+      {
+        "expected": "the central health mask reaches every declared node by the final tick",
+        "id": "CHK-SUB-HEALTH",
+        "observed": {
+          "declared_nodes": 6,
+          "expected_mask": 63,
+          "final_mask": 63
+        },
+        "pass": true,
+        "subsystem": "health",
+        "verdict": "PASS"
+      },
+      {
+        "expected": "every exercised member is declared, discovered, authorized, not revoked and provider-matched, and none carries a physical actuation path",
+        "id": "CHK-DECL-BOUND",
+        "observed": {
+          "declared": 14,
+          "exercised": 14,
+          "with_physical_actuation_path": 0,
+          "with_projection_mapping": 6
+        },
+        "pass": true,
+        "subsystem": "oaif-declarations",
+        "verdict": "PASS"
+      }
+    ],
+    "passed": 5,
+    "total": 5,
+    "verdict": "REFERENCE_MODEL_PASS",
+    "verdict_meaning": "the software model reproduced the declared behaviour; this is claim class modeled, not an executed product result"
+  },
+  "evidence_digest": "sha256:20f8dc2be27d6176e81cd2604096ce344f4019b777ffaafb5b00d3f0a308b0e9",
+  "final_observation": {
+    "acceptance": "NOT RUN",
+    "clock": "LOGICAL_TICK",
+    "configuration": {
+      "cabin": {
+        "id": "cabin",
+        "isa": "arm",
+        "memory_bytes": 524288,
+        "peripherals": {
+          "door": "gpio",
+          "fan": "pwm",
+          "temperature": "adc"
+        }
+      },
+      "central": {
+        "id": "central",
+        "isa": "arm",
+        "memory_bytes": 1073741824,
+        "peripherals": {
+          "brake_demand": "dac",
+          "diagnostics": "timer",
+          "health_mask": "timer",
+          "speed": "adc"
+        }
+      },
+      "front-left": {
+        "id": "front-left",
+        "isa": "arm",
+        "memory_bytes": 524288,
+        "peripherals": {
+          "brake_feedback": "adc",
+          "distance": "adc",
+          "lamp": "pwm"
+        }
+      },
+      "front-right": {
+        "id": "front-right",
+        "isa": "arm",
+        "memory_bytes": 524288,
+        "peripherals": {
+          "distance": "adc",
+          "lamp": "pwm"
+        }
+      },
+      "rear-left": {
+        "id": "rear-left",
+        "isa": "riscv",
+        "memory_bytes": 524288,
+        "peripherals": {
+          "lamp": "pwm",
+          "wheel_speed": "adc"
+        }
+      },
+      "rear-right": {
+        "id": "rear-right",
+        "isa": "riscv",
+        "memory_bytes": 524288,
+        "peripherals": {
+          "lamp": "pwm",
+          "wheel_speed": "adc"
+        }
+      }
+    },
+    "mode": "FUNCTIONAL_MODEL",
+    "native_execution": "NOT RUN",
+    "pending": 0,
+    "state": "STOPPED",
+    "tick": 12,
+    "values": {
+      "cabin": {
+        "door": 0,
+        "fan": 10000,
+        "temperature": 28000
+      },
+      "central": {
+        "brake_demand": 24000,
+        "diagnostics": 0,
+        "health_mask": 63,
+        "speed": 1500
+      },
+      "front-left": {
+        "brake_feedback": 36000,
+        "distance": 12000,
+        "lamp": 0
+      },
+      "front-right": {
+        "distance": 16000,
+        "lamp": 0
+      },
+      "rear-left": {
+        "lamp": 0,
+        "wheel_speed": 1200
+      },
+      "rear-right": {
+        "lamp": 0,
+        "wheel_speed": 1180
+      }
+    }
+  },
+  "history": [
+    {
+      "inputs": {
+        "cabin/door": 0,
+        "cabin/temperature": 22000,
+        "central/speed": 0,
+        "front-left/distance": 18000,
+        "front-right/distance": 19000,
+        "rear-left/wheel_speed": 0,
+        "rear-right/wheel_speed": 0
+      },
+      "logical_time_ms": 100,
+      "ports": {
+        "cabin/door": 0,
+        "cabin/fan": 0,
+        "cabin/temperature": 22000,
+        "central/brake_demand": 0,
+        "central/diagnostics": 0,
+        "central/health_mask": 0,
+        "central/speed": 0,
+        "front-left/brake_feedback": 0,
+        "front-left/distance": 18000,
+        "front-left/lamp": 0,
+        "front-right/distance": 19000,
+        "front-right/lamp": 0,
+        "rear-left/lamp": 0,
+        "rear-left/wheel_speed": 0,
+        "rear-right/lamp": 0,
+        "rear-right/wheel_speed": 0
+      },
+      "tick": 1
+    },
+    {
+      "inputs": {
+        "cabin/door": 0,
+        "cabin/temperature": 23000,
+        "central/speed": 1000,
+        "front-left/distance": 17000,
+        "front-right/distance": 18500,
+        "rear-left/wheel_speed": 800,
+        "rear-right/wheel_speed": 780
+      },
+      "logical_time_ms": 200,
+      "ports": {
+        "cabin/door": 0,
+        "cabin/fan": 0,
+        "cabin/temperature": 23000,
+        "central/brake_demand": 0,
+        "central/diagnostics": 0,
+        "central/health_mask": 63,
+        "central/speed": 1000,
+        "front-left/brake_feedback": 0,
+        "front-left/distance": 17000,
+        "front-left/lamp": 0,
+        "front-right/distance": 18500,
+        "front-right/lamp": 0,
+        "rear-left/lamp": 0,
+        "rear-left/wheel_speed": 800,
+        "rear-right/lamp": 0,
+        "rear-right/wheel_speed": 780
+      },
+      "tick": 2
+    },
+    {
+      "inputs": {
+        "cabin/door": 0,
+        "cabin/temperature": 24000,
+        "central/speed": 2500,
+        "front-left/distance": 16000,
+        "front-right/distance": 18000,
+        "rear-left/wheel_speed": 2000,
+        "rear-right/wheel_speed": 1980
+      },
+      "logical_time_ms": 300,
+      "ports": {
+        "cabin/door": 0,
+        "cabin/fan": 0,
+        "cabin/temperature": 24000,
+        "central/brake_demand": 6000,
+        "central/diagnostics": 0,
+        "central/health_mask": 63,
+        "central/speed": 2500,
+        "front-left/brake_feedback": 0,
+        "front-left/distance": 16000,
+        "front-left/lamp": 0,
+        "front-right/distance": 18000,
+        "front-right/lamp": 0,
+        "rear-left/lamp": 0,
+        "rear-left/wheel_speed": 2000,
+        "rear-right/lamp": 0,
+        "rear-right/wheel_speed": 1980
+      },
+      "tick": 3
+    },
+    {
+      "inputs": {
+        "cabin/door": 1,
+        "cabin/temperature": 25000,
+        "central/speed": 4000,
+        "front-left/distance": 15000,
+        "front-right/distance": 17500,
+        "rear-left/wheel_speed": 3200,
+        "rear-right/wheel_speed": 3180
+      },
+      "logical_time_ms": 400,
+      "ports": {
+        "cabin/door": 1,
+        "cabin/fan": 0,
+        "cabin/temperature": 25000,
+        "central/brake_demand": 15000,
+        "central/diagnostics": 0,
+        "central/health_mask": 63,
+        "central/speed": 4000,
+        "front-left/brake_feedback": 6000,
+        "front-left/distance": 15000,
+        "front-left/lamp": 0,
+        "front-right/distance": 17500,
+        "front-right/lamp": 0,
+        "rear-left/lamp": 0,
+        "rear-left/wheel_speed": 3200,
+        "rear-right/lamp": 0,
+        "rear-right/wheel_speed": 3180
+      },
+      "tick": 4
+    },
+    {
+      "inputs": {
+        "cabin/door": 1,
+        "cabin/temperature": 26000,
+        "central/speed": 5500,
+        "front-left/distance": 14000,
+        "front-right/distance": 17000,
+        "rear-left/wheel_speed": 4400,
+        "rear-right/wheel_speed": 4380
+      },
+      "logical_time_ms": 500,
+      "ports": {
+        "cabin/door": 1,
+        "cabin/fan": 0,
+        "cabin/temperature": 26000,
+        "central/brake_demand": 24000,
+        "central/diagnostics": 0,
+        "central/health_mask": 63,
+        "central/speed": 5500,
+        "front-left/brake_feedback": 15000,
+        "front-left/distance": 14000,
+        "front-left/lamp": 0,
+        "front-right/distance": 17000,
+        "front-right/lamp": 0,
+        "rear-left/lamp": 6000,
+        "rear-left/wheel_speed": 4400,
+        "rear-right/lamp": 6000,
+        "rear-right/wheel_speed": 4380
+      },
+      "tick": 5
+    },
+    {
+      "inputs": {
+        "cabin/door": 1,
+        "cabin/temperature": 27000,
+        "central/speed": 7000,
+        "front-left/distance": 13000,
+        "front-right/distance": 16500,
+        "rear-left/wheel_speed": 5600,
+        "rear-right/wheel_speed": 5580
+      },
+      "logical_time_ms": 600,
+      "ports": {
+        "cabin/door": 1,
+        "cabin/fan": 0,
+        "cabin/temperature": 27000,
+        "central/brake_demand": 33000,
+        "central/diagnostics": 0,
+        "central/health_mask": 63,
+        "central/speed": 7000,
+        "front-left/brake_feedback": 24000,
+        "front-left/distance": 13000,
+        "front-left/lamp": 0,
+        "front-right/distance": 16500,
+        "front-right/lamp": 0,
+        "rear-left/lamp": 6000,
+        "rear-left/wheel_speed": 5600,
+        "rear-right/lamp": 6000,
+        "rear-right/wheel_speed": 5580
+      },
+      "tick": 6
+    },
+    {
+      "inputs": {
+        "cabin/door": 1,
+        "cabin/temperature": 28000,
+        "central/speed": 8000,
+        "front-left/distance": 12000,
+        "front-right/distance": 16000,
+        "rear-left/wheel_speed": 6400,
+        "rear-right/wheel_speed": 6380
+      },
+      "logical_time_ms": 700,
+      "ports": {
+        "cabin/door": 1,
+        "cabin/fan": 4000,
+        "cabin/temperature": 28000,
+        "central/brake_demand": 42000,
+        "central/diagnostics": 0,
+        "central/health_mask": 63,
+        "central/speed": 8000,
+        "front-left/brake_feedback": 33000,
+        "front-left/distance": 12000,
+        "front-left/lamp": 0,
+        "front-right/distance": 16000,
+        "front-right/lamp": 0,
+        "rear-left/lamp": 6000,
+        "rear-left/wheel_speed": 6400,
+        "rear-right/lamp": 6000,
+        "rear-right/wheel_speed": 6380
+      },
+      "tick": 7
+    },
+    {
+      "inputs": {
+        "cabin/door": 0,
+        "cabin/temperature": 29000,
+        "central/speed": 8000,
+        "front-left/distance": 12000,
+        "front-right/distance": 16000,
+        "rear-left/wheel_speed": 6400,
+        "rear-right/wheel_speed": 6380
+      },
+      "logical_time_ms": 800,
+      "ports": {
+        "cabin/door": 0,
+        "cabin/fan": 8000,
+        "cabin/temperature": 29000,
+        "central/brake_demand": 48000,
+        "central/diagnostics": 0,
+        "central/health_mask": 63,
+        "central/speed": 8000,
+        "front-left/brake_feedback": 42000,
+        "front-left/distance": 12000,
+        "front-left/lamp": 0,
+        "front-right/distance": 16000,
+        "front-right/lamp": 0,
+        "rear-left/lamp": 6000,
+        "rear-left/wheel_speed": 6400,
+        "rear-right/lamp": 6000,
+        "rear-right/wheel_speed": 6380
+      },
+      "tick": 8
+    },
+    {
+      "inputs": {
+        "cabin/door": 0,
+        "cabin/temperature": 30000,
+        "central/speed": 7500,
+        "front-left/distance": 12000,
+        "front-right/distance": 16000,
+        "rear-left/wheel_speed": 6000,
+        "rear-right/wheel_speed": 5980
+      },
+      "logical_time_ms": 900,
+      "ports": {
+        "cabin/door": 0,
+        "cabin/fan": 10000,
+        "cabin/temperature": 30000,
+        "central/brake_demand": 48000,
+        "central/diagnostics": 0,
+        "central/health_mask": 63,
+        "central/speed": 7500,
+        "front-left/brake_feedback": 48000,
+        "front-left/distance": 12000,
+        "front-left/lamp": 0,
+        "front-right/distance": 16000,
+        "front-right/lamp": 0,
+        "rear-left/lamp": 0,
+        "rear-left/wheel_speed": 6000,
+        "rear-right/lamp": 0,
+        "rear-right/wheel_speed": 5980
+      },
+      "tick": 9
+    },
+    {
+      "inputs": {
+        "cabin/door": 0,
+        "cabin/temperature": 30000,
+        "central/speed": 6000,
+        "front-left/distance": 12000,
+        "front-right/distance": 16000,
+        "rear-left/wheel_speed": 4800,
+        "rear-right/wheel_speed": 4780
+      },
+      "logical_time_ms": 1000,
+      "ports": {
+        "cabin/door": 0,
+        "cabin/fan": 10000,
+        "cabin/temperature": 30000,
+        "central/brake_demand": 45000,
+        "central/diagnostics": 0,
+        "central/health_mask": 63,
+        "central/speed": 6000,
+        "front-left/brake_feedback": 48000,
+        "front-left/distance": 12000,
+        "front-left/lamp": 0,
+        "front-right/distance": 16000,
+        "front-right/lamp": 0,
+        "rear-left/lamp": 0,
+        "rear-left/wheel_speed": 4800,
+        "rear-right/lamp": 0,
+        "rear-right/wheel_speed": 4780
+      },
+      "tick": 10
+    },
+    {
+      "inputs": {
+        "cabin/door": 0,
+        "cabin/temperature": 29000,
+        "central/speed": 4000,
+        "front-left/distance": 12000,
+        "front-right/distance": 16000,
+        "rear-left/wheel_speed": 3200,
+        "rear-right/wheel_speed": 3180
+      },
+      "logical_time_ms": 1100,
+      "ports": {
+        "cabin/door": 0,
+        "cabin/fan": 10000,
+        "cabin/temperature": 29000,
+        "central/brake_demand": 36000,
+        "central/diagnostics": 0,
+        "central/health_mask": 63,
+        "central/speed": 4000,
+        "front-left/brake_feedback": 45000,
+        "front-left/distance": 12000,
+        "front-left/lamp": 0,
+        "front-right/distance": 16000,
+        "front-right/lamp": 0,
+        "rear-left/lamp": 0,
+        "rear-left/wheel_speed": 3200,
+        "rear-right/lamp": 0,
+        "rear-right/wheel_speed": 3180
+      },
+      "tick": 11
+    },
+    {
+      "inputs": {
+        "cabin/door": 0,
+        "cabin/temperature": 28000,
+        "central/speed": 1500,
+        "front-left/distance": 12000,
+        "front-right/distance": 16000,
+        "rear-left/wheel_speed": 1200,
+        "rear-right/wheel_speed": 1180
+      },
+      "logical_time_ms": 1200,
+      "ports": {
+        "cabin/door": 0,
+        "cabin/fan": 10000,
+        "cabin/temperature": 28000,
+        "central/brake_demand": 24000,
+        "central/diagnostics": 0,
+        "central/health_mask": 63,
+        "central/speed": 1500,
+        "front-left/brake_feedback": 36000,
+        "front-left/distance": 12000,
+        "front-left/lamp": 0,
+        "front-right/distance": 16000,
+        "front-right/lamp": 0,
+        "rear-left/lamp": 0,
+        "rear-left/wheel_speed": 1200,
+        "rear-right/lamp": 0,
+        "rear-right/wheel_speed": 1180
+      },
+      "tick": 12
+    }
+  ],
+  "identity": {
+    "contract_blob_pinned": "83e8a3d5bf16ad705ac4ff8dd81f36a819704eb9",
+    "contract_bytes_pinned": 25288,
+    "contract_document_digest": "sha256:fb85bfa38c8f057d6b95a34e4d83c5c5fce51e6b0a73412a3dd1698e45f298b6",
+    "contract_identity_check": "load_contract asserted byte count, format oaif/6.0.0 and blob",
+    "contract_path": "edition6/genesis-zonal.json",
+    "declared_interface_members": 3,
+    "declared_nodes": [
+      "central",
+      "front-left",
+      "front-right",
+      "rear-left",
+      "rear-right",
+      "cabin"
+    ],
+    "isa_selection": {
+      "contract_field": "platform (label only)",
+      "lab_field": "isa (selected by ZARC)",
+      "mapping": {
+        "cabin": "arm",
+        "central": "arm",
+        "front-left": "arm",
+        "front-right": "arm",
+        "rear-left": "riscv",
+        "rear-right": "riscv"
+      }
+    },
+    "studio_commit": "b60e3241dac3231c570d2de249052ef7a1b79b6f",
+    "studio_snapshot_digest": "sha256:fbf0d78a643a3382a650c4f4c33fb09426619da5597e476f0722e762aec94dcf"
+  },
+  "interface_declarations": [
+    {
+      "access": "read",
+      "kind": "property",
+      "meaning": "simulation-only-brake-feedback-permille",
+      "member": "brakeFeedback",
+      "physical_actuation_path": false,
+      "port": "brake_feedback",
+      "projections": [],
+      "provider": "front-left",
+      "required": [
+        "read"
+      ],
+      "supported": [
+        "read"
+      ],
+      "type": "uint16",
+      "unit": "1",
+      "wire": {
+        "alignment": 2,
+        "maxBytes": 2,
+        "order": "little"
+      }
+    },
+    {
+      "access": "read",
+      "kind": "property",
+      "meaning": "simulation-only-brake-request-permille",
+      "member": "brakeRequest",
+      "physical_actuation_path": false,
+      "port": "brake_demand",
+      "projections": [],
+      "provider": "central",
+      "required": [
+        "read"
+      ],
+      "supported": [
+        "read"
+      ],
+      "type": "uint16",
+      "unit": "1",
+      "wire": {
+        "alignment": 2,
+        "maxBytes": 2,
+        "order": "little"
+      }
+    },
+    {
+      "access": "read",
+      "kind": "property",
+      "meaning": "cabin-fan-level",
+      "member": "cabinFan",
+      "physical_actuation_path": false,
+      "port": "fan",
+      "projections": [],
+      "provider": "cabin",
+      "required": [
+        "read"
+      ],
+      "supported": [
+        "read"
+      ],
+      "type": "uint8",
+      "unit": "1",
+      "wire": {
+        "alignment": 1,
+        "maxBytes": 1,
+        "order": "little"
+      }
+    },
+    {
+      "access": "read",
+      "kind": "property",
+      "meaning": "cabin-air-temperature",
+      "member": "cabinTemperature",
+      "physical_actuation_path": false,
+      "port": "temperature",
+      "projections": [],
+      "provider": "cabin",
+      "required": [
+        "read"
+      ],
+      "supported": [
+        "read"
+      ],
+      "type": "float32",
+      "unit": "Cel",
+      "wire": {
+        "alignment": 4,
+        "maxBytes": 4,
+        "order": "little"
+      }
+    },
+    {
+      "access": "read",
+      "kind": "property",
+      "meaning": "cabin-door-open",
+      "member": "doorOpen",
+      "physical_actuation_path": false,
+      "port": "door",
+      "projections": [],
+      "provider": "cabin",
+      "required": [
+        "read"
+      ],
+      "supported": [
+        "read"
+      ],
+      "type": "bool",
+      "unit": "1",
+      "wire": {
+        "alignment": 1,
+        "maxBytes": 1,
+        "order": "little"
+      }
+    },
+    {
+      "access": "read",
+      "kind": "property",
+      "meaning": "front-left-obstacle-distance",
+      "member": "frontLeftDistance",
+      "physical_actuation_path": false,
+      "port": "distance",
+      "projections": [
+        {
+          "datatype": "uint16",
+          "edition": "ISO 11898-1:2015",
+          "selector": "291:0:16",
+          "target": "CAN FD",
+          "unit": "mm"
+        }
+      ],
+      "provider": "front-left",
+      "required": [
+        "read"
+      ],
+      "supported": [
+        "read"
+      ],
+      "type": "uint16",
+      "unit": "mm",
+      "wire": {
+        "alignment": 2,
+        "maxBytes": 2,
+        "order": "little"
+      }
+    },
+    {
+      "access": "read",
+      "kind": "property",
+      "meaning": "front-right-obstacle-distance",
+      "member": "frontRightDistance",
+      "physical_actuation_path": false,
+      "port": "distance",
+      "projections": [
+        {
+          "datatype": "uint16",
+          "edition": "ISO 11898-1:2015",
+          "selector": "292:0:16",
+          "target": "CAN FD",
+          "unit": "mm"
+        }
+      ],
+      "provider": "front-right",
+      "required": [
+        "read"
+      ],
+      "supported": [
+        "read"
+      ],
+      "type": "uint16",
+      "unit": "mm",
+      "wire": {
+        "alignment": 2,
+        "maxBytes": 2,
+        "order": "little"
+      }
+    },
+    {
+      "access": "read",
+      "kind": "property",
+      "meaning": "rear-left-light-state",
+      "member": "rearLeftLight",
+      "physical_actuation_path": false,
+      "port": "lamp",
+      "projections": [],
+      "provider": "rear-left",
+      "required": [
+        "read"
+      ],
+      "supported": [
+        "read"
+      ],
+      "type": "bool",
+      "unit": "1",
+      "wire": {
+        "alignment": 1,
+        "maxBytes": 1,
+        "order": "little"
+      }
+    },
+    {
+      "access": "read",
+      "kind": "property",
+      "meaning": "rear-left-wheel-speed-sample",
+      "member": "rearLeftWheelSpeed",
+      "physical_actuation_path": false,
+      "port": "wheel_speed",
+      "projections": [
+        {
+          "datatype": "uint16",
+          "edition": "OAIF CAN subset 1",
+          "selector": "293:0:16",
+          "target": "CAN",
+          "unit": "1"
+        }
+      ],
+      "provider": "rear-left",
+      "required": [
+        "read"
+      ],
+      "supported": [
+        "read"
+      ],
+      "type": "uint16",
+      "unit": "1",
+      "wire": {
+        "alignment": 2,
+        "maxBytes": 2,
+        "order": "little"
+      }
+    },
+    {
+      "access": "read",
+      "kind": "property",
+      "meaning": "rear-right-light-state",
+      "member": "rearRightLight",
+      "physical_actuation_path": false,
+      "port": "lamp",
+      "projections": [],
+      "provider": "rear-right",
+      "required": [
+        "read"
+      ],
+      "supported": [
+        "read"
+      ],
+      "type": "bool",
+      "unit": "1",
+      "wire": {
+        "alignment": 1,
+        "maxBytes": 1,
+        "order": "little"
+      }
+    },
+    {
+      "access": "read",
+      "kind": "property",
+      "meaning": "rear-right-wheel-speed-sample",
+      "member": "rearRightWheelSpeed",
+      "physical_actuation_path": false,
+      "port": "wheel_speed",
+      "projections": [
+        {
+          "datatype": "uint16",
+          "edition": "OAIF CAN subset 1",
+          "selector": "294:0:16",
+          "target": "CAN",
+          "unit": "1"
+        }
+      ],
+      "provider": "rear-right",
+      "required": [
+        "read"
+      ],
+      "supported": [
+        "read"
+      ],
+      "type": "uint16",
+      "unit": "1",
+      "wire": {
+        "alignment": 2,
+        "maxBytes": 2,
+        "order": "little"
+      }
+    },
+    {
+      "access": "invoke",
+      "kind": "operation",
+      "meaning": "virtual-diagnostic-read-result",
+      "member": "requestDiagnostics",
+      "physical_actuation_path": false,
+      "port": "diagnostics",
+      "projections": [
+        {
+          "datatype": "@DiagnosticReply",
+          "edition": "AUTOSAR R23-11",
+          "selector": "1234:0001",
+          "target": "SOME/IP",
+          "unit": "1"
+        }
+      ],
+      "provider": "central",
+      "required": [
+        "invoke"
+      ],
+      "supported": [
+        "invoke"
+      ],
+      "type": "@DiagnosticReply",
+      "unit": "1",
+      "wire": {
+        "alignment": 4,
+        "maxBytes": 16,
+        "order": "little"
+      }
+    },
+    {
+      "access": "read",
+      "kind": "property",
+      "meaning": "vehicle-ground-speed",
+      "member": "speed",
+      "physical_actuation_path": false,
+      "port": "speed",
+      "projections": [
+        {
+          "datatype": "float",
+          "edition": "4.0",
+          "selector": "Vehicle.Speed",
+          "target": "VSS",
+          "unit": "km/h"
+        },
+        {
+          "datatype": "float",
+          "edition": "VAL v1",
+          "selector": "Vehicle.Speed",
+          "target": "KUKSA",
+          "unit": "km/h"
+        }
+      ],
+      "provider": "central",
+      "required": [
+        "read"
+      ],
+      "supported": [
+        "read"
+      ],
+      "type": "float32",
+      "unit": "km/h",
+      "wire": {
+        "alignment": 4,
+        "maxBytes": 4,
+        "order": "little"
+      }
+    },
+    {
+      "access": "read",
+      "kind": "stream",
+      "meaning": "virtual-zone-health-sample",
+      "member": "zoneHealth",
+      "physical_actuation_path": false,
+      "port": "health_mask",
+      "projections": [],
+      "provider": "central",
+      "required": [
+        "read",
+        "resume"
+      ],
+      "supported": [
+        "read",
+        "resume"
+      ],
+      "type": "@ZoneHealth",
+      "unit": "1",
+      "wire": {
+        "alignment": 4,
+        "maxBytes": 16,
+        "order": "little"
+      }
+    }
+  ],
+  "journey": {
+    "acceptance": "NOT RUN",
+    "authorization": {
+      "independent_review": "NOT_RUN"
+    },
+    "claim_classes": {
+      "live_demonstration": {
+        "admits": [
+          "live"
+        ],
+        "refusal": "RECORDED_IS_NOT_LIVE_EVIDENCE"
+      },
+      "modeled": {
+        "admits": [
+          "simulated",
+          "live"
+        ],
+        "refusal": null
+      },
+      "platform_description": {
+        "admits": [
+          "declared"
+        ],
+        "refusal": null
+      },
+      "recorded_viewing": {
+        "admits": [
+          "recorded",
+          "live"
+        ],
+        "refusal": null
+      }
+    },
+    "clock": {
+      "kind": "logical-step",
+      "step_ms": 100
+    },
+    "completed_steps": [
+      "inspect_contract",
+      "view_topology_six_node",
+      "select_authorized_synthetic_scenario",
+      "initiate_virtual_run",
+      "inspect_emulator_outputs",
+      "compare_declared_vs_observed",
+      "stop_or_reset_as_supported",
+      "replay"
+    ],
+    "declared": [
+      {
+        "bandwidth_bps": 100000000,
+        "cpu": 4000,
+        "declared_contract_sha256": "sha256:b490a09b7f015dc429b8942bbf13da2b033609a3d204c5fe18469b70d573434f",
+        "deployment_evidence": "declared",
+        "id": "central",
+        "memory_bytes": 1073741824,
+        "platform": "example-linux-hpc",
+        "role": "central-provider",
+        "zone": "central",
+        "zone_symbol": 0
+      },
+      {
+        "bandwidth_bps": 100000000,
+        "cpu": 1000,
+        "declared_contract_sha256": "sha256:b490a09b7f015dc429b8942bbf13da2b033609a3d204c5fe18469b70d573434f",
+        "deployment_evidence": "declared",
+        "id": "front-left",
+        "memory_bytes": 524288,
+        "platform": "example-zephyr-mcu",
+        "role": "zone",
+        "zone": "front-left",
+        "zone_symbol": 1
+      },
+      {
+        "bandwidth_bps": 100000000,
+        "cpu": 1000,
+        "declared_contract_sha256": "sha256:b490a09b7f015dc429b8942bbf13da2b033609a3d204c5fe18469b70d573434f",
+        "deployment_evidence": "declared",
+        "id": "front-right",
+        "memory_bytes": 524288,
+        "platform": "example-zephyr-mcu",
+        "role": "zone",
+        "zone": "front-right",
+        "zone_symbol": 2
+      },
+      {
+        "bandwidth_bps": 100000000,
+        "cpu": 1000,
+        "declared_contract_sha256": "sha256:b490a09b7f015dc429b8942bbf13da2b033609a3d204c5fe18469b70d573434f",
+        "deployment_evidence": "declared",
+        "id": "rear-left",
+        "memory_bytes": 524288,
+        "platform": "example-zephyr-mcu",
+        "role": "zone",
+        "zone": "rear-left",
+        "zone_symbol": 3
+      },
+      {
+        "bandwidth_bps": 100000000,
+        "cpu": 1000,
+        "declared_contract_sha256": "sha256:b490a09b7f015dc429b8942bbf13da2b033609a3d204c5fe18469b70d573434f",
+        "deployment_evidence": "declared",
+        "id": "rear-right",
+        "memory_bytes": 524288,
+        "platform": "example-zephyr-mcu",
+        "role": "zone",
+        "zone": "rear-right",
+        "zone_symbol": 4
+      },
+      {
+        "bandwidth_bps": 100000000,
+        "cpu": 1000,
+        "declared_contract_sha256": "sha256:b490a09b7f015dc429b8942bbf13da2b033609a3d204c5fe18469b70d573434f",
+        "deployment_evidence": "declared",
+        "id": "cabin",
+        "memory_bytes": 524288,
+        "platform": "example-zephyr-mcu",
+        "role": "zone",
+        "zone": "cabin",
+        "zone_symbol": 5
+      }
+    ],
+    "evidence_slot": "modeled",
+    "live_demonstration_evidence": false,
+    "mode": "simulated",
+    "product_acceptance": "NOT RUN",
+    "record_count": 12,
+    "recorded_viewing_only": false,
+    "scenario": "zarc.genesis-scenario/1",
+    "schema": "zarc.genesis-studio-journey/1",
+    "scope": "VIRTUAL_SOFTWARE_ONLY_NOT_HARDWARE_NOT_HIL",
+    "slot_admitted": true,
+    "source_commit": "3405d0461864b96f803c1029a6dc201d7c90207f",
+    "step_claim_classes": {
+      "compare_declared_vs_observed": "simulated",
+      "initiate_virtual_run": "simulated",
+      "inspect_contract": "simulated",
+      "inspect_emulator_outputs": "simulated",
+      "replay": "simulated",
+      "select_authorized_synthetic_scenario": "simulated",
+      "stop_or_reset_as_supported": "simulated",
+      "view_topology_six_node": "simulated"
+    },
+    "studio_creation_statement": "Genesis architecture created. Deployment and native execution are not yet observed.",
+    "unsupported": []
+  },
+  "limits": [
+    "integer logical clock only; no CPU emulation, no firmware image, no emulator process",
+    "declared waveforms; no sensor physics, no bus arbitration, no fault injection",
+    "software-model actuation values on lab PWM/DAC ports; no physical actuation path exists",
+    "host model of a ZARC interface contract; not OAIF conformance, not third-party qualification"
+  ],
+  "native_ecu_execution": "NOT RUN",
+  "physical_timing": "NOT ASSERTED",
+  "product_acceptance": "NOT RUN",
+  "requirement_trace": [
+    {
+      "register_status": "DRAFT",
+      "requirement": "ZARC-ADOPT-047"
+    },
+    {
+      "register_status": "DRAFT",
+      "requirement": "ZARC-ENG-009"
+    },
+    {
+      "register_status": "DRAFT",
+      "requirement": "ZARC-ENG-010"
+    },
+    {
+      "register_status": "DRAFT",
+      "requirement": "ZARC-ENG-013"
+    },
+    {
+      "register_status": "DRAFT",
+      "requirement": "ZARC-PL-023"
+    },
+    {
+      "register_status": "DRAFT",
+      "requirement": "ZARC-VER-005"
+    }
+  ],
+  "scenario": {
+    "clock": {
+      "kind": "logical-step",
+      "step_ms": 100,
+      "ticks": 12
+    },
+    "definition_digest": "sha256:85cc5cbdecded1f501b5bf8c904130592314158a08b1b9e47aee28fcb7629820",
+    "id": "zarc.genesis-scenario/1",
+    "name": "Genesis zonal reference scenario: six logical ECUs, declared OAIF members, deterministic signal plan, four evaluated subsystems"
+  },
+  "schema": "zarc.genesis-reference-evaluation/1",
+  "scope": "HOST_SOFTWARE_MODEL_ONLY_NOT_HARDWARE_NOT_HIL_NOT_EMULATOR",
+  "signal_plan": {
+    "cabin/door": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "cabin/temperature": [
+      22000,
+      23000,
+      24000,
+      25000,
+      26000,
+      27000,
+      28000,
+      29000,
+      30000,
+      30000,
+      29000,
+      28000
+    ],
+    "central/speed": [
+      0,
+      1000,
+      2500,
+      4000,
+      5500,
+      7000,
+      8000,
+      8000,
+      7500,
+      6000,
+      4000,
+      1500
+    ],
+    "front-left/distance": [
+      18000,
+      17000,
+      16000,
+      15000,
+      14000,
+      13000,
+      12000,
+      12000,
+      12000,
+      12000,
+      12000,
+      12000
+    ],
+    "front-right/distance": [
+      19000,
+      18500,
+      18000,
+      17500,
+      17000,
+      16500,
+      16000,
+      16000,
+      16000,
+      16000,
+      16000,
+      16000
+    ],
+    "rear-left/wheel_speed": [
+      0,
+      800,
+      2000,
+      3200,
+      4400,
+      5600,
+      6400,
+      6400,
+      6000,
+      4800,
+      3200,
+      1200
+    ],
+    "rear-right/wheel_speed": [
+      0,
+      780,
+      1980,
+      3180,
+      4380,
+      5580,
+      6380,
+      6380,
+      5980,
+      4780,
+      3180,
+      1180
+    ]
+  },
+  "slot_guard": {
+    "live_demonstration_slot": "REFUSED: MODE REFUSAL: mode simulated cannot satisfy evidence slot live_demonstration; that slot admits only live. A recorded fixture is offline viewing, never live demonstration evidence.",
+    "modeled_slot": {
+      "admitted": true,
+      "mode": "simulated",
+      "refusal": null,
+      "slot": "modeled"
+    }
+  },
+  "transcript_sha256": "sha256:a7e51448074b21a95968338c7ec2d52b36b2189c38da4d255537088f64302697"
+}

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "zarc.conformance/1.0.0",
+  "title": "Machine-readable conformance declaration",
+  "type": "object",
+  "required": [
+    "schema",
+    "declaration_id",
+    "level",
+    "product_revision",
+    "configuration_id",
+    "profiles",
+    "requirement_set",
+    "scope",
+    "disposition",
+    "evidence_ids",
+    "verdicts",
+    "deviations",
+    "limitations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "zarc.conformance/1.0.0"},
+    "declaration_id": {"type": "string", "pattern": "^CD-[A-Z0-9-]+$"},
+    "level": {"enum": ["C0", "C1", "C2", "C3"]},
+    "product_revision": {"type": "string", "minLength": 1},
+    "configuration_id": {"type": "string", "pattern": "^CFG-[A-Z0-9-]+$"},
+    "profiles": {"type": "array", "minItems": 1, "items": {"type": "string"}, "uniqueItems": true},
+    "requirement_set": {"type": "string", "minLength": 1},
+    "scope": {"type": "string", "minLength": 1},
+    "disposition": {"enum": ["DECLARED", "TESTED", "INDEPENDENTLY_EVIDENCED", "CERTIFIED"]},
+    "evidence_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "verdicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["claim", "verdict", "evidence_id"],
+        "additionalProperties": false,
+        "properties": {
+          "claim": {"type": "string", "minLength": 1},
+          "verdict": {"enum": ["PASS", "FAIL", "INCONCLUSIVE", "MISSING"]},
+          "evidence_id": {"type": "string"}
+        }
+      }
+    },
+    "deviations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["deviation_id", "description", "owner", "approved"],
+        "additionalProperties": false,
+        "properties": {
+          "deviation_id": {"type": "string", "pattern": "^DEV-[A-Z0-9-]+$"},
+          "description": {"type": "string", "minLength": 1},
+          "owner": {"type": "string", "minLength": 1},
+          "approved": {"type": "boolean"}
+        }
+      }
+    },
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}, "uniqueItems": true}
+  }
+}

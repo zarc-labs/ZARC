@@ -1,0 +1,1 @@
+{"denials":[{"field_ref":"ITM-VCU-001.supplier_cost","reason":"SENSITIVITY_NOT_PERMITTED","value_disclosed":false}],"denied_count":1,"record_visibility":"internal-audit","role":"supplier-export","schema":"zarc.permission-audit/1.0.0","view_id":"VIEW-SUPPLIER-EXPORT-CFG-H0-001"}

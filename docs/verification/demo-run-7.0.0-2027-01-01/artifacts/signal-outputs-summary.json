@@ -1,0 +1,30 @@
+{
+  "acceptance": "NOT RUN",
+  "clock": {
+    "kind": "logical-step",
+    "step_ms": 100,
+    "ticks": 12
+  },
+  "discrete_declared_samples": 84,
+  "discrete_file": "signals-discrete.csv",
+  "discrete_ports": [
+    "cabin/door",
+    "cabin/temperature",
+    "central/speed",
+    "front-left/distance",
+    "front-right/distance",
+    "rear-left/wheel_speed",
+    "rear-right/wheel_speed"
+  ],
+  "discrete_sha256": "79b39dcf7e7cc9877b66fc6fcce410818ac7a77a0ef80288c18d1bfbd04fc753",
+  "leg": "signal-outputs",
+  "native_ecu_execution": "NOT RUN",
+  "physical_timing": "NOT ASSERTED",
+  "scenario_definition_digest": "sha256:85cc5cbdecded1f501b5bf8c904130592314158a08b1b9e47aee28fcb7629820",
+  "scenario_id": "zarc.genesis-scenario/1",
+  "source_commit": "3405d0461864b96f803c1029a6dc201d7c90207f",
+  "time_series_file": "signals-time-series.csv",
+  "time_series_rows": 192,
+  "time_series_sha256": "64d3fb979a86fd7fc0ed9ad1113776cde2791d4f4ae40fd180af858e77492fea",
+  "time_series_ticks": 12
+}

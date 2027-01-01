@@ -1,0 +1,710 @@
+{
+  "determinism": {
+    "all_identical": true,
+    "method": "the reference scenario executed as three separate interpreter processes against one revision; the file bytes and the three in-document digests were compared across all three runs",
+    "per_digest_single_value": {
+      "evidence_digest": true,
+      "file_sha256": true,
+      "scenario_definition_digest": true,
+      "transcript_sha256": true
+    },
+    "runs": {
+      "baseline": {
+        "checks_passed": "5/5",
+        "evaluation_verdict": "REFERENCE_MODEL_PASS",
+        "evidence_digest": "sha256:20f8dc2be27d6176e81cd2604096ce344f4019b777ffaafb5b00d3f0a308b0e9",
+        "file_sha256": "058ba9c3c01401bb7a1bdd39a3d22148052e5e5cb1578bb61d7b41f1f89851a0",
+        "scenario_definition_digest": "sha256:85cc5cbdecded1f501b5bf8c904130592314158a08b1b9e47aee28fcb7629820",
+        "transcript_sha256": "sha256:a7e51448074b21a95968338c7ec2d52b36b2189c38da4d255537088f64302697"
+      },
+      "rerun1": {
+        "checks_passed": "5/5",
+        "evaluation_verdict": "REFERENCE_MODEL_PASS",
+        "evidence_digest": "sha256:20f8dc2be27d6176e81cd2604096ce344f4019b777ffaafb5b00d3f0a308b0e9",
+        "file_sha256": "058ba9c3c01401bb7a1bdd39a3d22148052e5e5cb1578bb61d7b41f1f89851a0",
+        "scenario_definition_digest": "sha256:85cc5cbdecded1f501b5bf8c904130592314158a08b1b9e47aee28fcb7629820",
+        "transcript_sha256": "sha256:a7e51448074b21a95968338c7ec2d52b36b2189c38da4d255537088f64302697"
+      },
+      "rerun2": {
+        "checks_passed": "5/5",
+        "evaluation_verdict": "REFERENCE_MODEL_PASS",
+        "evidence_digest": "sha256:20f8dc2be27d6176e81cd2604096ce344f4019b777ffaafb5b00d3f0a308b0e9",
+        "file_sha256": "058ba9c3c01401bb7a1bdd39a3d22148052e5e5cb1578bb61d7b41f1f89851a0",
+        "scenario_definition_digest": "sha256:85cc5cbdecded1f501b5bf8c904130592314158a08b1b9e47aee28fcb7629820",
+        "transcript_sha256": "sha256:a7e51448074b21a95968338c7ec2d52b36b2189c38da4d255537088f64302697"
+      }
+    }
+  },
+  "environmental_exclusions": [
+    {
+      "capability": "browser_for_site_verification",
+      "classification": "ENVIRONMENTAL-EXCLUSION",
+      "command": "shutil.which over google-chrome, chromium, chromium-browser (the same list verify_experience_browser.py:132-133 uses)",
+      "measured_error": "none found",
+      "note": "The host lacks this prerequisite, so the capability it gates (python -m engineering publication verify-experience-browser <site>) is NOT RUN here. Classified as an environmental exclusion, not a pass and not a defect.",
+      "status": "NOT RUN"
+    },
+    {
+      "capability": "socketcan_prerequisite_module",
+      "classification": "ENVIRONMENTAL-EXCLUSION",
+      "command": "python -c 'from engineering.simulation.communication_socketcan import virtual_interface; virtual_interface()'",
+      "measured_error": "dedicated virtual interface unavailable",
+      "note": "The host lacks this prerequisite, so the capability it gates (SocketCAN CAN-FD exchange on vcan-zarc at mtu 72) is NOT RUN here. Classified as an environmental exclusion, not a pass and not a defect.",
+      "status": "NOT RUN"
+    },
+    {
+      "capability": "tkinter_studio_desktop",
+      "classification": "ENVIRONMENTAL-EXCLUSION",
+      "command": "python -c 'import tkinter'",
+      "measured_error": "No module named 'tkinter'",
+      "note": "The host lacks this prerequisite, so the capability it gates (tests/local_exchange/test_studio_recording_gui.py (opt-in ZARC_STUDIO_GUI_TEST=1)) is NOT RUN here. Classified as an environmental exclusion, not a pass and not a defect.",
+      "status": "NOT RUN"
+    },
+    {
+      "capability": "torch_inference_evaluation",
+      "classification": "ENVIRONMENTAL-EXCLUSION",
+      "command": "python -c 'import torch'",
+      "measured_error": "No module named 'torch'",
+      "note": "The host lacks this prerequisite, so the capability it gates (tests/platform/test_inference_evaluation.py) is NOT RUN here. Classified as an environmental exclusion, not a pass and not a defect.",
+      "status": "NOT RUN"
+    }
+  ],
+  "host": {
+    "machine": "x86_64",
+    "notes": [
+      "No `python` binary on this host; /tmp/zarc-700/pyshim supplies one.",
+      "`pytest -p xdist` is broken here (INTERNALERROR KeyError WorkerController while exiting 0), so every suite ran serially.",
+      "A kernel vcan exists only inside a private network namespace and must be reset to mtu 72; see src/engineering/simulation/communication_socketcan.py:52-63."
+    ],
+    "platform": "Linux-7.0.0-56-generic-x86_64-with-glibc2.43",
+    "python": "/tmp/zarc-700/venv/bin/python",
+    "python_version": "3.14.4"
+  },
+  "host_findings": [
+    "Kernel 7.0.0-56-generic refuses `ip link set dev vcan-zarc mtu 72` on an already-UP vcan with RTNETLINK 'Device or resource busy', and brings a fresh vcan up at mtu 2060. The mtu must be set while the link is DOWN; measured at mtu=72 with the interface up afterwards, which is what communication_socketcan.virtual_interface() requires."
+  ],
+  "lane": "C",
+  "mandate_base_revision": "6d223fed76b197ce4fd7251a01e7f12807973588",
+  "namespaces": {
+    "kept_separate": true,
+    "oaif_data_format_identifiers": "oaif/* -- a data-format identifier namespace, not the product version axis and not the requirements axis",
+    "product_version": "7.0.0",
+    "requirements_revision": "3.0.0-draft.1"
+  },
+  "not_established_by_this_run": [
+    "OAIF specification conformance -- 459/459 is ZARC-executed portable contract cases, not a conformance claim",
+    "runtime functionality of a product on target silicon",
+    "hardware, HIL, physical-timing or GPIO readback qualification",
+    "independent or third-party review of any recorded result",
+    "product acceptance, which stays NOT RUN on every document this run emitted"
+  ],
+  "pinned_oaif_identity": {
+    "authority_gate": {
+      "command": "/tmp/zarc-700/venv/bin/python -m engineering oaif authority",
+      "exit_code": 0,
+      "stderr_verbatim": "",
+      "stdout_verbatim": "PASS: OAIF 7.0.0 at 1afe750752a7501aa4808703b4e66c90703f5c52, 10 verified schemas"
+    },
+    "commit": "1afe750752a7501aa4808703b4e66c90703f5c52",
+    "contract_gate": {
+      "command": "/tmp/zarc-700/venv/bin/python -m engineering oaif contract",
+      "exit_code": 0,
+      "stderr_verbatim": "",
+      "stdout_verbatim": "PASS: 459/459 portable cases; portable contract cases only; no runtime qualification or product acceptance"
+    },
+    "note": "Both gates are the ZARC-side pinned-byte and portable-corpus checks. They measure contract-surface agreement and say nothing about conformance, runtime functionality or hardware qualification.",
+    "portable_cases": "459/459",
+    "release": "OAIF 7.0.0",
+    "verified_schemas": 10
+  },
+  "record_class": "agent-authored execution record on one host; not a review and not an acceptance",
+  "revision_note": "The RC tip moved from the mandate base while this lane ran because another agent holds the same clone and index. Every step above executed against zarc_revision with the same working-tree delta recorded here.",
+  "root_cause_fixes": [
+    {
+      "defect": "scenario_definition() canonicalised each subsystem with sorted(spec) over a dict, which yields only the key names. Every closed-loop parameter value (thermal threshold and gain, braking gain and lag, lighting output, actuator and target sets) was therefore absent from the digest the module calls the pinned parameter snapshot: two runs under different laws reported an identical scenario definition digest.",
+      "file": "src/engineering/simulation/genesis_reference_scenario.py",
+      "fix": "Added subsystem_parameters(), which carries both halves of every entry and normalises tuple values to lists, and used it in scenario_definition().",
+      "guard_ledgers_touched": "none: no committed file pins a scenario definition digest literal (grep for the pre-fix digest returned no hits), and tests/test_genesis_reference_scenario.py:171-173 recomputes the expectation from scenario_definition() rather than comparing a recorded constant. 93 genesis tests pass.",
+      "lines": "211-247",
+      "measured_after": "baseline sha256:85cc5cbdecded1f501b5bf8c904130592314158a08b1b9e47aee28fcb7629820 vs variant sha256:05fea0b1380055ebe81e947de806a17c2a757b1af7e26d43f12cdd85fab231f8",
+      "measured_before": "baseline and +2000-threshold variant both reported definition digest sha256:bd2fc55572d620088dddc9286489921685a30604a9491100539f757eaa846c20"
+    }
+  ],
+  "run_date_utc": "2027-01-01",
+  "schema": "zarc.demo-run-manifest/1",
+  "scope": "ZARC-side software-only engineering demonstration executed on one Linux host. Not OAIF specification conformance, not runtime qualification of a product on target silicon, not hardware/HIL qualification, not product acceptance.",
+  "steps": [
+    {
+      "artifacts": [],
+      "command": "git rev-parse HEAD",
+      "exit_code": 0,
+      "id": "s01-revision",
+      "journey_step": "Obtain the source at an exact revision",
+      "log": "steps/s01-revision.log",
+      "reason": "HEAD=3405d0461864b96f803c1029a6dc201d7c90207f on release/7.0.0-rc; tracked tree DIRTY (2 file(s))",
+      "verdict": "PASS",
+      "wall_seconds": 0.002
+    },
+    {
+      "artifacts": [],
+      "command": "git ls-files -z | tar --null -cf - -T - | tar -xf - -C /tmp/zarc-700-lane-c/srccopy",
+      "exit_code": 0,
+      "id": "s02a-copy",
+      "journey_step": "Obtain the source tree at the exact revision (tracked files only)",
+      "log": "steps/s02a-copy.log",
+      "reason": "exit 0; tracked paths copied 3706; pyproject present True",
+      "verdict": "PASS",
+      "wall_seconds": 0.11
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 2662835,
+          "path": "/tmp/zarc-700-lane-c/dist/zarc_engineering-7.0.0-py3-none-any.whl",
+          "sha256": "f0ead9b1df2639e1be6b757db2f9c668ba327f0373101f405cd9b42c3142ab48"
+        }
+      ],
+      "command": "/tmp/zarc-700/venv/bin/python -m pip wheel --no-deps --no-build-isolation -w /tmp/zarc-700-lane-c/dist /tmp/zarc-700-lane-c/srccopy",
+      "exit_code": 0,
+      "id": "s02b-wheel",
+      "journey_step": "Install the console entrypoint: build the PEP 517 wheel",
+      "log": "steps/s02b-wheel.log",
+      "reason": "wheel /tmp/zarc-700-lane-c/dist/zarc_engineering-7.0.0-py3-none-any.whl 2662835 bytes",
+      "verdict": "PASS",
+      "wall_seconds": 2.138
+    },
+    {
+      "artifacts": [],
+      "command": "/tmp/zarc-700/venv/bin/python -m venv /tmp/zarc-700-lane-c/venv",
+      "exit_code": 0,
+      "id": "s02c-venv",
+      "journey_step": "Install the console entrypoint: create the isolated interpreter",
+      "log": "steps/s02c-venv.log",
+      "reason": "exit code 0",
+      "verdict": "PASS",
+      "wall_seconds": 3.132
+    },
+    {
+      "artifacts": [],
+      "command": "/tmp/zarc-700-lane-c/venv/bin/python -m pip install --no-index --no-deps /tmp/zarc-700-lane-c/dist/zarc_engineering-7.0.0-py3-none-any.whl",
+      "exit_code": 0,
+      "id": "s02d-install",
+      "journey_step": "Install the console entrypoint: offline install, no index",
+      "log": "steps/s02d-install.log",
+      "reason": "exit code 0",
+      "verdict": "PASS",
+      "wall_seconds": 2.325
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 147,
+          "path": "artifacts/console-version.json",
+          "sha256": "9ca90cba11023d4f77f586f702129827ffbbfa2f13b1ec730b61349e95d55660"
+        }
+      ],
+      "command": "/tmp/zarc-700-lane-c/venv/bin/zarc --version --json > artifacts/console-version.json",
+      "exit_code": 0,
+      "id": "s02e-version",
+      "journey_step": "Verify the console entrypoint and the three separate namespaces",
+      "log": "steps/s02e-version.log",
+      "reason": "product=7.0.0 requirements=3.0.0-draft.1 surface=checkout source_commit=3405d0461864 (the oaif/* data-format identifiers are a third, separate namespace)",
+      "verdict": "PASS",
+      "wall_seconds": 0.093
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 3811,
+          "path": "artifacts/console-list.txt",
+          "sha256": "2e8d881ba8069dcfb9a39ab014099c0a4600e644d803b10fe7f3b3e098ffd0c6"
+        }
+      ],
+      "command": "/tmp/zarc-700-lane-c/venv/bin/zarc list > artifacts/console-list.txt",
+      "exit_code": 0,
+      "id": "s02f-list",
+      "journey_step": "Verify the console entrypoint dispatches the registered surface",
+      "log": "steps/s02f-list.log",
+      "reason": "exit code 0",
+      "verdict": "PASS",
+      "wall_seconds": 0.063
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 122630,
+          "path": "artifacts/reference-vehicle-demo.json",
+          "sha256": "5c4b26ede9c0ad598c87e988298018a037e8376b2bb5aecaf40422004b4fe73e"
+        }
+      ],
+      "command": "/tmp/zarc-700/venv/bin/python -m engineering.simulation.reference_vehicle_demo > artifacts/reference-vehicle-demo.json",
+      "exit_code": 0,
+      "id": "s03a-vehicle",
+      "journey_step": "Load a multi-ECU synthetic project (whole-vehicle functional fixture)",
+      "log": "steps/s03a-vehicle.log",
+      "reason": "record_sha256=5d9dba1c30b1c3969e96904c1ada6d1ebc8284594e2fab5f80526412798c417e, ecu_count=21, ECUs",
+      "verdict": "PASS",
+      "wall_seconds": 0.117
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 1791,
+          "path": "artifacts/oaif-zonal-topology.json",
+          "sha256": "c7017e5e2d8173ec395ed452331b010792bf5d8fbf30aa41dd8c52594624ec0c"
+        }
+      ],
+      "command": "/tmp/zarc-700/venv/bin/python /run/media/sharp/white/projects/zarc/ZARC/docs/verification/demo-run-7.0.0-2027-01-01/drivers/demo_steps.py /run/media/sharp/white/projects/zarc/ZARC contract-topology /run/media/sharp/white/projects/zarc/ZARC/docs/verification/demo-run-7.0.0-2027-01-01/artifacts 3405d0461864b96f803c1029a6dc201d7c90207f",
+      "exit_code": 0,
+      "id": "s03b-zonal",
+      "journey_step": "Load a multi-ECU synthetic project (pinned OAIF zonal contract)",
+      "log": "steps/s03b-zonal.log",
+      "reason": "exit code 0",
+      "verdict": "PASS",
+      "wall_seconds": 0.132
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 238,
+          "path": "artifacts/admit-semantic-library.json",
+          "sha256": "c04cf5127527e4676bd27c3373f5659f2f4466bb1c68cbe4bead045d2db0089e"
+        }
+      ],
+      "command": "/tmp/zarc-700/venv/bin/python -m engineering oaif native-admit artifacts/semantic-library > artifacts/admit-semantic-library.json",
+      "exit_code": 0,
+      "id": "s04-admit-semantic-library",
+      "journey_step": "Inspect an OAIF 7.0.0 declaration through native admission",
+      "log": "steps/s04-admit-semantic-library.log",
+      "reason": "exit 0, outcome='ADMIT'",
+      "verdict": "PASS",
+      "wall_seconds": 0.258
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 238,
+          "path": "artifacts/admit-engineering-package.json",
+          "sha256": "72f89c38fb6d90e5d61da09fc4bad67601a4bc414cc0cdf3af2fd41b0446c431"
+        }
+      ],
+      "command": "/tmp/zarc-700/venv/bin/python -m engineering oaif native-admit artifacts/engineering-package > artifacts/admit-engineering-package.json",
+      "exit_code": 0,
+      "id": "s04-admit-engineering-package",
+      "journey_step": "Inspect an OAIF 7.0.0 declaration through native admission",
+      "log": "steps/s04-admit-engineering-package.log",
+      "reason": "exit 0, outcome='ADMIT'",
+      "verdict": "PASS",
+      "wall_seconds": 0.355
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 238,
+          "path": "artifacts/admit-module-set.json",
+          "sha256": "51e5821bc003002f3ff1e06d093be064328df15396773cc2c5a3d30a88e720b7"
+        }
+      ],
+      "command": "/tmp/zarc-700/venv/bin/python -m engineering oaif native-admit artifacts/module-set > artifacts/admit-module-set.json",
+      "exit_code": 0,
+      "id": "s04-admit-module-set",
+      "journey_step": "Inspect an OAIF 7.0.0 declaration through native admission",
+      "log": "steps/s04-admit-module-set.log",
+      "reason": "exit 0, outcome='ADMIT'",
+      "verdict": "PASS",
+      "wall_seconds": 0.27
+    },
+    {
+      "artifacts": [],
+      "command": "/tmp/zarc-700/venv/bin/python -m engineering oaif native-admit /run/media/sharp/white/projects/zarc/ZARC/docs/verification/demo-run-7.0.0-2027-01-01/artifacts/invalid-declaration.json",
+      "exit_code": 1,
+      "id": "s04-refuse",
+      "journey_step": "Show the refusal for an invalid declaration",
+      "log": "steps/s04-refuse.log",
+      "reason": "exit 1, outcome=PARSE_REFUSE",
+      "verdict": "PASS",
+      "wall_seconds": 0.193
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 33036,
+          "path": "artifacts/scenario-baseline.json",
+          "sha256": "058ba9c3c01401bb7a1bdd39a3d22148052e5e5cb1578bb61d7b41f1f89851a0"
+        }
+      ],
+      "command": "/tmp/zarc-700/venv/bin/python -m engineering.simulation.genesis_reference_scenario --source-commit 3405d0461864b96f803c1029a6dc201d7c90207f --out /run/media/sharp/white/projects/zarc/ZARC/docs/verification/demo-run-7.0.0-2027-01-01/artifacts/scenario-baseline.json",
+      "exit_code": 0,
+      "id": "s05-baseline",
+      "journey_step": "Execute a deterministic synthetic scenario",
+      "log": "steps/s05-baseline.log",
+      "reason": "exit 0, evidence document written",
+      "verdict": "PASS",
+      "wall_seconds": 0.16
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 33036,
+          "path": "artifacts/scenario-rerun1.json",
+          "sha256": "058ba9c3c01401bb7a1bdd39a3d22148052e5e5cb1578bb61d7b41f1f89851a0"
+        }
+      ],
+      "command": "/tmp/zarc-700/venv/bin/python -m engineering.simulation.genesis_reference_scenario --source-commit 3405d0461864b96f803c1029a6dc201d7c90207f --out /run/media/sharp/white/projects/zarc/ZARC/docs/verification/demo-run-7.0.0-2027-01-01/artifacts/scenario-rerun1.json",
+      "exit_code": 0,
+      "id": "s05-rerun1",
+      "journey_step": "Execute a deterministic synthetic scenario",
+      "log": "steps/s05-rerun1.log",
+      "reason": "exit 0, evidence document written",
+      "verdict": "PASS",
+      "wall_seconds": 0.166
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 33036,
+          "path": "artifacts/scenario-rerun2.json",
+          "sha256": "058ba9c3c01401bb7a1bdd39a3d22148052e5e5cb1578bb61d7b41f1f89851a0"
+        }
+      ],
+      "command": "/tmp/zarc-700/venv/bin/python -m engineering.simulation.genesis_reference_scenario --source-commit 3405d0461864b96f803c1029a6dc201d7c90207f --out /run/media/sharp/white/projects/zarc/ZARC/docs/verification/demo-run-7.0.0-2027-01-01/artifacts/scenario-rerun2.json",
+      "exit_code": 0,
+      "id": "s05-rerun2",
+      "journey_step": "Execute a deterministic synthetic scenario",
+      "log": "steps/s05-rerun2.log",
+      "reason": "exit 0, evidence document written",
+      "verdict": "PASS",
+      "wall_seconds": 0.162
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 6547,
+          "path": "artifacts/signals-time-series.csv",
+          "sha256": "64d3fb979a86fd7fc0ed9ad1113776cde2791d4f4ae40fd180af858e77492fea"
+        },
+        {
+          "bytes": 3773,
+          "path": "artifacts/signals-discrete.csv",
+          "sha256": "79b39dcf7e7cc9877b66fc6fcce410818ac7a77a0ef80288c18d1bfbd04fc753"
+        },
+        {
+          "bytes": 993,
+          "path": "artifacts/signal-outputs-summary.json",
+          "sha256": "d4d0a846717bd26336227320ad31a6a9e3ae11cea4e5ab9d1c39f6bf2e2abbfe"
+        }
+      ],
+      "command": "/tmp/zarc-700/venv/bin/python /run/media/sharp/white/projects/zarc/ZARC/docs/verification/demo-run-7.0.0-2027-01-01/drivers/demo_steps.py /run/media/sharp/white/projects/zarc/ZARC signals /run/media/sharp/white/projects/zarc/ZARC/docs/verification/demo-run-7.0.0-2027-01-01/artifacts 3405d0461864b96f803c1029a6dc201d7c90207f",
+      "exit_code": 0,
+      "id": "s06-signals",
+      "journey_step": "Produce time-series and discrete signal outputs",
+      "log": "steps/s06-signals.log",
+      "reason": "exit code 0",
+      "verdict": "PASS",
+      "wall_seconds": 0.181
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 38654,
+          "path": "artifacts/recording-baseline.jsonl",
+          "sha256": "43f463a6b5b363905be2584e95c19d6737892e7ba51b0f5b118d505d5b69a532"
+        },
+        {
+          "bytes": 2481,
+          "path": "artifacts/recording-replay.json",
+          "sha256": "a3fb56e4e01e7e13e8bfe502abd64a2943b73bcb5a8ef40b7e7ebc8a67236ada"
+        }
+      ],
+      "command": "/tmp/zarc-700/venv/bin/python /run/media/sharp/white/projects/zarc/ZARC/docs/verification/demo-run-7.0.0-2027-01-01/drivers/demo_steps.py /run/media/sharp/white/projects/zarc/ZARC recording /run/media/sharp/white/projects/zarc/ZARC/docs/verification/demo-run-7.0.0-2027-01-01/artifacts 3405d0461864b96f803c1029a6dc201d7c90207f",
+      "exit_code": 0,
+      "id": "s07-recording",
+      "journey_step": "Save a recording and replay it",
+      "log": "steps/s07-recording.log",
+      "reason": "exit code 0",
+      "verdict": "PASS",
+      "wall_seconds": 0.183
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 38452,
+          "path": "artifacts/recording-revised.jsonl",
+          "sha256": "7dcad6aaecb2de3232f869a32d11168ab43ba681d07cefada5200895a69a3a7d"
+        },
+        {
+          "bytes": 4618,
+          "path": "artifacts/variant-comparison.json",
+          "sha256": "230cc0e49896374592bf5a226a6abfa81572db9d3439b1b678fa63d3a07bf214"
+        }
+      ],
+      "command": "/tmp/zarc-700/venv/bin/python /run/media/sharp/white/projects/zarc/ZARC/docs/verification/demo-run-7.0.0-2027-01-01/drivers/demo_steps.py /run/media/sharp/white/projects/zarc/ZARC variants /run/media/sharp/white/projects/zarc/ZARC/docs/verification/demo-run-7.0.0-2027-01-01/artifacts 3405d0461864b96f803c1029a6dc201d7c90207f",
+      "exit_code": 0,
+      "id": "s08-variants",
+      "journey_step": "Compare two parameter variants and explain the observable difference",
+      "log": "steps/s08-variants.log",
+      "reason": "exit code 0",
+      "verdict": "PASS",
+      "wall_seconds": 0.233
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 2871,
+          "path": "artifacts/h0/report.md",
+          "sha256": "660b87ace0d7f2bb076dac027dda4dc7a8559bc3ff59302a2148f82867534fd0"
+        },
+        {
+          "bytes": 8499,
+          "path": "artifacts/h0/package/manifest.json",
+          "sha256": "7d0785227fd1645ece77df211ebe1c50a139b0a9701ea6f3e377c45ab33b2f7c"
+        }
+      ],
+      "command": "/tmp/zarc-700/venv/bin/python -m engineering exchange demo --out artifacts/h0",
+      "exit_code": 0,
+      "id": "s09a-h0-demo",
+      "journey_step": "Export an engineering package and report (H0-01..H0-04)",
+      "log": "steps/s09a-h0-demo.log",
+      "reason": "exit code 0",
+      "verdict": "PASS",
+      "wall_seconds": 0.464
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 270,
+          "path": "artifacts/package-export.json",
+          "sha256": "23e6c274d9a7aa992356b711f1f43776454e629ea1d9577c30331c5600a3f585"
+        }
+      ],
+      "command": "/tmp/zarc-700/venv/bin/python -m engineering exchange package --out artifacts/h0-package --created 2027-01-01T00:00:00Z > artifacts/package-export.json",
+      "exit_code": 0,
+      "id": "s09b-h0-package",
+      "journey_step": "Export a standalone portable exchange package",
+      "log": "steps/s09b-h0-package.log",
+      "reason": "exit 0, verdict='PASS'",
+      "verdict": "PASS",
+      "wall_seconds": 0.332
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 7359,
+          "path": "artifacts/wp13-export-reimport.json",
+          "sha256": "7840a0b56fb25389ae9d1b448e50c66b19ec95bcc85e22ac6e5bcc125c54f8e1"
+        }
+      ],
+      "command": "/tmp/zarc-700/venv/bin/python /run/media/sharp/white/projects/zarc/ZARC/docs/verification/demo-run-7.0.0-2027-01-01/drivers/demo_steps.py /run/media/sharp/white/projects/zarc/ZARC wp13 /run/media/sharp/white/projects/zarc/ZARC/docs/verification/demo-run-7.0.0-2027-01-01/artifacts 3405d0461864b96f803c1029a6dc201d7c90207f",
+      "exit_code": 0,
+      "id": "s09c-wp13",
+      "journey_step": "WP13 canonical export -> re-import -> re-export",
+      "log": "steps/s09c-wp13.log",
+      "reason": "exit code 0",
+      "verdict": "PASS",
+      "wall_seconds": 0.234
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 3558,
+          "path": "artifacts/automotive-stack.json",
+          "sha256": "b158a69df5a4079336a94bafccfad3dbbbfa3e22c313a85265c1c7ddadc2d6f8"
+        }
+      ],
+      "command": "/tmp/zarc-700/venv/bin/python -m engineering oaif automotive-stack > artifacts/automotive-stack.json",
+      "exit_code": 0,
+      "id": "s09d-automotive-stack",
+      "journey_step": "Requirement/clause traceability behind the exported report",
+      "log": "steps/s09d-automotive-stack.log",
+      "reason": "exit code 0",
+      "verdict": "PASS",
+      "wall_seconds": 0.299
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 2169,
+          "path": "artifacts/package-verification.json",
+          "sha256": "3d0956ffc062e525bc942e2a8320e5bd19651de19453c29ce3f072ad56f84e9e"
+        }
+      ],
+      "command": "/tmp/zarc-700/venv/bin/python -m engineering exchange verify-package --package artifacts/h0-package > artifacts/package-verification.json",
+      "exit_code": 0,
+      "id": "s10a-verify-package",
+      "journey_step": "Re-import: verify the exchange package offline",
+      "log": "steps/s10a-verify-package.log",
+      "reason": "exit 0, verdict='PASS'",
+      "verdict": "PASS",
+      "wall_seconds": 0.173
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 58420,
+          "path": "artifacts/h0-archive.bin",
+          "sha256": "d6b4020c6adb2c3ea17aca8075d0721704019ee565ee95ab1914f6ef21992b4f"
+        }
+      ],
+      "command": "/tmp/zarc-700/venv/bin/python -m engineering exchange archive-package --package artifacts/h0-package --manifest-sha256 <measured> --out artifacts/h0-archive.bin",
+      "exit_code": 0,
+      "id": "s10b-archive",
+      "journey_step": "Re-import: archive the verified package under its pinned digest",
+      "log": "steps/s10b-archive.log",
+      "reason": "exit code 0",
+      "verdict": "PASS",
+      "wall_seconds": 0.232
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 3074,
+          "path": "artifacts/archive-verification.json",
+          "sha256": "7571b7d7a6dd241f938a6b8fee5b6a0441364a511f5ef7530678029e11503054"
+        }
+      ],
+      "command": "/tmp/zarc-700/venv/bin/python -m engineering exchange verify-archive --archive artifacts/h0-archive.bin --archive-sha256 <measured> --manifest-sha256 <measured> > artifacts/archive-verification.json",
+      "exit_code": 0,
+      "id": "s10c-verify-archive",
+      "journey_step": "Re-import: verify the archived bytes against both digests",
+      "log": "steps/s10c-verify-archive.log",
+      "reason": "exit 0, interpretation='PASS'",
+      "verdict": "PASS",
+      "wall_seconds": 0.199
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 11119,
+          "path": "artifacts/workspace-inspection.json",
+          "sha256": "668b19943a273b297bbcf10c2c2d4b1f60d9cc86864825d0d935d37b0b1705a1"
+        }
+      ],
+      "command": "/tmp/zarc-700/venv/bin/python -m engineering exchange inspect > artifacts/workspace-inspection.json",
+      "exit_code": 0,
+      "id": "s10d-inspect",
+      "journey_step": "Re-execute: read-only offline inspection against the pinned oracle",
+      "log": "steps/s10d-inspect.log",
+      "reason": "exit 0, verdict='PASS'",
+      "verdict": "PASS",
+      "wall_seconds": 0.219
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 3968,
+          "path": "artifacts/traceability.json",
+          "sha256": "bcdcc2f6f4c2eebad396251bda777a5f490d0cce9654993654be78df4c277f30"
+        }
+      ],
+      "command": "/tmp/zarc-700/venv/bin/python -m engineering exchange trace > artifacts/traceability.json",
+      "exit_code": 0,
+      "id": "s10e-trace",
+      "journey_step": "Re-execute: requirement-to-evidence traceability over the workspace",
+      "log": "steps/s10e-trace.log",
+      "reason": "closure=BLOCKED",
+      "verdict": "PASS",
+      "wall_seconds": 0.204
+    },
+    {
+      "artifacts": [],
+      "command": "/tmp/zarc-700/venv/bin/python -m engineering.simulation.genesis_reference_scenario --source-commit deadbeef --summary",
+      "exit_code": 2,
+      "id": "s11a-bad-commit",
+      "journey_step": "Benign invalid input: a non-40-hex source commit",
+      "log": "steps/s11a-bad-commit.log",
+      "reason": "Genesis reference scenario refused: a 40-hex source commit is required for traceable evidence",
+      "verdict": "PASS",
+      "wall_seconds": 0.104
+    },
+    {
+      "artifacts": [],
+      "command": "/tmp/zarc-700/venv/bin/python -m engineering exchange verify-archive --archive /run/media/sharp/white/projects/zarc/ZARC/docs/verification/demo-run-7.0.0-2027-01-01/artifacts/h0-archive.bin --archive-sha256 0000000000000000000000000000000000000000000000000000000000000000 --manifest-sha256 357d0675e3525a6184fad9e34ac38bac8577e282ce008f69391ea272d1bb1112",
+      "exit_code": 2,
+      "id": "s11b-tampered",
+      "journey_step": "Benign invalid input: a tampered archive digest",
+      "log": "steps/s11b-tampered.log",
+      "reason": "refused, exit 2: error: archive digest or size mismatch",
+      "verdict": "PASS",
+      "wall_seconds": 0.198
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 2695,
+          "path": "artifacts/missing-prerequisites.json",
+          "sha256": "d177fca656b2d472683522983b30800892bf374aac50a39f34360c60687780d5"
+        }
+      ],
+      "command": "/tmp/zarc-700/venv/bin/python /run/media/sharp/white/projects/zarc/ZARC/docs/verification/demo-run-7.0.0-2027-01-01/drivers/demo_steps.py /run/media/sharp/white/projects/zarc/ZARC prerequisites /run/media/sharp/white/projects/zarc/ZARC/docs/verification/demo-run-7.0.0-2027-01-01/artifacts 3405d0461864b96f803c1029a6dc201d7c90207f",
+      "exit_code": 0,
+      "id": "s11c-prereq",
+      "journey_step": "Missing optional prerequisite: measured host feedback",
+      "log": "steps/s11c-prereq.log",
+      "reason": "absent prerequisites are recorded as environmental exclusions; the legs they guard stay NOT RUN on this host",
+      "verdict": "NOT RUN",
+      "wall_seconds": 0.091
+    },
+    {
+      "artifacts": [
+        {
+          "bytes": 205,
+          "path": "artifacts/socketcan-exchange.json",
+          "sha256": "460c6bd7639623ace0051601741b24945efe8f953b0d92f90a1a2a4f8cb49ecc"
+        }
+      ],
+      "command": "unshare -rn --mount bash -c 'ip link add dev vcan-zarc type vcan && ip link set dev vcan-zarc mtu 72 && ip link set up dev vcan-zarc && python -c <the exchange() invocation above>' > artifacts/socketcan-exchange.json",
+      "exit_code": 0,
+      "id": "s13-socketcan",
+      "journey_step": "Extra leg: SocketCAN CAN-FD exchange over a dedicated vcan",
+      "log": "steps/s13-socketcan.log",
+      "reason": "exit 0, transport='LINUX_VCAN'",
+      "verdict": "PASS",
+      "wall_seconds": 0.075
+    },
+    {
+      "artifacts": [],
+      "command": "/tmp/zarc-700/venv/bin/python -m engineering oaif authority",
+      "exit_code": 0,
+      "id": "s12-oaif-gates",
+      "journey_step": "Re-measure the OAIF gates at this tip",
+      "log": "steps/s12-oaif-gates.log",
+      "reason": "authority: PASS: OAIF 7.0.0 at 1afe750752a7501aa4808703b4e66c90703f5c52, 10 verified schemas | contract: PASS: 459/459 portable cases; portable contract cases only; no runtime qualification or product acceptance",
+      "verdict": "PASS",
+      "wall_seconds": 0.185
+    },
+    {
+      "artifacts": [],
+      "command": "/tmp/zarc-700/venv/bin/python -m pytest -q tests/test_wp13_export_reimport.py tests/test_genesis_reference_scenario.py tests/local_exchange/test_studio_recording.py",
+      "exit_code": 0,
+      "id": "s12b-wp13-suite",
+      "journey_step": "WP13 export/reimport suite (serial; xdist is broken on this host)",
+      "log": "steps/s12b-wp13-suite.log",
+      "reason": "34 passed, 5 subtests passed in 2.09s",
+      "verdict": "PASS",
+      "wall_seconds": 2.437
+    },
+    {
+      "artifacts": [],
+      "command": "/tmp/zarc-700/venv/bin/python -m engineering quality verify",
+      "exit_code": 0,
+      "id": "s12c-tooling-surface",
+      "journey_step": "Tooling-surface and release-identity guards at this tip",
+      "log": "steps/s12c-tooling-surface.log",
+      "reason": "{\n  \"catalog_entries\": 148,\n  \"catalog_executable\": 125,\n  \"exclusion_register_entries\": 71,\n  \"guarded_and_catalogued\": 125,\n  \"guarded_modules\": 196,\n  \"scan_root\": \"/run/media/sharp/white/projects/",
+      "verdict": "PASS",
+      "wall_seconds": 5.215
+    }
+  ],
+  "totals": {
+    "fail": 0,
+    "not_run": 1,
+    "pass": 34,
+    "steps": 35
+  },
+  "working_tree_delta": [
+    "M docs/guides/installation.md",
+    " M src/engineering/simulation/genesis_reference_scenario.py"
+  ],
+  "zarc_branch": "release/7.0.0-rc",
+  "zarc_revision": "3405d0461864b96f803c1029a6dc201d7c90207f"
+}

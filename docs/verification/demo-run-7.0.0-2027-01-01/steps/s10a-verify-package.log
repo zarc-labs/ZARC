@@ -1,0 +1,110 @@
+$ /tmp/zarc-700/venv/bin/python -m engineering exchange verify-package --package artifacts/h0-package > artifacts/package-verification.json
+--- exit 0 ---
+--- stdout ---
+{
+  "artifact_count": 23,
+  "artifacts": [
+    {
+      "path": "README.md",
+      "status": "PASS"
+    },
+    {
+      "path": "artifacts/audit-internal-review.json",
+      "status": "PASS"
+    },
+    {
+      "path": "artifacts/audit-supplier-export.json",
+      "status": "PASS"
+    },
+    {
+      "path": "artifacts/change-request.json",
+      "status": "PASS"
+    },
+    {
+      "path": "artifacts/conformance.json",
+      "status": "PASS"
+    },
+    {
+      "path": "artifacts/impact.json",
+      "status": "PASS"
+    },
+    {
+      "path": "artifacts/inventory.json",
+      "status": "PASS"
+    },
+    {
+      "path": "artifacts/source-evidence.json",
+      "status": "PASS"
+    },
+    {
+      "path": "artifacts/traceability.json",
+      "status": "PASS"
+    },
+    {
+      "path": "artifacts/validation.json",
+      "status": "PASS"
+    },
+    {
+      "path": "artifacts/view-internal-review.json",
+      "status": "PASS"
+    },
+    {
+      "path": "artifacts/view-supplier-export.json",
+      "status": "PASS"
+    },
+    {
+      "path": "schemas/change-request.schema.json",
+      "status": "PASS"
+    },
+    {
+      "path": "schemas/conformance.schema.json",
+      "status": "PASS"
+    },
+    {
+      "path": "schemas/design.schema.json",
+      "status": "PASS"
+    },
+    {
+      "path": "schemas/evidence.schema.json",
+      "status": "PASS"
+    },
+    {
+      "path": "schemas/exchange-package.schema.json",
+      "status": "PASS"
+    },
+    {
+      "path": "schemas/inventory.schema.json",
+      "status": "PASS"
+    },
+    {
+      "path": "schemas/needs.schema.json",
+      "status": "PASS"
+    },
+    {
+      "path": "schemas/permissions.schema.json",
+      "status": "PASS"
+    },
+    {
+      "path": "schemas/requirements.schema.json",
+      "status": "PASS"
+    },
+    {
+      "path": "schemas/verification.schema.json",
+      "status": "PASS"
+    },
+    {
+      "path": "schemas/workspace.schema.json",
+      "status": "PASS"
+    }
+  ],
+  "claims": "PASS",
+  "configuration_id": "CFG-H0-001",
+  "conformance_level": "C0",
+  "findings": [],
+  "integrity": "PASS",
+  "missing_artifacts": [],
+  "package_id": "PKG-H0-62BFAB199E82",
+  "verdict": "PASS"
+}
+--- stderr ---
+

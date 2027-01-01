@@ -1,0 +1,40 @@
+$ /tmp/zarc-700/venv/bin/python -m engineering oaif automotive-stack > artifacts/automotive-stack.json
+--- exit 0 ---
+--- stdout ---
+automotive stack zarc-sdv-canfd-lin-01
+contract 6.0.0 / oaif/3.0.0 at 154a75858 (tree 6b3383249), 118 pinned paths
+architecture: 29 classes over 7 placed components, 5 external dependency row(s), coverage DECLARED_ONLY
+  ADMITTED canfd-front-wheel-speed [CAN FD] id=0x310 (standard) payload=8B 5700000000000000
+      abi: 72 octets as canfd_frame, decoded id=0x310 (standard), kind fd_data, length 8/8, matches packed bytes: True
+  ADMITTED canfd-rear-wheel-speed [CAN FD] id=0x311 (standard) payload=8B 5400000000000000
+      abi: 72 octets as canfd_frame, decoded id=0x311 (standard), kind fd_data, length 8/8, matches packed bytes: True
+  REFUSED lin-cabin-temperature [LIN] id=0x5 (standard) payload=4B 15000000
+      refuse: lin-cabin-temperature: the LIN row applies to profiles ['core', 'embedded'] but the pinned contract examples/temperature.yaml declares [], so this release publishes no admission for this segment [zarc.automotive-stack/1]
+      refuse: examples/temperature.yaml.members.temperature.type: 'float32' names no fixed-width OAIF integer type, so no bit width is derivable; expected one of uint8/uint16/uint32/uint64 or int8/int16/int32/int64 [zarc.automotive-stack/1]
+      refuse: lin-cabin-temperature: the pinned binding catalog (oaif.binding-catalog/4.0.0) carries no row named 'LIN-SCHEDULE', so no upstream binding slice is recorded for LIN; the projection row still applies [zarc.automotive-stack/1]
+  clause OAIF2-025: enforcement mode in the pinned record is SEMANTIC
+  clause OAIF2-069: enforcement mode in the pinned record is MANUAL
+  clause OAIF2-085: enforcement mode in the pinned record is EXTERNAL
+  clause OAIF2-086: enforcement mode in the pinned record is EXTERNAL
+  clause OAIF2-087: enforcement mode in the pinned record is EXTERNAL
+  clause OAIF2-088: enforcement mode in the pinned record is MANUAL
+  replay CAN FD: 3 published case(s) reproduced, 0 disagreement(s)
+  replay LIN: 3 published case(s) reproduced, 0 disagreement(s)
+requirements cited: 8
+verdict: NOT_QUALIFIED, cutover NOT_AUTHORIZED, acceptance NOT RUN
+limit: A composed offline review of one declared automotive stack. It describes an architecture and a frame, and proves the arithmetic survives ZARC's own decoder leg; it reports no platform as supported or exercised.
+
+controlled registers (read, never written): docs/requirements/requirements.csv (382 rows), docs/requirements/trace.csv (382 rows)
+  ZARC-SYS-014  gate G0  scope LAB  status DRAFT  method Analysis and Test  verification V-ZARC-SYS-014  evidence NOT RUN
+  ZARC-ADOPT-011  gate G2  scope P  status DRAFT  method Test and Inspection  verification V-ZARC-ADOPT-011  evidence NOT RUN
+  ZARC-ADOPT-012  gate G2  scope P  status DRAFT  method Test and Inspection  verification V-ZARC-ADOPT-012  evidence NOT RUN
+  ZARC-NET-004  gate G3  scope LAB  status DRAFT  method Test  verification V-ZARC-NET-004  evidence NOT RUN
+  ZARC-NET-007  gate G3  scope LAB  status DRAFT  method Test  verification V-ZARC-NET-007  evidence NOT RUN
+  ZARC-INT-003  gate G3  scope P  status DRAFT  method Test and HIL  verification V-ZARC-INT-003  evidence NOT RUN
+  ZARC-ENG-038  gate G3  scope P  status DRAFT  method Test and Inspection  verification V-ZARC-ENG-038  evidence NOT RUN
+  ZARC-VER-023  gate G2  scope LAB  status DRAFT  method Review and Test  verification V-ZARC-VER-023  evidence NOT RUN
+  8 of 8 cited requirement(s) report Evidence NOT RUN
+coherence: COHERENT
+exit 0 = coherent and over-claiming nothing; the stack stays NOT_QUALIFIED, cutover NOT_AUTHORIZED, acceptance NOT RUN
+--- stderr ---
+

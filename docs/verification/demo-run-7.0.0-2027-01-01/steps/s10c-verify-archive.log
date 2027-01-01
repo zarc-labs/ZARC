@@ -1,0 +1,128 @@
+$ /tmp/zarc-700/venv/bin/python -m engineering exchange verify-archive --archive artifacts/h0-archive.bin --archive-sha256 <measured> --manifest-sha256 <measured> > artifacts/archive-verification.json
+--- exit 0 ---
+--- stdout ---
+{
+  "acceptance": "NOT RUN",
+  "archive_sha256": "d6b4020c6adb2c3ea17aca8075d0721704019ee565ee95ab1914f6ef21992b4f",
+  "independent_review": "NOT RUN",
+  "interpretation": "PASS",
+  "manifest_sha256": "357d0675e3525a6184fad9e34ac38bac8577e282ce008f69391ea272d1bb1112",
+  "restored_bytes": 55216,
+  "restored_file_count": 24,
+  "schema": "zarc.h0-archive-retrieval/1",
+  "semantic_loss": "NOT ASSESSED beyond scoped package verification",
+  "unavailable_dependencies": [],
+  "verification": {
+    "artifact_count": 23,
+    "artifacts": [
+      {
+        "path": "README.md",
+        "status": "PASS"
+      },
+      {
+        "path": "artifacts/audit-internal-review.json",
+        "status": "PASS"
+      },
+      {
+        "path": "artifacts/audit-supplier-export.json",
+        "status": "PASS"
+      },
+      {
+        "path": "artifacts/change-request.json",
+        "status": "PASS"
+      },
+      {
+        "path": "artifacts/conformance.json",
+        "status": "PASS"
+      },
+      {
+        "path": "artifacts/impact.json",
+        "status": "PASS"
+      },
+      {
+        "path": "artifacts/inventory.json",
+        "status": "PASS"
+      },
+      {
+        "path": "artifacts/source-evidence.json",
+        "status": "PASS"
+      },
+      {
+        "path": "artifacts/traceability.json",
+        "status": "PASS"
+      },
+      {
+        "path": "artifacts/validation.json",
+        "status": "PASS"
+      },
+      {
+        "path": "artifacts/view-internal-review.json",
+        "status": "PASS"
+      },
+      {
+        "path": "artifacts/view-supplier-export.json",
+        "status": "PASS"
+      },
+      {
+        "path": "schemas/change-request.schema.json",
+        "status": "PASS"
+      },
+      {
+        "path": "schemas/conformance.schema.json",
+        "status": "PASS"
+      },
+      {
+        "path": "schemas/design.schema.json",
+        "status": "PASS"
+      },
+      {
+        "path": "schemas/evidence.schema.json",
+        "status": "PASS"
+      },
+      {
+        "path": "schemas/exchange-package.schema.json",
+        "status": "PASS"
+      },
+      {
+        "path": "schemas/inventory.schema.json",
+        "status": "PASS"
+      },
+      {
+        "path": "schemas/needs.schema.json",
+        "status": "PASS"
+      },
+      {
+        "path": "schemas/permissions.schema.json",
+        "status": "PASS"
+      },
+      {
+        "path": "schemas/requirements.schema.json",
+        "status": "PASS"
+      },
+      {
+        "path": "schemas/verification.schema.json",
+        "status": "PASS"
+      },
+      {
+        "path": "schemas/workspace.schema.json",
+        "status": "PASS"
+      }
+    ],
+    "claims": "PASS",
+    "configuration_id": "CFG-H0-001",
+    "conformance_level": "C0",
+    "findings": [],
+    "integrity": "PASS",
+    "missing_artifacts": [],
+    "package_id": "PKG-H0-62BFAB199E82",
+    "verdict": "PASS"
+  },
+  "verifier": {
+    "python": "3.14.4",
+    "schema_id": "zarc.exchange-package/1.0.0",
+    "schema_sha256": "e7fbea3a5316e77d8d95fe85c1ba65c1b69ff4481a02837f5afa18a9ff8cfcbb",
+    "version": "7.0.0"
+  }
+}
+--- stderr ---
+
