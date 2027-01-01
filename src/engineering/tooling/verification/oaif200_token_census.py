@@ -36,6 +36,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+from engineering.integration.oaif_schema_bundle import SCHEMA_BYTES
+
 # Optional dotted namespace, then oaif, then optional family, then a version.
 TOKEN_RE = re.compile(
     r"\b(?:(?P<ns>[a-z][a-z0-9]*\.)?)oaif(?:\.[A-Za-z0-9][A-Za-z0-9_-]*)?/"
@@ -95,6 +97,11 @@ def census(repo: Path, band: dict[str, list[str]] | None = None) -> dict:
     # tokens are misread as residue.
     if band is None:
         band = vendored_tokens(repo)
+    # Current document format versions are not product release majors. Derive
+    # the current set from the exact frozen schema bytes, not a path exclusion.
+    native_formats = {json.loads(raw)["properties"]["format"]["const"]
+                      for raw in SCHEMA_BYTES.values()}
+    native_hits: dict[str, int] = defaultdict(int)
     hits: dict[str, list[dict]] = defaultdict(list)
     band_hits: dict[str, int] = defaultdict(int)
     for path in files:
@@ -110,7 +117,9 @@ def census(repo: Path, band: dict[str, list[str]] | None = None) -> dict:
             for m in TOKEN_RE.finditer(line):
                 tok = m.group(0)
                 rec = {"path": path, "line": lineno, "text": line.strip()[:200]}
-                if tok in band:
+                if tok in native_formats:
+                    native_hits[tok] += 1
+                elif tok in band:
                     band_hits[tok] += 1
                 elif major(m.group("ver")) >= 2:
                     # Same version band, different namespace: a consumer-authored
@@ -124,6 +133,7 @@ def census(repo: Path, band: dict[str, list[str]] | None = None) -> dict:
         "vendored_2_0_0_band": sorted(band),
         "vendored_2_0_0_band_size": len(band),
         "vendored_band_hit_counts": dict(sorted(band_hits.items())),
+        "native_format_hit_counts": dict(sorted(native_hits.items())),
         "tokens": {k: hits[k] for k in sorted(hits)},
         "token_count": len(hits),
         "pre_2_0_0_tokens": sorted(t for t in hits if major(t.rsplit("/", 1)[-1]) < 2),
