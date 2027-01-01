@@ -44,13 +44,13 @@ def admit_module_set(document, schemas):
         context["timing"] = timing
     if "values" in document:
         outcome = admit_value_document({
-            "format": "oaif.value-document/1", **context, "entries": document["values"],
+            "format": schemas["value-document"]["properties"]["format"]["const"], **context, "entries": document["values"],
         }, schemas)
         if outcome != "ADMIT":
             return outcome
     if "measurements" in document:
         outcome = admit_measurement_document({
-            "format": "oaif.measurement-document/1", **context,
+            "format": schemas["measurement-document"]["properties"]["format"]["const"], **context,
             "measurements": document["measurements"],
         }, schemas)
         if outcome != "ADMIT":
