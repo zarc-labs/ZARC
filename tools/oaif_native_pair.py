@@ -4,8 +4,8 @@
 Run on the hosted candidate runner with three explicit repository checkouts:
     python tools/oaif_native_pair.py --oaif <checkout> --studio <checkout>
 
-This checks semantic-library and timing exact values and declaration
-admission only; it is not full product interoperability or release approval.
+This checks semantic-library and timing exact values, declaration admission,
+and typed value documents only; it is not full product interoperability or release approval.
 """
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ sys.path.insert(0, str(ZARC / "src"))
 from engineering.integration.oaif_native import OAIF_RELEASE, evaluate_semantic_value_case
 from engineering.integration.oaif_timing import admit_timing_document, evaluate_timing_value_case
 from engineering.integration.oaif_semantics import admit_semantic_library
+from engineering.integration.oaif_value_document import admit_value_document
 
 
 def git_value(checkout: Path, expression: str) -> str:
@@ -37,7 +38,9 @@ const { OAIF_RELEASE, evaluateSemanticValueCase } =
 const { evaluateTimingValueCase, admitTimingDocument } =
   await import(pathToFileURL(process.argv[2]).href);
 const { admitSemanticLibrary } = await import(pathToFileURL(process.argv[3]).href);
-const { suites, declarations } = JSON.parse(readFileSync(0, 'utf8'));
+const { admitValueDocument, parseValueDocumentInput } = await import(pathToFileURL(process.argv[4]).href);
+const parsed = parseValueDocumentInput(readFileSync(0, 'utf8'));
+const { suites, declarations } = parsed.document;
 const results = suites.flatMap(({ name, document, cases }) => cases.map(testCase => ({
   id: testCase.id, actual: name === "timing" ?
     evaluateTimingValueCase(document, testCase) :
@@ -46,7 +49,8 @@ const results = suites.flatMap(({ name, document, cases }) => cases.map(testCase
 for (const { name, schema, cases } of declarations) {
   for (const { id, document } of cases) {
     results.push({ id, actual: name === "timing" ? admitTimingDocument(document,schema) :
-      admitSemanticLibrary(document,schema) });
+      name === "semantic-library" ? admitSemanticLibrary(document,schema) :
+      admitValueDocument(document,schema,parsed.isIntegerToken) });
   }
 }
 console.log(JSON.stringify({ pin: OAIF_RELEASE, results }));
@@ -126,8 +130,12 @@ def main() -> int:
         suites.append({"name": name, "document": document, "cases": inputs})
     declaration_suites = []
     for name, admit in (("timing", admit_timing_document),
-                        ("semantic-library", admit_semantic_library)):
+                        ("semantic-library", admit_semantic_library),
+                        ("value-document", admit_value_document)):
         schema = json.loads((contract / f"{name}.schema.json").read_text(encoding="utf-8"))
+        if name == "value-document":
+            schema = {dependency: json.loads((contract / f"{dependency}.schema.json").read_text(encoding="utf-8"))
+                      for dependency in ("value-document","timing","semantic-library")}
         example = json.loads((contract / f"{name}.example.json").read_text(encoding="utf-8"))
         corpus = json.loads((contract / f"{name}.cases.json").read_text(encoding="utf-8"))
         if not corpus:
@@ -145,7 +153,7 @@ def main() -> int:
     run = subprocess.run(
         ["node", "--input-type=module", "-e", NODE_EVALUATOR,
          str(studio / "next/src/oaif-values.mjs"), str(studio / "next/src/oaif-timing.mjs"),
-         str(studio / "next/src/oaif-semantics.mjs")],
+         str(studio / "next/src/oaif-semantics.mjs"), str(studio / "next/src/oaif-value-document.mjs")],
         input=json.dumps({"suites": suites, "declarations": declaration_suites}),
         text=True, capture_output=True, check=True,
     )
@@ -165,7 +173,7 @@ def main() -> int:
         })
     passed = sum(row["passed"] for row in evidence)
     print(json.dumps({
-        "scope": "semantic-library and timing exact values and declaration admission",
+        "scope": "semantic-library and timing exact values and declarations; typed value documents",
         "oaif": pin, "zarcCommit": git_value(ZARC, "HEAD"),
         "studioCommit": git_value(studio, "HEAD"),
         "total": len(evidence), "passed": passed, "cases": evidence,
