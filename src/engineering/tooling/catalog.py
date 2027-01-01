@@ -27,6 +27,7 @@ class Tool:
 # python -m engineering quality check-tooling-surface additionally fails on a
 # guarded module that the catalog omits.
 TOOLS = {
+    "native_admit": Tool("oaif", "engineering.tooling.verification.oaif_native_admit", True),
     # The single OAIF release this build consumes is crosschecked from installed package data:
     # re-hashed corpus bytes, every vendored example against the schema beside it, then the
     # interface semantics model.py restates. Replaces the retired `contract` entry that read a
