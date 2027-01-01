@@ -1,5 +1,8 @@
 # ZARC H0 engineering prototype - execution report
 
+Commit pin: 3405d0461864b96f803c1029a6dc201d7c90207f
+Stated at the revision the run executed against, per `../run-manifest.json` (`zarc_revision`); the tree moved while this lane ran, so the pin is the measured revision and not the commit that recorded the file.
+
 Overall prototype result: **PASS**
 
 > This is a synthetic local input check. It is not system acceptance, an independent

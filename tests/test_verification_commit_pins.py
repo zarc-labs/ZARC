@@ -330,12 +330,20 @@ class VerificationCommitPinTests(unittest.TestCase):
             self.assertIn("stale churn-pin ledger entry", err.getvalue())
 
     def test_the_committed_tree_carries_exactly_the_recorded_churn_debt_and_no_more(self):
-        """The narrowing bites 26 of 28 committed reports, and the ledger says so by name.
+        """The narrowing bites 26 of 31 committed reports, and the ledger says so by name.
 
         This is the measurement, not a waiver: every listed report pins a commit whose own
         diff rewrote that report, so none of them attests to a revision the statements were
         reconciled against. Re-anchoring them is an act of verification this lane did not
         perform, so the debt is recorded instead of hidden.
+
+        Measured 2027-01-01: the denominator moved 28 -> 31 because the 7.0.0 demonstration
+        recorded three reports under `docs/verification/demo-run-7.0.0-2027-01-01/artifacts/`
+        (`h0/report.md`, `h0/package/README.md`, `h0-package/README.md`). They are pinned to
+        `3405d0461864b96f803c1029a6dc201d7c90207f`, the `zarc_revision` the run executed
+        against as recorded in that run's `run-manifest.json`, which is an ancestor of their
+        own last edit and did not rewrite them - so they join the governed population without
+        joining the churn debt, which is why 26 is unchanged while 28 is not.
         """
         details = self_certifying_details(REPO)
         self.assertEqual(sorted(details), sorted(CHURN_PINS),
@@ -343,7 +351,7 @@ class VerificationCommitPinTests(unittest.TestCase):
                          "omits an offender")
         self.assertEqual(churn_pin_debt(REPO), ([], []))
         self.assertEqual(len(details), 26)
-        self.assertEqual(len(reports(REPO)) - len(EXEMPTIONS), 28)
+        self.assertEqual(len(reports(REPO)) - len(EXEMPTIONS), 31)
 
     def test_no_churn_verdict_is_reached_where_history_cannot_be_asked(self):
         root, directory = staged({"a.md": "# A\n\n" + PIN_MARKER + "f" * 40 + "\n"})
