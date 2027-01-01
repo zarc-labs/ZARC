@@ -138,6 +138,39 @@ class NativeValueTests(unittest.TestCase):
                             src, "speed", "kilometresPerHour", "metresPerSecond",
                             source_frame="reference", target_frame="another")
 
+    def test_measurement_wire_bounds_refuse_loss_without_altering_exact_conversion(self):
+        src = library()
+        maximum = 2**64 - 1
+        for value, uncertainty in (
+            (ratio(-(2**63)), ratio(maximum)),
+            (ratio(2**63 - 1, maximum), ratio(1, maximum)),
+            (ratio(0), ratio(0)),
+        ):
+            with self.subTest(value=value, uncertainty=uncertainty):
+                self.assertEqual(native.convert_measurement_wire(value, uncertainty, src,
+                                                                 "speed", "metresPerSecond",
+                                                                 "metresPerSecond"),
+                                 {"value": value, "absoluteUncertainty": uncertainty})
+        self.assertEqual(native.convert_measurement_wire(ratio(0), ratio(1, 5), src,
+                                                        "temperature", "celsius", "kelvin"),
+                         {"value": ratio(5463, 20), "absoluteUncertainty": ratio(1, 5)})
+        for value, uncertainty, source, target in (
+            (ratio(2**63 - 1), ratio(0), "metresPerSecond", "kilometresPerHour"),
+            (ratio(-(2**63)), ratio(0), "metresPerSecond", "kilometresPerHour"),
+            (ratio(0), ratio(maximum), "metresPerSecond", "kilometresPerHour"),
+            (ratio(1, maximum), ratio(0), "kilometresPerHour", "metresPerSecond"),
+            (ratio(0), ratio(1, maximum), "kilometresPerHour", "metresPerSecond"),
+        ):
+            with self.subTest(value=value, uncertainty=uncertainty):
+                self.assertIsInstance(native.convert_measurement(value, uncertainty, src, "speed",
+                                                                 source, target), dict)
+                self.assert_refusal("VALUE_OVERFLOW", native.convert_measurement_wire, value,
+                                    uncertainty, src, "speed", source, target)
+        self.assert_refusal("VALUE_RATIONAL", native.convert_measurement_wire, ratio(2**63),
+                            ratio(0), src, "speed", "metresPerSecond", "kilometresPerHour")
+        self.assert_refusal("VALUE_DIMENSION", native.convert_measurement_wire, ratio(1),
+                            ratio(0), src, "speed", "metresPerSecond", "kelvin")
+
     def test_fixed_rounding_and_bound(self):
         self.assertEqual(native.fixed_value("15", FIXED), 1)
         self.assertEqual(native.fixed_raw(Fraction(-11, 20), FIXED), "0")
