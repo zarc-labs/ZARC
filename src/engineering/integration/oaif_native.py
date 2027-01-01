@@ -262,21 +262,14 @@ def _resolve(library: Mapping[str, Any], table: str, key: str) -> Mapping[str, A
     return matches[0]
 
 
-def convert_quantity(
-    value: Fraction,
+def _quantity_units(
     library: Mapping[str, Any],
     quantity: str,
     source_unit: str,
     target_unit: str,
-    *,
-    source_frame: str | None = None,
-    target_frame: str | None = None,
-) -> Fraction:
-    """Convert within one identified quantity and one frame (SL-R04/09).
-
-    The caller supplies one admitted local library; dimension equality alone
-    never selects a quantity and this API performs no frame transformation.
-    """
+    source_frame: str | None,
+    target_frame: str | None,
+) -> tuple[Fraction, Fraction, Fraction, Fraction]:
     declared = _resolve(library, "quantities", quantity)
     source = _resolve(library, "units", source_unit)
     target = _resolve(library, "units", target_unit)
@@ -292,7 +285,56 @@ def convert_quantity(
         _resolve(library, "frames", source_frame)
     scale_source, offset_source = _affine(source)
     scale_target, offset_target = _affine(target)
-    return (_exact(value) * scale_source + offset_source - offset_target) / scale_target
+    return scale_source, offset_source, scale_target, offset_target
+
+
+def convert_quantity(
+    value: Fraction,
+    library: Mapping[str, Any],
+    quantity: str,
+    source_unit: str,
+    target_unit: str,
+    *,
+    source_frame: str | None = None,
+    target_frame: str | None = None,
+) -> Fraction:
+    """Convert within one identified quantity and one frame (SL-R04/09).
+
+    The caller supplies one admitted local library; dimension equality alone
+    never selects a quantity and this API performs no frame transformation.
+    """
+    ss, so, ts, to = _quantity_units(
+        library, quantity, source_unit, target_unit, source_frame, target_frame)
+    return (_exact(value) * ss + so - to) / ts
+
+
+def convert_measurement(
+    value: Any,
+    absolute_uncertainty: Any,
+    library: Mapping[str, Any],
+    quantity: str,
+    source_unit: str,
+    target_unit: str,
+    *,
+    source_frame: str | None = None,
+    target_frame: str | None = None,
+) -> dict[str, dict[str, str]]:
+    """Convert declared exact measurement value and absolute uncertainty.
+
+    Inputs are reduced signed and unsigned 64-bit rational objects respectively.
+    Unit offsets apply only to the value; uncertainty scales by the positive
+    ratio of unit scales. Results are unbounded exact rational objects for
+    offline computation, not necessarily admissible wire measurements.
+    No frame transformation, calibration or missing observation is inferred.
+    """
+    ss, so, ts, to = _quantity_units(
+        library, quantity, source_unit, target_unit, source_frame, target_frame)
+    measurement = rational_value(value)
+    uncertainty = _ratio(absolute_uncertainty, 0, (1 << 64) - 1, "VALUE_RATIONAL")
+    return {
+        "value": _ratio_object((measurement * ss + so - to) / ts),
+        "absoluteUncertainty": _ratio_object(uncertainty * ss / ts),
+    }
 
 
 def bounded_text(value: Any, max_utf8_bytes: int) -> str:
