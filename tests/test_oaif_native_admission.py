@@ -15,3 +15,9 @@ class AdmissionBoundaryTests(unittest.TestCase):
             with self.assertRaises(ContractValueError) as error:
                 load_pinned_schemas(root)
             self.assertEqual(error.exception.code, "SCHEMA_AUTHORITY")
+
+    def test_native_authority_and_complete_contract_report(self):
+        from engineering.integration.oaif_corpus import native_contract_report
+        self.assertEqual(len(load_pinned_schemas()), 10)
+        report = native_contract_report()
+        self.assertEqual((report["status"], report["passed"], report["total"]), ("PASS", 459, 459))

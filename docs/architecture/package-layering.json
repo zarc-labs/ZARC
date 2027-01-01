@@ -76,7 +76,7 @@
       "role": "downward"
     },
     "tooling->integration": {
-      "count": 8,
+      "count": 10,
       "note": "Eight measured tooling statements on this edge, including the native admission command and the OAIF 6 wrappers: check_oaif_authority and check_oaif_contract re-derive bytes, structure and semantics of the single OAIF contract consumer instead of trusting an upstream verdict, and tooling/verification/oaif6_candidate, oaif6_can_binding and oaif6_data_projection forward the registered oaif-domain commands to the edition-6 candidate consumer, projection and CAN binding modules so those capabilities are reachable through zarc rather than only a raw module path; the wrappers import the targets' own entry points and add no second implementation. The native admission command calls the native byte admission boundary and adds no second implementation. integration imports no tooling module, so the pair stays one-directional and the gated module graph acyclic.",
       "role": "downward"
     },
@@ -106,7 +106,7 @@
       "role": "downward"
     }
   },
-  "measured_at_revision": "28a569653",
+  "measured_at_revision": "18a28ef",
   "model": "collaborative rather than layered: package-level import direction is mutual for every pair in mutual_pairs, so no downward layer order is claimed. The gated absolute module import graph remains acyclic.",
   "module_cycles_permitted": false,
   "mutual_pairs": [

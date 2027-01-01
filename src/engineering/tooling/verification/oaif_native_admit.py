@@ -10,7 +10,7 @@ from engineering.integration.oaif_admission import admit_bytes, OAIF_RELEASE, Co
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("document", type=Path)
-    parser.add_argument("--contract-directory", type=Path, required=True)
+    parser.add_argument("--contract-directory", type=Path, help="override with exact frozen schema bytes")
     parser.add_argument("--library", type=Path)
     parser.add_argument("--timing", type=Path)
     options = parser.parse_args()

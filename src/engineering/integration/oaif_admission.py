@@ -2,6 +2,7 @@
 """Native byte-to-admission boundary with a digest-verified local schema distribution."""
 from hashlib import sha256
 from pathlib import Path
+from .oaif_schema_bundle import SCHEMA_BYTES
 from .oaif_native import OAIF_RELEASE, ContractValueError, decode_document
 from .oaif_semantics import admit_semantic_library
 from .oaif_timing import admit_timing_document
@@ -29,17 +30,18 @@ SCHEMA_DIGESTS = {
 }
 
 
-def load_pinned_schemas(contract_directory):
+def load_pinned_schemas(contract_directory=None):
     schemas = {}
     for name, digest in SCHEMA_DIGESTS.items():
-        raw = (Path(contract_directory) / f"{name}.schema.json").read_bytes()
+        raw = (SCHEMA_BYTES[name] if contract_directory is None else
+               (Path(contract_directory) / f"{name}.schema.json").read_bytes())
         if sha256(raw).hexdigest() != digest:
             raise ContractValueError("SCHEMA_AUTHORITY", f"Frozen schema bytes differ: {name}")
         schemas[name] = decode_document(raw)
     return schemas
 
 
-def admit_bytes(raw, contract_directory, *, library_bytes=None, timing_bytes=None):
+def admit_bytes(raw, contract_directory=None, *, library_bytes=None, timing_bytes=None):
     """Refuse malformed bytes, unsupported formats, and missing explicit contexts.
 
     Context/authority errors are host boundary codes, not portable contract refusal codes.

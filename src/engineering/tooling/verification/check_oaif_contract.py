@@ -1,15 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""CLI over `engineering.integration.oaif.crosscheck` for the pinned OAIF release.
-
-Runs the three independent legs — re-hashed corpus bytes, structural validation of every
-vendored example against the schema that ships beside it, and the interface semantics
-`model.py` restates — and exits nonzero unless the report says PASS. `--json` prints the whole
-report for a machine reader.
-
-This replaces the two era-named entry points `check_oaif2_contract` and `check_oaif4_contract`,
-which crosschecked a 2.0.0 pin read out of a sibling checkout and a 4.0.0 dialect directory
-that the pinned release no longer contains. There is one authority now and one entry point.
-"""
+"""Execute the full frozen portable corpus through the native consumer."""
 from __future__ import annotations
 
 import argparse
@@ -24,16 +14,20 @@ REPO = Path(__file__).resolve().parents[4]
 if not __package__ and str(REPO / "src") not in sys.path:
     sys.path.insert(0, str(REPO / "src"))
 
-from engineering.integration.oaif.crosscheck import PASS, crosscheck, render  # noqa: E402
+from engineering.integration.oaif_corpus import native_contract_report
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--json", action="store_true", help="print the full report as JSON")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--json", action="store_true", help="print each case result")
     args = parser.parse_args(argv)
-    report = crosscheck()
-    print(json.dumps(report, indent=2, sort_keys=True) if args.json else render(report))
-    return 0 if report["status"] == PASS else 1
+    try:
+        report = native_contract_report()
+    except (OSError, ValueError) as error:
+        parser.exit(1, f"Native contract verification failed: {error}\n")
+    print(json.dumps(report, indent=2, sort_keys=True) if args.json else
+          f"{report['status']}: {report['passed']}/{report['total']} portable cases; {report['scope']}")
+    return 0 if report["status"] == "PASS" else 1
 
 
 if __name__ == "__main__":
