@@ -208,6 +208,19 @@ def _split(port):
     return component, name
 
 
+def subsystem_parameters(spec):
+    """A subsystem's declared parameter *values*, in a stable order, for the scenario digest.
+
+    `sorted(spec)` over a dict yields only its key names, which silently dropped every threshold,
+    gain and output ceiling from `scenario_definition()`: two runs that closed different laws could
+    then report an identical "parameter snapshot" digest. The digest is only worth pinning if it
+    covers what the laws actually used, so both halves of each entry are carried, and a tuple value
+    (`targets`) becomes a list so the canonical JSON is a plain array rather than a Python artifact.
+    """
+    return {key: (list(value) if isinstance(value, tuple) else value)
+            for key, value in sorted(spec.items())}
+
+
 def scenario_definition():
     """The full declared scenario, derived from this module's constants.
 
@@ -225,7 +238,8 @@ def scenario_definition():
         "ports": {node: dict(sorted(ports.items())) for node, ports in sorted(PORTS.items())},
         "declarations": {member: list(row) for member, row in sorted(DECLARATIONS.items())},
         "signal_plan": {key: list(values) for key, values in sorted(SIGNAL_PLAN.items())},
-        "subsystems": {key: sorted(value) for key, value in sorted(SUBSYSTEMS.items())},
+        "subsystems": {key: subsystem_parameters(value)
+                       for key, value in sorted(SUBSYSTEMS.items())},
         "requirements": list(TRACE_REQUIREMENTS),
         "limits": list(LIMITS),
         "status": "DEFINED",
