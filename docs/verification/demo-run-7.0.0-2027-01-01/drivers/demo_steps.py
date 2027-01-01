@@ -90,7 +90,7 @@ def leg_signal_outputs(root: Path, out: Path, commit: str) -> int:
                    for port, kind in sorted(spec["peripherals"].items())}
     series = out / "signals-time-series.csv"
     with series.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.writer(stream)
+        writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(["tick", "logical_time_ms", "node", "port", "value", "kind"])
         for row in result["history"]:
             for port, value in sorted(row["ports"].items()):
@@ -99,7 +99,7 @@ def leg_signal_outputs(root: Path, out: Path, commit: str) -> int:
                                  peripherals.get(port, "derived")])
     discrete = out / "signals-discrete.csv"
     with discrete.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.writer(stream)
+        writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(["port", "tick", "declared_value", "kind"])
         for port in sorted(result["signal_plan"]):
             for index, value in enumerate(result["signal_plan"][port], start=1):

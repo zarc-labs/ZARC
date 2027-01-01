@@ -16,7 +16,7 @@
     "rear-left/wheel_speed",
     "rear-right/wheel_speed"
   ],
-  "discrete_sha256": "79b39dcf7e7cc9877b66fc6fcce410818ac7a77a0ef80288c18d1bfbd04fc753",
+  "discrete_sha256": "8a36d6a54e75c2e3ff4cdb42031c51d48560758e4f2d00f58f7f48d5f7f77dec",
   "leg": "signal-outputs",
   "native_ecu_execution": "NOT RUN",
   "physical_timing": "NOT ASSERTED",
@@ -25,6 +25,6 @@
   "source_commit": "3405d0461864b96f803c1029a6dc201d7c90207f",
   "time_series_file": "signals-time-series.csv",
   "time_series_rows": 192,
-  "time_series_sha256": "64d3fb979a86fd7fc0ed9ad1113776cde2791d4f4ae40fd180af858e77492fea",
+  "time_series_sha256": "9ec4358a41cb029d9dcfd143aba6c9881ab9f2d115915498da7e5ae1e92f3027",
   "time_series_ticks": 12
 }
