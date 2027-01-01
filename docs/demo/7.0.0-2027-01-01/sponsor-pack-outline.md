@@ -53,7 +53,7 @@ Aliases: `R:` = `ZARC:docs/verification/demo-run-7.0.0-2027-01-01/`, `P:` = the 
 | `closure BLOCKED`, `traceable 2 / unresolved 2` | `R:artifacts/traceability.json` | honest trace state of the H0 workspace | a trace failure of the product; it is a `PASS` step whose payload is BLOCKED (`known-limitations.md` §2 V1) |
 | `PARTIAL` runtime / `NOT RUN` hardware | `P:27,29` | the estate's own axis split | progress metric |
 | 2 662 835 B / `f0ead9b1…` | `R:206-216` | the wheel built and installed **offline from a dirty tree** at `3405d046` | a published artifact (nothing is published at 7.0.0 for ZARC) |
-| 140 | `R:artifacts/console-list.txt` | commands printed at this tip | commands printed at this tip; **not** commands that work — 2 of the earlier 139-entry census completed from an installed wheel, and the guides carry dated corrections at `ZARC:docs/guides/installation.md:177` |
+| 140 | `R:artifacts/console-list.txt` | commands printed at this tip | commands printed at this tip; **not** commands that work — 2 of the earlier 139-entry census completed from an installed wheel, and the guides carry dated corrections at `ZARC:docs/guides/installation.md:179-196` |
 | 382 / 1 183, all `DRAFT`, all `Evidence NOT RUN` | `M:27-28`; re-counted from `ZARC:docs/requirements/requirements.csv` | requirement scale plus its open state | satisfied requirements |
 
 ## Slide 11 (keep it in the deck, read it out)

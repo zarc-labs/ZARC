@@ -62,7 +62,7 @@ These are measurements, not assumptions. They decide which commands work.
 
 ## 1. Prerequisites
 
-From `ZARC:README.md:13-16` and `ZARC:docs/guides/getting-started.md:22-27`:
+From `ZARC:README.md:11-12` and `ZARC:docs/guides/getting-started.md:22-27`:
 
 - A **full** Git checkout of the history (not a shallow clone) — enforced via
   `ZARC:src/engineering/cli.py` root resolution (`ZARC:docs/guides/surface-prerequisites.md:19`).
