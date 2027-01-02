@@ -1,7 +1,7 @@
 {
   "edges": {
     "integration->local_exchange": {
-      "count": 5,
+      "count": 20,
       "note": "Reference-host measurements consume existing local recording services; no reverse dependency is admitted.",
       "role": "downward"
     },
@@ -106,7 +106,7 @@
       "role": "downward"
     }
   },
-  "measured_at_revision": "18a28ef",
+  "measured_at_revision": "pre-main candidate: exact relocated adapter AST delta based on c2591129af58e40e93c4c4d6e8908df05b3f72fb",
   "model": "collaborative rather than layered: package-level import direction is mutual for every pair in mutual_pairs, so no downward layer order is claimed. The gated absolute module import graph remains acyclic.",
   "module_cycles_permitted": false,
   "mutual_pairs": [
