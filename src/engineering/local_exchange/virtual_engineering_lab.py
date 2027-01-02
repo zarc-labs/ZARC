@@ -46,13 +46,21 @@ def compatibility_catalog():
              "status": "implemented-optional", "semanticLoss": "none in admitted subset; no Simulink model support"},
             {"format": "OpenLABEL", "version": "1.0.0", "scope": "static named integer rectangle annotations only",
              "status": "implemented", "semanticLoss": "none in admitted subset; unsupported constructs refused"},
+            {"format": "OpenLABEL object data", "version": "1.0.0", "scope": "static rectangles and bounded named generic labels",
+             "status": "implemented", "semanticLoss": "none in admitted subset; unsupported constructs refused"},
             {"format": "OpenDRIVE", "version": "1.8.1", "scope": "static straight-line planView fragments only; caller-declared source version",
              "status": "implemented", "semanticLoss": "numeric fields preserved; full road documents and spatial qualification excluded"},
             {"format": "ROS 2 .msg", "version": "legacy design 2021-02", "scope": "offline primitive field declaration inventory only",
              "status": "implemented", "semanticLoss": "field declarations preserved; comments and whitespace normalized; runtime compatibility excluded"},
+            {"format": "Yocto IMAGE_MANIFEST", "version": "5.1", "scope": "offline package, architecture and version inventory; AGL source family caller-declared",
+             "status": "implemented", "semanticLoss": "opaque package fields preserved; whitespace and row order normalized"},
+            {"format": "Protobuf measurement artifact", "version": "ZARC file 1", "scope": "exact OAIF measurement document file; optional Protobuf library",
+             "status": "implemented-optional", "semanticLoss": "none in admitted subset; no runtime binding"},
+            {"format": "OpenSCENARIO", "version": "1.2.0", "scope": "empty catalogue and descriptive file header metadata only",
+             "status": "implemented", "semanticLoss": "admitted metadata preserved; scenario behavior excluded"},
             *[{"format": name, "version": None, "scope": "not implemented by this lab adapter",
                "status": "not-qualified", "semanticLoss": "not assessed"}
-              for name in ("ARXML", "VSS", "MDF", "OpenSCENARIO", "FMI", "SSP", "Modelica", "Arrow", "Parquet", "Simulink")]]
+              for name in ("ARXML", "VSS", "MDF", "FMI", "SSP", "Modelica", "Arrow", "Parquet", "Simulink")]]
 
 
 def plan_parameter_sweep(project, scenario_id, axes):

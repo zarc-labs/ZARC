@@ -1,0 +1,143 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Consolidated local offline artifact round-trip evidence for a fictional lab.
+
+No platform execution or independent peer validation is performed. Results are
+observations of this library, not acceptance decisions.
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+
+from .serialization import canonical_bytes, sha256_bytes
+from .virtual_engineering_project import ProjectError, _require
+from .virtual_engineering_lab import (reference_lab, export_lab_bundle, import_lab_bundle,
+                                      export_measurement_table, import_measurement_table)
+from .virtual_engineering_analysis import export_flat_measurement, import_flat_measurement
+from .virtual_engineering_mat import export_mat_measurement, import_mat_measurement
+from .virtual_engineering_openlabel import import_openlabel_static_boxes, export_openlabel_static_boxes
+from .virtual_engineering_planview import import_planview_fragment, export_planview_fragment
+from .virtual_engineering_ros_schema import import_msg_schema, export_msg_schema
+from .virtual_engineering_image_manifest import import_image_manifest, export_image_manifest
+from .virtual_engineering_protobuf import import_protobuf_measurement, export_protobuf_measurement
+from .virtual_engineering_openlabel_generic import import_openlabel_static_object_data, export_openlabel_static_object_data
+from .virtual_engineering_openscenario_metadata import import_openscenario_catalog_metadata, export_openscenario_catalog_metadata
+from ..integration.oaif_measurement_document import export_measurement_document, import_measurement_document
+
+FORMAT = "zarc.offline-exchange-campaign/1"
+
+
+def run_reference_exchange_campaign(source_revision, schemas):
+    """Return a report and byte artifacts from actual local, benign round trips."""
+    bundle = reference_lab(source_revision, schemas)
+    documents = [record["document"] for record in bundle["experiments"] if record["outcome"] == "complete"]
+    results, artifacts = [], {}
+
+    def observe(identity, subset, operation, *, unavailable=None):
+        if unavailable:
+            results.append({"id": identity, "subset": subset, "status": "NOT RUN", "detail": unavailable, "artifacts": []})
+            return
+        try:
+            produced = operation()
+            _require(type(produced) is dict and produced and all(type(b) is bytes for b in produced.values()), "campaign artifact set")
+            _require(not (produced.keys() & artifacts.keys()), "duplicate campaign artifact")
+        except Exception as exc:
+            # A failed local observation stays visible. It cannot produce a pass
+            # or silently remove earlier successful observations from the report.
+            results.append({"id": identity, "subset": subset, "status": "FAIL", "detail": f"{type(exc).__name__}: {exc}", "artifacts": []})
+            return
+        manifest = [{"name": name, "bytes": len(data), "sha256": sha256_bytes(data)} for name, data in produced.items()]
+        artifacts.update(produced)
+        results.append({"id": identity, "subset": subset, "status": "PASS", "detail": "Local admitted round trip matched", "artifacts": manifest})
+
+    def exact_documents(exporter, importer, extension, metadata_extension=None):
+        output = {}
+        for i, document in enumerate(documents):
+            encoded = exporter(document, schemas)
+            if metadata_extension is None:
+                _require(importer(encoded, schemas) == document, "measurement round-trip difference")
+                output[f"specimen-{i}.{extension}"] = encoded
+            else:
+                metadata, payload = encoded
+                _require(importer(metadata, payload, schemas) == document, "measurement round-trip difference")
+                output[f"specimen-{i}.{metadata_extension}"] = metadata
+                output[f"specimen-{i}.{extension}"] = payload
+        return output
+
+    def bundle_roundtrip():
+        encoded = export_lab_bundle(bundle, schemas)
+        imported = import_lab_bundle(encoded, schemas)
+        _require(imported == bundle, "lab bundle round-trip difference")
+        rows = imported["comparisons"][0]["result"]["comparison"]["rows"]
+        _require(len(rows) == 3 and all(r["delta"] == {"numerator": "1", "denominator": "10"} for r in rows), "independent expected difference")
+        return {"reference-lab.json": encoded}
+
+    def openlabel():
+        raw = {"openlabel": {"metadata": {"schema_version": "1.0.0"}, "objects": {
+            "1": {"name": "fictional specimen", "type": "Sample", "object_data": {"bbox": [{"name": "outline", "val": [4, 6, 8, 10]}]}}}}}
+        normalized = import_openlabel_static_boxes(canonical_bytes(raw))
+        encoded = export_openlabel_static_boxes(normalized)
+        _require(json.loads(encoded) == raw, "annotation round-trip difference")
+        return {"sample.openlabel.json": encoded}
+
+    def planview():
+        raw = b'<planView><geometry s="0" x="1.25" y="-0.5" hdg="0" length="2.75"><line/></geometry></planView>'
+        parsed = import_planview_fragment(raw, "1.8.1")
+        encoded = export_planview_fragment(parsed)
+        _require(import_planview_fragment(encoded, "1.8.1") == parsed and parsed["segments"][0]["length"] == "2.75", "plan-view round-trip difference")
+        return {"drawing.planview.xml": encoded}
+
+    def schema():
+        raw = b"uint64 specimen_id\nstring<=32 label\nint32[3] samples\n"
+        parsed = import_msg_schema(raw)
+        encoded = export_msg_schema(parsed)
+        _require(encoded == raw and import_msg_schema(encoded) == parsed, "schema round-trip difference")
+        return {"sample.msg": encoded}
+
+    def image_manifest():
+        raw = b"specimen all 1.0\nfixture all 2.0\n"
+        parsed = import_image_manifest(raw, "Yocto Project")
+        encoded = export_image_manifest(parsed)
+        _require(import_image_manifest(encoded, "Yocto Project") == parsed and encoded == b"fixture all 2.0\nspecimen all 1.0\n", "inventory round-trip difference")
+        return {"sample.manifest": encoded}
+
+    def openlabel_object_data():
+        raw = {"openlabel": {"metadata": {"schema_version": "1.0.0"}, "objects": {
+            "1": {"name": "fictional specimen", "type": "Sample", "object_data": {
+                "text": [{"name": "label", "val": "example"}], "num": [{"name": "count", "val": 4}]}}}}}
+        encoded = export_openlabel_static_object_data(import_openlabel_static_object_data(canonical_bytes(raw)))
+        _require(json.loads(encoded) == raw, "annotation data round-trip difference")
+        return {"labels.openlabel.json": encoded}
+
+    def openscenario_metadata():
+        raw = b'<OpenSCENARIO><FileHeader revMajor="1" revMinor="2" date="2026-01-01T00:00:00Z" description="Fictional specimen inventory" author="Example"/><Catalog name="Specimens"/></OpenSCENARIO>'
+        parsed = import_openscenario_catalog_metadata(raw)
+        encoded = export_openscenario_catalog_metadata(parsed)
+        _require(import_openscenario_catalog_metadata(encoded) == parsed and parsed["catalogName"] == "Specimens", "metadata round-trip difference")
+        return {"sample.catalog.xosc": encoded}
+
+    observe("lab", "ZARC virtual lab bundle 1", bundle_roundtrip)
+    observe("json", "OAIF 7 measurement JSON", lambda: exact_documents(export_measurement_document, import_measurement_document, "measurement.json"))
+    observe("table", "ZARC measurement table 1", lambda: exact_documents(export_measurement_table, import_measurement_table, "table.csv"))
+    observe("flat", "ZARC flat table 1", lambda: exact_documents(export_flat_measurement, import_flat_measurement, "flat.csv", "flat-meta.json"))
+    missing = [name for name in ("numpy", "scipy") if importlib.util.find_spec(name) is None]
+    observe("mat", "MAT Level 5 exact arrays", lambda: exact_documents(export_mat_measurement, import_mat_measurement, "mat", "mat-meta.json"),
+            unavailable="Optional dependencies unavailable: " + ", ".join(missing) if missing else None)
+    observe("openlabel", "OpenLABEL 1.0.0 static rectangles", openlabel)
+    observe("planview", "OpenDRIVE 1.8.1 static plan-view fragment", planview)
+    observe("ros-schema", "ROS 2 legacy primitive declaration subset", schema)
+    observe("image-manifest", "Yocto 5.1 IMAGE_MANIFEST package inventory", image_manifest)
+    try:
+        protobuf_available = importlib.util.find_spec("google.protobuf") is not None
+    except ModuleNotFoundError:
+        protobuf_available = False
+    observe("protobuf", "ZARC Protobuf exact measurement file 1", lambda: exact_documents(export_protobuf_measurement, import_protobuf_measurement, "measurement.pb"),
+            unavailable=None if protobuf_available else "Optional Protobuf dependency unavailable")
+    observe("openlabel-data", "OpenLABEL 1.0.0 static generic object labels", openlabel_object_data)
+    observe("openscenario-metadata", "OpenSCENARIO 1.2.0 empty catalogue metadata", openscenario_metadata)
+
+    counts = {status: sum(row["status"] == status for row in results) for status in ("PASS", "FAIL", "NOT RUN")}
+    report = {"format": FORMAT, "sourceRevision": source_revision, "oaifEdition": "7.0.0", "results": results,
+              "counts": counts, "externalQualification": "NOT RUN", "physicalQualification": "NOT RUN",
+              "consolidatedHostedVerification": "NOT ASSESSED"}
+    return report, artifacts
