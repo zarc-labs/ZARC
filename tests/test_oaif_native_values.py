@@ -2,6 +2,7 @@
 """Focused native OAIF value operations; not full OAIF conformance."""
 from decimal import Decimal
 from fractions import Fraction
+from importlib.resources import files
 import unittest
 
 from engineering.integration import oaif_native as native
@@ -55,6 +56,12 @@ class NativeValueTests(unittest.TestCase):
         with self.assertRaises(native.ContractValueError) as error:
             function(*args, **kwargs)
         self.assertEqual(error.exception.code, code)
+
+    def test_frozen_oaif_version_resource_is_independent_of_product_version(self):
+        resource = files("engineering.integration").joinpath("oaif7-version.txt")
+        self.assertEqual(resource.read_bytes(), b"7.0.0\n")
+        self.assertEqual(native.OAIF_RELEASE.version, resource.read_text(encoding="utf-8").strip())
+        self.assertEqual(native.OAIF_RELEASE.tag, "v7.0.0")
 
     def test_integer_and_rational_domains(self):
         self.assertEqual(native.integer_value("18446744073709551615", "uint64"), 2**64 - 1)
