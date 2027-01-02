@@ -144,6 +144,8 @@ namespaces = false
 # their_pins, WheelContentTests) rather than by a second hand-copied list.
 # Tests: tests/test_distribution_packaging.py (PackagingBoundaryTests, WheelContentTests).
 engineering = ["py.typed"]
+# Independent frozen OAIF 7 release VERSION, not the ZARC product version.
+"engineering.integration" = ["oaif7-version.txt"]
 "engineering.integration.oaif" = [
     "authority.json",
     "contract/LICENSE",
