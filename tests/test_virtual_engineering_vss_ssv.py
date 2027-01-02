@@ -61,6 +61,47 @@ class VssDescriptionsTests(unittest.TestCase):
         with self.assertRaises(ProjectError):
             import_vss_descriptions(encode(raw_vss()), "5.0")
 
+    def test_metric_length_units_preserve_exact_scale_and_canonical_order(self):
+        raw = raw_vss()
+        for path, unit, datatype in (("Length", "m", "float"),
+                                     ("Height", "cm", "uint16"),
+                                     ("Distance", "km", "double"),
+                                     ("Gap", "cm", "uint32")):
+            raw["Specimen." + path] = {"type": "sensor", "description": "Fictional " + path,
+                                       "datatype": datatype, "unit": unit}
+        doc = import_vss_descriptions(encode(raw), "4.2")
+        self.assertEqual(json.loads(export_vss_descriptions(doc)), raw)
+        derived = derive_oaif_semantics(doc)
+        lib = derived["semanticLibrary"]
+        self.assertEqual(admit_semantic_library(lib, json.loads(SCHEMA_BYTES["semantic-library"])), "ADMIT")
+        expected = [("metre", "m", Fraction(1)), ("millimetre", "mm", Fraction(1, 1000)),
+                    ("centimetre", "cm", Fraction(1, 100)), ("kilometre", "km", Fraction(1000))]
+        self.assertEqual([(u["id"], u["symbol"], Fraction(int(u["scale"]["numerator"]),
+                          int(u["scale"]["denominator"]))) for u in lib["units"]], expected)
+        self.assertTrue(all(u["dimension"] == [1, 0, 0, 0, 0, 0, 0] and
+                            u["offset"] == {"numerator": "0", "denominator": "1"} for u in lib["units"]))
+        self.assertTrue(all(q["unit"] == "metre" for q in lib["quantities"]))
+        fields = {f["name"]: f for f in lib["types"][0]["fields"]}
+        self.assertEqual(fields["Specimen.Height"]["unit"], "centimetre")
+        self.assertEqual(fields["Specimen.Distance"]["unit"], "kilometre")
+        self.assertEqual(fields["Specimen.Gap"]["unit"], "centimetre")
+        self.assertEqual(125 * expected[2][2], Fraction(5, 4))
+        self.assertEqual(Fraction(3, 2) * expected[3][2], Fraction(1500))
+        self.assertEqual(derive_oaif_semantics(import_vss_descriptions(encode(dict(reversed(list(raw.items())))), "4.2")), derived)
+
+    def test_metric_unit_on_nonnumeric_field_is_not_admitted(self):
+        raw = raw_vss()
+        for unit in ("cm", "km", "CM", "s", "seconds", None, [], {}):
+            raw["Specimen.Label"]["unit"] = unit
+            with self.subTest(unit=unit), self.assertRaises(ProjectError):
+                import_vss_descriptions(encode(raw), "4.2")
+
+        raw = raw_vss()
+        for unit in ("CM", "s", "seconds", None, [], {}):
+            raw["Specimen.Width"]["unit"] = unit
+            with self.subTest(unit=unit), self.assertRaises(ProjectError):
+                import_vss_descriptions(encode(raw), "4.2")
+
 
 class SsvParametersTests(unittest.TestCase):
     def setUp(self):
