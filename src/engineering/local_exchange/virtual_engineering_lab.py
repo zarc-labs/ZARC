@@ -46,9 +46,11 @@ def compatibility_catalog():
              "status": "implemented-optional", "semanticLoss": "none in admitted subset; no Simulink model support"},
             {"format": "OpenLABEL", "version": "1.0.0", "scope": "static named integer rectangle annotations only",
              "status": "implemented", "semanticLoss": "none in admitted subset; unsupported constructs refused"},
+            {"format": "OpenDRIVE", "version": "1.8.1", "scope": "static straight-line planView fragments only; caller-declared source version",
+             "status": "implemented", "semanticLoss": "numeric fields preserved; full road documents and spatial qualification excluded"},
             *[{"format": name, "version": None, "scope": "not implemented by this lab adapter",
                "status": "not-qualified", "semanticLoss": "not assessed"}
-              for name in ("ARXML", "VSS", "MDF", "OpenDRIVE", "OpenSCENARIO", "FMI", "SSP", "Modelica", "Arrow", "Parquet", "Simulink")]]
+              for name in ("ARXML", "VSS", "MDF", "OpenSCENARIO", "FMI", "SSP", "Modelica", "Arrow", "Parquet", "Simulink")]]
 
 
 def plan_parameter_sweep(project, scenario_id, axes):
