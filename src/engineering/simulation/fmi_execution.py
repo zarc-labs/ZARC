@@ -84,6 +84,26 @@ def run_fmi_fixture(fmi_version="2.0"):
                         "fmu_sha256": _hash(fmu.read_bytes()), **samples})
 
 
+def review_ssp_frames(frames):
+    """Check all prior-output communication points in the fixed two-instance fixture."""
+    if len(frames) != 10:
+        raise ValueError("SSP fixture sample count mismatch")
+    errors = []
+    for index, frame in enumerate(frames):
+        try:
+            time, a, b = (float(frame[key]) for key in ("time_s", "a", "b"))
+        except (KeyError, TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("invalid SSP sample") from exc
+        expected_a, expected_b = (index + 1) / 5, index * (index + 1) / 100
+        if (not math.isclose(time, (index + 1) / 10, rel_tol=0, abs_tol=1e-8)
+                or not math.isclose(a, expected_a, rel_tol=0, abs_tol=1e-5)
+                or not math.isclose(b, expected_b, rel_tol=0, abs_tol=1e-5)):
+            raise ValueError("SSP coupled analytic fixture mismatch")
+        errors.extend((abs(a - expected_a), abs(b - expected_b)))
+    return {"sample_count": len(frames), "max_absolute_error": max(errors),
+            "absolute_tolerance": 1e-5}
+
+
 def run_ssp_fixture():
     """Fixed flat two-instance FMI2 logical master using prior-output exchange."""
     fmpy = _fmpy()
@@ -125,9 +145,8 @@ def run_ssp_fixture():
                 for model in models:
                     model.doStep(currentCommunicationPoint=time, communicationStepSize=0.1)
                 av, bv = a.getReal([y])[0], b.getReal([y])[0]
-                if not math.isclose(av, (i+1)/5, abs_tol=1e-5) or not math.isclose(bv, i*(i+1)/100, abs_tol=1e-5):
-                    raise ValueError("SSP coupled analytic fixture mismatch")
                 frames.append({"time_s": (i+1)/10, "a": av, "b": bv})
+            samples = review_ssp_frames(frames)
         finally:
             for model in reversed(models):
                 try:
@@ -138,5 +157,5 @@ def run_ssp_fixture():
         return _report("SSP flat FMI2 co-simulation fixture", tool_version, sources,
                        {"importer_version": package_version("FMPy"), "ssp_sha256": _hash(package.read_bytes()),
                         "fmu_sha256": _hash(fmu.read_bytes()), "clock": "SINGLE_LOGICAL_AUTHORITY",
-                        "exchange": "PRIOR_OUTPUT", "step_s": 0.1, "frames": frames,
+                        "exchange": "PRIOR_OUTPUT", "step_s": 0.1, "frames": frames, **samples,
                         "generic_ssp_execution": "NOT IMPLEMENTED"})

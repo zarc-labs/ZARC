@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 import shutil
 import unittest
-from engineering.simulation.native_models import run_cpp_peer, run_openmodelica, run_verilator
+from engineering.simulation.native_models import run_cpp_peer, run_openmodelica, run_verilator, review_modelica_samples
 
 
 class NativeModelsTests(unittest.TestCase):
@@ -19,6 +19,21 @@ class NativeModelsTests(unittest.TestCase):
             run_cpp_peer(True, 0, [0], [])
         with self.assertRaises(ValueError):
             run_cpp_peer(1, 0, [0], [1])
+
+    def test_modelica_trajectory(self):
+        points = [{"time": str(i / 10), "x": str(i / 5)} for i in range(11)]
+        report = review_modelica_samples(points)
+        self.assertEqual(report["requested_points"], 11)
+        self.assertEqual(report["max_absolute_error"], 0)
+        self.assertEqual(review_modelica_samples([*points[:4], points[3], *points[4:]])["sample_count"], 12)
+        for bad in (points[:-1], [*points[:4], *points[5:]],
+                    [*points[:4], {"time": ".4", "x": "nan"}, *points[5:]],
+                    [*points[:4], {"time": ".4", "x": "999"}, *points[5:]],
+                    [*points[:4], {"time": ".1", "x": ".2"}, *points[4:]],
+                    [*points[:-1], {"time": "nan", "x": "2"}],
+                    [*points[:4], {"time": ".4"}, *points[5:]]):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                review_modelica_samples(bad)
 
     @unittest.skipUnless(shutil.which("omc"), "OpenModelica unavailable")
     def test_openmodelica(self):
