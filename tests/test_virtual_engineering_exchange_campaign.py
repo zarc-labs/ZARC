@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from engineering.integration.oaif_schema_bundle import SCHEMA_BYTES
 from engineering.local_exchange.serialization import sha256_bytes
-from engineering.local_exchange.virtual_engineering_exchange_campaign import run_reference_exchange_campaign
+from engineering.integration.virtual_engineering_exchange_campaign import run_reference_exchange_campaign
 
 
 class ReferenceExchangeCampaignTests(unittest.TestCase):
@@ -36,7 +36,7 @@ class ReferenceExchangeCampaignTests(unittest.TestCase):
         self.assertEqual(report["consolidatedHostedVerification"], "NOT ASSESSED")
 
     def test_failed_comparison_and_optional_dependency_are_not_passes(self):
-        module = "engineering.local_exchange.virtual_engineering_exchange_campaign"
+        module = "engineering.integration.virtual_engineering_exchange_campaign"
         original = importlib.util.find_spec
         def dependency(name):
             return None if name == "scipy" else original(name)

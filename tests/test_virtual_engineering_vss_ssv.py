@@ -6,11 +6,11 @@ from fractions import Fraction
 
 from engineering.integration.oaif_schema_bundle import SCHEMA_BYTES
 from engineering.integration.oaif_semantics import admit_semantic_library
-from engineering.local_exchange.virtual_engineering_project import ProjectError
-from engineering.local_exchange.virtual_engineering_vss_descriptions import (
+from engineering.integration.virtual_engineering_project import ProjectError
+from engineering.integration.virtual_engineering_vss_descriptions import (
     import_vss_descriptions, export_vss_descriptions, derive_oaif_semantics,
 )
-from engineering.local_exchange.virtual_engineering_ssv_parameters import (
+from engineering.integration.virtual_engineering_ssv_parameters import (
     import_ssv_parameters, export_ssv_parameters,
 )
 

@@ -2,8 +2,8 @@
 from copy import deepcopy
 import unittest
 
-from engineering.local_exchange.virtual_engineering_project import ProjectError
-from engineering.local_exchange.virtual_engineering_planview import (
+from engineering.integration.virtual_engineering_project import ProjectError
+from engineering.integration.virtual_engineering_planview import (
     import_planview_fragment, export_planview_fragment,
 )
 

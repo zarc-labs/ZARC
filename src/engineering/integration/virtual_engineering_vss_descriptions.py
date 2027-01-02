@@ -8,10 +8,10 @@ No values are acquired or written to an external system.
 from copy import deepcopy
 import json
 import re
-from .serialization import canonical_bytes
+from ..local_exchange.serialization import canonical_bytes
 from .virtual_engineering_project import _decode, _fields, _require, _size
-from ..integration.oaif_schema_bundle import SCHEMA_BYTES
-from ..integration.oaif_semantics import admit_semantic_library
+from .oaif_schema_bundle import SCHEMA_BYTES
+from .oaif_semantics import admit_semantic_library
 
 FORMAT = "zarc.vss-oaif-descriptions/1"
 SOURCE_VERSION = "4.2"

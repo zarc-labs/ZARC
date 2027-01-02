@@ -5,7 +5,7 @@ import json
 import sys
 
 from engineering.integration.oaif_schema_bundle import SCHEMA_BYTES
-from engineering.local_exchange.virtual_engineering_lab import export_lab_bundle, reference_lab
+from engineering.integration.virtual_engineering_lab import export_lab_bundle, reference_lab
 
 
 def main():

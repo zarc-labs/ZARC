@@ -5,7 +5,7 @@ from __future__ import annotations
 import platform
 import sys
 from .virtual_engineering_project import _fields, _require
-from .serialization import sha256_object
+from ..local_exchange.serialization import sha256_object
 
 SPECIMEN = "zarc.media-library-reference/1"
 

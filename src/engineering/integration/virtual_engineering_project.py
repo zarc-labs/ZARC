@@ -11,12 +11,12 @@ from copy import deepcopy
 import json
 import re
 
-from .serialization import canonical_bytes, duplicate_key_rejector, sha256_object
-from ..integration.oaif_native import rational_value
-from ..integration.oaif_measurement_document import (
+from ..local_exchange.serialization import canonical_bytes, duplicate_key_rejector, sha256_object
+from .oaif_native import rational_value
+from .oaif_measurement_document import (
     import_measurement_document, export_measurement_document,
 )
-from ..integration.oaif_measurement_comparison import compare_cross_document_series
+from .oaif_measurement_comparison import compare_cross_document_series
 
 PROJECT = "zarc.virtual-engineering-project/1"
 EXPERIMENT = "zarc.virtual-engineering-experiment/1"

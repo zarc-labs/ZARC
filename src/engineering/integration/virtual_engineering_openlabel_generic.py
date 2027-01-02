@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 
-from .serialization import canonical_bytes
+from ..local_exchange.serialization import canonical_bytes
 from .virtual_engineering_openlabel import VERSION, _boxes, _object_id
 from .virtual_engineering_project import _decode, _fields, _label, _require, _size
 

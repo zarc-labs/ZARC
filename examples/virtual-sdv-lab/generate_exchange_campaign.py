@@ -6,7 +6,7 @@ import sys
 
 from engineering.integration.oaif_schema_bundle import SCHEMA_BYTES
 from engineering.local_exchange.serialization import canonical_bytes
-from engineering.local_exchange.virtual_engineering_exchange_campaign import run_reference_exchange_campaign
+from engineering.integration.virtual_engineering_exchange_campaign import run_reference_exchange_campaign
 
 
 def main():

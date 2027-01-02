@@ -2,8 +2,8 @@
 from copy import deepcopy
 import unittest
 
-from engineering.local_exchange.virtual_engineering_project import ProjectError
-from engineering.local_exchange.virtual_engineering_ros_schema import (
+from engineering.integration.virtual_engineering_project import ProjectError
+from engineering.integration.virtual_engineering_ros_schema import (
     import_msg_schema, export_msg_schema, compare_msg_schemas,
 )
 

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 
-from .serialization import sha256_object
+from ..local_exchange.serialization import sha256_object
 from .virtual_engineering_project import MAX_BYTES, ProjectError, _fields, _require, _size
 
 FORMAT = "zarc.yocto-image-manifest/1"

@@ -12,15 +12,15 @@ from fractions import Fraction
 from io import StringIO
 from itertools import product
 
-from .serialization import canonical_bytes, sha256_object
+from ..local_exchange.serialization import canonical_bytes, sha256_object
 from .virtual_engineering_project import (
     PROJECT, EXPERIMENT, OAIF_EDITION, MAX_BYTES, ProjectError,
     _decode, _fields, _index, _refs, _require, _size,
     compare_experiments, provider_catalog, resolve_scenario, validate_experiment,
     validate_project,
 )
-from ..integration.oaif_native import rational_value
-from ..integration.oaif_measurement_document import (
+from .oaif_native import rational_value
+from .oaif_measurement_document import (
     create_measurement_document, export_measurement_document, import_measurement_document,
     convert_measurement_document_unit,
 )

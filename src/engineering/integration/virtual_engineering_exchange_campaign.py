@@ -9,7 +9,7 @@ from __future__ import annotations
 import importlib.util
 import json
 
-from .serialization import canonical_bytes, sha256_bytes
+from ..local_exchange.serialization import canonical_bytes, sha256_bytes
 from .virtual_engineering_project import ProjectError, _require
 from .virtual_engineering_lab import (reference_lab, export_lab_bundle, import_lab_bundle,
                                       export_measurement_table, import_measurement_table)
@@ -29,7 +29,7 @@ from .virtual_engineering_fmi_metadata import import_fmi_scalar_metadata, export
 from .virtual_engineering_buildhistory import import_buildhistory, export_buildhistory
 from .virtual_engineering_vss_descriptions import import_vss_descriptions, export_vss_descriptions, derive_oaif_semantics
 from .virtual_engineering_ssv_parameters import import_ssv_parameters, export_ssv_parameters
-from ..integration.oaif_measurement_document import export_measurement_document, import_measurement_document
+from .oaif_measurement_document import export_measurement_document, import_measurement_document
 
 FORMAT = "zarc.offline-exchange-campaign/1"
 

@@ -2,7 +2,7 @@
 import json
 import unittest
 
-from engineering.local_exchange.virtual_engineering_technology import technology_coverage, export_technology_coverage
+from engineering.integration.virtual_engineering_technology import technology_coverage, export_technology_coverage
 
 
 class TechnologyCoverageTests(unittest.TestCase):

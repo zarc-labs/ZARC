@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 
-from .serialization import canonical_bytes
+from ..local_exchange.serialization import canonical_bytes
 from .virtual_engineering_project import _decode, _fields, _label, _require, _size
 
 VERSION = "1.0.0"

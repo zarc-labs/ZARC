@@ -15,7 +15,7 @@ versioned formats, not newly invented OAIF document types.
 
 ## Library entry points
 
-`engineering.local_exchange.virtual_engineering_project` exports
+`engineering.integration.virtual_engineering_project` exports
 `validate_project`, `resolve_scenario`, `provider_catalog`, `compare_projects`,
 `import_project`, `export_project`, `validate_experiment`, `import_experiment`,
 `export_experiment` and `compare_experiments`. Inputs are JSON-shaped records;

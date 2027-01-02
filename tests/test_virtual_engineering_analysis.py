@@ -7,9 +7,9 @@ from pathlib import Path
 import unittest
 
 from engineering.integration.oaif_schema_bundle import SCHEMA_BYTES
-from engineering.local_exchange.virtual_engineering_project import ProjectError
-from engineering.local_exchange.virtual_engineering_lab import reference_lab
-from engineering.local_exchange.virtual_engineering_analysis import (
+from engineering.integration.virtual_engineering_project import ProjectError
+from engineering.integration.virtual_engineering_lab import reference_lab
+from engineering.integration.virtual_engineering_analysis import (
     COLUMNS, export_flat_measurement, import_flat_measurement, analyze_experiments,
 )
 

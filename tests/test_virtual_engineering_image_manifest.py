@@ -2,8 +2,8 @@
 from copy import deepcopy
 import unittest
 
-from engineering.local_exchange.virtual_engineering_project import ProjectError
-from engineering.local_exchange.virtual_engineering_image_manifest import (
+from engineering.integration.virtual_engineering_project import ProjectError
+from engineering.integration.virtual_engineering_image_manifest import (
     import_image_manifest, export_image_manifest, compare_image_manifests,
 )
 

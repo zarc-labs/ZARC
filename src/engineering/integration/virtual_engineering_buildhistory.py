@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from .virtual_engineering_project import MAX_BYTES, _fields, _require, _size
 from .virtual_engineering_image_manifest import _source_family, _token
-from .serialization import sha256_object
+from ..local_exchange.serialization import sha256_object
 
 FORMAT = "zarc.yocto-buildhistory/1"
 KINDS = ("image-info.txt", "sdk-info.txt", "installed-package-names.txt")

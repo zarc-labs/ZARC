@@ -5,9 +5,9 @@ import unittest
 
 from engineering.integration.oaif_schema_bundle import SCHEMA_BYTES
 from engineering.local_exchange.serialization import canonical_bytes, sha256_object
-from engineering.local_exchange.virtual_engineering_project import ProjectError
-from engineering.local_exchange.virtual_engineering_lab import reference_lab
-from engineering.local_exchange.virtual_engineering_history import (
+from engineering.integration.virtual_engineering_project import ProjectError
+from engineering.integration.virtual_engineering_lab import reference_lab
+from engineering.integration.virtual_engineering_history import (
     create_history, validate_history, append_project_revision, append_experiment,
     resolve_historical_experiment, export_history, import_history,
 )

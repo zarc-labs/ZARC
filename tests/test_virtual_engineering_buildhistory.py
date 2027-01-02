@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 import unittest
 from copy import deepcopy
-from engineering.local_exchange.virtual_engineering_project import ProjectError
-from engineering.local_exchange.virtual_engineering_buildhistory import (
+from engineering.integration.virtual_engineering_project import ProjectError
+from engineering.integration.virtual_engineering_buildhistory import (
     import_buildhistory, export_buildhistory, compare_buildhistory,
 )
-from engineering.local_exchange.virtual_engineering_host_reference import (
+from engineering.integration.virtual_engineering_host_reference import (
     summarize_tracks, observe_local_reference,
 )
 

@@ -3,10 +3,10 @@ import json
 import unittest
 from copy import deepcopy
 
-from engineering.local_exchange.virtual_engineering_openlabel_generic import (
+from engineering.integration.virtual_engineering_openlabel_generic import (
     import_openlabel_static_object_data, export_openlabel_static_object_data,
 )
-from engineering.local_exchange.virtual_engineering_project import ProjectError
+from engineering.integration.virtual_engineering_project import ProjectError
 
 
 def specimen():

@@ -11,10 +11,10 @@ from copy import deepcopy
 from fractions import Fraction
 from io import StringIO
 
-from .serialization import canonical_bytes
+from ..local_exchange.serialization import canonical_bytes
 from .virtual_engineering_project import MAX_BYTES, ProjectError, _fields, _require, compare_experiments
-from ..integration.oaif_native import rational_value
-from ..integration.oaif_measurement_document import export_measurement_document, import_measurement_document
+from .oaif_native import rational_value
+from .oaif_measurement_document import export_measurement_document, import_measurement_document
 
 FLAT_FORMAT = "zarc.flat-measurement-table/1"
 TEXT_FIELDS = ("id", "quantity", "unit", "referenceFrame", "observation", "quality", "source", "unavailableReason")

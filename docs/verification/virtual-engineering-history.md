@@ -7,7 +7,7 @@ experiment is admitted against its original project document, including the
 exact project digest, rather than against the most recent revision. The history
 does not represent a source-control repository or a recipient acceptance decision.
 
-The API in `engineering.local_exchange.virtual_engineering_history` provides
+The API in `engineering.integration.virtual_engineering_history` provides
 `create_history`, `validate_history`, `append_project_revision`,
 `append_experiment`, `resolve_historical_experiment`, `export_history` and
 `import_history`. Appending returns a new document and retains the old records;

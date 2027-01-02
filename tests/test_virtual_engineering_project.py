@@ -7,7 +7,7 @@ import unittest
 
 from engineering.integration.oaif_schema_bundle import SCHEMA_BYTES
 from engineering.local_exchange.serialization import sha256_object
-from engineering.local_exchange.virtual_engineering_project import (
+from engineering.integration.virtual_engineering_project import (
     PROJECT, EXPERIMENT, OAIF_EDITION, ProjectError, compare_experiments, compare_projects,
     export_experiment, export_project, import_experiment, import_project,
     provider_catalog, resolve_scenario, validate_experiment, validate_project,

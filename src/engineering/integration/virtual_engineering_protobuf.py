@@ -9,9 +9,9 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from .serialization import canonical_bytes
+from ..local_exchange.serialization import canonical_bytes
 from .virtual_engineering_project import MAX_BYTES, ProjectError, _decode, _fields, _require
-from ..integration.oaif_measurement_document import export_measurement_document, import_measurement_document
+from .oaif_measurement_document import export_measurement_document, import_measurement_document
 
 FORMAT = "zarc.protobuf-measurement/1"
 PARTS = (("value", "value"), ("absoluteUncertainty", "absolute_uncertainty"),

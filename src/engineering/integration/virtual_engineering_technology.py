@@ -8,7 +8,7 @@ plan-view increment; new local test locations are recorded separately.
 """
 from __future__ import annotations
 
-from .serialization import canonical_bytes
+from ..local_exchange.serialization import canonical_bytes
 
 CATALOGUE = "zarc.virtual-engineering-technology-coverage/1"
 REVIEWED_BASE = "f04a130d0e7d1603c1622de7efdf4079deb76904"

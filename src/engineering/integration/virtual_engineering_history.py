@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 
-from .serialization import canonical_bytes, sha256_object
+from ..local_exchange.serialization import canonical_bytes, sha256_object
 from .virtual_engineering_project import (
     OAIF_EDITION, _decode, _fields, _index, _require, _size,
     compare_projects, validate_experiment, validate_project,

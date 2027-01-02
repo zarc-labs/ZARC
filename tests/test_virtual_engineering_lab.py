@@ -6,8 +6,8 @@ import unittest
 
 from engineering.integration.oaif_schema_bundle import SCHEMA_BYTES
 from engineering.local_exchange.serialization import canonical_bytes
-from engineering.local_exchange.virtual_engineering_project import ProjectError
-from engineering.local_exchange.virtual_engineering_lab import (
+from engineering.integration.virtual_engineering_project import ProjectError
+from engineering.integration.virtual_engineering_lab import (
     compatibility_catalog, create_lab_bundle, export_lab_bundle, import_lab_bundle,
     export_measurement_table, import_measurement_table, reference_lab, plan_parameter_sweep,
     convert_experiment_unit,

@@ -4,8 +4,8 @@ import json
 import unittest
 
 from engineering.local_exchange.serialization import canonical_bytes
-from engineering.local_exchange.virtual_engineering_project import ProjectError
-from engineering.local_exchange.virtual_engineering_openlabel import (
+from engineering.integration.virtual_engineering_project import ProjectError
+from engineering.integration.virtual_engineering_openlabel import (
     import_openlabel_static_boxes, export_openlabel_static_boxes,
 )
 
