@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import math
 from pathlib import Path
 import shutil
 import subprocess
@@ -118,6 +119,39 @@ def run_cpp_peer(seed, initial, targets, missing):
                        {"stimulus_sha256": _hash(stimulus.encode()), "frames": frames})
 
 
+def review_modelica_samples(rows):
+    """Validate the entire fixed analytic trajectory and all requested sample points.
+
+    Modelica tools may emit extra points (including repeated event timestamps).
+    They are permitted only when ordered and consistent with the analytic model.
+    """
+    sampled = set()
+    previous = -math.inf
+    errors = []
+    for row in rows:
+        try:
+            time, value = float(row["time"]), float(row["x"])
+        except (KeyError, TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("invalid Modelica sample") from exc
+        if not math.isfinite(time) or not math.isfinite(value):
+            raise ValueError("nonfinite Modelica sample")
+        if time < -1e-8 or time > 1 + 1e-8 or time < previous:
+            raise ValueError("Modelica sample time outside ordered fixture interval")
+        expected = 2 * time
+        if not math.isclose(value, expected, rel_tol=0, abs_tol=1e-6):
+            raise ValueError("Modelica analytic fixture mismatch")
+        index = round(time * 10)
+        if 0 <= index <= 10 and math.isclose(time, index / 10, rel_tol=0, abs_tol=1e-8):
+            sampled.add(index)
+        errors.append(abs(value - expected))
+        previous = time
+    if sampled != set(range(11)):
+        raise ValueError("Modelica fixture missing requested sample points")
+    return {"sample_count": len(errors), "requested_points": len(sampled),
+            "max_absolute_error": max(errors), "final_time_s": previous,
+            "final_x": float(rows[-1]["x"]), "analytic_tolerance": 1e-6}
+
+
 def run_openmodelica():
     omc = _tool("omc")
     with tempfile.TemporaryDirectory(prefix="zarc-omc-") as temp:
@@ -132,10 +166,7 @@ def run_openmodelica():
             raise ValueError("Modelica result missing or oversized")
         with output.open(newline="", encoding="utf-8") as handle:
             rows = list(csv.DictReader(handle))
-        if not rows or abs(float(rows[-1]["time"]) - 1) > 1e-8 or abs(float(rows[-1]["x"]) - 2) > 1e-6:
-            raise ValueError("Modelica analytic fixture mismatch")
-        return _report("OpenModelica", version, sources, {"final_time_s": 1,
-                       "final_x": float(rows[-1]["x"]), "analytic_tolerance": 1e-6})
+        return _report("OpenModelica", version, sources, review_modelica_samples(rows))
 
 
 def run_verilator():
