@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
+from importlib.resources import files
 import json
 import re
 from typing import Any, Mapping
@@ -28,7 +29,8 @@ class ReleasePin:
 
 OAIF_RELEASE = ReleasePin(
     repository="zarc-labs/OAIF",
-    version="7.0.0",
+    # Independent upstream VERSION bytes from the frozen OAIF commit below.
+    version=files("engineering.integration").joinpath("oaif7-version.txt").read_text(encoding="utf-8").strip(),
     commit="1afe750752a7501aa4808703b4e66c90703f5c52",
     tree="07983564aec0d049e909a1e5623234d87ad20be1",
 )
@@ -240,6 +242,16 @@ def fixed_raw(value: Fraction, declaration: Mapping[str, Any]) -> str:
     return str(result)
 
 
+def reencode_fixed(raw: Any, source: Mapping[str, Any], target: Mapping[str, Any]) -> str:
+    """Re-express raw fixed storage using exact arithmetic (SL-R09).
+
+    The caller supplies admitted declarations for the same numerical quantity
+    and frame. No unit or frame conversion is inferred. Only the target
+    declaration's rounding is applied, once, at its storage boundary.
+    """
+    return fixed_raw(fixed_value(raw, source), target)
+
+
 def _resolve(library: Mapping[str, Any], table: str, key: str) -> Mapping[str, Any]:
     if not isinstance(library, Mapping) or not isinstance(key, str):
         _refuse("VALUE_TYPE", "Expected a library and exact local identifier")
@@ -253,6 +265,32 @@ def _resolve(library: Mapping[str, Any], table: str, key: str) -> Mapping[str, A
     if len(matches) != 1:
         _refuse("VALUE_TYPE", f"Unresolved or ambiguous local identifier: {table}/{key}")
     return matches[0]
+
+
+def _quantity_units(
+    library: Mapping[str, Any],
+    quantity: str,
+    source_unit: str,
+    target_unit: str,
+    source_frame: str | None,
+    target_frame: str | None,
+) -> tuple[Fraction, Fraction, Fraction, Fraction]:
+    declared = _resolve(library, "quantities", quantity)
+    source = _resolve(library, "units", source_unit)
+    target = _resolve(library, "units", target_unit)
+    canonical = _resolve(library, "units", declared.get("unit"))
+    dimension = declared.get("dimension")
+    if any(unit.get("dimension") != dimension for unit in (source, target, canonical)):
+        _refuse("VALUE_DIMENSION", "Unit dimension differs from quantity")
+    if _affine(canonical) != (Fraction(1), Fraction(0)):
+        _refuse("SEM_CANONICAL_UNIT", "Canonical unit must be normalized")
+    if source_frame != target_frame:
+        _refuse("VALUE_DIMENSION", "Frame transformation is not inferred")
+    if source_frame is not None:
+        _resolve(library, "frames", source_frame)
+    scale_source, offset_source = _affine(source)
+    scale_target, offset_target = _affine(target)
+    return scale_source, offset_source, scale_target, offset_target
 
 
 def convert_quantity(
@@ -270,22 +308,69 @@ def convert_quantity(
     The caller supplies one admitted local library; dimension equality alone
     never selects a quantity and this API performs no frame transformation.
     """
-    declared = _resolve(library, "quantities", quantity)
-    source = _resolve(library, "units", source_unit)
-    target = _resolve(library, "units", target_unit)
-    canonical = _resolve(library, "units", declared.get("unit"))
-    dimension = declared.get("dimension")
-    if any(unit.get("dimension") != dimension for unit in (source, target, canonical)):
-        _refuse("VALUE_DIMENSION", "Unit dimension differs from quantity")
-    if _affine(canonical) != (Fraction(1), Fraction(0)):
-        _refuse("SEM_CANONICAL_UNIT", "Canonical unit must be normalized")
-    if source_frame != target_frame:
-        _refuse("VALUE_DIMENSION", "Frame transformation is not inferred")
-    if source_frame is not None:
-        _resolve(library, "frames", source_frame)
-    scale_source, offset_source = _affine(source)
-    scale_target, offset_target = _affine(target)
-    return (_exact(value) * scale_source + offset_source - offset_target) / scale_target
+    ss, so, ts, to = _quantity_units(
+        library, quantity, source_unit, target_unit, source_frame, target_frame)
+    return (_exact(value) * ss + so - to) / ts
+
+
+def convert_measurement(
+    value: Any,
+    absolute_uncertainty: Any,
+    library: Mapping[str, Any],
+    quantity: str,
+    source_unit: str,
+    target_unit: str,
+    *,
+    source_frame: str | None = None,
+    target_frame: str | None = None,
+) -> dict[str, dict[str, str]]:
+    """Convert declared exact measurement value and absolute uncertainty.
+
+    Inputs are reduced signed and unsigned 64-bit rational objects respectively.
+    Unit offsets apply only to the value; uncertainty scales by the positive
+    ratio of unit scales. Results are unbounded exact rational objects for
+    offline computation, not necessarily admissible wire measurements.
+    No frame transformation, calibration or missing observation is inferred.
+    """
+    ss, so, ts, to = _quantity_units(
+        library, quantity, source_unit, target_unit, source_frame, target_frame)
+    measurement = rational_value(value)
+    uncertainty = _ratio(absolute_uncertainty, 0, (1 << 64) - 1, "VALUE_RATIONAL")
+    return {
+        "value": _ratio_object((measurement * ss + so - to) / ts),
+        "absoluteUncertainty": _ratio_object(uncertainty * ss / ts),
+    }
+
+
+def convert_measurement_wire(
+    value: Any,
+    absolute_uncertainty: Any,
+    library: Mapping[str, Any],
+    quantity: str,
+    source_unit: str,
+    target_unit: str,
+    *,
+    source_frame: str | None = None,
+    target_frame: str | None = None,
+) -> dict[str, dict[str, str]]:
+    """Convert exactly and require both result fields to fit OAIF rational bounds.
+
+    Unlike the unbounded computational result, this pair fits the signed value
+    and unsigned absolute-uncertainty wire fields. No rounding or saturation
+    is applied. This is not admission of a complete measurement document.
+    """
+    result = convert_measurement(
+        value, absolute_uncertainty, library, quantity, source_unit, target_unit,
+        source_frame=source_frame, target_frame=target_frame)
+    try:
+        rational_value(result["value"])
+        _ratio(result["absoluteUncertainty"], 0, (1 << 64) - 1, "VALUE_RATIONAL")
+    except ContractValueError as error:
+        if error.code != "VALUE_RATIONAL":
+            raise
+        raise ContractValueError("VALUE_OVERFLOW",
+                                 "Exact measurement result exceeds wire rational bounds") from error
+    return result
 
 
 def bounded_text(value: Any, max_utf8_bytes: int) -> str:

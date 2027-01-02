@@ -20,6 +20,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from engineering.simulation import scenario_snapshot as snap
 from engineering.simulation import virtual_lab_surface as vls
@@ -79,6 +80,41 @@ class RefusalVocabularyTests(unittest.TestCase):
         self.assertEqual(text, '{"a":[1,2],"b":1}')
         self.assertEqual(text, snap.canonical(json.loads(text)))
 
+
+    def test_canonical_rejects_nonfinite_nested_numbers(self):
+        for value in (float("nan"), float("inf"), -float("inf")):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                snap.canonical({"measurements": [value]})
+
+    def test_parameter_digest_binds_each_input_document(self):
+        input_paths = ("scenario_schema", "model_catalog", "capability_records",
+                       "os_profiles", "topology", "genesis_contract")
+        current = {vls.SURFACES[key]: vls.digest(key.encode()) for key in input_paths}
+        scenario_raw = {"id": PARENT, "steps": [], "requirements": []}
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            orchestration = root / "simulation/virtual-lab/orchestration/lab_orchestration.py"
+            orchestration.parent.mkdir(parents=True)
+            orchestration.write_bytes(b"STEP_MS = 10\n")
+            with patch.object(snap, "load_scenario", return_value=(
+                    scenario_raw, vls.digest(b"scenario"), "fixture.json")), \
+                 patch.object(snap, "_load", side_effect=lambda root, relative: ({}, current[relative])), \
+                 patch.object(snap, "toolchain_pins", return_value={"pins": {"fixture": "1"}}):
+                baseline = snap.parameter_snapshot(root, PARENT)
+                self.assertEqual(baseline, snap.parameter_snapshot(root, PARENT))
+                for key in input_paths:
+                    relative = vls.SURFACES[key]
+                    with self.subTest(input=key):
+                        saved = current[relative]
+                        current[relative] = vls.digest(b"changed " + key.encode())
+                        changed = snap.parameter_snapshot(root, PARENT)
+                        self.assertNotEqual(baseline["parameter_digest"], changed["parameter_digest"])
+                        self.assertFalse(snap.compare_snapshots(baseline, changed)["identical"])
+                        current[relative] = saved
+                orchestration.write_bytes(b"STEP_MS = 10\n# alternate lifecycle\n")
+                changed = snap.parameter_snapshot(root, PARENT)
+                self.assertNotEqual(baseline["parameter_digest"], changed["parameter_digest"])
+                self.assertEqual(baseline["clock_step_ms"], changed["clock_step_ms"])
 
 class CreateScenarioTests(unittest.TestCase):
     def test_draft_is_inherited_capped_and_unwritten(self):

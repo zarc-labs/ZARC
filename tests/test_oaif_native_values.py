@@ -2,6 +2,7 @@
 """Focused native OAIF value operations; not full OAIF conformance."""
 from decimal import Decimal
 from fractions import Fraction
+from importlib.resources import files
 import unittest
 
 from engineering.integration import oaif_native as native
@@ -55,6 +56,12 @@ class NativeValueTests(unittest.TestCase):
         with self.assertRaises(native.ContractValueError) as error:
             function(*args, **kwargs)
         self.assertEqual(error.exception.code, code)
+
+    def test_frozen_oaif_version_resource_is_independent_of_product_version(self):
+        resource = files("engineering.integration").joinpath("oaif7-version.txt")
+        self.assertEqual(resource.read_bytes(), b"7.0.0\n")
+        self.assertEqual(native.OAIF_RELEASE.version, resource.read_text(encoding="utf-8").strip())
+        self.assertEqual(native.OAIF_RELEASE.tag, "v7.0.0")
 
     def test_integer_and_rational_domains(self):
         self.assertEqual(native.integer_value("18446744073709551615", "uint64"), 2**64 - 1)
@@ -111,6 +118,66 @@ class NativeValueTests(unittest.TestCase):
         self.assert_refusal("SEM_CANONICAL_UNIT", native.convert_quantity, 90, source, "speed",
                             "kilometresPerHour", "metresPerSecond")
 
+    def test_measurement_conversion_preserves_absolute_uncertainty(self):
+        src = library()
+        cases = [
+            (ratio(0), ratio(1, 5), "temperature", "celsius", "kelvin",
+             ratio(5463, 20), ratio(1, 5)),
+            (ratio(90), ratio(9, 5), "speed", "kilometresPerHour", "metresPerSecond",
+             ratio(25), ratio(1, 2)),
+            (ratio(25), ratio(1, 2), "speed", "metresPerSecond", "kilometresPerHour",
+             ratio(90), ratio(9, 5)),
+            (ratio(0), ratio(0), "temperature", "celsius", "kelvin",
+             ratio(5463, 20), ratio(0)),
+            (ratio(0), ratio(2**64 - 1), "speed", "metresPerSecond", "kilometresPerHour",
+             ratio(0), ratio((2**64 - 1) * 18 // 5)),
+        ]
+        for value, uncertainty, quantity, source, target, expected, expected_uncertainty in cases:
+            with self.subTest(quantity=quantity, uncertainty=uncertainty):
+                self.assertEqual(native.convert_measurement(value, uncertainty, src, quantity, source, target),
+                                 {"value": expected, "absoluteUncertainty": expected_uncertainty})
+        for bad in (ratio(-1), ratio(0, 2), ratio(2**64), ratio(1, 0)):
+            self.assert_refusal("VALUE_RATIONAL", native.convert_measurement, ratio(0), bad,
+                                src, "temperature", "celsius", "kelvin")
+        self.assert_refusal("VALUE_DIMENSION", native.convert_measurement, ratio(90), ratio(1),
+                            src, "speed", "kilometresPerHour", "kelvin")
+        self.assert_refusal("VALUE_DIMENSION", native.convert_measurement, ratio(90), ratio(1),
+                            src, "speed", "kilometresPerHour", "metresPerSecond",
+                            source_frame="reference", target_frame="another")
+
+    def test_measurement_wire_bounds_refuse_loss_without_altering_exact_conversion(self):
+        src = library()
+        maximum = 2**64 - 1
+        for value, uncertainty in (
+            (ratio(-(2**63)), ratio(maximum)),
+            (ratio(2**63 - 1, maximum), ratio(1, maximum)),
+            (ratio(0), ratio(0)),
+        ):
+            with self.subTest(value=value, uncertainty=uncertainty):
+                self.assertEqual(native.convert_measurement_wire(value, uncertainty, src,
+                                                                 "speed", "metresPerSecond",
+                                                                 "metresPerSecond"),
+                                 {"value": value, "absoluteUncertainty": uncertainty})
+        self.assertEqual(native.convert_measurement_wire(ratio(0), ratio(1, 5), src,
+                                                        "temperature", "celsius", "kelvin"),
+                         {"value": ratio(5463, 20), "absoluteUncertainty": ratio(1, 5)})
+        for value, uncertainty, source, target in (
+            (ratio(2**63 - 1), ratio(0), "metresPerSecond", "kilometresPerHour"),
+            (ratio(-(2**63)), ratio(0), "metresPerSecond", "kilometresPerHour"),
+            (ratio(0), ratio(maximum), "metresPerSecond", "kilometresPerHour"),
+            (ratio(1, maximum), ratio(0), "kilometresPerHour", "metresPerSecond"),
+            (ratio(0), ratio(1, maximum), "kilometresPerHour", "metresPerSecond"),
+        ):
+            with self.subTest(value=value, uncertainty=uncertainty):
+                self.assertIsInstance(native.convert_measurement(value, uncertainty, src, "speed",
+                                                                 source, target), dict)
+                self.assert_refusal("VALUE_OVERFLOW", native.convert_measurement_wire, value,
+                                    uncertainty, src, "speed", source, target)
+        self.assert_refusal("VALUE_RATIONAL", native.convert_measurement_wire, ratio(2**63),
+                            ratio(0), src, "speed", "metresPerSecond", "kilometresPerHour")
+        self.assert_refusal("VALUE_DIMENSION", native.convert_measurement_wire, ratio(1),
+                            ratio(0), src, "speed", "metresPerSecond", "kelvin")
+
     def test_fixed_rounding_and_bound(self):
         self.assertEqual(native.fixed_value("15", FIXED), 1)
         self.assertEqual(native.fixed_raw(Fraction(-11, 20), FIXED), "0")
@@ -119,6 +186,22 @@ class NativeValueTests(unittest.TestCase):
         self.assert_refusal("VALUE_FRACTION", native.fixed_raw, Fraction(1, 20),
                             dict(FIXED, rounding="reject"))
         self.assert_refusal("VALUE_OVERFLOW", native.fixed_raw, 4000, FIXED)
+
+    def test_fixed_storage_reencoding_exact_intermediate(self):
+        wide = dict(FIXED, storage="uint64", scale=ratio(1), offset=ratio(0))
+        half = dict(wide, scale=ratio(1, 2))
+        maximum = "18446744073709551615"
+        self.assertEqual(native.reencode_fixed(maximum, wide, wide), maximum)
+        self.assertEqual(native.reencode_fixed(maximum, half, wide), "9223372036854775808")
+        signed = dict(half, storage="int64")
+        target = dict(wide, storage="int64")
+        self.assertEqual(native.reencode_fixed("-3", signed, target), "-2")
+        self.assertEqual(native.reencode_fixed("-1", signed, target), "0")
+        self.assertEqual(native.reencode_fixed("-1", signed, dict(target, rounding="floor")), "-1")
+        self.assert_refusal("VALUE_FRACTION", native.reencode_fixed, "1", half,
+                            dict(wide, rounding="reject"))
+        self.assert_refusal("VALUE_OVERFLOW", native.reencode_fixed, maximum, wide, target)
+        self.assert_refusal("VALUE_INTEGER", native.reencode_fixed, "18446744073709551616", wide, wide)
 
     def test_bounded_text_and_bytes(self):
         self.assertEqual(native.bounded_text("é", 2), "é")

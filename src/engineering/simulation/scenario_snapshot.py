@@ -131,7 +131,7 @@ def check(condition, reason):
 
 def canonical(document):
     """Stable byte form for a document: sorted keys, no incidental whitespace, no NaN."""
-    return json.dumps(document, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return json.dumps(document, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
 
 
 def _load(root, relative):
@@ -310,8 +310,19 @@ def parameter_snapshot(root, scenario_id, *, provider_name="functional-lab", var
           "a snapshot must name a well-formed provider: " + str(provider_name))
     check(variant in provider.VARIANTS,
           "a snapshot must name a provider variant the lab actually declares: " + str(variant))
+    input_digests = {
+        "scenario": document_digest,
+        "scenario_schema": schema_digest,
+        "model_scope": models_digest,
+        "capability_register": capabilities_digest,
+        "os_profiles": os_digest,
+        "topology": topology_digest,
+        "genesis_contract": contract_digest,
+        "lifecycle_owner": digest(orchestration_raw),
+    }
     parameters = {
         "scenario": document,
+        "input_digests": input_digests,
         "clock_step_ms": int(step.group(1)),
         "provider": provider_name,
         "provider_variant": variant,
@@ -322,16 +333,7 @@ def parameter_snapshot(root, scenario_id, *, provider_name="functional-lab", var
         "schema": SNAPSHOT_SCHEMA,
         "scenario_id": scenario_id,
         "scenario_file": file_name,
-        "digests": {
-            "scenario": document_digest,
-            "scenario_schema": schema_digest,
-            "model_scope": models_digest,
-            "capability_register": capabilities_digest,
-            "os_profiles": os_digest,
-            "topology": topology_digest,
-            "genesis_contract": contract_digest,
-            "lifecycle_owner": digest(orchestration_raw),
-        },
+        "digests": input_digests,
         "clock_step_ms": parameters["clock_step_ms"],
         "provider": provider_name,
         "provider_variant": variant,

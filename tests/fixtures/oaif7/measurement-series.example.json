@@ -1,0 +1,449 @@
+{
+  "document": {
+    "format": "oaif.measurement-document/1",
+    "semanticLibrary": {
+      "format": "oaif.semantic-library/1",
+      "library": "org.example.lengthComparison",
+      "version": "1.0.0",
+      "units": [
+        {
+          "id": "metre",
+          "symbol": "m",
+          "dimension": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "scale": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "offset": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "id": "centimetre",
+          "symbol": "cm",
+          "dimension": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "scale": {
+            "numerator": "1",
+            "denominator": "100"
+          },
+          "offset": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      ],
+      "quantities": [
+        {
+          "id": "sampleLength",
+          "meaning": "Fictional specimen length",
+          "dimension": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "unit": "metre"
+        },
+        {
+          "id": "otherLength",
+          "meaning": "Different fictional specimen length",
+          "dimension": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "unit": "metre"
+        }
+      ],
+      "frames": [
+        {
+          "id": "fixtureFrame",
+          "description": "Fictional sample reference frame",
+          "axes": [
+            "length"
+          ]
+        }
+      ],
+      "types": []
+    },
+    "timing": {
+      "format": "oaif.timing-domains/1",
+      "id": "org.example.lengthComparisonTime",
+      "version": "1.0.0",
+      "clocks": [
+        {
+          "id": "logical",
+          "kind": "logical",
+          "epoch": "fixtureStart",
+          "tickNs": {
+            "numerator": "3",
+            "denominator": "2"
+          }
+        },
+        {
+          "id": "other",
+          "kind": "logical",
+          "epoch": "fixtureStart",
+          "tickNs": {
+            "numerator": "3",
+            "denominator": "2"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "id": "neg",
+          "clock": "logical",
+          "ticks": "-2",
+          "uncertaintyNs": "1"
+        },
+        {
+          "id": "zero",
+          "clock": "logical",
+          "ticks": "0",
+          "uncertaintyNs": "2"
+        },
+        {
+          "id": "one",
+          "clock": "logical",
+          "ticks": "1",
+          "uncertaintyNs": "3"
+        },
+        {
+          "id": "two",
+          "clock": "logical",
+          "ticks": "2",
+          "uncertaintyNs": "0"
+        },
+        {
+          "id": "three",
+          "clock": "logical",
+          "ticks": "3",
+          "uncertaintyNs": "0"
+        },
+        {
+          "id": "large",
+          "clock": "logical",
+          "ticks": "9223372036854775807",
+          "uncertaintyNs": "4"
+        },
+        {
+          "id": "otherZero",
+          "clock": "other",
+          "ticks": "0",
+          "uncertaintyNs": "0"
+        }
+      ],
+      "budgets": []
+    },
+    "measurements": [
+      {
+        "id": "rNeg",
+        "quantity": "sampleLength",
+        "unit": "metre",
+        "referenceFrame": null,
+        "observation": "neg",
+        "quality": "estimated",
+        "source": "Fictional offline specimen fixture",
+        "value": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "absoluteUncertainty": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "canonicalValue": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "canonicalUncertainty": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      },
+      {
+        "id": "r0",
+        "quantity": "sampleLength",
+        "unit": "centimetre",
+        "referenceFrame": null,
+        "observation": "zero",
+        "quality": "estimated",
+        "source": "Fictional offline specimen fixture",
+        "value": {
+          "numerator": "100",
+          "denominator": "1"
+        },
+        "absoluteUncertainty": {
+          "numerator": "10",
+          "denominator": "1"
+        },
+        "canonicalValue": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "canonicalUncertainty": {
+          "numerator": "1",
+          "denominator": "10"
+        }
+      },
+      {
+        "id": "c0",
+        "quantity": "sampleLength",
+        "unit": "metre",
+        "referenceFrame": null,
+        "observation": "zero",
+        "quality": "estimated",
+        "source": "Fictional offline specimen fixture",
+        "value": {
+          "numerator": "11",
+          "denominator": "10"
+        },
+        "absoluteUncertainty": {
+          "numerator": "1",
+          "denominator": "20"
+        },
+        "canonicalValue": {
+          "numerator": "11",
+          "denominator": "10"
+        },
+        "canonicalUncertainty": {
+          "numerator": "1",
+          "denominator": "20"
+        }
+      },
+      {
+        "id": "rMissing",
+        "quantity": "sampleLength",
+        "unit": "metre",
+        "referenceFrame": null,
+        "observation": "one",
+        "quality": "unavailable",
+        "source": "Fictional offline specimen fixture",
+        "unavailableReason": "No sample recorded"
+      },
+      {
+        "id": "c1",
+        "quantity": "sampleLength",
+        "unit": "metre",
+        "referenceFrame": null,
+        "observation": "one",
+        "quality": "estimated",
+        "source": "Fictional offline specimen fixture",
+        "value": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "absoluteUncertainty": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "canonicalValue": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "canonicalUncertainty": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      },
+      {
+        "id": "r2",
+        "quantity": "sampleLength",
+        "unit": "metre",
+        "referenceFrame": null,
+        "observation": "two",
+        "quality": "estimated",
+        "source": "Fictional offline specimen fixture",
+        "value": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "absoluteUncertainty": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "canonicalValue": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "canonicalUncertainty": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      },
+      {
+        "id": "c3",
+        "quantity": "sampleLength",
+        "unit": "metre",
+        "referenceFrame": null,
+        "observation": "three",
+        "quality": "unavailable",
+        "source": "Fictional offline specimen fixture",
+        "unavailableReason": "No sample recorded"
+      },
+      {
+        "id": "rLarge",
+        "quantity": "sampleLength",
+        "unit": "metre",
+        "referenceFrame": null,
+        "observation": "large",
+        "quality": "estimated",
+        "source": "Fictional offline specimen fixture",
+        "value": {
+          "numerator": "-1",
+          "denominator": "2"
+        },
+        "absoluteUncertainty": {
+          "numerator": "1",
+          "denominator": "10"
+        },
+        "canonicalValue": {
+          "numerator": "-1",
+          "denominator": "2"
+        },
+        "canonicalUncertainty": {
+          "numerator": "1",
+          "denominator": "10"
+        }
+      },
+      {
+        "id": "cLarge",
+        "quantity": "sampleLength",
+        "unit": "metre",
+        "referenceFrame": null,
+        "observation": "large",
+        "quality": "estimated",
+        "source": "Fictional offline specimen fixture",
+        "value": {
+          "numerator": "1",
+          "denominator": "2"
+        },
+        "absoluteUncertainty": {
+          "numerator": "1",
+          "denominator": "10"
+        },
+        "canonicalValue": {
+          "numerator": "1",
+          "denominator": "2"
+        },
+        "canonicalUncertainty": {
+          "numerator": "1",
+          "denominator": "10"
+        }
+      },
+      {
+        "id": "otherQuantity",
+        "quantity": "otherLength",
+        "unit": "metre",
+        "referenceFrame": null,
+        "observation": "zero",
+        "quality": "estimated",
+        "source": "Fictional offline specimen fixture",
+        "value": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "absoluteUncertainty": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "canonicalValue": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "canonicalUncertainty": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      },
+      {
+        "id": "otherFrame",
+        "quantity": "sampleLength",
+        "unit": "metre",
+        "referenceFrame": "fixtureFrame",
+        "observation": "zero",
+        "quality": "estimated",
+        "source": "Fictional offline specimen fixture",
+        "value": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "absoluteUncertainty": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "canonicalValue": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "canonicalUncertainty": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      },
+      {
+        "id": "otherClock",
+        "quantity": "sampleLength",
+        "unit": "metre",
+        "referenceFrame": null,
+        "observation": "otherZero",
+        "quality": "estimated",
+        "source": "Fictional offline specimen fixture",
+        "value": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "absoluteUncertainty": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "canonicalValue": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "canonicalUncertainty": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      }
+    ]
+  },
+  "referenceIds": [
+    "rLarge",
+    "r0",
+    "rNeg",
+    "rMissing",
+    "r2"
+  ],
+  "candidateIds": [
+    "c3",
+    "cLarge",
+    "c1",
+    "c0"
+  ]
+}

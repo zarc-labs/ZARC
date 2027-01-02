@@ -50,7 +50,7 @@
         "out_of_band_distinct_tokens_recorded_2026_12_27": 87,
         "out_of_band_distinct_tokens_recorded_2026_12_28": 88,
         "live_tracked_files_2026_12_28": 3116,
-        "out_of_band_distinct_tokens": 98,
+        "out_of_band_distinct_tokens": 99,
         "live_tracked_files_2026_12_27": 3094,
         "live_tracked_files_2026_12_27_tenth_pass": 3097,
         "re_measured_2026_12_27_tenth_pass": "MEASURED CORRECTION, tenth pass, 2026-12-27, at ZARC 84176ace, actor DELEGATED_AGENT_TENTH_PASS_2026-12-27. The ninth pass above recorded 87 distinct out-of-band tokens over 3094 tracked files, and that was true of its own tree. Composing the automotive stack review added one negative-path fixture whose forged value is itself an out-of-band format token, so re-measuring with src/engineering/tooling/verification/oaif200_token_census.py gives 88 distinct out-of-band tokens over 3097 tracked files. The pre-2.0.0 count is unchanged at 46: the new token's version is above that band, so it moves the denominator and nothing else. The superseded out-of-band figure is kept as a dated sibling rather than rewritten.",
@@ -3566,7 +3566,28 @@
         }
       }
     }
+,
+    {
+      "token": "oaif.measurement-document/99",
+      "disposition": "INTENTIONAL_NEGATIVE_CONTROL",
+      "token_class": "INTENTIONAL_NEGATIVE_CONTROL",
+      "owner": "OAIF native measurement-document test maintainer",
+      "reason": "The explicit unsupported format version is supplied to both import and export in the measurement-document regression. Both operations must reject it; this is a negative test input, not a supported format, contract revision, migration or qualification claim.",
+      "historical_marker": null,
+      "repositories": {
+        "zarc-labs/ZARC": {
+          "hit_count": 2,
+          "distinct_files": 2,
+          "sites": [
+            "docs/governance/oaif-200-legacy-format-tokens-2026-12-19.json:3571",
+            "tests/test_oaif_native_measurement_document.py:151"
+          ],
+          "re_measured_2027_01_02": "Hosted architecture suite at 1d026aff29aab41f9468ad4a69373b4b36215f7f measured 99 out-of-band tokens (previously recorded 98) and identified exactly this unadjudicated token. The original negative control remains unchanged; the register also enumerates the token."
+        }
+      }
+    }
   ],
+  "offline_measurement_negative_control_2027_01_02": {"previous_out_of_band_distinct_tokens": 98, "observed_out_of_band_distinct_tokens": 99, "pre_2_0_0_distinct_tokens_unchanged": 48, "source_revision": "1d026aff29aab41f9468ad4a69373b4b36215f7f", "note": "The existing hosted census identified the newly added unsupported-version regression input. This entry preserves the prior count; neither the scanner nor the negative regression is changed."},
   "stale_fixes_in_this_change": [
     {
       "site": "docs/governance/oaif-200-compatibility-matrix-2026-12-19.json row D-16 and .md counterpart",

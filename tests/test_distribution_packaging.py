@@ -159,9 +159,11 @@ TYPED_MARKERS = tuple(f"{name}/py.typed" for name in SURFACE_ROOTS)
 # record names as executed. Derived from the record rather than hand-copied, because a distribution
 # that ships the reader without the bytes reports UNRESOLVED instead of verifying anything.
 OAIF_PACKAGE = "engineering.integration.oaif"
+OAIF7_PACKAGE = "engineering.integration"
+OAIF7_VERSION = "engineering/integration/oaif7-version.txt"
 OAIF_HOME = SRC / "engineering/integration/oaif"
 _VENDORED_AUTHORITY = json.loads((OAIF_HOME / "authority.json").read_text(encoding="utf-8"))
-OAIF_DATA = tuple(["engineering/integration/oaif/authority.json"] +
+OAIF_DATA = tuple([OAIF7_VERSION, "engineering/integration/oaif/authority.json"] +
                   [f"engineering/integration/oaif/contract/{rel}"
                    for rel in sorted(_VENDORED_AUTHORITY["executed_paths"])])
 
@@ -427,7 +429,10 @@ class PackagingBoundaryTests(unittest.TestCase):
         caught here instead of at install time.
         """
         declared = package_data_table()
-        self.assertEqual(set(declared), set(SURFACE_ROOTS) | {OAIF_PACKAGE})
+        self.assertEqual(set(declared), set(SURFACE_ROOTS) | {OAIF_PACKAGE, OAIF7_PACKAGE})
+        self.assertEqual(declared[OAIF7_PACKAGE], ["oaif7-version.txt"])
+        self.assertEqual((SRC / OAIF7_VERSION).read_bytes(), b"7.0.0\n",
+                         "OAIF 7 VERSION must match the independent frozen upstream release")
         patterns = list(declared[OAIF_PACKAGE])
         escaped = [pat for pat in patterns
                    if pat != "authority.json" and not str(pat).startswith("contract/")]
@@ -534,7 +539,7 @@ class WheelContentTests(unittest.TestCase):
         with zipfile.ZipFile(artifact("wheel")) as archive:
             entries = set(archive.namelist())
         installed = {name for name in entries if ".dist-info" not in name}
-        # Only the typing markers and the four exact OAIF authority data files
+        # Only the typing markers and the exact declared OAIF authority data
         # may be installed in addition to Python modules.
         allowed_data = set(TYPED_MARKERS) | set(OAIF_DATA)
         unexpected = sorted(name for name in installed
@@ -990,7 +995,7 @@ VENDOR_ASSEMBLY_IMPORTS = frozenset({"clr", "TyphoonHIL"})
 # about `.github/`, not about `[project.optional-dependencies]`.
 EXTRA_PROVENANCE = {
     "verification": ("platform-verification-requirements.txt",
-                     {"jsonschema": "jsonschema",
+                     {"jsonschema": "jsonschema", "referencing": "referencing",
                       "cryptography": "cryptography", "lxml": "lxml"}),
     "coverage": ("verification-requirements.txt", {"coverage": "coverage"}),
     "mdf": ("studio-mdf-verification-requirements.txt",
