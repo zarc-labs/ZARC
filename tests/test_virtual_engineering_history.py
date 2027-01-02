@@ -80,6 +80,28 @@ class EngineeringHistoryTests(unittest.TestCase):
             with self.assertRaises(ProjectError):
                 validate_history(altered, self.schemas)
 
+    def test_unit_edit_retains_historical_source_and_new_identity(self):
+        from engineering.integration.virtual_engineering_history import append_unit_edited_experiment
+        revised_project = deepcopy(self.project)
+        revised_project["name"] = "Second revision"
+        revised = append_project_revision(self.history, revised_project, self.schemas)
+        before = deepcopy(revised)
+        result = append_unit_edited_experiment(revised, "Baseline", "BaselineCentimetres", "M0", "centimetre", self.schemas)
+        edited = resolve_historical_experiment(result["history"], "BaselineCentimetres", self.schemas)
+        self.assertFalse(edited["isCurrentRevision"])
+        self.assertEqual(edited["experiment"]["document"]["measurements"][0]["value"], {"numerator": "100", "denominator": "1"})
+        self.assertEqual(edited["experiment"]["document"]["measurements"][0]["unit"], "centimetre")
+        self.assertEqual(resolve_historical_experiment(result["history"], "Baseline", self.schemas)["experiment"], self.experiments[0])
+        evidence = result["derivation"]
+        self.assertEqual(evidence["sourceDigest"], sha256_object(self.experiments[0]))
+        self.assertEqual(evidence["resultDigest"], sha256_object(edited["experiment"]))
+        self.assertEqual(evidence["independentQualification"], "NOT RUN")
+        self.assertEqual(revised, before)
+        self.assertEqual(import_history(export_history(result["history"], self.schemas), self.schemas), result["history"])
+        for source, target in (("AAOSEvidence", "New"), ("Baseline", "Variant")):
+            with self.assertRaises(ProjectError):
+                append_unit_edited_experiment(revised, source, target, "M0", "centimetre", self.schemas)
+
 
 if __name__ == "__main__":
     unittest.main()

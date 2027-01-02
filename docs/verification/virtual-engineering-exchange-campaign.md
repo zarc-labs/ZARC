@@ -20,6 +20,12 @@ https://releases.asam.net/OpenSCENARIO/1.2.0/modelDocumentation/content/OpenScen
 Both ASAM subsets refuse unsupported fields and preserve admitted values;
 neither claims normative schema-wide conformance.
 
+The audit follow-up adds actual campaign artifacts for an admitted OpenSCENARIO
+licence text containing a carriage return, declared Yocto/AGL comparison
+provenance, and distinct content-specific VSS libraries for mm, cm and km.
+Legacy artifact names and format versions remain available. The added checks
+test value and identity preservation only, not native platform execution.
+
 Observed on the staged Python 3.14.10 host: 51 virtual engineering tests and
 25 existing OAIF native tests passed. The local campaign ran 12 successful
 observations, producing 21 byte artifacts with zero failures or not-run cases.

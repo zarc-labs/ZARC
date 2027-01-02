@@ -14,6 +14,12 @@ dimension, with metre scale 1, millimetre scale 1/1000, centimetre scale 1/100,
 kilometre scale 1000, and zero offsets. Existing m/mm-only declarations retain
 their original derived unit ordering. The caller-declared 4.2 label is not
 independent verification against the complete VSS 4.2 unit catalogue.
+For new artifacts, `derive_versioned_oaif_semantics` derives a content-specific
+library identifier by appending the SHA-256 of the canonical admitted legacy
+library declaration. Distinct unit declarations therefore have distinct identities.
+The original `derive_oaif_semantics` output remains unchanged for existing
+consumers. The generated library is admitted again against the frozen schema;
+its content identity does not establish a vendor or an independent peer.
 The derived record is an authored nonoptional field declaration, not a
 guarantee that a value is present. Original descriptions are retained in the
 source document; the ledger explicitly identifies metadata not represented in

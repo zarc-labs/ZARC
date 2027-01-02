@@ -150,6 +150,8 @@ def export_openscenario_catalog_metadata(document):
         _value(document["catalogName"], "Catalog name")
     ET.SubElement(root, "Catalog", {} if document["catalogName"] is None else {"name": document["catalogName"]})
     _size(document)
-    data = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+    # XML normalizes literal CR in character data to LF on parsing. Preserve
+    # admitted character-reference CRs, including CRLF pairs, on output.
+    data = ET.tostring(root, encoding="utf-8", xml_declaration=True).replace(b"\r", b"&#13;")
     _require(import_openscenario_catalog_metadata(data) == document, "metadata conversion mismatch")
     return data

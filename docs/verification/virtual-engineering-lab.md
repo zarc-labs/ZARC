@@ -23,6 +23,13 @@ Linux, Zephyr, QEMU, Renode, FMI, AUTOSAR and ASAM). Only the two mathematical
 specimens produce results. Neither the reference nor an imported report
 establishes physical or independent peer qualification.
 
+Projects can now retain every technology catalogue platform label (including
+legacy aliases and individual Ubuntu, Debian, ThreadX and Xen names) as authored
+provider descriptions. No additional availability or execution is inferred.
+Existing projects and the version-1 reference lab retain their prior provider
+records and compatibility payload. The separate technology catalogue remains
+the source for the expanded descriptive capability inventory.
+
 ## Work-package disposition
 
 | Package | Increment | Residual work |

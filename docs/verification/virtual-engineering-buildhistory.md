@@ -17,6 +17,10 @@ Unsupported syntax, duplicate rows, invalid sizes, versions and claims of
 qualification are rejected. No variable expansion or command execution occurs.
 Comparison distinguishes absent values from present empty strings and reports
 added, removed and changed keys. Different artifact kinds cannot be compared.
+The legacy comparison report remains version 1. The separate
+`compare_buildhistory_with_provenance` version-2 report also retains the two
+declared source families and explicitly indicates whether they differ, even
+when every metadata value is identical. Neither establishes platform equivalence.
 
 The separate media-library reference specimen performs a deterministic sum of
 fictional track durations in integer milliseconds. It distinguishes zero and

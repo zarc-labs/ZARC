@@ -24,6 +24,13 @@ class OpenScenarioMetadataTests(unittest.TestCase):
             with self.assertRaises(ProjectError):
                 import_openscenario_catalog_metadata(changed)
 
+    def test_license_text_preserves_all_admitted_line_breaks(self):
+        raw = b'<OpenSCENARIO><FileHeader revMajor="1" revMinor="2" date="2026-01-01T00:00:00Z" description="Example" author="Example"><License name="Fictional">First&#13;Second&#10;Third&#13;&#10;Fourth &amp; final</License></FileHeader><Catalog/></OpenSCENARIO>'
+        record = import_openscenario_catalog_metadata(raw)
+        self.assertEqual(record["header"]["license"]["text"], "First\rSecond\nThird\r\nFourth & final")
+        encoded = export_openscenario_catalog_metadata(record)
+        self.assertEqual(import_openscenario_catalog_metadata(encoded), record)
+
 
 if __name__ == "__main__":
     unittest.main()

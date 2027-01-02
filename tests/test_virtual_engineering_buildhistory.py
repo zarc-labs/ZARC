@@ -11,6 +11,21 @@ from engineering.integration.virtual_engineering_host_reference import (
 
 
 class BuildhistoryTests(unittest.TestCase):
+    def test_source_family_comparison_is_explicit(self):
+        from engineering.integration.virtual_engineering_buildhistory import compare_buildhistory_with_provenance
+        old = import_buildhistory(b"DISTRO = specimen\n", "image-info.txt", "Yocto Project")
+        new = import_buildhistory(b"DISTRO = specimen\n", "image-info.txt", "Automotive Grade Linux")
+        legacy = compare_buildhistory(old, new)
+        report = compare_buildhistory_with_provenance(old, new)
+        self.assertEqual(legacy["format"], "zarc.yocto-buildhistory-comparison/1")
+        self.assertEqual(report["format"], "zarc.yocto-buildhistory-comparison/2")
+        self.assertEqual(report["beforeSourceFamily"], "Yocto Project")
+        self.assertEqual(report["afterSourceFamily"], "Automotive Grade Linux")
+        self.assertTrue(report["sourceFamilyChanged"])
+        self.assertEqual(report["changed"], [])
+        self.assertEqual(report["platformQualification"], "NOT ASSESSED")
+        self.assertFalse(compare_buildhistory_with_provenance(old, old)["sourceFamilyChanged"])
+
     def test_image_metadata_and_opaque_values(self):
         data = b"DISTRO = specimen\r\nIMAGE_LINGUAS =\r\nIMAGESIZE = 00025\r\nIMAGE_INSTALL = fictional-a fictional-b\r\n"
         doc = import_buildhistory(data, "image-info.txt", "Yocto Project")

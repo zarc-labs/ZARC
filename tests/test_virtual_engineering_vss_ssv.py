@@ -28,6 +28,25 @@ def encode(raw):
 
 
 class VssDescriptionsTests(unittest.TestCase):
+    def test_content_addressed_library_distinguishes_semantics(self):
+        from engineering.integration.virtual_engineering_vss_descriptions import derive_versioned_oaif_semantics
+        from engineering.local_exchange.serialization import sha256_object
+        identities = []
+        for unit in ("mm", "cm", "km"):
+            raw = raw_vss()
+            raw["Specimen.Width"]["unit"] = unit
+            doc = import_vss_descriptions(encode(raw), "4.2")
+            legacy = derive_oaif_semantics(doc)
+            versioned = derive_versioned_oaif_semantics(doc)
+            library = versioned["semanticLibrary"]
+            self.assertEqual(legacy["semanticLibrary"]["library"], "org.example.vssDescriptions")
+            self.assertEqual(library["library"], "org.example.vssDescriptions." + sha256_object(legacy["semanticLibrary"]))
+            self.assertEqual(admit_semantic_library(library, json.loads(SCHEMA_BYTES["semantic-library"])), "ADMIT")
+            self.assertEqual(derive_versioned_oaif_semantics(doc), versioned)
+            self.assertEqual(versioned["source"], doc)
+            identities.append(library["library"])
+        self.assertEqual(len(set(identities)), 3)
+
     def test_exact_semantic_derivation_admitted_by_frozen_schema(self):
         raw = raw_vss()
         doc = import_vss_descriptions(encode(raw), "4.2")

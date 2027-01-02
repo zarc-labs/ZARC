@@ -66,6 +66,20 @@ class VirtualEngineeringProjectTests(unittest.TestCase):
             self.assertEqual(provider["verifiedArtifactFormats"], [])
             self.assertEqual(provider["externalQualification"], "NOT RUN")
 
+    def test_catalogue_platforms_can_be_declared_in_projects(self):
+        from engineering.integration.virtual_engineering_technology import technology_coverage
+        labels = [r["technology"] for r in technology_coverage()["entries"] if r["group"] == "platform"]
+        labels += ["ThreadX", "Xen"]
+        for label in labels:
+            with self.subTest(label=label):
+                project = deepcopy(self.project)
+                project["providers"][0]["technology"] = label
+                self.assertEqual(import_project(export_project(project)), project)
+                provider = provider_catalog(project)[0]
+                self.assertEqual(provider["technology"], label)
+                self.assertEqual(provider["availability"], "not-assessed")
+                self.assertEqual(provider["externalQualification"], "NOT RUN")
+
     def test_project_change_reports_order_and_identity(self):
         after = deepcopy(self.project)
         after["parameters"].reverse()
