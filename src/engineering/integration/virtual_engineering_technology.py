@@ -60,6 +60,11 @@ _ARTIFACTS = (
 )
 
 
+def platform_technology_labels():
+    """Return catalogue platform labels for authored provider descriptions."""
+    return tuple(row[1] for row in _PLATFORMS)
+
+
 def technology_coverage():
     entries = []
     for group, rows in (("platform", _PLATFORMS), ("artifact", _ARTIFACTS)):

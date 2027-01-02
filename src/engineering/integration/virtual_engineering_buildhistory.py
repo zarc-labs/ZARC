@@ -93,3 +93,11 @@ def compare_buildhistory(before, after):
             "changed": [{"name": k, "before": old[k], "after": new[k]}
                         for k in sorted(old.keys() & new.keys()) if old[k] != new[k]],
             "platformQualification": "NOT ASSESSED"}
+
+
+def compare_buildhistory_with_provenance(before, after):
+    """Report source-family differences without changing the existing v1 report."""
+    report = compare_buildhistory(before, after)
+    return {**report, "format": "zarc.yocto-buildhistory-comparison/2",
+            "beforeSourceFamily": before["sourceFamily"], "afterSourceFamily": after["sourceFamily"],
+            "sourceFamilyChanged": before["sourceFamily"] != after["sourceFamily"]}

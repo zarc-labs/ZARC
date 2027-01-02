@@ -14,6 +14,12 @@ The API in `engineering.integration.virtual_engineering_history` provides
 duplicate project digests, duplicate experiment ids, foreign project ids and
 experiments referencing an unknown revision are refused. Import recomputes
 the ordered revision comparisons, experiment identifiers and summary counts.
+
+`append_unit_edited_experiment` creates a separately identified version of an
+existing complete result, changes an exact measurement unit representation and
+retains the original record and original project revision. It returns an
+unchanged version-1 history envelope plus an explicit source/result derivation
+record. The edited representation is not an independent experiment observation.
 A project change never marks earlier evidence applicable to a newer revision.
 The current revision starts with no results unless records are explicitly
 provided for it. The history is not proof of authenticity of imported records.

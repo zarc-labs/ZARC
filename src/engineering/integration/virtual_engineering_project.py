@@ -17,11 +17,16 @@ from .oaif_measurement_document import (
     import_measurement_document, export_measurement_document,
 )
 from .oaif_measurement_comparison import compare_cross_document_series
+from .virtual_engineering_technology import platform_technology_labels
 
 PROJECT = "zarc.virtual-engineering-project/1"
 EXPERIMENT = "zarc.virtual-engineering-experiment/1"
 OAIF_EDITION = "7.0.0"
-PLATFORMS = ("AAOS", "Linux", "Zephyr", "QEMU", "Renode", "FMI", "AUTOSAR", "ASAM", "custom")
+# Keep legacy spellings and values byte-compatible. Additional names are
+# declarations only and never establish provider availability or execution.
+PLATFORMS = tuple(dict.fromkeys(("AAOS", "Linux", "Zephyr", "QEMU", "Renode", "FMI",
+                                "AUTOSAR", "ASAM", "custom", "Ubuntu", "Debian", "ThreadX", "Xen",
+                                *platform_technology_labels())))
 MODES = ("synthetic", "modeled", "replayed", "reported-host", "reported-emulator")
 MAX_BYTES = 16_000_000
 

@@ -8,7 +8,7 @@ No values are acquired or written to an external system.
 from copy import deepcopy
 import json
 import re
-from ..local_exchange.serialization import canonical_bytes
+from ..local_exchange.serialization import canonical_bytes, sha256_object
 from .virtual_engineering_project import _decode, _fields, _require, _size
 from .oaif_schema_bundle import SCHEMA_BYTES
 from .oaif_semantics import admit_semantic_library
@@ -113,3 +113,19 @@ def derive_oaif_semantics(doc):
     return {"format": "zarc.vss-semantic-derivation/1", "source": parsed,
             "oaifEdition": "7.0.0", "semanticLibrary": deepcopy(library),
             "semanticLoss": ledger, "independentQualification": "NOT RUN"}
+
+
+def derive_versioned_oaif_semantics(doc):
+    """Derive a deterministic content-specific library identity for new artifacts.
+
+    The legacy derivation remains unchanged for existing callers and artifacts.
+    The identity suffix hashes that admitted library's canonical representation,
+    including its declared semantics and ordering, before identity substitution.
+    It is not a vendor identity or independent qualification.
+    """
+    result = derive_oaif_semantics(doc)
+    library = result["semanticLibrary"]
+    library["library"] += "." + sha256_object(library)
+    schema = json.loads(SCHEMA_BYTES["semantic-library"])
+    _require(admit_semantic_library(library, schema) == "ADMIT", "versioned OAIF semantic library not admitted")
+    return result

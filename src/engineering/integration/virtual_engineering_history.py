@@ -9,8 +9,9 @@ from __future__ import annotations
 from copy import deepcopy
 
 from ..local_exchange.serialization import canonical_bytes, sha256_object
+from .oaif_measurement_document import convert_measurement_document_unit
 from .virtual_engineering_project import (
-    OAIF_EDITION, _decode, _fields, _index, _require, _size,
+    OAIF_EDITION, _decode, _fields, _id, _index, _require, _size,
     compare_projects, validate_experiment, validate_project,
 )
 
@@ -99,6 +100,34 @@ def resolve_historical_experiment(history, experiment_id, schemas):
     return {"project": deepcopy(project), "experiment": deepcopy(experiment),
             "isCurrentRevision": experiment["projectDigest"] == checked["currentDigest"],
             "evidenceApplicability": "NOT ASSESSED"}
+
+
+def append_unit_edited_experiment(history, source_id, result_id, measurement_id, target_unit, schemas):
+    """Append a unit representation edit and return separate derivation metadata.
+
+    The edited record remains attached to its original project revision. This
+    is not a new experiment observation, and the version-1 history format is
+    unchanged. Consumers may retain the returned derivation alongside it.
+    """
+    _id(result_id, "derived experiment id")
+    resolved = resolve_historical_experiment(history, source_id, schemas)
+    source = resolved["experiment"]
+    _require(source["outcome"] == "complete", "incomplete source experiment")
+    _require(result_id not in {row["experiment"]["id"] for row in history["experiments"]}, "duplicate experiment id")
+    edited = deepcopy(source)
+    edited["id"] = result_id
+    measurements = {row["id"]: row for row in source["document"]["measurements"]}
+    _require(type(measurement_id) is str and measurement_id in measurements, "unknown measurement id")
+    source_unit = measurements[measurement_id]["unit"]
+    _require(source_unit != target_unit, "unchanged measurement unit")
+    edited["document"] = convert_measurement_document_unit(source["document"], measurement_id, target_unit, schemas)
+    result = append_experiment(history, edited, schemas)
+    derivation = {"format": "zarc.history-unit-edit/1", "projectDigest": source["projectDigest"],
+                  "sourceId": source_id, "sourceDigest": sha256_object(source),
+                  "resultId": result_id, "resultDigest": sha256_object(edited),
+                  "measurementId": measurement_id, "sourceUnit": source_unit, "targetUnit": target_unit,
+                  "observation": "derived representation only", "independentQualification": "NOT RUN"}
+    return {"history": result, "derivation": derivation}
 
 
 def export_history(history, schemas):

@@ -26,8 +26,9 @@ from .virtual_engineering_static_geometry import import_static_geometry, export_
 from .virtual_engineering_ros_references import import_msg_reference_schema, export_msg_reference_schema
 from .virtual_engineering_arxml_inventory import inventory_arxml_names
 from .virtual_engineering_fmi_metadata import import_fmi_scalar_metadata, export_fmi_scalar_metadata
-from .virtual_engineering_buildhistory import import_buildhistory, export_buildhistory
-from .virtual_engineering_vss_descriptions import import_vss_descriptions, export_vss_descriptions, derive_oaif_semantics
+from .virtual_engineering_buildhistory import import_buildhistory, export_buildhistory, compare_buildhistory_with_provenance
+from .virtual_engineering_vss_descriptions import (import_vss_descriptions, export_vss_descriptions,
+                                                   derive_oaif_semantics, derive_versioned_oaif_semantics)
 from .virtual_engineering_ssv_parameters import import_ssv_parameters, export_ssv_parameters
 from .virtual_engineering_ssd import import_ssd_description, export_ssd_description
 from .virtual_engineering_ssm import import_ssm_mapping, export_ssm_mapping, preview_ssm_mapping
@@ -123,7 +124,12 @@ def run_reference_exchange_campaign(source_revision, schemas):
         parsed = import_openscenario_catalog_metadata(raw)
         encoded = export_openscenario_catalog_metadata(parsed)
         _require(import_openscenario_catalog_metadata(encoded) == parsed and parsed["catalogName"] == "Specimens", "metadata round-trip difference")
-        return {"sample.catalog.xosc": encoded}
+        with_license = raw.replace(b'/><Catalog', b'><License name="Fictional">First&#13;Second</License></FileHeader><Catalog', 1)
+        licence_doc = import_openscenario_catalog_metadata(with_license)
+        licence_artifact = export_openscenario_catalog_metadata(licence_doc)
+        _require(licence_doc["header"]["license"]["text"] == "First\rSecond" and
+                 import_openscenario_catalog_metadata(licence_artifact) == licence_doc, "license text round-trip difference")
+        return {"sample.catalog.xosc": encoded, "sample.license.catalog.xosc": licence_artifact}
 
     observe("lab", "ZARC virtual lab bundle 1", bundle_roundtrip)
     def cohort():
@@ -193,7 +199,12 @@ def run_reference_exchange_campaign(source_revision, schemas):
         encoded = export_buildhistory(parsed)
         _require(raw == encoded and import_buildhistory(encoded, "image-info.txt", "Yocto Project") == parsed,
                  "buildhistory metadata difference")
-        return {"sample.image-info.txt": encoded}
+        agl = import_buildhistory(raw, "image-info.txt", "Automotive Grade Linux")
+        comparison = compare_buildhistory_with_provenance(parsed, agl)
+        _require(comparison["sourceFamilyChanged"] and comparison["changed"] == [] and
+                 comparison["platformQualification"] == "NOT ASSESSED", "buildhistory source-family difference")
+        return {"sample.image-info.txt": encoded,
+                "sample.buildhistory-comparison.json": canonical_bytes(comparison)}
 
     observe("geometry-v2", "OpenDRIVE 1.8.1 static curved metadata", geometry_v2)
     observe("ros-named", "ROS 2 named declaration subset", named_message)
@@ -210,8 +221,18 @@ def run_reference_exchange_campaign(source_revision, schemas):
         result = derive_oaif_semantics(doc)
         _require(json.loads(encoded) == raw and result["semanticLibrary"]["units"][1]["scale"] ==
                  {"numerator": "1", "denominator": "1000"}, "VSS semantic reference difference")
+        addressed = {}
+        for symbol, ratio in (("mm", (1, 1000)), ("cm", (1, 100)), ("km", (1000, 1))):
+            raw["Specimen.Width"]["unit"] = symbol
+            candidate = import_vss_descriptions(canonical_bytes(raw), "4.2")
+            library = derive_versioned_oaif_semantics(candidate)["semanticLibrary"]
+            _require(library["units"][1]["scale"] == {"numerator": str(ratio[0]), "denominator": str(ratio[1])},
+                     "VSS metric reference difference")
+            addressed[symbol] = library
+        _require(len({library["library"] for library in addressed.values()}) == 3, "VSS semantic identities not distinct")
         return {"specimen.vss-descriptions.json": encoded, "specimen.oaif-semantic-library.json":
-                canonical_bytes(result["semanticLibrary"]), "specimen.vss-derivation.json": canonical_bytes(result)}
+                 canonical_bytes(result["semanticLibrary"]), "specimen.vss-derivation.json": canonical_bytes(result),
+                 "specimen.vss-versioned-libraries.json": canonical_bytes(addressed)}
 
     def ssv_parameters():
         raw = b'<ParameterSet xmlns="http://ssp-standard.org/SSP1/SystemStructureParameterValues" name="Fictional" version="2.0"><Parameters><Parameter name="count"><UInt64 value="18446744073709551615"/></Parameter><Parameter name="ratio"><Real value="1.25"/></Parameter></Parameters></ParameterSet>'
