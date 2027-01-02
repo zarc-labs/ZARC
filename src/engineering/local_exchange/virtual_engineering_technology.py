@@ -49,7 +49,7 @@ _ARTIFACTS = (
     ("openmodelica", "OpenModelica", "P1", "source-present", None, "Reference model artifact source", "Independent result evidence"),
     ("mat", "MATLAB MAT", "P1", "local-subset", "Level 5", "Exact rational integer arrays and OAIF companion metadata", "Dependency lock and independent MATLAB reader"),
     ("simulink", "Simulink", "P1", "not-established", None, "Model export compatibility not established", "Authorized exported benign data specimen"),
-    ("ros2", "ROS 2", "P2", "not-established", None, "Offline message-schema subset not established", "Versioned offline schema specimen"),
+    ("ros2", "ROS 2", "P2", "local-subset", "legacy .msg design 2021-02", "Offline primitive field declarations and descriptive comparison", "Broader schema and independent peer verification"),
     ("protobuf", "Protobuf", "P1", "source-present", None, "Earlier edition representation components", "OAIF 7 subset and independent peer"),
     ("json", "JSON", "P0", "local-subset", "OAIF 7.0.0", "Admitted measurement and ZARC project/history interchange", "Consolidated release verification"),
     ("csv", "CSV", "P0", "local-subset", "ZARC table versions 1", "Lossless and flat measurement dialects", "Independent engineering tool import"),

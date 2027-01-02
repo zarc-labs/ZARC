@@ -48,6 +48,8 @@ def compatibility_catalog():
              "status": "implemented", "semanticLoss": "none in admitted subset; unsupported constructs refused"},
             {"format": "OpenDRIVE", "version": "1.8.1", "scope": "static straight-line planView fragments only; caller-declared source version",
              "status": "implemented", "semanticLoss": "numeric fields preserved; full road documents and spatial qualification excluded"},
+            {"format": "ROS 2 .msg", "version": "legacy design 2021-02", "scope": "offline primitive field declaration inventory only",
+             "status": "implemented", "semanticLoss": "field declarations preserved; comments and whitespace normalized; runtime compatibility excluded"},
             *[{"format": name, "version": None, "scope": "not implemented by this lab adapter",
                "status": "not-qualified", "semanticLoss": "not assessed"}
               for name in ("ARXML", "VSS", "MDF", "OpenSCENARIO", "FMI", "SSP", "Modelica", "Arrow", "Parquet", "Simulink")]]
