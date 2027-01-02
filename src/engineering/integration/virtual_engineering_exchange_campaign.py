@@ -29,6 +29,7 @@ from .virtual_engineering_fmi_metadata import import_fmi_scalar_metadata, export
 from .virtual_engineering_buildhistory import import_buildhistory, export_buildhistory
 from .virtual_engineering_vss_descriptions import import_vss_descriptions, export_vss_descriptions, derive_oaif_semantics
 from .virtual_engineering_ssv_parameters import import_ssv_parameters, export_ssv_parameters
+from .virtual_engineering_ssd import import_ssd_description, export_ssd_description
 from .oaif_measurement_document import export_measurement_document, import_measurement_document
 
 FORMAT = "zarc.offline-exchange-campaign/1"
@@ -221,6 +222,24 @@ def run_reference_exchange_campaign(source_revision, schemas):
 
     observe("vss-semantics", "VSS 4.2 flat descriptions and admitted OAIF semantic derivation", vss_semantics)
     observe("ssv-parameters", "SSP 2.0 unitless scalar SSV parameters", ssv_parameters)
+
+    def ssd_description():
+        raw = b'''<SystemStructureDescription xmlns="http://ssp-standard.org/SSP1/SystemStructureDescription"
+          xmlns:ssc="http://ssp-standard.org/SSP1/SystemStructureCommon" version="2.0" name="Fictional catalogue">
+          <System name="Root"><Connectors><Connector name="label" kind="output"><ssc:String/></Connector></Connectors>
+          <Elements><System name="Group"><Connectors><Connector name="label" kind="output"><ssc:String/></Connector></Connectors>
+          <Elements><Component name="Label"><Connectors><Connector name="text" kind="output"><ssc:String/></Connector></Connectors></Component></Elements>
+          <Connections><Connection startElement="Label" startConnector="text" endConnector="label"/></Connections></System></Elements>
+          <Connections><Connection startElement="Group" startConnector="label" endConnector="label"/></Connections>
+          </System></SystemStructureDescription>'''
+        doc = import_ssd_description(raw)
+        encoded = export_ssd_description(doc)
+        _require(import_ssd_description(encoded) == doc and doc["system"]["elements"][0]["elements"][0]["name"] == "Label"
+                 and doc["system"]["connections"] == [{"startElement": "Group", "startConnector": "label", "endElement": None, "endConnector": "label"}]
+                 and doc["execution"] == "NOT RUN", "SSD structure reference difference")
+        return {"specimen.ssd": encoded, "specimen.ssd-description.json": canonical_bytes(doc)}
+
+    observe("ssd-description", "SSP 2.0 descriptive nested scalar system structure", ssd_description)
 
     counts = {status: sum(row["status"] == status for row in results) for status in ("PASS", "FAIL", "NOT RUN")}
     report = {"format": FORMAT, "sourceRevision": source_revision, "oaifEdition": "7.0.0", "results": results,

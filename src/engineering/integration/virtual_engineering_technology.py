@@ -44,7 +44,7 @@ _ARTIFACTS = (
     ("openscenario", "ASAM OpenSCENARIO", "P1", "local-subset", "1.2.0", "Empty catalogue and descriptive file header metadata", "Broader metadata and independent peer verification"),
     ("mdf", "ASAM MDF", "P1", "source-present", "4.10", "Selected measurement export and reader verification source", "Current candidate and independent peer verification"),
     ("fmi", "FMI / FMU", "P1", "local-subset", "2.0", "Scalar-variable metadata fragment and selected result components", "Pinned edition and independent peer"),
-    ("ssp", "SSP", "P1", "local-subset", "2.0", "Unitless scalar SSV parameter set and selected system graph source", "Pinned edition and independent peer"),
+    ("ssp", "SSP", "P1", "local-subset", "2.0", "Unitless scalar SSV parameter sets and descriptive nested SSD with typed unitless scalar connectors and simple references", "Broader structure, units, parameter bindings and independent peer"),
     ("modelica", "Modelica", "P1", "source-present", None, "Analytic reference fixture source", "Independent result evidence"),
     ("openmodelica", "OpenModelica", "P1", "source-present", None, "Reference model artifact source", "Independent result evidence"),
     ("mat", "MATLAB MAT", "P1", "local-subset", "Level 5", "Exact rational integer arrays and OAIF companion metadata", "Dependency lock and independent MATLAB reader"),
