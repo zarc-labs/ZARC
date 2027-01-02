@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
+from importlib.resources import files
 import json
 import re
 from typing import Any, Mapping
@@ -29,7 +30,8 @@ class ReleasePin:
 
 OAIF_RELEASE = ReleasePin(
     repository="zarc-labs/OAIF",
-    version="7.0.0",
+    # Independent upstream VERSION bytes from the frozen OAIF commit below.
+    version=files("engineering.integration").joinpath("oaif7-version.txt").read_text(encoding="utf-8").strip(),
     commit="1afe750752a7501aa4808703b4e66c90703f5c52",
     tree="07983564aec0d049e909a1e5623234d87ad20be1",
 )
