@@ -19,6 +19,14 @@ PATH = re.compile(r"[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)*")
 NUMERIC = {**{f"{prefix}{n}": f"{prefix}{n}" for prefix in ("int", "uint") for n in (8,16,32,64)},
            "float": "float32", "double": "float64"}
 TYPES = {**NUMERIC, "boolean": "bool", "string": "string"}
+# Ordered to retain the exact derived representation of existing m/mm inputs.
+# Entries declare exact scale to the canonical metre, never float conversion.
+LENGTH_UNITS = {
+    "m": ("metre", 1, 1),
+    "mm": ("millimetre", 1, 1000),
+    "cm": ("centimetre", 1, 100),
+    "km": ("kilometre", 1000, 1),
+}
 
 
 def _ratio(n, d=1):
@@ -45,7 +53,8 @@ def import_vss_descriptions(data, version):
             dtype = entry["datatype"]
             _require(type(dtype) is str and dtype in TYPES, "unsupported VSS datatype")
             if "unit" in entry:
-                _require(dtype in NUMERIC and entry["unit"] in ("m", "mm"), "unsupported VSS unit")
+                _require(dtype in NUMERIC and type(entry["unit"]) is str and
+                         entry["unit"] in LENGTH_UNITS, "unsupported VSS unit")
         if "." in path:
             parent = path.rsplit(".", 1)[0]
             _require(type(raw.get(parent)) is dict and raw[parent].get("type") == "branch", "missing VSS branch")
@@ -73,7 +82,7 @@ def derive_oaif_semantics(doc):
     parsed = import_vss_descriptions(export_vss_descriptions(doc), SOURCE_VERSION)
     dimension = [1, 0, 0, 0, 0, 0, 0]
     units, quantities, fields = [], [], []
-    unit_ids = {"m": "metre", "mm": "millimetre"}
+    used_units = set()
     ledger = []
     for row in parsed["entries"]:
         path = row["path"]
@@ -83,17 +92,19 @@ def derive_oaif_semantics(doc):
         field = {"name": path, "type": TYPES[row["datatype"]], "optional": False}
         omitted = ["VSS entry kind", "VSS original datatype spelling"]
         if "unit" in row:
-            field.update(quantity=path, unit=unit_ids[row["unit"]])
+            used_units.add(row["unit"])
+            field.update(quantity=path, unit=LENGTH_UNITS[row["unit"]][0])
             quantities.append({"id": path, "meaning": row["description"], "dimension": dimension, "unit": "metre"})
         else:
             omitted.append("description (unitless OAIF field)")
         fields.append(field)
         ledger.append({"path": path, "omitted": omitted})
     if quantities:
-        units.append({"id": "metre", "symbol": "m", "dimension": dimension, "scale": _ratio(1), "offset": _ratio(0)})
-        if any(f.get("unit") == "millimetre" for f in fields):
-            units.append({"id": "millimetre", "symbol": "mm", "dimension": dimension,
-                          "scale": _ratio(1, 1000), "offset": _ratio(0)})
+        used_units.add("m")  # The canonical unit is required even if not used by a source field.
+        for symbol, (identity, numerator, denominator) in LENGTH_UNITS.items():
+            if symbol in used_units:
+                units.append({"id": identity, "symbol": symbol, "dimension": dimension,
+                              "scale": _ratio(numerator, denominator), "offset": _ratio(0)})
     library = {"format": "oaif.semantic-library/1", "library": "org.example.vssDescriptions", "version": "1.0.0",
                "units": units, "quantities": quantities, "frames": [],
                "types": [{"id": "DescriptionRecord", "kind": "record", "fields": fields}] if fields else []}

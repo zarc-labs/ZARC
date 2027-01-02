@@ -35,7 +35,7 @@ _PLATFORMS = (
 
 _ARTIFACTS = (
     ("arxml", "AUTOSAR ARXML", "P1", "local-subset", "R23-11", "Lossy package and named element inventory", "Pinned edition and independent peer"),
-    ("vss", "COVESA VSS", "P1", "local-subset", "4.2", "Flat descriptive entries and OAIF 7 admitted semantic derivation for m/mm and unitless scalar types", "OAIF 7 subset and independent peer"),
+    ("vss", "COVESA VSS", "P1", "local-subset", "4.2", "Flat descriptive entries and OAIF 7 admitted semantic derivation for m/mm/cm/km and unitless scalar types", "Broader OAIF 7 subset, pinned VSS catalogue and independent peer"),
     ("eclipse-sdv", "Eclipse SDV", "P1", "not-established", None, "Dedicated compatibility not established", "Versioned component metadata specimen"),
     ("kuksa", "Eclipse Kuksa", "P1", "not-established", None, "Offline artifact compatibility not established", "Offline data specimen"),
     ("ankaios", "Eclipse Ankaios", "P1", "not-established", None, "Descriptive artifact subset not established", "Authorized application description specimen"),
