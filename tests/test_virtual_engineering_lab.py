@@ -59,7 +59,7 @@ class ReferenceLabTests(unittest.TestCase):
 
     def test_compatibility_and_failure_bookkeeping(self):
         implemented = [x["format"] for x in compatibility_catalog() if x["status"] == "implemented"]
-        self.assertEqual(implemented, ["oaif.measurement-document/1", "zarc.measurement-table/1", "zarc.flat-measurement-table/1"])
+        self.assertEqual(implemented, ["oaif.measurement-document/1", "zarc.measurement-table/1", "zarc.flat-measurement-table/1", "OpenLABEL"])
         experiments = deepcopy(self.bundle["experiments"])
         experiments[1].update(outcome="failed", reason="sample unavailable", document=None, selection=[])
         report = create_lab_bundle(self.bundle["project"], experiments, [], self.schemas)

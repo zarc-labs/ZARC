@@ -42,9 +42,13 @@ def compatibility_catalog():
              "status": "implemented", "semanticLoss": "none in admitted subset"},
             {"format": "zarc.flat-measurement-table/1", "version": "1", "scope": "rectangular measurement CSV plus separate OAIF metadata JSON",
              "status": "implemented", "semanticLoss": "none in admitted subset"},
+            {"format": "MATLAB MAT", "version": "Level 5", "scope": "exact integer rational columns plus companion OAIF metadata; optional NumPy/SciPy",
+             "status": "implemented-optional", "semanticLoss": "none in admitted subset; no Simulink model support"},
+            {"format": "OpenLABEL", "version": "1.0.0", "scope": "static named integer rectangle annotations only",
+             "status": "implemented", "semanticLoss": "none in admitted subset; unsupported constructs refused"},
             *[{"format": name, "version": None, "scope": "not implemented by this lab adapter",
                "status": "not-qualified", "semanticLoss": "not assessed"}
-              for name in ("ARXML", "VSS", "MDF", "OpenDRIVE", "OpenSCENARIO", "FMI", "SSP", "Modelica", "Parquet")]]
+              for name in ("ARXML", "VSS", "MDF", "OpenDRIVE", "OpenSCENARIO", "FMI", "SSP", "Modelica", "Arrow", "Parquet", "Simulink")]]
 
 
 def plan_parameter_sweep(project, scenario_id, axes):
