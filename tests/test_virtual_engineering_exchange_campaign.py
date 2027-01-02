@@ -24,7 +24,7 @@ class ReferenceExchangeCampaignTests(unittest.TestCase):
         report, artifacts = run_reference_exchange_campaign("a" * 40, self.schemas)
         expected_mat = bool(importlib.util.find_spec("numpy") and importlib.util.find_spec("scipy"))
         missing = int(not expected_mat) + int(not self.protobuf_available())
-        self.assertEqual(report["counts"], {"PASS": 17 - missing, "FAIL": 0, "NOT RUN": missing})
+        self.assertEqual(report["counts"], {"PASS": 19 - missing, "FAIL": 0, "NOT RUN": missing})
         manifest = [item for row in report["results"] for item in row["artifacts"]]
         self.assertEqual({item["name"] for item in manifest}, set(artifacts))
         self.assertEqual(len(manifest), len(artifacts))
@@ -47,7 +47,7 @@ class ReferenceExchangeCampaignTests(unittest.TestCase):
         self.assertEqual(by_id["flat"]["status"], "FAIL")
         self.assertEqual(by_id["mat"]["status"], "NOT RUN")
         missing = int(not self.protobuf_available())
-        self.assertEqual(report["counts"], {"PASS": 15 - missing, "FAIL": 1, "NOT RUN": 1 + missing})
+        self.assertEqual(report["counts"], {"PASS": 17 - missing, "FAIL": 1, "NOT RUN": 1 + missing})
         self.assertFalse(any(".flat" in name or name.endswith(".mat") for name in artifacts))
 
 

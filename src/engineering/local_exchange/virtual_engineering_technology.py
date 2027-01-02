@@ -35,7 +35,7 @@ _PLATFORMS = (
 
 _ARTIFACTS = (
     ("arxml", "AUTOSAR ARXML", "P1", "local-subset", "R23-11", "Lossy package and named element inventory", "Pinned edition and independent peer"),
-    ("vss", "COVESA VSS", "P1", "source-present", None, "Selected mapping and release-pair components", "OAIF 7 subset and independent peer"),
+    ("vss", "COVESA VSS", "P1", "local-subset", "4.2", "Flat descriptive entries and OAIF 7 admitted semantic derivation for m/mm and unitless scalar types", "OAIF 7 subset and independent peer"),
     ("eclipse-sdv", "Eclipse SDV", "P1", "not-established", None, "Dedicated compatibility not established", "Versioned component metadata specimen"),
     ("kuksa", "Eclipse Kuksa", "P1", "not-established", None, "Offline artifact compatibility not established", "Offline data specimen"),
     ("ankaios", "Eclipse Ankaios", "P1", "not-established", None, "Descriptive artifact subset not established", "Authorized application description specimen"),
@@ -44,7 +44,7 @@ _ARTIFACTS = (
     ("openscenario", "ASAM OpenSCENARIO", "P1", "local-subset", "1.2.0", "Empty catalogue and descriptive file header metadata", "Broader metadata and independent peer verification"),
     ("mdf", "ASAM MDF", "P1", "source-present", "4.10", "Selected measurement export and reader verification source", "Current candidate and independent peer verification"),
     ("fmi", "FMI / FMU", "P1", "local-subset", "2.0", "Scalar-variable metadata fragment and selected result components", "Pinned edition and independent peer"),
-    ("ssp", "SSP", "P1", "source-present", None, "Selected system graph and analytic fixture source", "Pinned edition and independent peer"),
+    ("ssp", "SSP", "P1", "local-subset", "2.0", "Unitless scalar SSV parameter set and selected system graph source", "Pinned edition and independent peer"),
     ("modelica", "Modelica", "P1", "source-present", None, "Analytic reference fixture source", "Independent result evidence"),
     ("openmodelica", "OpenModelica", "P1", "source-present", None, "Reference model artifact source", "Independent result evidence"),
     ("mat", "MATLAB MAT", "P1", "local-subset", "Level 5", "Exact rational integer arrays and OAIF companion metadata", "Dependency lock and independent MATLAB reader"),

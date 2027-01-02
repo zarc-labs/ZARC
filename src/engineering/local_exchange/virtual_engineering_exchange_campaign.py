@@ -27,6 +27,8 @@ from .virtual_engineering_ros_references import import_msg_reference_schema, exp
 from .virtual_engineering_arxml_inventory import inventory_arxml_names
 from .virtual_engineering_fmi_metadata import import_fmi_scalar_metadata, export_fmi_scalar_metadata
 from .virtual_engineering_buildhistory import import_buildhistory, export_buildhistory
+from .virtual_engineering_vss_descriptions import import_vss_descriptions, export_vss_descriptions, derive_oaif_semantics
+from .virtual_engineering_ssv_parameters import import_ssv_parameters, export_ssv_parameters
 from ..integration.oaif_measurement_document import export_measurement_document, import_measurement_document
 
 FORMAT = "zarc.offline-exchange-campaign/1"
@@ -183,6 +185,29 @@ def run_reference_exchange_campaign(source_revision, schemas):
     observe("arxml-inventory", "AUTOSAR R23-11 lossy name inventory", arxml_names)
     observe("fmi-metadata", "FMI 2.0 scalar metadata fragment", fmi_metadata)
     observe("buildhistory", "Yocto 5.1 image metadata", buildhistory)
+
+    def vss_semantics():
+        raw = {"Specimen": {"type": "branch", "description": "Fictional specimen"},
+               "Specimen.Width": {"type": "sensor", "description": "Fictional specimen width",
+                                  "datatype": "uint32", "unit": "mm"}}
+        doc = import_vss_descriptions(canonical_bytes(raw), "4.2")
+        encoded = export_vss_descriptions(doc)
+        result = derive_oaif_semantics(doc)
+        _require(json.loads(encoded) == raw and result["semanticLibrary"]["units"][1]["scale"] ==
+                 {"numerator": "1", "denominator": "1000"}, "VSS semantic reference difference")
+        return {"specimen.vss-descriptions.json": encoded, "specimen.oaif-semantic-library.json":
+                canonical_bytes(result["semanticLibrary"]), "specimen.vss-derivation.json": canonical_bytes(result)}
+
+    def ssv_parameters():
+        raw = b'<ParameterSet xmlns="http://ssp-standard.org/SSP1/SystemStructureParameterValues" name="Fictional" version="2.0"><Parameters><Parameter name="count"><UInt64 value="18446744073709551615"/></Parameter><Parameter name="ratio"><Real value="1.25"/></Parameter></Parameters></ParameterSet>'
+        doc = import_ssv_parameters(raw)
+        encoded = export_ssv_parameters(doc)
+        _require(import_ssv_parameters(encoded) == doc and doc["parameters"][0]["value"] == "18446744073709551615",
+                 "SSV reference difference")
+        return {"specimen.ssv": encoded}
+
+    observe("vss-semantics", "VSS 4.2 flat descriptions and admitted OAIF semantic derivation", vss_semantics)
+    observe("ssv-parameters", "SSP 2.0 unitless scalar SSV parameters", ssv_parameters)
 
     counts = {status: sum(row["status"] == status for row in results) for status in ("PASS", "FAIL", "NOT RUN")}
     report = {"format": FORMAT, "sourceRevision": source_revision, "oaifEdition": "7.0.0", "results": results,
