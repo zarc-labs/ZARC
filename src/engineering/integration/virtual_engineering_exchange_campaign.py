@@ -30,6 +30,7 @@ from .virtual_engineering_buildhistory import import_buildhistory, export_buildh
 from .virtual_engineering_vss_descriptions import import_vss_descriptions, export_vss_descriptions, derive_oaif_semantics
 from .virtual_engineering_ssv_parameters import import_ssv_parameters, export_ssv_parameters
 from .virtual_engineering_ssd import import_ssd_description, export_ssd_description
+from .virtual_engineering_ssm import import_ssm_mapping, export_ssm_mapping, preview_ssm_mapping
 from .oaif_measurement_document import export_measurement_document, import_measurement_document
 
 FORMAT = "zarc.offline-exchange-campaign/1"
@@ -240,6 +241,22 @@ def run_reference_exchange_campaign(source_revision, schemas):
         return {"specimen.ssd": encoded, "specimen.ssd-description.json": canonical_bytes(doc)}
 
     observe("ssd-description", "SSP 2.0 descriptive nested scalar system structure", ssd_description)
+
+    def ssm_mapping():
+        raw = b'''<ParameterMapping xmlns="http://ssp-standard.org/SSP1/SystemStructureParameterMapping"
+          xmlns:ssc="http://ssp-standard.org/SSP1/SystemStructureCommon" version="2.0">
+          <MappingEntry source="ratio" target="drawing.ratio" suppressUnitConversion="true"><ssc:LinearTransformation factor="2" offset="0.25"/></MappingEntry>
+          <MappingEntry source="count" target="drawing.count" suppressUnitConversion="true"/>
+          </ParameterMapping>'''
+        source = b'<ParameterSet xmlns="http://ssp-standard.org/SSP1/SystemStructureParameterValues" version="2.0" name="Fictional"><Parameters><Parameter name="count"><UInt64 value="18446744073709551615"/></Parameter><Parameter name="ratio"><Real value="1.25"/></Parameter></Parameters></ParameterSet>'
+        mapping = import_ssm_mapping(raw)
+        encoded = export_ssm_mapping(mapping)
+        report = preview_ssm_mapping(import_ssv_parameters(source), mapping)
+        _require(import_ssm_mapping(encoded) == mapping and report["rows"][0]["exactRational"] == {"numerator": "11", "denominator": "4"}
+                 and report["rows"][1]["previewValue"] == "18446744073709551615" and report["binding"] == "NOT RUN", "SSM reference mapping difference")
+        return {"specimen.ssm": encoded, "specimen.ssm-preview.json": canonical_bytes(report)}
+
+    observe("ssm-mapping", "SSP 2.0 descriptive parameter mapping and exact offline preview", ssm_mapping)
 
     counts = {status: sum(row["status"] == status for row in results) for status in ("PASS", "FAIL", "NOT RUN")}
     report = {"format": FORMAT, "sourceRevision": source_revision, "oaifEdition": "7.0.0", "results": results,
