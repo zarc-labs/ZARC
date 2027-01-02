@@ -110,7 +110,7 @@ zarc = "engineering.cli:main"
 # manifest in this repository at all; the guide table in
 # docs/guides/python-packaging-boundary.md records that as measured absence, and
 # DeclaredDependencyAgreementTests re-measures it.
-verification = ["jsonschema==4.26.0", "cryptography==51.0.1", "lxml==6.2.1"]
+verification = ["jsonschema==4.26.0", "referencing==0.37.0", "cryptography==51.0.1", "lxml==6.2.1"]
 coverage = ["coverage==7.16.2"]
 mdf = ["asammdf==8.8.35", "numpy==2.5.5"]
 
@@ -144,6 +144,8 @@ namespaces = false
 # their_pins, WheelContentTests) rather than by a second hand-copied list.
 # Tests: tests/test_distribution_packaging.py (PackagingBoundaryTests, WheelContentTests).
 engineering = ["py.typed"]
+# Independent frozen OAIF 7 release VERSION, not the ZARC product version.
+"engineering.integration" = ["oaif7-version.txt"]
 "engineering.integration.oaif" = [
     "authority.json",
     "contract/LICENSE",
