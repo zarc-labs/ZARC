@@ -13,7 +13,7 @@ from ..local_exchange.serialization import canonical_bytes, sha256_bytes
 from .virtual_engineering_project import ProjectError, _require
 from .virtual_engineering_lab import (reference_lab, export_lab_bundle, import_lab_bundle,
                                       export_measurement_table, import_measurement_table)
-from .virtual_engineering_analysis import export_flat_measurement, import_flat_measurement
+from .virtual_engineering_analysis import export_flat_measurement, import_flat_measurement, assess_reference_cohort
 from .virtual_engineering_mat import export_mat_measurement, import_mat_measurement
 from .virtual_engineering_openlabel import import_openlabel_static_boxes, export_openlabel_static_boxes
 from .virtual_engineering_planview import import_planview_fragment, export_planview_fragment
@@ -124,6 +124,19 @@ def run_reference_exchange_campaign(source_revision, schemas):
         return {"sample.catalog.xosc": encoded}
 
     observe("lab", "ZARC virtual lab bundle 1", bundle_roundtrip)
+    def cohort():
+        reference, candidate = bundle["experiments"][:2]
+        mapping = bundle["comparisonRequests"][0]["mapping"]
+        incomplete = bundle["experiments"][2:]
+        report = assess_reference_cohort(bundle["project"], reference, [candidate, *incomplete],
+                                         {candidate["id"]: mapping}, {"numerator": "1", "denominator": "10"}, schemas)
+        _require(report["counts"] == {"withinTolerance": 1, "outsideTolerance": 0,
+                                      "incompleteComparison": 0, "failed": 0, "notRun": 8}
+                 and not report["allWithinTolerance"] and not report["allFullyPaired"],
+                 "independent cohort expected outcome")
+        return {"reference-cohort.json": canonical_bytes(report)}
+
+    observe("reference-cohort", "ZARC multi-experiment reference cohort 1", cohort)
     observe("json", "OAIF 7 measurement JSON", lambda: exact_documents(export_measurement_document, import_measurement_document, "measurement.json"))
     observe("table", "ZARC measurement table 1", lambda: exact_documents(export_measurement_table, import_measurement_table, "table.csv"))
     observe("flat", "ZARC flat table 1", lambda: exact_documents(export_flat_measurement, import_flat_measurement, "flat.csv", "flat-meta.json"))

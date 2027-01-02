@@ -11,8 +11,9 @@ from copy import deepcopy
 from fractions import Fraction
 from io import StringIO
 
-from ..local_exchange.serialization import canonical_bytes
-from .virtual_engineering_project import MAX_BYTES, ProjectError, _fields, _require, compare_experiments
+from ..local_exchange.serialization import canonical_bytes, sha256_object
+from .virtual_engineering_project import (MAX_BYTES, ProjectError, _fields, _index, _require,
+                                          _size, compare_experiments, validate_experiment)
 from .oaif_native import rational_value
 from .oaif_measurement_document import export_measurement_document, import_measurement_document
 
@@ -106,3 +107,51 @@ def analyze_experiments(project, reference, candidate, mapping, tolerance, schem
             "mapping": deepcopy(mapping), "unit": comparison["referenceCanonicalUnit"],
             "absoluteTolerance": _wire(threshold), "counts": deepcopy(comparison["counts"]),
             "statistics": stats, "qualification": "NOT RUN"}
+
+
+def assess_reference_cohort(project, reference, candidates, mappings, tolerance, schemas):
+    """Assess agreement of authored repeats against one complete baseline.
+
+    Each complete candidate requires an explicit OAIF comparison mapping.
+    Failed and not-run candidates remain in the cohort; no samples are pooled
+    across runs. This describes repeat agreement, not independent execution,
+    platform equivalence or formal acceptance.
+    """
+    baseline = validate_experiment(project, reference, schemas)
+    _require(baseline["outcome"] == "complete", "incomplete cohort baseline")
+    threshold = rational_value(tolerance)
+    _require(threshold >= 0, "negative absolute tolerance")
+    indexed = _index(candidates, "cohort candidates")
+    _require(bool(indexed) and baseline["id"] not in indexed, "cohort identities")
+    records = {key: validate_experiment(project, value, schemas)
+               for key, value in indexed.items()}
+    complete = {key for key, value in records.items() if value["outcome"] == "complete"}
+    _require(type(mappings) is dict and mappings.keys() == complete, "cohort comparison mappings")
+    totals = dict.fromkeys(("withinTolerance", "outsideTolerance", "incompleteComparison",
+                           "failed", "notRun"), 0)
+    rows = []
+    for key, record in records.items():
+        row = {"id": key, "digest": sha256_object(record), "mode": record["mode"],
+               "outcome": record["outcome"], "reason": record["reason"], "comparison": None}
+        if record["outcome"] != "complete":
+            state = "failed" if record["outcome"] == "failed" else "notRun"
+            row.update(status=state, fullyPaired=False, hasOutsideTolerance=None)
+        else:
+            analysis = analyze_experiments(project, baseline, record, mappings[key], tolerance, schemas)
+            counts, stats = analysis["counts"], analysis["statistics"]
+            fully_paired = counts["rows"] > 0 and counts["compared"] == counts["rows"]
+            outside = stats["outsideTolerance"] > 0
+            state = ("incompleteComparison" if not fully_paired else
+                     "outsideTolerance" if outside else "withinTolerance")
+            row.update(status=state, fullyPaired=fully_paired,
+                       hasOutsideTolerance=outside if stats["paired"] else None,
+                       comparison=analysis)
+        totals[state] += 1
+        rows.append(row)
+    report = {"format": "zarc.reference-cohort-assessment/1", "projectDigest": baseline["projectDigest"],
+              "referenceId": baseline["id"], "referenceDigest": sha256_object(baseline),
+              "referenceMode": baseline["mode"], "absoluteTolerance": _wire(threshold),
+              "candidates": rows, "counts": totals, "allFullyPaired": all(r["fullyPaired"] for r in rows),
+              "allWithinTolerance": totals["withinTolerance"] == len(rows), "qualification": "NOT RUN"}
+    _size(report)
+    return report
