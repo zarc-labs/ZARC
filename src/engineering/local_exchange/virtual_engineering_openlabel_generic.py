@@ -52,10 +52,23 @@ def _generic(groups):
 
 
 def _object_data(groups):
-    _require(type(groups) is dict and bool(groups) and set(groups) <= KINDS | {"bbox"},
+    _require(type(groups) is dict and bool(groups) and set(groups) <= KINDS | {"bbox", "point2d", "point3d"},
              "unsupported static object data")
-    generic_groups = {kind: entries for kind, entries in groups.items() if kind != "bbox"}
+    generic_groups = {kind: entries for kind, entries in groups.items() if kind in KINDS}
     names = _generic(generic_groups) if generic_groups else set()
+    for kind, dimension in (("point2d", 2), ("point3d", 3)):
+        if kind not in groups:
+            continue
+        points = groups[kind]
+        _require(type(points) is list and 1 <= len(points) <= 256, "static points")
+        for entry in points:
+            _fields(entry, "name val", "static point")
+            _label(entry["name"], "point name")
+            _require(entry["name"] not in names, "duplicate static object data name")
+            names.add(entry["name"])
+            values = entry["val"]
+            _require(type(values) is list and len(values) == dimension and all(_integer(v) for v in values),
+                     "unsupported exact integer point coordinates")
     if "bbox" not in groups:
         return
     entries = groups["bbox"]

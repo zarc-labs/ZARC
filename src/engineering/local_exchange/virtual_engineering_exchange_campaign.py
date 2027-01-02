@@ -22,6 +22,11 @@ from .virtual_engineering_image_manifest import import_image_manifest, export_im
 from .virtual_engineering_protobuf import import_protobuf_measurement, export_protobuf_measurement
 from .virtual_engineering_openlabel_generic import import_openlabel_static_object_data, export_openlabel_static_object_data
 from .virtual_engineering_openscenario_metadata import import_openscenario_catalog_metadata, export_openscenario_catalog_metadata
+from .virtual_engineering_static_geometry import import_static_geometry, export_static_geometry
+from .virtual_engineering_ros_references import import_msg_reference_schema, export_msg_reference_schema
+from .virtual_engineering_arxml_inventory import inventory_arxml_names
+from .virtual_engineering_fmi_metadata import import_fmi_scalar_metadata, export_fmi_scalar_metadata
+from .virtual_engineering_buildhistory import import_buildhistory, export_buildhistory
 from ..integration.oaif_measurement_document import export_measurement_document, import_measurement_document
 
 FORMAT = "zarc.offline-exchange-campaign/1"
@@ -104,7 +109,7 @@ def run_reference_exchange_campaign(source_revision, schemas):
     def openlabel_object_data():
         raw = {"openlabel": {"metadata": {"schema_version": "1.0.0"}, "objects": {
             "1": {"name": "fictional specimen", "type": "Sample", "object_data": {
-                "text": [{"name": "label", "val": "example"}], "num": [{"name": "count", "val": 4}]}}}}}
+                "text": [{"name": "label", "val": "example"}], "num": [{"name": "count", "val": 4}], "point2d": [{"name": "origin", "val": [0, 0]}]}}}}}
         encoded = export_openlabel_static_object_data(import_openlabel_static_object_data(canonical_bytes(raw)))
         _require(json.loads(encoded) == raw, "annotation data round-trip difference")
         return {"labels.openlabel.json": encoded}
@@ -135,6 +140,49 @@ def run_reference_exchange_campaign(source_revision, schemas):
             unavailable=None if protobuf_available else "Optional Protobuf dependency unavailable")
     observe("openlabel-data", "OpenLABEL 1.0.0 static generic object labels", openlabel_object_data)
     observe("openscenario-metadata", "OpenSCENARIO 1.2.0 empty catalogue metadata", openscenario_metadata)
+
+    def geometry_v2():
+        raw = b'<planView><geometry s="0" x="0" y="0" hdg="0" length="2"><arc curvature="0.125"/></geometry></planView>'
+        parsed = import_static_geometry(raw, "1.8.1")
+        encoded = export_static_geometry(parsed)
+        _require(parsed["segments"][0]["parameters"] == {"curvature": "0.125"} and
+                 import_static_geometry(encoded, "1.8.1") == parsed, "geometry reference difference")
+        return {"drawing-curved.planview.xml": encoded}
+
+    def named_message():
+        raw = b"example_pkg/Specimen[<=8] samples\nLocalLabel label\n"
+        parsed = import_msg_reference_schema(raw)
+        encoded = export_msg_reference_schema(parsed)
+        _require(encoded == raw and parsed["fields"][0]["kind"] == "named", "named declaration difference")
+        return {"reference.msg": encoded}
+
+    def arxml_names():
+        raw = b'<AUTOSAR xmlns="http://autosar.org/schema/r4.0"><AR-PACKAGES><AR-PACKAGE><SHORT-NAME>Demo</SHORT-NAME><ELEMENTS><COMPOSITION-SW-COMPONENT-TYPE><SHORT-NAME>View</SHORT-NAME></COMPOSITION-SW-COMPONENT-TYPE></ELEMENTS></AR-PACKAGE></AR-PACKAGES></AUTOSAR>'
+        parsed = inventory_arxml_names(raw, "R23-11")
+        _require(parsed["packages"] == ["/Demo"] and parsed["elements"][0]["path"] == "/Demo/View", "ARXML inventory difference")
+        return {"sample.arxml": raw, "sample.arxml-inventory.json": canonical_bytes(parsed)}
+
+    def fmi_metadata():
+        raw = b'<ModelVariables><ScalarVariable name="specimen" valueReference="1"><Real unit="s" start="1.25"/></ScalarVariable></ModelVariables>'
+        parsed = import_fmi_scalar_metadata(raw, "2.0")
+        encoded = export_fmi_scalar_metadata(parsed)
+        _require(parsed["variables"][0]["typeAttributes"] == {"unit": "s", "start": "1.25"} and
+                 import_fmi_scalar_metadata(encoded, "2.0") == parsed, "FMI metadata difference")
+        return {"sample.fmi-variables.xml": encoded}
+
+    def buildhistory():
+        raw = b"DISTRO = specimen\nIMAGESIZE = 25\n"
+        parsed = import_buildhistory(raw, "image-info.txt", "Yocto Project")
+        encoded = export_buildhistory(parsed)
+        _require(raw == encoded and import_buildhistory(encoded, "image-info.txt", "Yocto Project") == parsed,
+                 "buildhistory metadata difference")
+        return {"sample.image-info.txt": encoded}
+
+    observe("geometry-v2", "OpenDRIVE 1.8.1 static curved metadata", geometry_v2)
+    observe("ros-named", "ROS 2 named declaration subset", named_message)
+    observe("arxml-inventory", "AUTOSAR R23-11 lossy name inventory", arxml_names)
+    observe("fmi-metadata", "FMI 2.0 scalar metadata fragment", fmi_metadata)
+    observe("buildhistory", "Yocto 5.1 image metadata", buildhistory)
 
     counts = {status: sum(row["status"] == status for row in results) for status in ("PASS", "FAIL", "NOT RUN")}
     report = {"format": FORMAT, "sourceRevision": source_revision, "oaifEdition": "7.0.0", "results": results,
