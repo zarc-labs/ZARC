@@ -40,6 +40,8 @@ def compatibility_catalog():
              "scope": "admitted measurement JSON", "status": "implemented", "semanticLoss": "none in admitted subset"},
             {"format": CSV_FORMAT, "version": "1", "scope": "ordered measurement records with JSON metadata",
              "status": "implemented", "semanticLoss": "none in admitted subset"},
+            {"format": "zarc.flat-measurement-table/1", "version": "1", "scope": "rectangular measurement CSV plus separate OAIF metadata JSON",
+             "status": "implemented", "semanticLoss": "none in admitted subset"},
             *[{"format": name, "version": None, "scope": "not implemented by this lab adapter",
                "status": "not-qualified", "semanticLoss": "not assessed"}
               for name in ("ARXML", "VSS", "MDF", "OpenDRIVE", "OpenSCENARIO", "FMI", "SSP", "Modelica", "Parquet")]]
